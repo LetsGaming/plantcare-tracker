@@ -55,6 +55,7 @@ describe('migrations', () => {
       '0009_sessions',
       '0010_watering_history_id_index',
       '0011_substrate_copy_on_use',
+      '0012_image_url_index',
     ]);
 
     const roles = await getKysely().selectFrom('roles').select('name').orderBy('id').execute();

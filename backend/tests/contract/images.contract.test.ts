@@ -44,6 +44,10 @@ const upload = (
   });
 
 const pathOf = (url: string) => new URL(url).pathname;
+const relativeOf = (url: string) => {
+  const parsed = new URL(url);
+  return `${parsed.pathname}${parsed.search}`;
+};
 
 const variantFiles = (entityType: string, url: string) => {
   const main = path.join(uploadsDir, entityType, path.basename(pathOf(url)));
@@ -56,7 +60,9 @@ describe('POST /images/:entityType/:entityId', () => {
     const res = await upload(owner.auth, 'plant', plant.plant_id);
     expect(res.status).toBe(201);
     expect(res.headers.location).toBe(`/images/plant?entityId=${plant.plant_id}`);
-    expect(res.body.data.path).toMatch(/^http:\/\/[^/]+\/uploads\/plant\/\d+-[a-z0-9-]+\.webp$/);
+    expect(res.body.data.path).toMatch(
+      /^http:\/\/[^/]+\/uploads\/plant\/\d+-[a-z0-9-]+\.webp\?exp=\d+&v=\d+&sig=[0-9a-f]{64}$/,
+    );
     expect(res.body.data.date).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
@@ -82,10 +88,10 @@ describe('POST /images/:entityType/:entityId', () => {
     });
   });
 
-  it('serves the stored file statically as webp', async () => {
+  it('serves the stored file as webp', async () => {
     const { owner, plant } = await setup();
     const res = await upload(owner.auth, 'plant', plant.plant_id);
-    const file = await app.client.request({ method: 'get', url: pathOf(res.body.data.path) });
+    const file = await app.client.request({ method: 'get', url: relativeOf(res.body.data.path) });
     expect(file.status).toBe(200);
     expect(String(file.headers['content-type'])).toBe('image/webp');
     expect((await sharp(file.bytes).metadata()).format).toBe('webp');
@@ -184,7 +190,9 @@ describe('GET /images/:entityType', () => {
     expect(res.body.data[0]).toEqual({
       id: expect.any(Number),
       url: expect.stringMatching(/\/uploads\/plant\//),
-      srcset: expect.stringMatching(/-160\.webp 160w, .+-480\.webp 480w, .+\.webp 1024w$/),
+      srcset: expect.stringMatching(
+        /-160\.webp\?[^ ]+ 160w, .+-480\.webp\?[^ ]+ 480w, .+\.webp\?[^ ]+ 1024w$/,
+      ),
       width: 8,
       height: 8,
       placeholder: expect.stringMatching(/^#[0-9a-f]{6}$/),
@@ -318,7 +326,7 @@ describe('PATCH /images/:id', () => {
       (await app.client.request({ method: 'get', url: pathOf(first.body.data.path) })).status,
     ).toBe(404);
     expect(
-      (await app.client.request({ method: 'get', url: pathOf(res.body.data.url) })).status,
+      (await app.client.request({ method: 'get', url: relativeOf(res.body.data.url) })).status,
     ).toBe(200);
   });
 
@@ -632,11 +640,11 @@ describe('remaining gaps', () => {
     expect(res.status).toBe(400);
   });
 
-  it('serves uploaded files without authentication (SEC-03)', async () => {
+  it('hides the files of a private plant from requests without its signature', async () => {
     const { owner, plant } = await setup();
     const up = await upload(owner.auth, 'plant', plant.plant_id);
     const anon = await app.client.request({ method: 'get', url: pathOf(up.body.data.path) });
-    expect(anon.status).toBe(200);
+    expect(anon.status).toBe(404);
   });
 });
 

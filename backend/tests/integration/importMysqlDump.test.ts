@@ -94,6 +94,7 @@ describe('importMysqlDump', () => {
       { name: '0009_sessions' },
       { name: '0010_watering_history_id_index' },
       { name: '0011_substrate_copy_on_use' },
+      { name: '0012_image_url_index' },
     ]);
   });
 

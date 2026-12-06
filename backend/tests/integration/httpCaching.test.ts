@@ -54,7 +54,8 @@ beforeAll(async () => {
     async () => ({ ok: true }),
   );
   await app.ready();
-  fs.writeFileSync(path.join(process.env.NAS_PATH, 'probe.webp'), Buffer.alloc(64, 1));
+  fs.mkdirSync(path.join(process.env.NAS_PATH, 'plant'), { recursive: true });
+  fs.writeFileSync(path.join(process.env.NAS_PATH, 'plant', 'probe.webp'), Buffer.alloc(64, 1));
 });
 
 afterAll(async () => {
@@ -141,11 +142,11 @@ describe('etag', () => {
   });
 });
 
-describe('static uploads', () => {
-  it('are cached for a year as immutable', async () => {
-    const res = await app.inject({ method: 'GET', url: '/uploads/probe.webp' });
-    expect(res.statusCode).toBe(200);
-    expect(res.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+describe('uploads', () => {
+  it('answers 404 for a file on disk that no image row refers to', async () => {
+    const res = await app.inject({ method: 'GET', url: '/uploads/plant/probe.webp' });
+    expect(res.statusCode).toBe(404);
+    expect(res.headers['cache-control']).toBeUndefined();
   });
 });
 

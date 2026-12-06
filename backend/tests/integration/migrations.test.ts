@@ -27,6 +27,7 @@ describe('baseline migration', () => {
       '0009_sessions',
       '0010_watering_history_id_index',
       '0011_substrate_copy_on_use',
+      '0012_image_url_index',
     ]);
     const tables = sqlite
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
@@ -382,6 +383,25 @@ describe('substrate copy on use migration', () => {
     expect(sqlite.prepare('SELECT substrate_id FROM plants WHERE id = 1').get()).toEqual({
       substrate_id: 10,
     });
+    await db.destroy();
+  });
+});
+
+describe('image url index migration', () => {
+  it('adds an index on images(image_url) that the upload lookup uses', async () => {
+    const { sqlite, db } = open();
+    const migrator = new Migrator({ db, provider: migrationProvider });
+    const { error } = await migrator.migrateToLatest();
+    expect(error).toBeUndefined();
+
+    const indexes = sqlite.prepare("PRAGMA index_list('images')").all() as { name: string }[];
+    expect(indexes.map((index) => index.name)).toContain('idx_images_url');
+    const plan = sqlite
+      .prepare(
+        "EXPLAIN QUERY PLAN SELECT entity_type FROM images WHERE image_url = '/uploads/plant/a.webp'",
+      )
+      .all() as { detail: string }[];
+    expect(plan.map((row) => row.detail).join(' ')).toContain('idx_images_url');
     await db.destroy();
   });
 });

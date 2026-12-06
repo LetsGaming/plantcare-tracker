@@ -3,9 +3,10 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { API, createContractApp, type ContractApp } from './harness';
+import { signUploadPath } from '../../src/core/auth';
 import { createPlant, createSubstrate } from './support';
 
-const IMMUTABLE = 'public, max-age=31536000, immutable';
+const PRIVATE_CACHE = 'private, max-age=3600';
 
 let app: ContractApp;
 let uploadsDir: string;
@@ -21,6 +22,10 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 const pathOf = (url: string) => new URL(url).pathname;
+const relativeOf = (url: string) => {
+  const parsed = new URL(url);
+  return `${parsed.pathname}${parsed.search}`;
+};
 
 const setup = async () => {
   const owner = await app.signIn('user');
@@ -64,27 +69,32 @@ describe('uploaded plant photo', () => {
     await upload(owner.auth, plant.plant_id, big);
     const [image] = await list(owner.auth, plant.plant_id);
 
-    const base = image.url.replace(/\.webp$/, '');
-    expect(image.srcset).toBe(`${base}-160.webp 160w, ${base}-480.webp 480w, ${base}.webp 1024w`);
+    const base = pathOf(image.url).replace(/\.webp$/, '');
+    const entries = image.srcset!.split(', ').map((entry) => entry.split(' '));
+    expect(entries.map(([url, width]) => [pathOf(url), width])).toEqual([
+      [`${base}-160.webp`, '160w'],
+      [`${base}-480.webp`, '480w'],
+      [`${base}.webp`, '1024w'],
+    ]);
+    entries.forEach(([url]) =>
+      expect(new URL(url).search).toMatch(/^\?exp=\d+&v=\d+&sig=[0-9a-f]{64}$/),
+    );
     expect(image.width).toBe(1024);
     expect(image.height).toBe(Math.round((900 * 1024) / 1400));
     expect(image.placeholder).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('serves every variant from /uploads as an immutable webp of the advertised width', async () => {
+  it('serves every signed variant from /uploads as a private webp of the advertised width', async () => {
     const { owner, plant } = await setup();
     await upload(owner.auth, plant.plant_id, big);
     const [image] = await list(owner.auth, plant.plant_id);
-    const base = pathOf(image.url).replace(/\.webp$/, '');
+    const urls = image.srcset!.split(', ').map((entry) => entry.split(' ')[0]);
 
-    for (const [suffix, width] of [
-      ['-160', 160],
-      ['-480', 480],
-      ['', 1024],
-    ] as const) {
-      const res = await app.client.request({ method: 'get', url: `${base}${suffix}.webp` });
+    for (const [index, width] of [160, 480, 1024].entries()) {
+      const suffix = String(width);
+      const res = await app.client.request({ method: 'get', url: relativeOf(urls[index]) });
       expect(res.status, suffix).toBe(200);
-      expect(res.headers['cache-control'], suffix).toBe(IMMUTABLE);
+      expect(res.headers['cache-control'], suffix).toBe(PRIVATE_CACHE);
       expect(String(res.headers['content-type']), suffix).toBe('image/webp');
       const meta = await sharp(res.bytes).metadata();
       expect(meta.format, suffix).toBe('webp');
@@ -136,14 +146,15 @@ describe('legacy image row', () => {
     expect(image.height).toBeNull();
     expect(image.placeholder).toBeNull();
 
-    const res = await app.client.request({ method: 'get', url: pathOf(image.url) });
+    const res = await app.client.request({ method: 'get', url: relativeOf(image.url) });
     expect(res.status).toBe(200);
-    expect(res.headers['cache-control']).toBe(IMMUTABLE);
+    expect(res.headers['cache-control']).toBe(PRIVATE_CACHE);
     expect((await sharp(res.bytes).metadata()).width).toBe(40);
 
+    const variantPath = pathOf(image.url).replace(/\.webp$/, '-160.webp');
     const variant = await app.client.request({
       method: 'get',
-      url: pathOf(image.url).replace(/\.webp$/, '-160.webp'),
+      url: `${variantPath}?${signUploadPath(variantPath, owner.user.id)}`,
     });
     expect(variant.status).toBe(404);
   });
@@ -168,7 +179,9 @@ describe('legacy image row', () => {
       multipart: [{ field: 'image', filename: 'new.png', contentType: 'image/png', data: big }],
     });
     expect(res.status).toBe(200);
-    expect(res.body.data.srcset).toMatch(/-160\.webp 160w, .+-480\.webp 480w, .+\.webp 1024w$/);
+    expect(res.body.data.srcset).toMatch(
+      /-160\.webp\?[^ ]+ 160w, .+-480\.webp\?[^ ]+ 480w, .+\.webp\?[^ ]+ 1024w$/,
+    );
     expect(fs.existsSync(path.join(uploadsDir, 'plant', 'legacy-old.webp'))).toBe(false);
     diskPaths(res.body.data.url).forEach((file) => expect(fs.existsSync(file), file).toBe(true));
   });
