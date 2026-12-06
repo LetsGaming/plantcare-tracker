@@ -68,11 +68,11 @@ export const createSseEndpoint =
     const raw = reply.raw;
 
     let aborted = false;
+    const sse = new SseManager(raw, inherited);
     raw.on('close', () => {
       if (!raw.writableFinished) aborted = true;
+      sse.untrack();
     });
-
-    const sse = new SseManager(raw, inherited);
 
     try {
       await options.run({ sse, isAborted: () => aborted, request, reply }, prepared);

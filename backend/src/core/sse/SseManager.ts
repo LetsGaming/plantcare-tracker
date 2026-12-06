@@ -13,6 +13,15 @@
 import type { OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import { SSE } from '../config';
 
+const openStreams = new Set<SseManager>();
+
+/** Ends every open stream with a final `done` event; used before the server stops. */
+export const closeAllStreams = async (message?: Record<string, unknown>): Promise<void> => {
+  await Promise.allSettled([...openStreams].map((stream) => stream.end(message)));
+};
+
+export const openStreamCount = (): number => openStreams.size;
+
 export class SseManager {
   private readonly sentIds = new Set<string>();
   private totalSent = 0;
@@ -39,6 +48,7 @@ export class SseManager {
         res.write(': heartbeat\n\n');
       }
     }, SSE.HEARTBEAT_INTERVAL_MS);
+    openStreams.add(this);
   }
 
   /**
@@ -73,6 +83,7 @@ export class SseManager {
   async end(finalMessage?: Record<string, unknown>): Promise<void> {
     const stats = finalMessage ?? { total: this.totalSent };
     clearInterval(this.heartbeat);
+    openStreams.delete(this);
     if (this.res.destroyed || this.res.writableEnded) return;
     this.res.write(`event: ${SSE.EVENT.DONE}\ndata: ${JSON.stringify(stats)}\n\n`);
     return new Promise((resolve) => {
@@ -88,6 +99,7 @@ export class SseManager {
    */
   fail(message: string): void {
     clearInterval(this.heartbeat);
+    openStreams.delete(this);
     if (this.res.writableEnded) return;
     this.res.write(`event: ${SSE.EVENT.ERROR}\ndata: ${JSON.stringify({ message })}\n\n`);
     this.res.end();
@@ -96,6 +108,12 @@ export class SseManager {
   /** Stops the heartbeat without writing — used when the client disconnects. */
   dispose(): void {
     clearInterval(this.heartbeat);
+    this.untrack();
+  }
+
+  /** Leaves the open stream registry without stopping the heartbeat. */
+  untrack(): void {
+    openStreams.delete(this);
   }
 
   // ── Private ──────────────────────────────────────────────────────────────

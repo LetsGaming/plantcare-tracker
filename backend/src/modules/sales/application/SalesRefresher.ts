@@ -28,7 +28,7 @@ export const SCHEDULE_JITTER = 0.1;
 export const EMPTY_RUNS_BEFORE_DEACTIVATE = 3;
 export const FAILURES_BEFORE_STALE = 3;
 export const SOURCE_STALE_MS = 24 * HOUR_MS;
-/** Server shutdown force-exits after 10 s, so stop() waits at most this long for writes. */
+/** Server shutdown force-exits after 25 s, so stop() waits at most this long for writes. */
 export const STOP_WRITE_WAIT_MS = 2000;
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 /** A snapshot under half of a stored count this large counts as a collapsed scan. */

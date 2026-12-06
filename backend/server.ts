@@ -26,6 +26,8 @@ import {
 import { sweepOrphanUploads } from './src/modules/images/application/OrphanUploadSweep';
 import { allStoredImageUrls } from './src/modules/images/infrastructure/storedImageUrls';
 import { SQLiteSalesRepository } from './src/modules/sales/infrastructure/SQLiteSalesRepository';
+import { closeAllStreams } from './src/core/sse';
+import { createShutdownHandler } from './src/core/shutdown';
 import { closeBrowser } from './src/modules/sales/infrastructure/HttpFetcher';
 
 const { port: PORT } = getConfig();
@@ -56,25 +58,15 @@ const releaseResources = async (): Promise<void> => {
   }
 };
 
-let shuttingDown = false;
-
-const handleShutdown = (signal: string): void => {
-  if (shuttingDown) {
-    logger.debug(`${signal}: shutdown already in progress`);
-    return;
-  }
-  shuttingDown = true;
-  logger.debug(`${signal}: shutting down gracefully...`);
-  const finish = (): void => void releaseResources().then(() => process.exit(0));
-  const closeApp = async (): Promise<void> => {
-    await Promise.all([maintenance?.stop(), app?.close()]);
-  };
-  void closeApp().then(finish, finish);
-  setTimeout(() => {
-    logger.error('Forced shutdown after timeout');
-    process.exit(1);
-  }, 10_000);
-};
+const handleShutdown = createShutdownHandler({
+  closeStreams: closeAllStreams,
+  closeApp: async () => void (await app?.close()),
+  stopMaintenance: async () => void (await maintenance?.stop()),
+  releaseResources,
+  exit: (code) => process.exit(code),
+  setTimer: setTimeout,
+  log: logger,
+});
 
 // ── Process-level error guards ────────────────────────────────────────────────
 // Catches unhandled promise rejections and unexpected thrown exceptions,
