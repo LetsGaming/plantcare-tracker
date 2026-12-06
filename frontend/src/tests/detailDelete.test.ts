@@ -73,7 +73,7 @@ const replace = vi.fn();
 const mountDetails = async (
   view: typeof ComponentDetails | typeof SubstrateDetails,
   modal: string,
-  props: Record<string, string>,
+  props: { id: string },
 ) => {
   const pinia = await createInstalledPinia();
   const wrapper = mount(view, {
