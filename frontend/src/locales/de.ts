@@ -107,6 +107,8 @@ export default {
 
   "auth.login_failed": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
 
+  "auth.logout_failed": "Der Server war nicht erreichbar. Du bist nur auf diesem Gerät abgemeldet.",
+
   "auth.session_expired": "Sitzung abgelaufen. Du wurdest abgemeldet.",
 
   "auth.refresh_failed": "Token-Aktualisierung fehlgeschlagen. Abmeldung...",

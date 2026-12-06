@@ -35,6 +35,7 @@ import TokenUtils from "@/utils/tokenUtils";
 import storageService from "@/services/general/StorageService";
 import { resetAllStores } from "@/stores/pinia";
 import { epoch } from "@/stores/resource";
+import ToastService from "@/services/general/ToastService";
 import { connectSessionToTransport, setLoginRedirect, useSessionStore } from "@/stores/session";
 import type { AuthBridge } from "@/utils/apiUtils";
 
@@ -124,8 +125,62 @@ describe("logout and local logout", () => {
     memoryStore.set("sales_data", { data: [], keepOnClear: true });
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
     await useSessionStore().deleteProfile();
-    expect(memoryStore.size).toBe(0);
+    expect([...memoryStore.keys()]).toEqual(["logged_out"]);
     expect(redirect).toHaveBeenCalledOnce();
+  });
+});
+
+describe("logout failure and the logged-out marker", () => {
+  it("tells the user when the server could not be reached", async () => {
+    vi.mocked(ApiUtils.post).mockRejectedValue(new Error("offline"));
+    await useSessionStore().logout();
+    expect(ToastService.showError).toHaveBeenCalledWith(
+      expect.objectContaining({ key: "auth.logout_failed" }),
+    );
+  });
+
+  it("shows no toast when the server logout works", async () => {
+    vi.mocked(ApiUtils.post).mockResolvedValue(null);
+    await useSessionStore().logout();
+    expect(ToastService.showError).not.toHaveBeenCalled();
+  });
+
+  it("keeps the marker after the cache is cleared", async () => {
+    await useSessionStore().localLogout();
+    expect(memoryStore.get("logged_out")).toBe(true);
+  });
+
+  it("does not refresh silently after a logout", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.mocked(ApiUtils.post).mockRejectedValue(new Error("offline"));
+    const session = useSessionStore();
+    await session.logout();
+    expect(await session.ensureAuthenticated()).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("clears the marker on login", async () => {
+    memoryStore.set("logged_out", true);
+    vi.mocked(ApiUtils.post).mockResolvedValue({ accessToken: "jwt-1" });
+    await useSessionStore().login({ username: "a", password: "b" });
+    expect(memoryStore.has("logged_out")).toBe(false);
+  });
+
+  it("clears the marker on guest login", async () => {
+    memoryStore.set("logged_out", true);
+    vi.mocked(ApiUtils.post).mockResolvedValue({ accessToken: "g" });
+    await useSessionStore().guestLogin();
+    expect(memoryStore.has("logged_out")).toBe(false);
+  });
+
+  it("keeps the marker when login fails", async () => {
+    memoryStore.set("logged_out", true);
+    vi.mocked(ApiUtils.post).mockRejectedValue(new Error("Invalid credentials"));
+    await useSessionStore()
+      .login({ username: "a", password: "b" })
+      .catch(() => null);
+    expect(memoryStore.get("logged_out")).toBe(true);
   });
 });
 

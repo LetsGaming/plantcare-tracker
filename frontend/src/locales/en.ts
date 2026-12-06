@@ -107,6 +107,8 @@ export default {
 
   "auth.login_failed": "Login failed. Please try again.",
 
+  "auth.logout_failed": "Could not reach the server. You are logged out on this device only.",
+
   "auth.session_expired": "Session expired. You have been logged out.",
 
   "auth.refresh_failed": "Failed to refresh token. Logging out...",
