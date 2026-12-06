@@ -20,6 +20,7 @@ import fs from 'fs/promises';
 import sharp from 'sharp';
 import ExifParser from 'exif-parser';
 import type { ImageStorage, ProcessedUpload, UploadedFile, EntityType } from '../domain/Image';
+import { ACCEPTED_IMAGE_FORMATS } from '../domain/Image';
 import { ValidationError } from '../../../core/errors';
 import { toEpochMillis } from '../../../core/utils/time';
 import { getConfig, getUploadsDirectory } from '../../../core/config';
@@ -249,7 +250,12 @@ export class LocalImageStorage implements ImageStorage {
     const limitInputPixels = this.maxInputPixels ?? getConfig().uploadMaxPixels;
 
     try {
-      const { data, info } = await sharp(file.buffer, { failOn: 'error', limitInputPixels })
+      const source = sharp(file.buffer, { failOn: 'error', limitInputPixels });
+      const { format } = await source.metadata();
+      if (!format || !ACCEPTED_IMAGE_FORMATS.includes(format)) {
+        throw new ValidationError('The uploaded file is not a valid image.');
+      }
+      const { data, info } = await source
         .timeout({ seconds: SOURCE_TIMEOUT_SECONDS })
         .rotate()
         .resize({ width: VARIANT_WIDTHS.main, withoutEnlargement: true })

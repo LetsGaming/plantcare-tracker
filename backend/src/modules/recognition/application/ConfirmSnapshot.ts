@@ -4,6 +4,7 @@ import { copyFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
+import { MAX_IMAGES_PER_ENTITY } from '../../images/domain/Image';
 import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
 import { toStoredImagePath } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
@@ -86,6 +87,13 @@ export class ConfirmSnapshotUseCase {
     const target = path.join(this.uploadsDir, 'plant', filename);
     let imageId: number;
     try {
+      if ((await this.images.countByEntity('plant', plantId)) >= MAX_IMAGES_PER_ENTITY) {
+        this.log.warn(
+          { plantId },
+          'snapshot photo skipped: the plant has the maximum number of photos',
+        );
+        return null;
+      }
       await mkdir(path.dirname(target), { recursive: true });
       await copyFile(snap.path, target, constants.COPYFILE_EXCL);
       const meta = await this.variantsOrNull(filename, target, plantId);
