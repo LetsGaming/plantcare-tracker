@@ -213,20 +213,31 @@ pm2 reload ecosystem.config.js --update-env
 
 ## Health Checks
 
-Two endpoints are available for monitoring and orchestration:
+Three endpoints are available for monitoring and orchestration:
+
+| Endpoint | Access | Answer |
+|----------|--------|--------|
+| `GET /api/v2/health` | public | `{ "status": "ok", "db": "connected" }`, or 503 `{ "status": "error", "db": "disconnected" }` |
+| `GET /api/v2/health/ready` | public | `{ "ready": true }`, or 503 `{ "ready": false }` |
+| `GET /api/v2/health/details` | admin Bearer token | `{ "data": { ... } }` with uptime, version, memory, event loop delay, last migration, free disk space, last sales refresh and recognition state |
 
 ```
 GET /api/v2/health
-→ { "status": "ok", "uptime": "0d 0h 20m 34s", "uptime_s": 1234, "db": "connected", "version": "v2",
-    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 }, "rss_mb": 212.5 }
+→ { "status": "ok", "db": "connected" }
 → 503 if DB is unreachable
+
+GET /api/v2/health/details   (Authorization: Bearer <admin token>)
+→ { "data": { "status": "ok", "db": "connected", "uptime_s": 1234, "version": "v2", "rss_mb": 212.5,
+    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
+    "migration": "0012_image_url_index", "data_free_mb": 20480,
+    "sales_last_refresh": 1767225600000, "recognition": "ready" } }
 
 GET /api/v2/health/ready
 → { "ready": true }
 → 503 { "ready": false } if the DB is unreachable or the recognition model is still loading
 ```
 
-`/health` is a cheap liveness probe (one DB ping). `event_loop_delay` covers the last completed 60 second window, so alert on `p99_ms` or `max_ms` at any poll rate. `/health/ready` answers `200` only after the model has loaded (the load starts after the port opens, so a restart serves requests before it is ready; with recognition disabled it is ready at once).
+`/health` is a cheap liveness probe (one DB ping) and shows nothing else, so it is safe to expose. `/health/details` needs an admin token: use it for dashboards and manual checks, not for probes. Its `event_loop_delay` covers the last completed 60 second window, so alert on `p99_ms` or `max_ms` at any poll rate. `recognition` is `loading`, `ready`, `failed` or `disabled`; `data_free_mb` is the free space next to the database file. `/health/ready` answers `200` only after the model has loaded (the load starts after the port opens, so a restart serves requests before it is ready; with recognition disabled it is ready at once).
 
 **Kubernetes / Docker usage:**
 - Use `/api/v2/health/ready` for **readiness probes**: no traffic before the DB is reachable and the model is loaded. The backend Docker image uses it as its `HEALTHCHECK` (20 s start period)

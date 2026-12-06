@@ -868,26 +868,35 @@ Registered under the versioned prefix.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/v2/health` | Liveness: server status, DB connectivity, event loop and memory figures |
+| GET | `/api/v2/health` | Liveness: server status and DB connectivity only (public) |
+| GET | `/api/v2/health/details` | Admin only: uptime, version, memory, event loop delay, last migration, free disk space, last sales refresh and recognition state |
 | GET | `/api/v2/health/ready` | Readiness: DB reachable and the recognition model loaded (or not configured) |
 
 ```json
 // GET /api/v2/health  (503 {"status":"error","db":"disconnected"} when the DB ping fails)
+{ "status": "ok", "db": "connected" }
+
+// GET /api/v2/health/details  (admin; 401 without a token, 403 for other roles; 503 with the same body shape when the DB ping fails)
 {
-  "status": "ok",
-  "uptime": "0d 3h 12m 05s",
-  "uptime_s": 11525,
-  "db": "connected",
-  "version": "v2",
-  "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
-  "rss_mb": 212.5
+  "data": {
+    "status": "ok",
+    "db": "connected",
+    "uptime_s": 11525,
+    "version": "v2",
+    "rss_mb": 212.5,
+    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
+    "migration": "0012_image_url_index",
+    "data_free_mb": 20480,
+    "sales_last_refresh": 1767225600000,
+    "recognition": "ready"
+  }
 }
 
 // GET /api/v2/health/ready  (503 {"ready":false} while the DB is down or the model is still loading)
 { "ready": true }
 ```
 
-`event_loop_delay` is the event loop delay of the last completed 60 second window (sampled every 20 ms; before the first window ends, since start), so any poll rate sees the same recent worst case. `rss_mb` is the resident set size. The recognition model loads after the port opens, so the server answers requests while `/health/ready` is still `503`; the Docker `HEALTHCHECK` targets `/health/ready`.
+`event_loop_delay` is the event loop delay of the last completed 60 second window (sampled every 20 ms; before the first window ends, since start), so any poll rate sees the same recent worst case. `rss_mb` is the resident set size. `migration` is the name of the last applied migration. `data_free_mb` is the free space in MB of the volume that holds the database file. `sales_last_refresh` is the newest successful source refresh in epoch milliseconds. `recognition` is `loading` until the model load ends, then `ready`, `failed` (a model path is set but no model loaded) or `disabled` (no model path). Each of `event_loop_delay`, `migration`, `data_free_mb`, `sales_last_refresh` and `recognition` is `null` when it cannot be read, and `sales_last_refresh` is also `null` before any refresh succeeded. The recognition model loads after the port opens, so the server answers requests while `/health/ready` is still `503`; the Docker `HEALTHCHECK` targets `/health/ready`.
 
 ---
 

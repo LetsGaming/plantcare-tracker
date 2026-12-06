@@ -26,6 +26,7 @@ import {
 } from './core/middleware';
 import { ValidationError } from './core/errors';
 import { logger } from './core/logging';
+import { healthDetailsRoutes } from './core/health/healthRoutes';
 import { getApiBasePath, getApiVersionPath, getConfig, getUploadsDirectory } from './core/config';
 
 import { authRoutes } from './modules/auth/presentation/authRoutes';
@@ -59,7 +60,6 @@ const CORS_PREFLIGHT_MAX_AGE_S = 600;
 const LOOP_DELAY_RESOLUTION_MS = 20;
 const LOOP_DELAY_WINDOW_MS = 60_000;
 const NS_PER_MS = 1e6;
-const BYTES_PER_MB = 1024 * 1024;
 
 const toMs = (ns: number): number => Math.round((ns / NS_PER_MS) * 100) / 100;
 
@@ -183,28 +183,21 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
     try {
       // Synchronous ping: better-sqlite3 throws immediately if the DB is closed
       getSqlite().prepare('SELECT 1').get();
-      const uptimeSeconds = process.uptime();
-      const d = Math.floor(uptimeSeconds / 86400);
-      const h = Math.floor((uptimeSeconds % 86400) / 3600);
-      const m = Math.floor((uptimeSeconds % 3600) / 60);
-      const s = Math.floor(uptimeSeconds % 60);
-
-      const loop = lastWindow ?? readLoopDelay();
-
-      return {
-        status: 'ok',
-        uptime: `${d}d ${h}h ${m}m ${s}s`,
-        uptime_s: Math.floor(uptimeSeconds),
-        db: 'connected',
-        version: versionPath,
-        event_loop_delay: loop,
-        rss_mb: Math.round((process.memoryUsage.rss() / BYTES_PER_MB) * 10) / 10,
-      };
+      return { status: 'ok', db: 'connected' };
     } catch (err) {
       logger.error('Health check failed', { err });
       return reply.code(503).send({ status: 'error', db: 'disconnected' });
     }
   });
+
+  await app.register(
+    healthDetailsRoutes({
+      version: versionPath,
+      loopDelay: () => lastWindow ?? readLoopDelay(),
+      recognition,
+    }),
+    { prefix: `${V}/health` },
+  );
 
   app.get(`${V}/health/ready`, async (_request, reply) => {
     try {
