@@ -17,6 +17,7 @@
  * |--------|------------------------------|------------------------|
  * | GET    | /components                  | Catalogue pages        |
  * | GET    | /components/:id              | One component (detail) |
+ * | GET    | /components/:id/usage        | Substrates using it (admin) |
  * | GET    | /components/fineness-levels  | Fineness levels        |
  * | POST   | /components                  | Create (admin)         |
  * | PUT    | /components/:id              | Update (admin)         |
@@ -77,6 +78,8 @@ export const useComponentsStore = defineStore("components", {
     details: markRaw({}) as Readonly<Record<number, ComponentView>>,
     finenessLevels: [] as APIFinenessLevel[],
     finenessFetchedAt: null as number | null,
+    /** Substrates of all owners that use a component, by component id (admin only, fetched on demand). */
+    usageCounts: {} as Record<number, number>,
   }),
 
   persist: {
@@ -162,6 +165,16 @@ export const useComponentsStore = defineStore("components", {
       return component;
     },
 
+    /** Counts the substrates of every owner whose mix contains the component (admin only). */
+    async loadUsage(id: number): Promise<number> {
+      const response = await handleRequest(
+        ApiUtils.get<APIComponentUsage>(`${ENDPOINT}/${id}/usage`),
+        RESOURCE_NAME,
+      );
+      this.usageCounts = { ...this.usageCounts, [id]: response.substrate_count };
+      return response.substrate_count;
+    },
+
     /** Fineness levels change only with the backend schema, so they load once. */
     async ensureFinenessLevels(): Promise<void> {
       if (this.finenessLevels.length > 0 && !isStale(this.finenessFetchedAt)) return;
@@ -219,6 +232,8 @@ export const useComponentsStore = defineStore("components", {
       commitTracked(this, removeItem(this.items, id));
       const { [id]: _removed, ...rest } = this.details;
       this.details = Object.freeze(markRaw(rest));
+      const { [id]: _usage, ...otherUsage } = this.usageCounts;
+      this.usageCounts = otherUsage;
       useSubstratesStore().invalidate();
     },
 

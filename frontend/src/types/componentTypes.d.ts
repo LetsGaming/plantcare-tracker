@@ -70,6 +70,11 @@ interface APIComponentDetail extends APIComponentListItem {
   images: APIImageDTO[];
 }
 
+/** GET /components/:id/usage (admin): distinct substrates of all owners using the component. */
+interface APIComponentUsage {
+  substrate_count: number;
+}
+
 /**
  * Frozen component view model for the catalogue (list and detail) and for the
  * components embedded in a substrate, which carry no fineness id and no images.

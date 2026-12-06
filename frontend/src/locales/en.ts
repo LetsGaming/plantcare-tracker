@@ -1316,6 +1316,15 @@ export default {
   "modal2.substrate_delete_consequence":
     "The substrate is deleted for good. This cannot be undone.",
 
+  "modal2.component_delete_consequence.none":
+    "No substrate uses this component. It is deleted for good. This cannot be undone.",
+
+  "modal2.component_delete_consequence.one":
+    "{count} substrate uses this component. It is removed from that mix, including private ones. This cannot be undone.",
+
+  "modal2.component_delete_consequence.other":
+    "{count} substrates use this component. It is removed from those mixes, including private ones. This cannot be undone.",
+
   "modal2.confirm_mismatch": 'That does not match yet. Type "{text}" exactly.',
 
   "modal2.file_choose": "Choose an image",

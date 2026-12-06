@@ -1326,6 +1326,15 @@ export default {
   "modal2.substrate_delete_consequence":
     "Das Substrat wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
 
+  "modal2.component_delete_consequence.none":
+    "Kein Substrat verwendet diese Komponente. Sie wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+
+  "modal2.component_delete_consequence.one":
+    "{count} Substrat verwendet diese Komponente. Sie wird aus dieser Mischung entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
+
+  "modal2.component_delete_consequence.other":
+    "{count} Substrate verwenden diese Komponente. Sie wird aus diesen Mischungen entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
+
   "modal2.confirm_mismatch": "Das passt noch nicht. Tippe „{text}“ genau so.",
 
   "modal2.file_choose": "Bild auswählen",
