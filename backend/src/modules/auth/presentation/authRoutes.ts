@@ -86,18 +86,20 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     key: perUserKey,
   });
 
-  const accountLimiters = [ipLimiter, accountLimiter, accountAnyIpLimiter];
-
-  app.post('/register', { preHandler: accountLimiters }, async (request, reply) => {
+  app.post('/register', { preHandler: [ipLimiter, accountLimiter] }, async (request, reply) => {
     const user = await register.execute(request.body);
     return reply.code(HTTP_STATUS.CREATED).header('Location', '/auth/me').send({ data: user });
   });
 
-  app.post('/login', { preHandler: accountLimiters }, async (request, reply) => {
-    const { accessToken, refreshToken } = await login.execute(request.body);
-    setRefreshCookie(request, reply, refreshToken, getConfig().jwt.refreshTtlMs);
-    return { data: { accessToken } };
-  });
+  app.post(
+    '/login',
+    { preHandler: [ipLimiter, accountLimiter, accountAnyIpLimiter] },
+    async (request, reply) => {
+      const { accessToken, refreshToken } = await login.execute(request.body);
+      setRefreshCookie(request, reply, refreshToken, getConfig().jwt.refreshTtlMs);
+      return { data: { accessToken } };
+    },
+  );
 
   app.post('/login/guest', { preHandler: [ipLimiter] }, async (request, reply) => {
     const { accessToken, refreshToken } = await guestLogin.execute();
