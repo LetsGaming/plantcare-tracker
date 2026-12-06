@@ -8,5 +8,5 @@
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
     var chrome = document.querySelector('meta[name="theme-color"]');
     if (chrome) chrome.setAttribute("content", dark ? "#14221a" : "#ffffff");
-  } catch (e) {}
+  } catch {}
 })();
