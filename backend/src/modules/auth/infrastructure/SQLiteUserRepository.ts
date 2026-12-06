@@ -11,6 +11,16 @@ import type { RemovedImageFile } from '../domain/User';
 const notGuest = sql<boolean>`role_id <> COALESCE((SELECT id FROM roles WHERE name = 'guest' COLLATE NOCASE), -1)`;
 
 export class SQLiteUserRepository implements UserRepository {
+  async findById(userId: number): Promise<UserData | null> {
+    const row = await getKysely()
+      .selectFrom('users')
+      .leftJoin('roles', 'users.role_id', 'roles.id')
+      .select(['users.id', 'users.username', 'users.password', 'roles.name as role'])
+      .where('users.id', '=', userId)
+      .executeTakeFirst();
+    return row ? { ...row, role: row.role ?? '' } : null;
+  }
+
   async findByUsername(username: string): Promise<UserData | null> {
     const row = await getKysely()
       .selectFrom('users')

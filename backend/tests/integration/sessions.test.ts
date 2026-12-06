@@ -155,7 +155,11 @@ describe('persistent session store', () => {
     sessions.sessionStore.create(id);
     sessions.sessionStore.create(id);
     const remover = { removeFiles: vi.fn().mockResolvedValue(undefined) };
-    await new useCases.DeleteProfileUseCase(new users.SQLiteUserRepository(), remover).execute(id);
+    await new useCases.DeleteProfileUseCase(
+      new users.SQLiteUserRepository(),
+      remover,
+      new users.SQLiteUserRepository(),
+    ).execute(id);
     expect(storedRows(id)).toBe(0);
   });
 

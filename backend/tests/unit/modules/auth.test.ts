@@ -39,6 +39,7 @@ import { closeDb, getSqlite, initDatabase } from '../../../src/core/database/db'
 import { makeUserRow } from '../../helpers/mockFactory';
 
 const makeMockRepo = (): UserRepository => ({
+  findById: vi.fn().mockResolvedValue(null),
   findByUsername: vi.fn().mockResolvedValue(null),
   create: vi.fn().mockResolvedValue({ id: 1, username: 'newuser' }),
   update: vi.fn().mockResolvedValue(true),
@@ -376,6 +377,55 @@ describe('UpdateProfileUseCase', () => {
   });
 });
 
+describe('UpdateProfileUseCase.executeSelf', () => {
+  const repoWithPassword = async (password: string): Promise<UserRepository> => {
+    const repo = makeMockRepo();
+    (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(
+      makeUserRow({ id: 1, password: await hashPassword(password) }),
+    );
+    return repo;
+  };
+
+  it('updates after the current password matches', async () => {
+    const repo = await repoWithPassword('current-pass');
+    await new UpdateProfileUseCase(repo).executeSelf(1, {
+      username: 'newname',
+      currentPassword: 'current-pass',
+    });
+    expect(repo.update).toHaveBeenCalledWith(1, { username: 'newname' });
+  });
+
+  it('rejects a wrong current password before the username probe and the write', async () => {
+    const repo = await repoWithPassword('current-pass');
+    const err = await new UpdateProfileUseCase(repo)
+      .executeSelf(1, { username: 'newname', currentPassword: 'nope' })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ValidationError);
+    expect((err as ValidationError).fields).toEqual({
+      currentPassword: 'Current password is incorrect',
+    });
+    expect(repo.findByUsername).not.toHaveBeenCalled();
+    expect(repo.update).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing current password', async () => {
+    const repo = await repoWithPassword('current-pass');
+    await expect(
+      new UpdateProfileUseCase(repo).executeSelf(1, { username: 'newname' }),
+    ).rejects.toThrow(ValidationError);
+    expect(repo.findById).not.toHaveBeenCalled();
+  });
+
+  it('throws NotFoundError for an unknown user', async () => {
+    await expect(
+      new UpdateProfileUseCase(makeMockRepo()).executeSelf(1, {
+        username: 'newname',
+        currentPassword: 'x',
+      }),
+    ).rejects.toThrow(NotFoundError);
+  });
+});
+
 // ── DeleteProfileUseCase ──────────────────────────────────────────────────────
 
 describe('DeleteProfileUseCase', () => {
@@ -387,7 +437,7 @@ describe('DeleteProfileUseCase', () => {
   it('deletes the account and clears sessions', async () => {
     sessionStore.create(77);
     const repo = makeDeleter([]);
-    await new DeleteProfileUseCase(repo, makeRemover()).execute(77);
+    await new DeleteProfileUseCase(repo, makeRemover(), makeMockRepo()).execute(77);
     expect(repo.deleteAccount).toHaveBeenCalledWith(77);
     expect(sessionStore.count(77)).toBe(0);
   });
@@ -395,8 +445,28 @@ describe('DeleteProfileUseCase', () => {
   it('throws NotFoundError when the account does not exist', async () => {
     const repo = makeDeleter(null);
     const files = makeRemover();
-    await expect(new DeleteProfileUseCase(repo, files).execute(999)).rejects.toThrow(NotFoundError);
+    await expect(
+      new DeleteProfileUseCase(repo, files, makeMockRepo()).execute(999),
+    ).rejects.toThrow(NotFoundError);
     expect(files.removeFiles).not.toHaveBeenCalled();
+  });
+
+  it('executeSelf deletes only after the current password matches', async () => {
+    const users = makeMockRepo();
+    (users.findById as ReturnType<typeof vi.fn>).mockResolvedValue(
+      makeUserRow({ id: 77, password: await hashPassword('current-pass') }),
+    );
+    const repo = makeDeleter([]);
+    const useCase = new DeleteProfileUseCase(repo, makeRemover(), users);
+
+    await expect(useCase.executeSelf(77, { currentPassword: 'wrong' })).rejects.toThrow(
+      ValidationError,
+    );
+    await expect(useCase.executeSelf(77, undefined)).rejects.toThrow(ValidationError);
+    expect(repo.deleteAccount).not.toHaveBeenCalled();
+
+    await useCase.executeSelf(77, { currentPassword: 'current-pass' });
+    expect(repo.deleteAccount).toHaveBeenCalledWith(77);
   });
 
   it('passes the removed image files to the cleanup service', async () => {
@@ -405,7 +475,7 @@ describe('DeleteProfileUseCase', () => {
       { entityType: 'substrate', url: '/uploads/substrates/b.webp' },
     ];
     const files = makeRemover();
-    await new DeleteProfileUseCase(makeDeleter(images), files).execute(78);
+    await new DeleteProfileUseCase(makeDeleter(images), files, makeMockRepo()).execute(78);
     expect(files.removeFiles).toHaveBeenCalledWith(images);
   });
 });
