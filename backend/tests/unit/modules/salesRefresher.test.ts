@@ -59,6 +59,7 @@ const fakeSource = (
 const fakeRepository = (initial: SalesSourceState[] = []) => {
   const states = new Map(initial.map((state) => [state.source_key, state]));
   const active = new Map<string, boolean>();
+  const stored = new Map<string, number>();
   const fns = {
     applySourceSnapshot: vi.fn<SalesRepository['applySourceSnapshot']>(
       async (key, _seller, sales) => {
@@ -66,6 +67,7 @@ const fakeRepository = (initial: SalesSourceState[] = []) => {
         return { upserted: sales.length, pricePointsAdded: 0, deactivated: 0 };
       },
     ),
+    countActive: vi.fn<SalesRepository['countActive']>(async (key) => stored.get(key) ?? 0),
     deactivateSource: vi.fn<SalesRepository['deactivateSource']>(async (key) => {
       active.set(key, false);
       return 0;
@@ -93,7 +95,7 @@ const fakeRepository = (initial: SalesSourceState[] = []) => {
     history: vi.fn(),
     summary: vi.fn(),
   };
-  return { fns, states, active, repo: fns as unknown as SalesRepository };
+  return { fns, states, active, stored, repo: fns as unknown as SalesRepository };
 };
 
 const state = (key: string, nextDueAt: number | null): SalesSourceState => ({
@@ -332,6 +334,61 @@ describe('SalesRefresher runs', () => {
     expect(fns.deactivateSource).toHaveBeenCalledTimes(1);
     expect(fns.deactivateSource).toHaveBeenCalledWith('a');
     expect(fns.applySourceSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  describe('collapsed scans', () => {
+    const items = (n: number) => Array.from({ length: n }, (_, i) => item(i + 1));
+    const setup = (initialCount: number) => {
+      const pages: Page[] = [items(5)];
+      const source = fakeSource('a', pages);
+      source.fetchPage.mockImplementation(async () => pages[0] as RawSaleItem[]);
+      const fake = fakeRepository();
+      fake.stored.set('a', initialCount);
+      refresher = new SalesRefresher([source], fake.repo, options());
+      return { pages, fake };
+    };
+
+    it('keeps the stored items on the first collapsed run and applies the second', async () => {
+      const { fake } = setup(40);
+
+      const first = await refresher!.refreshSource('a');
+      expect(first).toMatchObject({ status: 'partial', items: 5 });
+      expect(fake.fns.applySourceSnapshot).not.toHaveBeenCalled();
+      expect(fake.states.get('a')?.consecutive_failures).toBe(1);
+
+      const second = await refresher!.refreshSource('a');
+      expect(second.status).toBe('success');
+      expect(fake.fns.applySourceSnapshot).toHaveBeenCalledTimes(1);
+    });
+
+    it('resets the count after a normal run', async () => {
+      const { pages, fake } = setup(40);
+
+      await refresher!.refreshSource('a');
+      pages[0] = items(30);
+      expect((await refresher!.refreshSource('a')).status).toBe('success');
+      pages[0] = items(5);
+      expect((await refresher!.refreshSource('a')).status).toBe('partial');
+      expect(fake.fns.applySourceSnapshot).toHaveBeenCalledTimes(1);
+    });
+
+    it('resets the count after an empty run', async () => {
+      const { pages, fake } = setup(40);
+
+      await refresher!.refreshSource('a');
+      pages[0] = [];
+      expect((await refresher!.refreshSource('a')).status).toBe('empty');
+      pages[0] = items(5);
+      expect((await refresher!.refreshSource('a')).status).toBe('partial');
+      expect(fake.fns.applySourceSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('applies a small snapshot when fewer than 20 items are stored', async () => {
+      const { fake } = setup(19);
+
+      expect((await refresher!.refreshSource('a')).status).toBe('success');
+      expect(fake.fns.applySourceSnapshot).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('prunes retention at most once per hour', async () => {
