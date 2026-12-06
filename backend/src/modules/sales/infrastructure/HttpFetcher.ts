@@ -11,6 +11,7 @@ import type { Browser } from 'playwright';
 import dns from 'node:dns';
 import { createModuleLogger } from '../../../core/logging';
 import { getConfig } from '../../../core/config';
+import { OUTBOUND_LIMITS } from '../../../core/http/outbound';
 import { isSafePublicUrl } from './publicUrl';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -118,6 +119,7 @@ const requestWithAxios = async <T>(
         'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8',
       },
       timeout: 15_000,
+      ...OUTBOUND_LIMITS,
     });
     const finalUrl =
       (response.request as { res?: { responseUrl?: string } } | undefined)?.res?.responseUrl ?? url;
