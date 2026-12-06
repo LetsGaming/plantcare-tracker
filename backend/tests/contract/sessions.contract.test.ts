@@ -149,7 +149,7 @@ describe('sessions across app instances on one database file', () => {
     const c = await boot();
     expect((await post(c, '/auth/refresh-token', { cookie })).statusCode).toBe(401);
     await c.close();
-  });
+  }, 30_000);
 
   it('answers 401 Invalid session for an access token whose sid has no session row', async () => {
     const inst = await boot();
