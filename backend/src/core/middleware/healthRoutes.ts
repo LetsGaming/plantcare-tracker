@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { FastifyPluginAsync } from 'fastify';
-import { authenticateToken, isAdmin } from '../middleware';
+import { authenticateToken, isAdmin } from './auth';
 import { getConfig } from '../config';
 import { getSqlite } from '../database/db';
 import { logger } from '../logging';

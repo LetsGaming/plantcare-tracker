@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { recognitionStatus } from '../../../src/core/health/healthRoutes';
+import { recognitionStatus } from '../../../src/core/middleware/healthRoutes';
 
 describe('recognitionStatus', () => {
   const embedder = {};

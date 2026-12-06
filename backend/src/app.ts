@@ -26,7 +26,7 @@ import {
 } from './core/middleware';
 import { ValidationError } from './core/errors';
 import { logger } from './core/logging';
-import { healthDetailsRoutes } from './core/health/healthRoutes';
+import { healthDetailsRoutes } from './core/middleware/healthRoutes';
 import { getApiBasePath, getApiVersionPath, getConfig, getUploadsDirectory } from './core/config';
 
 import { authRoutes } from './modules/auth/presentation/authRoutes';
