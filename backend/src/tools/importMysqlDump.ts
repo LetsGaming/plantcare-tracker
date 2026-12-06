@@ -16,8 +16,8 @@ import { Kysely, SqliteDialect } from 'kysely';
 import { applyMigrations } from '../core/database/db';
 import type { Database } from '../core/database/schema';
 
-const LITERAL_MARK = '';
-const LITERAL_PATTERN = /(\d+)/g;
+const LITERAL_MARK = '\uE000';
+const LITERAL_PATTERN = /\uE000(\d+)\uE000/g;
 
 const MYSQL_ESCAPES: Record<string, string> = {
   n: '\n',

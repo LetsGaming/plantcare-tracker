@@ -151,6 +151,15 @@ describe('sanitizeDump', () => {
     expect(out).not.toContain('trailing comment');
   });
 
+  it('keeps numbers, digits inside literals and literal order intact', () => {
+    const out = sanitizeDump(
+      "INSERT INTO t VALUES (12,'a',345,'0','b1',6.5,NULL,'2');\nINSERT INTO t VALUES (7,'c');\n",
+    );
+    expect(out).toBe(
+      "INSERT INTO t VALUES (12,'a',345,'0','b1',6.5,NULL,'2');\nINSERT INTO t VALUES (7,'c');\n",
+    );
+  });
+
   it('drops comments outside literals only', () => {
     const out = sanitizeDump("/*!40101 SET x=1 */;\n-- note\nINSERT INTO t VALUES ('/* keep */');");
     expect(out).toContain("'/* keep */'");
