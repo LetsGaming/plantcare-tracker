@@ -133,10 +133,10 @@ Errors: `400` (missing fields or limits, with `fields`), `409` (username taken)
 
 // Response 200
 { "data": { "accessToken": "eyJ..." } }
-// + Cookie: refreshToken=...; HttpOnly; SameSite=Strict; Path=/api/v2/auth/refresh-token
+// + Cookie: refreshToken=...; HttpOnly; SameSite=Strict; Path=/api/v2/auth
 ```
 
-The refresh cookie is scoped to the refresh endpoint so it is never sent with regular API calls. Errors: `400` (missing fields), `401` (invalid credentials)
+The refresh cookie is scoped to the `/api/v2/auth` routes so it is never sent with regular API calls. Logout also clears the cookie under the older paths `/api/v2/auth/refresh-token` and `/`. Errors: `400` (missing fields), `401` (invalid credentials)
 
 ### POST `/login/guest`
 

@@ -11,6 +11,7 @@ app.ts     →  /api/v2/auth
            →  /api/v2/substrates
            →  /api/v2/components
            →  /api/v2/images
+           →  /api/v2/recognition
            →  /api/v2/sales       (SSE)
            →  /api/v2/more-info   (SSE)
 ```
@@ -43,6 +44,7 @@ backend/
 ├── src/
 │   ├── core/                  # Shared infrastructure (no business logic)
 │   │   ├── cache/             # CacheService interface + NodeCacheAdapter
+│   │   ├── database/          # SQLite connection, Kysely schema types, migrations/
 │   │   ├── errors/            # AppError hierarchy (400–500)
 │   │   ├── logging/           # Winston logger + AsyncLocalStorage
 │   │   ├── middleware/        # auth, errorHandler, requestId
@@ -55,22 +57,19 @@ backend/
 │   │   ├── substrate/         # Substrate management
 │   │   ├── components/        # Substrate components (admin-only mutations)
 │   │   ├── images/            # Upload, serve, delete via Sharp pipeline
-│   │   ├── sales/             # Live sale scraper + SSE stream
+│   │   ├── recognition/       # Plant recognition (ONNX embeddings, snap to log)
+│   │   ├── sales/             # Sale scrapers, background refresher, SSE stream
 │   │   └── moreInfo/          # OpenAI plant care guide + link search (SSE)
 │   │
 │   └── types/
 │       └── exif-parser.d.ts   # Type declaration for exif-parser
 │
-├── database/
-│   ├── database-v2.sql        # Full schema + performance indexes
-│   └── migration_v2_indexes.sql  # Indexes only (for existing V1 installations)
-│
 ├── docs/                      # ← You are here
 │
 └── tests/
-    ├── helpers/mockFactory.ts
-    ├── unit/
-    └── integration/
+    ├── contract/              # The app over HTTP against a real SQLite file
+    ├── fixtures/
+    └── helpers/
 ```
 
 ---

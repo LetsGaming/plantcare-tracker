@@ -16,8 +16,8 @@ docker compose up -d --build
 | `backend/Dockerfile` | Multi-stage: build with pnpm, prune to production dependencies, runtime on `node:22-bookworm-slim` with Playwright Chromium for the shop scrapers, runs as the `node` user, health check on `/api/v2/health/ready` |
 | `frontend/Dockerfile` | Builds the app with `VITE_API_URL=/api/v2` (relative), precompresses the build with `scripts/precompress.mjs` (`.gz` and `.br` siblings next to every js, css, html, json and svg file of 1 KB or more) and serves it from `nginx:1.27-alpine` |
 | `frontend/nginx.conf` | See [nginx in the Docker stack](#nginx-in-the-docker-stack) below |
-| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; the frontend container mounts the same volume read-only at `/data` to serve `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept), the same entries go to stdout for `docker compose logs` |
-| Limits | `mem_limit` 1536m (backend) and 128m (frontend), the backend runs with `NODE_OPTIONS=--max-old-space-size=384` and `UV_THREADPOOL_SIZE=8`, both containers rotate their Docker logs (10 MB, 3 files) |
+| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; the frontend container mounts the same volume read-only at `/data` to serve `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). In production `docker compose logs` shows only `warn` and above, so `Applied migration` lines are in `combined.log` (`docker compose exec backend tail /app/logs/combined.log`). Set `LOG_TO_STDOUT=true` in the backend `environment` block to send all `info` entries to stdout and write no files |
+| Limits | `mem_limit` 2g (backend) and 128m (frontend), the backend runs with `NODE_OPTIONS=--max-old-space-size=384` and `UV_THREADPOOL_SIZE=8`, both containers rotate their Docker logs (10 MB, 3 files) |
 | Secrets | Only through `.env` (gitignored); compose refuses to start without the two JWT secrets |
 
 Operations:
@@ -74,7 +74,7 @@ pnpm run images:backfill                  # convert, 50 images per batch
 pnpm run images:backfill -- --batch 200   # batch size 1 to 1000
 ```
 
-The run can be interrupted and started again: a row is updated only after its files exist. Images whose file is missing or is not a webp are marked `variants = -1` and skipped from then on; a transient read error leaves the row for the next run. The production Docker image has no `tsx`, so there set `IMAGE_BACKFILL_ON_START=true` for one start instead (default `false`): the same pass runs in the background after the server listens, yields to the event loop between images and stops on shutdown. Set it back to `false` once the log says it finished.
+The run can be interrupted and started again: a row is updated only after its files exist. Images whose file is missing or is not a webp are marked `variants = -1` and skipped from then on; a transient read error leaves the row for the next run. The production Docker image has no `tsx`, so there set `IMAGE_BACKFILL_ON_START=true` in `.env` for one start instead (the default is `false`, in the code and in `docker-compose.yml`): the same pass runs in the background after the server listens, yields to the event loop between images and stops on shutdown. Set it back to `false` once the log says it finished.
 
 ### Maintenance jobs and the database file
 
@@ -82,10 +82,10 @@ The backend runs periodic jobs in the background: expired sessions and SSE ticke
 
 ### Memory and reverse-proxy settings
 
-- The backend is sized for a small host: about 384 MB of V8 heap inside a 1.5 GB container limit. Chromium (sales scraping) starts on demand and is closed after 10 idle minutes; the recognition model loads after the port opens.
+- The backend is sized for a small host: about 384 MB of V8 heap inside a 2 GB container limit. Chromium (sales scraping) starts on demand and is closed after 10 idle minutes; the recognition model loads after the port opens.
 - `TRUST_PROXY_HOPS` (default `1`) must equal the number of reverse proxies between the client and the backend. The Docker stack has one (the bundled nginx); add one for a TLS proxy in front of it. A value that is too high lets clients spoof `X-Forwarded-For` and bypass the per-IP rate limits.
 - `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout.
-- The new variables (`SALES_*`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS`, `LOG_TO_STDOUT`, `TRUST_PROXY_HOPS`) are listed in [Setup](./setup.md); `docker-compose.yml` does not forward them yet, add them to the backend `environment` block to change a default.
+- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN` and `IMAGE_BACKFILL_ON_START`. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. The other variables in [Setup](./setup.md) (`SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `UPLOAD_MAX_PIXELS`, `LOG_TO_STDOUT`) are not forwarded: add them to the backend `environment` block to change a default.
 
 ### Migrating a PM2 deployment
 
@@ -123,18 +123,19 @@ become one `VITE_API_URL`, for example `http://plants.lan.net/api/v2`. Leave it 
 the same origin as the app (`/api/v2`).
 
 Once, on a checkout whose `frontend/src/config.json` (or another tracked file) was edited locally, git refuses
-to pull. Note your values, set the local edits aside, pull and drop them:
+to pull. Note your values and discard or commit the local edit, then pull. Do not use `git stash` followed by
+`git stash drop`: on a clean tree the drop removes an unrelated stash.
 
 ```bash
-git stash && git pull && git stash drop
+git pull
 pnpm --dir backend install && pnpm --dir frontend install    # every update: dependencies change
 cd frontend && pnpm run build      # creates frontend/.env; put your VITE_API_URL there and build again
 pm2 restart plantcare-backend      # PM2: the start script completes backend/.env with any new settings
 ```
 
 Run `pnpm install` in both packages after every pull that changes a `package.json` or lockfile. If you forget,
-`pnpm run dev`, `pnpm run build` and the PM2 start stop with `[deps] N dependencies are not installed ... Run:
-pnpm install` instead of failing with a wall of type errors (`PLANTCARE_SKIP_DEP_CHECK=1` skips the check).
+`pnpm run dev` (backend and frontend) and `pnpm run build` (frontend) stop with `[deps] N dependencies are not installed ... Run:
+pnpm install` instead of failing with a wall of type errors (`PLANTCARE_SKIP_DEP_CHECK=1` skips the check). `pnpm start` in the backend prints the same message but still tries to start.
 
 From then on `pnpm run dev`, `pnpm run build` and the PM2 start add settings introduced by an update to your
 `.env` (with documentation and a default) and never overwrite values you set.
@@ -186,8 +187,9 @@ PM2 keeps the process alive and restarts it on crash:
 # Install globally
 pnpm add -g pm2
 
-# Start server
-pm2 start dist/server.js --name plantcare
+# Start server (backend/ecosystem.config.js: name plantcare-backend, runs scripts/start.js,
+# which builds when the sources changed, NODE_ENV=production)
+pm2 start ecosystem.config.js
 
 # Save process list (survives reboots)
 pm2 save
@@ -196,16 +198,16 @@ pm2 save
 pm2 startup
 
 # View logs
-pm2 logs plantcare
+pm2 logs plantcare-backend
 
 # Reload without downtime (re-reads env variables)
-pm2 reload plantcare
+pm2 reload plantcare-backend
 ```
 
 For a zero-downtime deployment with environment variables:
 
 ```bash
-pm2 reload plantcare --update-env
+pm2 reload ecosystem.config.js --update-env
 ```
 
 ## Health Checks
@@ -325,7 +327,7 @@ Logs are written to `./logs/` (relative to the working directory):
 - `logs/error.log`: error-level entries only
 - `logs/combined.log`: all levels
 
-Both files rotate at 10 MB and keep 5 files. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
+Both files rotate at 10 MB and keep 5 files. The console receives `warn` and above in production, and everything in development. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
 
 In development, logs are also printed to stdout with color and human-readable timestamps.
 

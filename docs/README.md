@@ -12,5 +12,8 @@ Project level context:
 - [PRODUCT.md](../PRODUCT.md): who the app is for, what it does, product principles
 - [DESIGN.md](../DESIGN.md): the visual system
 - [Docker deployment](../backend/docs/deployment.md#docker): `docker compose up -d --build`
+- [GLOSSARY.md](./GLOSSARY.md): project terms that are easy to misread
+- [CHANGELOG.md](../CHANGELOG.md): released versions
+- [Audits](./audits/): full code audit reports
 - [CLAUDE.md](../CLAUDE.md): local development stack with mock data, gates, conventions
 - [readme.md](../readme.md): overview and quick start

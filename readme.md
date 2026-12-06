@@ -25,11 +25,11 @@ plantcare/
 | Runtime / framework | Node 22, Fastify 5, TypeScript | Vue 3 (Options API), Ionic 8, Vite |
 | Data | SQLite via better-sqlite3, Kysely queries, versioned migrations | Pinia stores with an L2 persistence plugin (`@ionic/storage`) |
 | Auth | JWT access token with session id, refresh-token cookie, guest accounts | Single-flight token refresh bridged into the transport layer |
-| Images | `@fastify/multipart` (10 MB cap, JPEG or PNG) + Sharp, relative paths plus `PUBLIC_BASE_URL` | Gallery, upload and placeholder components |
+| Images | `@fastify/multipart` (10 MB cap, JPEG, PNG or WebP) + Sharp, relative paths plus `PUBLIC_BASE_URL` | Gallery, upload and placeholder components |
 | AI and streaming | OpenAI care guides and shop scrapers over SSE, one-time tickets | Draft-and-commit stream handling in the stores |
 | Look and feel | n/a | Botanical design system with tokens, dark mode class, self-hosted fonts, labeled 44px controls, German and English |
 | PWA | n/a | Service worker (precache, uploads cache, never API responses), offline banner |
-| Tests | Vitest: 572 tests, about 88% lines (contract suite over real SQLite) | Vitest + @vue/test-utils (jsdom): 391 tests, about 66% lines |
+| Tests | Vitest, including a contract suite over real SQLite | Vitest + @vue/test-utils (jsdom) |
 
 ## Quick start
 
