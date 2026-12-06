@@ -366,6 +366,7 @@ describe("a session that ends mid load", () => {
 describe("persistence", () => {
   const snapshot = (items: unknown[], fetchedAt: number) => ({
     data: { items, nextCursor: null, total: items.length, fetchedAt },
+    userId: 1,
     timestamp: fetchedAt,
   });
   const cachedView = (id: number, name: string) => ({
@@ -381,6 +382,7 @@ describe("persistence", () => {
     memoryStore.set("components_catalogue", snapshot([cachedView(4, "Cached")], Date.now()));
     memoryStore.set("components_fineness_levels", {
       data: [{ fineness_id: 1, fineness_name: "coarse" }],
+      userId: 1,
       timestamp: Date.now(),
     });
     const store = await newStore();
@@ -412,6 +414,7 @@ describe("persistence", () => {
   it("does not read the retired catalogue key", async () => {
     memoryStore.set("components_all", {
       data: [{ id: 4, name: "Legacy", fineness: "fine" }],
+      userId: 1,
       timestamp: Date.now(),
     });
     api.get.mockResolvedValue(page([item(1)]));

@@ -412,6 +412,7 @@ describe("invalidate", () => {
   it("does not revive a stored snapshot as fresh after it was invalidated", async () => {
     memoryStore.set("substrates_mine", {
       data: { items: [{ id: 3, name: "Cached" }], nextCursor: null, total: null, fetchedAt: 1 },
+      userId: 1,
       timestamp: Date.now(),
     });
     api.get.mockResolvedValue(page([item(4)]));
@@ -431,6 +432,7 @@ describe("persistence and structure", () => {
         total: null,
         fetchedAt: Date.now(),
       },
+      userId: 1,
       timestamp: Date.now(),
     });
     const store = await newStore();

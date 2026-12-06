@@ -286,6 +286,7 @@ describe("public plants", () => {
         total: 1,
         fetchedAt: Date.now(),
       },
+      userId: 1,
       timestamp: Date.now(),
       keepOnClear: false,
     });
@@ -812,6 +813,7 @@ describe("persistence", () => {
         total: 1,
         fetchedAt: Date.now(),
       },
+      userId: 1,
       timestamp: Date.now(),
       keepOnClear: false,
     });
@@ -826,6 +828,7 @@ describe("persistence", () => {
   it("ignores an expired snapshot and fetches", async () => {
     memoryStore.set("plants_mine", {
       data: { items: [{ id: 3 }], nextCursor: null, total: 1, fetchedAt: 1 },
+      userId: 1,
       timestamp: Date.now() - 1000 * 60 * 60 * 24 * 30,
     });
     route({ mine: () => page([item(8)]) });
