@@ -1,5 +1,12 @@
 import type { Sharp } from 'sharp';
 
+export class EmbedderBusyError extends Error {
+  constructor() {
+    super('Too many images are being embedded right now');
+    this.name = 'EmbedderBusyError';
+  }
+}
+
 export interface Embedder {
   readonly modelId: string;
   /** Best-candidate score at or above which the match counts as confident. */

@@ -8,6 +8,10 @@ import {
   globalErrorHandler,
   perUserKey,
 } from '../../../core/middleware';
+import {
+  createVariantsFromFile,
+  runInUploadSlot,
+} from '../../images/infrastructure/LocalImageStorage';
 import { SQLiteImageRepository } from '../../images/infrastructure/SQLiteImageRepository';
 import { MULTIPART_LIMITS, translateUploadError } from '../../images/presentation/uploadErrors';
 import { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
@@ -40,6 +44,7 @@ export const recognitionRoutes =
       match: MatchSnapshotUseCase;
       confirm: ConfirmSnapshotUseCase;
     } | null = null;
+    const uploadsDir = getUploadsDirectory();
     const useCases = (): NonNullable<typeof built> | null => {
       const { embedder } = ctx;
       if (!embedder) return null;
@@ -51,6 +56,7 @@ export const recognitionRoutes =
             ctx.embeddings,
             snapshots,
             getConfig().uploadMaxPixels,
+            runInUploadSlot,
           ),
           confirm: new ConfirmSnapshotUseCase(
             new CreateWateringRecordUseCase(new SQLiteWateringRepository()),
@@ -58,9 +64,13 @@ export const recognitionRoutes =
             ctx.embeddings,
             snapshots,
             embedder.modelId,
-            getUploadsDirectory(),
+            uploadsDir,
             recognitionLogger,
             () => ctx.embedImages?.scheduleRescan(),
+            async (filename) => ({
+              ...(await createVariantsFromFile('plant', filename, { rootDir: uploadsDir })),
+              variants: 1,
+            }),
           ),
         };
       }

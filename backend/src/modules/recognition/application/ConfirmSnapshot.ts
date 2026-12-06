@@ -4,10 +4,6 @@ import { copyFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
-import {
-  createVariantsFromFile,
-  variantFilename,
-} from '../../images/infrastructure/LocalImageStorage';
 import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
 import { toStoredImagePath } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
@@ -41,6 +37,7 @@ export class ConfirmSnapshotUseCase {
     private readonly uploadsDir: string,
     private readonly log: Pick<RecognitionLogger, 'warn'>,
     private readonly rescanEmbeddings: () => void = () => undefined,
+    /** Writes the resized variants of a stored plant image; without it the row stays pending. */
     private readonly createVariants?: (filename: string) => Promise<ImageVariantMeta>,
   ) {}
 
@@ -69,9 +66,7 @@ export class ConfirmSnapshotUseCase {
     plantId: number,
   ): Promise<ImageVariantMeta | null> {
     try {
-      if (this.createVariants) return await this.createVariants(filename);
-      const meta = await createVariantsFromFile('plant', filename, { rootDir: this.uploadsDir });
-      return { ...meta, variants: 1 };
+      return this.createVariants ? await this.createVariants(filename) : null;
     } catch (err) {
       this.log.warn({ err, plantId }, 'snapshot photo variants could not be created');
       await this.removeFiles(target, false);
@@ -80,7 +75,7 @@ export class ConfirmSnapshotUseCase {
   }
 
   private async removeFiles(target: string, includeMain = true): Promise<void> {
-    const files = [160, 480].map((width) => variantFilename(target, width));
+    const files = [160, 480].map((width) => target.replace(/\.webp$/i, `-${width}.webp`));
     if (includeMain) files.push(target);
     await Promise.all(files.map((file) => rm(file, { force: true })));
   }

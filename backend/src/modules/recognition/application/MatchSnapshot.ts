@@ -1,10 +1,9 @@
 import sharp, { type Sharp } from 'sharp';
 import type { UploadedFile } from '../../images/domain/Image';
 import { ValidationError } from '../../../core/errors';
-import { runInUploadSlot } from '../../images/infrastructure/LocalImageStorage';
-import { EmbedderBusyError } from '../infrastructure/OnnxEmbedder';
-import type {
-  Embedder,
+import {
+  EmbedderBusyError,
+  type Embedder,
   EmbeddingRepository,
   PlantMatch,
   SnapshotStore,
@@ -27,11 +26,13 @@ export class MatchSnapshotUseCase {
     private readonly embeddings: EmbeddingRepository,
     private readonly snapshots: SnapshotStore,
     private readonly limitInputPixels: number,
+    /** Bounds concurrent image decoding; the default runs the task at once. */
+    private readonly runInSlot: <T>(task: () => Promise<T>) => Promise<T> = (task) => task(),
   ) {}
 
   async execute(userId: number, file: UploadedFile): Promise<MatchResult> {
     if (this.embedder.isBusy?.()) throw new EmbedderBusyError();
-    const { webp, vector } = await runInUploadSlot(() => this.encodeAndEmbed(file));
+    const { webp, vector } = await this.runInSlot(() => this.encodeAndEmbed(file));
     const candidates = rankPlants(
       vector,
       await this.embeddings.vectorsForUser(userId, this.embedder.modelId),
