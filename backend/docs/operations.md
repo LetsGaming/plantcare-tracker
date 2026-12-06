@@ -13,7 +13,7 @@ Tasks for the person who runs a deployment. Setup and settings are in [Deploymen
 | Log files | `/app/logs` (volume `plantcare_plantcare-logs`), empty while `LOG_TO_STDOUT=true`, the Docker default | `backend/logs` | No |
 | Plant recognition model | `/app/models/dinov2-small-q8.onnx`, inside the image | `backend/models/` | No (`pnpm run model:fetch` downloads it again) |
 
-The database also holds the sessions, the stored sales and the image embeddings. The SSE tickets and the caches live in process memory and are lost on every restart. A restart costs at most a retried stream.
+The database also holds the sessions, the stored sales and the image embeddings. The SSE tickets and the caches live in process memory and are lost on every restart. A restart costs at most a retried stream. On stop, open streams end first and the process exits within 25 seconds; the compose file waits 30 seconds before Docker kills it (see [Deployment](./deployment.md#graceful-shutdown)).
 
 The database and the uploads folder belong together. Always back up and restore both from the same moment.
 
