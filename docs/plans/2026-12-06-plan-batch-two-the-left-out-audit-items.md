@@ -113,5 +113,5 @@ Order: backend and frontend of SEC-016 land in the same PR (the PR is one deploy
 - The fixture rows for the dump parser went into `fertilizer_types`.
 - The photo cap test seeds rows directly, because the upload rate limit also allows 30 requests.
 - `execute` on the profile use cases stays as the admin or internal path and `executeSelf` is the checked path.
-- The dump literal marker is written as explicit `` escapes after a security review.
+- The dump literal marker is written as explicit `\uE000` escapes after a security review.
 - The compose `LOG_TO_STDOUT` default is true.
