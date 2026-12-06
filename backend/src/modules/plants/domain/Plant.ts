@@ -10,7 +10,7 @@
 
 import type { Cursor } from '../../../core/pagination';
 import type { ImageDTO } from '../../images/domain/imageDto';
-import type { WateringSummary } from './wateringSummary';
+import type { WateringSummary } from '../../watering/domain/wateringSummary';
 
 export type PlantSort = 'created' | 'name';
 export type PlantScope = 'mine' | 'public';

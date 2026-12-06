@@ -10,7 +10,7 @@ import type { PlantListQuery, PlantRepository } from '../../../src/modules/plant
 import {
   parseTzOffset,
   toWateringSummary,
-} from '../../../src/modules/plants/domain/wateringSummary';
+} from '../../../src/modules/watering/domain/wateringSummary';
 import {
   ListPlantsUseCase,
   GetPlantUseCase,

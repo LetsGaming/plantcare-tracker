@@ -32,7 +32,7 @@ import type {
   WateringSummaries,
   FertilizerType,
 } from '../domain/WateringRecord';
-import type { WateringSummary } from '../../plants/domain/wateringSummary';
+import type { WateringSummary } from '../domain/wateringSummary';
 import { HTTP_STATUS } from '../../../core/config';
 
 const HISTORY_DEFAULT_LIMIT = 50;
