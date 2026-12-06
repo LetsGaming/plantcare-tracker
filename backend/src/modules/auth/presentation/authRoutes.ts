@@ -65,7 +65,9 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     max: AUTH_RATE_LIMIT.MAX_PER_ACCOUNT,
     key: (request) => {
       const body = request.body as Record<string, unknown> | null | undefined;
-      return typeof body?.username === 'string' ? `account:${body.username}` : undefined;
+      return typeof body?.username === 'string'
+        ? `account:${body.username.trim().toLowerCase()}:${request.ip}`
+        : undefined;
     },
   });
   const ticketLimiter = createLimiter(app, {
