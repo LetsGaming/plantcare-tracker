@@ -230,8 +230,8 @@ export class DeleteImageUseCase {
     if (!image) throw new NotFoundError('Image');
     await this.access.assertCanModify(image.entityType, image.entityId, actor);
 
-    await this.storage.remove(image.entityType, image.url, image.variants);
     await this.repo.delete(imageId);
+    await this.storage.remove(image.entityType, image.url, image.variants);
     this.onRemoved?.({ entityType: image.entityType, ownerUserId: actor.id });
   }
 }

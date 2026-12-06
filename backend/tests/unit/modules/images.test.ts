@@ -466,7 +466,20 @@ describe('DeleteImageUseCase', () => {
     expect(repo.delete).not.toHaveBeenCalled();
   });
 
-  it('removes the file before the metadata row', async () => {
+  it('keeps the files when the row cannot be deleted', async () => {
+    const repo = makeMockRepo();
+    const storage = makeMockStorage();
+    const { policy } = makeAllowAll();
+    asMock(repo.findById).mockResolvedValue(makeImage());
+    asMock(repo.delete).mockRejectedValue(new Error('db locked'));
+
+    await expect(new DeleteImageUseCase(repo, storage, policy).execute(10, actor)).rejects.toThrow(
+      'db locked',
+    );
+    expect(storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('removes the metadata row before the file', async () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
@@ -479,7 +492,7 @@ describe('DeleteImageUseCase', () => {
     expect(repo.delete).toHaveBeenCalledWith(10);
     const removeOrder = asMock(storage.remove).mock.invocationCallOrder[0];
     const deleteOrder = asMock(repo.delete).mock.invocationCallOrder[0];
-    expect(removeOrder).toBeLessThan(deleteOrder);
+    expect(deleteOrder).toBeLessThan(removeOrder);
   });
 
   it('notifies the removal listener with the acting owner after file and row are gone', async () => {
