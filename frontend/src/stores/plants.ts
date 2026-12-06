@@ -31,6 +31,7 @@ import PlantMapper from "@/mapping/PlantMapping";
 import ImageService from "@/services/ImageService";
 import { handleRequest } from "@/utils/requestFeedback";
 import { tzOffsetMinutes } from "@/utils/localDate";
+import { stripUrlQuery } from "@/utils/stripUrlQuery";
 import { useSessionStore } from "./session";
 import { useSubstratesStore } from "./substrates";
 import { useWateringStore } from "./watering";
@@ -79,7 +80,7 @@ const carryImages = (item: PlantView, known: PlantView | undefined): PlantView =
   item.images ||
   !known?.images ||
   known.imageCount !== item.imageCount ||
-  known.cover?.url !== item.cover?.url
+  stripUrlQuery(known.cover?.url) !== stripUrlQuery(item.cover?.url)
     ? item
     : Object.freeze({ ...item, images: known.images });
 
