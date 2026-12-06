@@ -48,7 +48,8 @@ CREATE TABLE `fertilizer_types` (
   `name` varchar(50) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-INSERT INTO `fertilizer_types` VALUES (1,'organic'),(2,'synthetic');
+INSERT INTO `fertilizer_types` VALUES (1,'organic'),(2,'synthetic'),(3,'dash -- not a comment'),(4,'semi;
+next line'),(5,'a `tick` KEY name'),(6,'ends with slash\\'),(7,'it\'s \\ both\n');
 
 DROP TABLE IF EXISTS `substrates`;
 CREATE TABLE `substrates` (
