@@ -83,6 +83,16 @@ describe('shop link searchers', () => {
     expect(outcomes[0].error).toContain('shopifyJson: unexpected response structure');
   });
 
+  it('scores a link with a stray percent sign instead of throwing', async () => {
+    mockRequest.mockResolvedValue(suggest('100%-monstera-deliciosa', 'pilea'));
+    const { search, outcomes } = setup();
+
+    await expect(search('Monstera deliciosa')).resolves.toBe(
+      'https://www.jungle-leaves.de/products/100%-monstera-deliciosa',
+    );
+    expect(outcomes[0]).toMatchObject({ strategy: 'shopifyJson' });
+  });
+
   it('never returns a link that is not http(s)', async () => {
     mockRequest.mockResolvedValue({ data: {} });
     mockGet.mockResolvedValue({
