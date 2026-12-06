@@ -259,6 +259,34 @@ describe("admin mutations", () => {
   });
 });
 
+describe("component usage", () => {
+  it("loads the count of substrates using a component and keeps it by id", async () => {
+    api.get.mockResolvedValue({ substrate_count: 3 });
+    const store = await newStore();
+    await expect(store.loadUsage(7)).resolves.toBe(3);
+    expect(api.get).toHaveBeenCalledWith("/components/7/usage");
+    expect(store.usageCounts).toEqual({ 7: 3 });
+  });
+
+  it("forgets the count when the component is deleted", async () => {
+    api.get.mockResolvedValue({ substrate_count: 2 });
+    const store = await newStore();
+    await store.loadUsage(7);
+    api.delete.mockResolvedValue(null);
+    await store.deleteComponent(7);
+    expect(store.usageCounts).toEqual({});
+  });
+
+  it("keeps the previous count and rejects when the request fails", async () => {
+    api.get.mockResolvedValueOnce({ substrate_count: 2 });
+    const store = await newStore();
+    await store.loadUsage(7);
+    api.get.mockRejectedValue(new Error("403"));
+    await expect(store.loadUsage(7)).rejects.toThrow("403");
+    expect(store.usageCounts).toEqual({ 7: 2 });
+  });
+});
+
 describe("invalidating the substrates", () => {
   const withFreshSubstrates = async () => {
     api.get.mockResolvedValue(page([item(1), item(2)]));

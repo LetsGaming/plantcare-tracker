@@ -54,6 +54,8 @@ describe('migrations', () => {
       '0008_sales',
       '0009_sessions',
       '0010_watering_history_id_index',
+      '0011_substrate_copy_on_use',
+      '0012_image_url_index',
     ]);
 
     const roles = await getKysely().selectFrom('roles').select('name').orderBy('id').execute();
@@ -217,7 +219,7 @@ describe('SQLitePlantRepository', () => {
         isPublic: false,
         userId,
       }),
-    ).rejects.toMatchObject({ code: 'SQLITE_CONSTRAINT_FOREIGNKEY' });
+    ).rejects.toThrow('Substrate not found');
     const left = await getKysely()
       .selectFrom('species')
       .select('id')
@@ -345,6 +347,34 @@ describe('SQLiteSubstrateRepository', () => {
     await substrates.update(substrateId, userId, { components: [{ componentId: b, parts: 1 }] });
     substrate = await substrates.findById(substrateId);
     expect(substrate?.components.map((c) => c.component_id)).toEqual([b]);
+  });
+
+  it('clones a substrate as a private copy with the mix and without images', async () => {
+    const author = await newUser();
+    const reader = await newUser();
+    const perlite = await components.create('Perlite', 1);
+    const sourceId = await substrates.create('Shared Mix', author, true, [
+      { componentId: perlite, parts: 2.5 },
+    ]);
+    await images.create('substrate', sourceId, 'http://h/c.webp');
+
+    expect(await substrates.findOwnCopyOf(sourceId, reader)).toBeNull();
+    const copyId = await substrates.cloneFor(sourceId, reader);
+
+    const copy = await substrates.findById(copyId);
+    expect(copy).toMatchObject({
+      substrate_name: 'Shared Mix',
+      substrate_user_id: reader,
+      is_public: false,
+      source_substrate_id: sourceId,
+      images: [],
+    });
+    expect(copy?.components.map((c) => [c.component_id, c.component_parts])).toEqual([
+      [perlite, 2.5],
+    ]);
+    expect(await substrates.findOwnCopyOf(sourceId, reader)).toBe(copyId);
+    expect(await substrates.findOwnCopyOf(sourceId, author)).toBeNull();
+    expect((await substrates.findById(sourceId))?.source_substrate_id).toBeNull();
   });
 
   it('scopes updates and deletes to the owner', async () => {

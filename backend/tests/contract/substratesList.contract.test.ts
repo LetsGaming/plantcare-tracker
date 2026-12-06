@@ -136,7 +136,7 @@ describe('substrate list summaries', () => {
     }
     expect(byId.get(id)).toMatchObject({
       component_count: 2,
-      cover: { url: expect.stringMatching(/new\.webp$/), date: 2000 },
+      cover: { url: expect.stringMatching(/new\.webp(\?|$)/), date: 2000 },
     });
     expect(byId.get(bare)).toMatchObject({ component_count: 0, cover: null });
   });
@@ -438,9 +438,9 @@ describe('substrate detail shape', () => {
       true,
     ]);
     expect(detail.images[2].srcset).toMatch(
-      /newest-160\.webp 160w, .*newest-480\.webp 480w, .*newest\.webp 1024w$/,
+      /newest-160\.webp(\?\S*)? 160w, .*newest-480\.webp(\?\S*)? 480w, .*newest\.webp(\?\S*)? 1024w$/,
     );
     expect(detail.images[2]).toMatchObject({ width: 10, height: 20 });
-    expect(detail.cover.url).toMatch(/newest\.webp$/);
+    expect(detail.cover.url).toMatch(/newest\.webp(\?|$)/);
   });
 });

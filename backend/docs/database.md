@@ -34,10 +34,12 @@ Migrations are TypeScript files registered in `migrations/index.ts` and applied 
 | `0008_sales` | Creates `sales_items`, `sales_price_points` and `sales_source_state` |
 | `0009_sessions` | Creates `sessions` |
 | `0010_watering_history_id_index` | Rebuilds `idx_watering_history` as `plant_id, date DESC, id DESC` |
+| `0011_substrate_copy_on_use` | Adds `substrates.source_substrate_id` and `idx_substrates_user_source`. Gives every user with plants on another user's substrate a private copy (same name and mix, no photos) and repoints those plants. Fails when a cross-owner link remains |
+| `0012_image_url_index` | Creates `idx_images_url` on `images(image_url)`, used to find the owner of an uploaded file |
 
 Add a schema change as a new numbered file; never edit an applied migration. Keep `schema.ts` in step.
 There are no `down` migrations: restore from a backup instead. Take a copy of the database and the uploads
-folder before deploying a release that adds a data migration (0002 deletes rows and files).
+folder before deploying a release that adds a data migration (0002 deletes rows and files, 0011 copies substrates). The server also writes a `.bak` snapshot of the database before it applies pending migrations, see [Operations](./operations.md#automatic-snapshot-before-migrations).
 
 ## Tables
 
@@ -81,6 +83,7 @@ Seeded lookups: `coarse`, `medium`, `fine` and `organic`, `synthetic`.
 | `name` | TEXT | |
 | `user_id` | INTEGER FK → `users.id` | Owner |
 | `is_public` | INTEGER | 0 or 1 |
+| `source_substrate_id` | INTEGER FK → `substrates.id` | `ON DELETE SET NULL`. For a private copy made when another user's plant used a public substrate, the original; otherwise `NULL` |
 | `created_at` | INTEGER | Epoch seconds |
 
 ### `substrate_components`
@@ -174,6 +177,7 @@ endpoints.
 | Index | Table | Columns |
 |-------|-------|---------|
 | `idx_images_lookup` | `images` | `entity_type, entity_id, upload_date, id`; newest image of an entity without sorting |
+| `idx_images_url` | `images` | `image_url`; finds the entity of an uploaded file when it is requested |
 | `idx_plants_user_created` | `plants` | `user_id, created_at DESC, id DESC`; own plants, newest first, keyset paging |
 | `idx_plants_user_name` | `plants` | `user_id, name COLLATE NOCASE, id`; own plants by name |
 | `idx_plants_public_created` | `plants` | `created_at DESC, id DESC` where `is_public = 1`; public plants, newest first |
@@ -183,6 +187,7 @@ endpoints.
 | `idx_substrates_user_name` | `substrates` | `user_id, name COLLATE NOCASE, id`; own substrates by name |
 | `idx_substrates_public_created` | `substrates` | `created_at DESC, id DESC` where `is_public = 1`; public substrates, newest first |
 | `idx_substrates_public_name` | `substrates` | `name COLLATE NOCASE, id` where `is_public = 1`; public substrates by name |
+| `idx_substrates_user_source` | `substrates` | `user_id, source_substrate_id`; finds the copy a user owns of a public substrate |
 | `idx_substrate_components_component` | `substrate_components` | `component_id`; substrates using a component |
 | `idx_components_name` | `components` | `name COLLATE NOCASE, id`; components by name |
 | `idx_watering_history` | `watering_records` | `plant_id, date DESC, id DESC`; history keyset paging and MAX/MIN date per plant without a sort |

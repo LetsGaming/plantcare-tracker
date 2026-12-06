@@ -5,7 +5,7 @@
 - **Node.js** ≥ 22
 - **pnpm** (or npm / yarn)
 - **SQLite**, bundled via `better-sqlite3`, no separate server required
-- **Playwright Chromium**, only required for the sales scraper (5 of 9 scrapers use it)
+- **Playwright Chromium**, only required for the sales scraper (1 of the 14 sales sources uses it)
 
 ## Installation
 
@@ -54,6 +54,19 @@ NODE_ENV=development          # or production
 # ── CORS ───────────────────────────────────────────────────────────────────────
 # Comma-separated list. In development, localhost:* is always allowed.
 ALLOWED_ORIGINS=https://your-frontend.com
+
+# ── Plant recognition ──────────────────────────────────────────────────────────
+# Path to the ONNX model for snap to log. Empty or unset disables recognition (the API still starts).
+# `pnpm run model:fetch` downloads the model to ./models/dinov2-small-q8.onnx.
+RECOGNITION_MODEL_PATH=./models/dinov2-small-q8.onnx
+
+# ── API version ────────────────────────────────────────────────────────────────
+# Version segment of the API path (/api/<value>). Unset: `versionPath` from package.json, then v2.
+API_VERSION_PATH=v2
+
+# ── Sales scraping browser ─────────────────────────────────────────────────────
+# Lowercase on purpose. true = run Chromium without a window. Always headless when NODE_ENV=production.
+headless_browser=false
 
 # ── Reverse proxy ──────────────────────────────────────────────────────────────
 # Proxies in front of the server whose X-Forwarded-For is trusted (default 1, 0 = none).
@@ -127,6 +140,7 @@ pnpm run typecheck
 | `images:backfill` | `tsx src/tools/backfillImageVariants.ts` | Create the 160 and 480 px variants for images stored before variants existed (`-- --dry-run`, `-- --batch <1-1000>`), see [Deployment](./deployment.md#image-variants) |
 | `db:vacuum` | `tsx src/tools/vacuumDb.ts` | Rebuild the database file to reclaim free pages; stop the server first |
 | `db:import` | `tsx src/tools/importMysqlDumpCli.ts` | Import a MySQL dump into a fresh SQLite file |
+| `model:fetch` | `node scripts/fetch-model.mjs` | Download the recognition model to `models/dinov2-small-q8.onnx` and check its checksum; plain Node, no `tsx` needed |
 | `build` | `tsc -p tsconfig.build.json` | Compile to `./dist/` |
 | `start` | `node scripts/start.js` | Build if needed, then run compiled server |
 | `typecheck` | `tsc -p tsconfig.json --noEmit` | Type check sources and tests without output |

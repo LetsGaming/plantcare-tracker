@@ -3,6 +3,7 @@ import ApiUtils from "@/utils/apiUtils";
 import TokenUtils, { decodeJwtPayload } from "@/utils/tokenUtils";
 import Utils from "@/utils/utils";
 import storageService from "@/services/general/StorageService";
+import ToastService from "@/services/general/ToastService";
 import { handleRequest } from "@/utils/requestFeedback";
 import { clearRuntimeCaches } from "@/pwa";
 import { pinia as appPinia, resetAllStores } from "./pinia";
@@ -10,6 +11,7 @@ import { epoch, requestScope } from "./resource";
 
 const ROLE = { admin: "admin", guest: "guest" } as const satisfies Record<string, UserRole>;
 const BASE_ENDPOINT = "/auth";
+const LOGGED_OUT_KEY = "logged_out";
 const RESOURCE_KEY = "auth.title";
 const REFRESH_RETRY_DELAY_MS = 1000;
 const REFRESH_TIMEOUT_MS = 20_000;
@@ -111,6 +113,7 @@ export const useSessionStore = defineStore("session", {
         "auth.login_failed",
       )) as LoginResponse;
       await this.storeToken(response.accessToken);
+      await storageService.remove(LOGGED_OUT_KEY);
       return response;
     },
 
@@ -121,6 +124,7 @@ export const useSessionStore = defineStore("session", {
         "auth.failed_guest",
       )) as LoginResponse;
       await this.storeToken(response.accessToken);
+      await storageService.remove(LOGGED_OUT_KEY);
       return response;
     },
 
@@ -130,6 +134,10 @@ export const useSessionStore = defineStore("session", {
         await ApiUtils.post(`${BASE_ENDPOINT}/logout`, null);
       } catch (error) {
         console.error("Server logout error:", error);
+        ToastService.showError({
+          key: "auth.logout_failed",
+          fallback: "Could not reach the server. You are logged out on this device only.",
+        });
       } finally {
         await this.localLogout();
       }
@@ -139,6 +147,7 @@ export const useSessionStore = defineStore("session", {
     async localLogout(): Promise<void> {
       await endSessionLocally();
       await storageService.clear();
+      await storageService.set(LOGGED_OUT_KEY, true);
       await clearRuntimeCaches();
       this.token = null;
       this.hydrated = true;
@@ -215,7 +224,9 @@ export const useSessionStore = defineStore("session", {
     /** True when a token exists or one can be obtained from the refresh cookie. */
     async ensureAuthenticated(): Promise<boolean> {
       await this.hydrate();
-      if (!this.token) await this.refresh(1).catch(() => null);
+      if (!this.token && !(await storageService.get(LOGGED_OUT_KEY))) {
+        await this.refresh(1).catch(() => null);
+      }
       return this.isAuthenticated;
     },
 

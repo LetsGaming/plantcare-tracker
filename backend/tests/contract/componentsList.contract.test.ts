@@ -89,8 +89,8 @@ describe('component list items', () => {
     const items = res.body.data.items as Record<string, any>[];
     for (const item of items) expect(item).not.toHaveProperty('images');
     const yes = items.find((i) => i.id === withImages.id)!;
-    expect(yes.cover).toMatchObject({ url: expect.stringMatching(/b\.webp$/), date: 2000 });
-    expect(yes.cover.srcset).toContain('b-160.webp 160w');
+    expect(yes.cover).toMatchObject({ url: expect.stringMatching(/b\.webp(\?|$)/), date: 2000 });
+    expect(yes.cover.srcset).toMatch(/b-160\.webp(\?\S*)? 160w/);
     expect(items.find((i) => i.id === without.id)!.cover).toBeNull();
   });
 });

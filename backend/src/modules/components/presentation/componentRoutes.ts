@@ -18,6 +18,7 @@ export const componentRoutes: FastifyPluginAsync = async (app) => {
   app.get('/', { onRequest: authenticateToken }, ctrl.getAllComponents);
   app.get('/fineness-levels', { onRequest: authenticateToken }, ctrl.getFinenessLevels);
   app.get('/:id', { onRequest: authenticateToken }, ctrl.getComponent);
+  app.get('/:id/usage', { onRequest: [authenticateToken, isAdmin] }, ctrl.getComponentUsage);
   app.post('/', { onRequest: [authenticateToken, isAdmin] }, ctrl.addComponent);
   app.put('/:id', { onRequest: [authenticateToken, isAdmin] }, ctrl.editComponent);
   app.delete('/:id', { onRequest: [authenticateToken, isAdmin] }, ctrl.deleteComponent);

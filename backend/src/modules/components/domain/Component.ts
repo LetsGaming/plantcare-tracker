@@ -18,6 +18,10 @@ export interface ComponentDetail extends ComponentListItem {
   images: ImageDTO[];
 }
 
+export interface ComponentUsage {
+  substrate_count: number;
+}
+
 export interface FinenessLevel {
   fineness_id: number;
   fineness_name: string;
@@ -37,4 +41,6 @@ export interface ComponentRepository {
   create(name: string, finenessId: number): Promise<number>;
   update(id: number, fields: { name?: string; fineness?: number }): Promise<boolean>;
   delete(id: number): Promise<boolean>;
+  /** Distinct substrates of any owner whose mix contains the component. */
+  countSubstratesUsing(id: number): Promise<number>;
 }

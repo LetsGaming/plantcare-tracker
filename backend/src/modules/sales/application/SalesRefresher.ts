@@ -244,11 +244,16 @@ export class SalesRefresher {
         break;
       }
 
-      for (const item of raw) {
-        const sale = Sale.fromRaw(item, source.seller, fetchedAt);
-        if (!sale || seen.has(sale.sale_id)) continue;
-        seen.add(sale.sale_id);
-        sales.push(sale);
+      try {
+        for (const item of raw) {
+          const sale = Sale.fromRaw(item, source.seller, fetchedAt);
+          if (!sale || seen.has(sale.sale_id)) continue;
+          seen.add(sale.sale_id);
+          sales.push(sale);
+        }
+      } catch (err: unknown) {
+        log.warn(`[${source.key}] Page ${page} held an unreadable item`, { err });
+        return { sales, pages, failedPage: page };
       }
     }
     return { sales, pages, failedPage: null };

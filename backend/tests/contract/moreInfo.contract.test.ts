@@ -188,13 +188,16 @@ describe('request validation and ticket handling', () => {
 });
 
 describe('guest streams', () => {
-  it('accepts the seeded guest ticket although the guest id is 0', async () => {
+  it('refuses the paid AI guide to the guest with 403 and never calls the model', async () => {
+    guideCalls.length = 0;
     const guest = app.session({ id: 0, username: 'guest', role: 'guest' });
     const ticket = await ticketFor(app, guest.auth);
     const res = await app.client.request({
       method: 'get',
       url: `${API}/more-info?ticket=${ticket}&plantName=Aloe`,
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(403);
+    expect(res.body.error.type).toBe('ForbiddenError');
+    expect(guideCalls).toHaveLength(0);
   });
 });

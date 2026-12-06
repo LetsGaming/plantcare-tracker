@@ -20,6 +20,7 @@ interface BaseRow {
   user_id: number;
   name: string;
   is_public: number;
+  source_substrate_id: number | null;
   created_at: number;
 }
 
@@ -91,12 +92,58 @@ const assemble = (
       substrate_user_id: base.user_id,
       substrate_name: base.name,
       is_public: base.is_public === 1,
+      source_substrate_id: base.source_substrate_id,
       substrate_created_at: base.created_at * MS_PER_SECOND,
       cover: own.length ? own[own.length - 1] : null,
       images: own,
       components: components.get(base.id) ?? [],
     };
   });
+
+/** Id of the copy `userId` owns of `sourceId`, null when there is none. */
+export const findOwnCopyIn = async (
+  trx: Kysely<Database>,
+  sourceId: number,
+  userId: number,
+): Promise<number | null> => {
+  const row = await trx
+    .selectFrom('substrates')
+    .select('id')
+    .where('user_id', '=', userId)
+    .where('source_substrate_id', '=', sourceId)
+    .orderBy('id')
+    .executeTakeFirst();
+  return row?.id ?? null;
+};
+
+/** Inserts a private copy of a substrate (name and mix, no images) owned by `ownerId`. */
+export const cloneSubstrateIn = async (
+  trx: Kysely<Database>,
+  sourceId: number,
+  ownerId: number,
+): Promise<number> => {
+  const source = await trx
+    .selectFrom('substrates')
+    .select('name')
+    .where('id', '=', sourceId)
+    .executeTakeFirstOrThrow();
+  const result = await trx
+    .insertInto('substrates')
+    .values({
+      name: source.name,
+      user_id: ownerId,
+      is_public: 0,
+      source_substrate_id: sourceId,
+      created_at: sql<number>`strftime('%s','now')`,
+    })
+    .executeTakeFirstOrThrow();
+  const copyId = Number(result.insertId);
+  await sql`INSERT INTO substrate_components (substrate_id, component_id, parts)
+    SELECT ${copyId}, component_id, parts FROM substrate_components WHERE substrate_id = ${sourceId}`.execute(
+    trx,
+  );
+  return copyId;
+};
 
 export class SQLiteSubstrateRepository implements SubstrateRepository {
   listMine(userId: number, params: SubstrateListParams): Promise<SubstratePage> {
@@ -111,7 +158,7 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
     const db = getKysely();
     const base = await db
       .selectFrom('substrates')
-      .select(['id', 'user_id', 'name', 'is_public', 'created_at'])
+      .select(['id', 'user_id', 'name', 'is_public', 'source_substrate_id', 'created_at'])
       .where('id', '=', id)
       .executeTakeFirst();
     if (!base) return null;
@@ -218,6 +265,16 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
       });
   }
 
+  cloneFor(sourceId: number, ownerId: number): Promise<number> {
+    return getKysely()
+      .transaction()
+      .execute((trx) => cloneSubstrateIn(trx, sourceId, ownerId));
+  }
+
+  findOwnCopyOf(sourceId: number, userId: number): Promise<number | null> {
+    return findOwnCopyIn(getKysely(), sourceId, userId);
+  }
+
   async delete(id: number, userId: number): Promise<boolean> {
     const result = await getKysely()
       .deleteFrom('substrates')
@@ -231,7 +288,14 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
     const byName = params.sort === 'name';
     const rows = await applyKeyset(
       filteredSubstrates(scope, params)
-        .select(['s.id', 's.name', 's.user_id', 's.is_public', 's.created_at'])
+        .select([
+          's.id',
+          's.name',
+          's.user_id',
+          's.is_public',
+          's.source_substrate_id',
+          's.created_at',
+        ])
         .select(
           sql<number>`(SELECT COUNT(*) FROM substrate_components sc WHERE sc.substrate_id = s.id)`.as(
             'component_count',
@@ -276,6 +340,7 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
       name: row.name,
       user_id: row.user_id,
       is_public: row.is_public === 1,
+      source_substrate_id: row.source_substrate_id,
       created_at: row.created_at * MS_PER_SECOND,
       cover: row.cover_id === null ? null : (covers.get(row.cover_id) ?? null),
       component_count: row.component_count,

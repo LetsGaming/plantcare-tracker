@@ -1,10 +1,19 @@
 import os from 'node:os';
 import multipart from '@fastify/multipart';
 import type { FastifyPluginAsync } from 'fastify';
-import { getConfig, getUploadsDirectory } from '../../../core/config';
-import { authenticateToken, globalErrorHandler } from '../../../core/middleware';
+import { USER_RATE_LIMIT, getConfig, getUploadsDirectory } from '../../../core/config';
+import {
+  authenticateToken,
+  createLimiter,
+  globalErrorHandler,
+  perUserKey,
+} from '../../../core/middleware';
+import {
+  createVariantsFromFile,
+  runInUploadSlot,
+} from '../../images/infrastructure/LocalImageStorage';
 import { SQLiteImageRepository } from '../../images/infrastructure/SQLiteImageRepository';
-import { MAX_UPLOAD_BYTES, translateUploadError } from '../../images/presentation/uploadErrors';
+import { MULTIPART_LIMITS, translateUploadError } from '../../images/presentation/uploadErrors';
 import { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
 import { SQLiteWateringRepository } from '../../watering/infrastructure/SQLiteWateringRepository';
 import { ConfirmSnapshotUseCase } from '../application/ConfirmSnapshot';
@@ -12,6 +21,7 @@ import { MatchSnapshotUseCase } from '../application/MatchSnapshot';
 import type { Embedder } from '../domain/Recognition';
 import type { RecognitionContext } from '../index';
 import { TempSnapshotStore } from '../infrastructure/TempSnapshotStore';
+import { recognitionLogger } from '../infrastructure/recognitionLogger';
 import { createRecognitionController } from './recognitionController';
 
 export const recognitionRoutes =
@@ -26,7 +36,7 @@ export const recognitionRoutes =
     app.addHook('onReady', async () => {
       ctx.embedImages
         ?.backfill()
-        .catch((err) => app.log.warn({ err }, 'embedding backfill failed'));
+        .catch((err) => recognitionLogger.warn({ err }, 'embedding backfill failed'));
     });
 
     let built: {
@@ -34,6 +44,7 @@ export const recognitionRoutes =
       match: MatchSnapshotUseCase;
       confirm: ConfirmSnapshotUseCase;
     } | null = null;
+    const uploadsDir = getUploadsDirectory();
     const useCases = (): NonNullable<typeof built> | null => {
       const { embedder } = ctx;
       if (!embedder) return null;
@@ -45,6 +56,7 @@ export const recognitionRoutes =
             ctx.embeddings,
             snapshots,
             getConfig().uploadMaxPixels,
+            runInUploadSlot,
           ),
           confirm: new ConfirmSnapshotUseCase(
             new CreateWateringRecordUseCase(new SQLiteWateringRepository()),
@@ -52,9 +64,13 @@ export const recognitionRoutes =
             ctx.embeddings,
             snapshots,
             embedder.modelId,
-            getUploadsDirectory(),
-            app.log,
+            uploadsDir,
+            recognitionLogger,
             () => ctx.embedImages?.scheduleRescan(),
+            async (filename) => ({
+              ...(await createVariantsFromFile('plant', filename, { rootDir: uploadsDir })),
+              variants: 1,
+            }),
           ),
         };
       }
@@ -68,13 +84,19 @@ export const recognitionRoutes =
 
     await app.register(multipart, {
       attachFieldsToBody: true,
-      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+      limits: MULTIPART_LIMITS,
     });
     app.setErrorHandler((error, request, reply) =>
       globalErrorHandler(translateUploadError(error), request, reply),
     );
 
     app.get('/status', { onRequest: authenticateToken }, ctrl.status);
-    app.post('/match', { onRequest: authenticateToken }, ctrl.match);
-    app.post('/snapshots/:id/confirm', { onRequest: authenticateToken }, ctrl.confirm);
+    const limiter = () =>
+      createLimiter(app, {
+        windowMs: USER_RATE_LIMIT.WINDOW_MS,
+        max: USER_RATE_LIMIT.MAX_RECOGNITION,
+        key: perUserKey,
+      });
+    app.post('/match', { onRequest: [authenticateToken, limiter()] }, ctrl.match);
+    app.post('/snapshots/:id/confirm', { onRequest: [authenticateToken, limiter()] }, ctrl.confirm);
   };

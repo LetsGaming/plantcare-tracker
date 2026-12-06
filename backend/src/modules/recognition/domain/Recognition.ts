@@ -1,5 +1,12 @@
 import type { Sharp } from 'sharp';
 
+export class EmbedderBusyError extends Error {
+  constructor() {
+    super('Too many images are being embedded right now');
+    this.name = 'EmbedderBusyError';
+  }
+}
+
 export interface Embedder {
   readonly modelId: string;
   /** Best-candidate score at or above which the match counts as confident. */
@@ -7,6 +14,8 @@ export interface Embedder {
   embed(image: Buffer): Promise<Float32Array>;
   /** Embeds an opened, orientation-corrected pipeline by cloning it, so the caller opens the file once. */
   embedDecoded?(source: Sharp): Promise<Float32Array>;
+  /** True when the embed queue is full and a new request would be refused. */
+  isBusy?(): boolean;
 }
 
 export interface PlantVector {

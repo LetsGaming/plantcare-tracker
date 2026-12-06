@@ -23,3 +23,9 @@ export {
   type TokenIdentity,
 } from './tokens';
 export { hashPassword, verifyPassword, type PasswordCheck } from './passwords';
+export {
+  signUploadPath,
+  verifyUploadSignature,
+  quantizedExpiry,
+  type UploadSignatureParams,
+} from './signedUrl';

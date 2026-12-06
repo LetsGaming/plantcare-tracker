@@ -11,6 +11,7 @@
     @close="$emit('close')"
     :delete-handler="emitDelete"
     :delete-label="component.name"
+    :delete-consequence="deleteConsequence"
   />
 </template>
 
@@ -21,6 +22,7 @@ import BaseFormModal from "../modal/BaseFormModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/stores/components";
 import { finenessLabel } from "@/utils/enumLabels";
+import localizationService from "@/services/general/LocalizationService";
 
 export default defineComponent({
   name: "ComponentEditingModal",
@@ -29,6 +31,8 @@ export default defineComponent({
     isOpen: { type: Boolean, required: true },
     component: { type: Object as PropType<ComponentView>, required: true },
     isLoading: { type: Boolean, default: false },
+    /** Substrates of all owners that use this component; null until known. */
+    usageCount: { type: Number as PropType<number | null>, default: null },
   },
   emits: ["close", "save", "delete"],
   data() {
@@ -53,6 +57,13 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useComponentsStore, ["finenessLevels"]),
+    deleteConsequence(): string {
+      if (this.usageCount === null) return "";
+      const key = this.usageCount === 0 ? "none" : this.usageCount === 1 ? "one" : "other";
+      return localizationService.t(`modal2.component_delete_consequence.${key}`, {
+        count: this.usageCount,
+      });
+    },
     componentFormFields(): FormField[] {
       return [
         {

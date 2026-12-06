@@ -2,28 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import Fastify from 'fastify';
 import { recognitionRoutes } from '../../../src/modules/recognition';
 import type { RecognitionContext } from '../../../src/modules/recognition';
-
-const stubLogger = () => {
-  const warn = vi.fn();
-  const noop = vi.fn();
-  const logger: Record<string, unknown> = {
-    level: 'info',
-    warn,
-    info: noop,
-    error: noop,
-    debug: noop,
-    fatal: noop,
-    trace: noop,
-    silent: noop,
-  };
-  logger.child = () => logger;
-  return { logger, warn };
-};
+import { registerRateLimit } from '../../../src/core/middleware';
+import { recognitionLogger } from '../../../src/modules/recognition/infrastructure/recognitionLogger';
 
 describe('recognitionRoutes startup backfill', () => {
   it('swallows and logs a failing backfill', async () => {
-    const { logger, warn } = stubLogger();
-    const app = Fastify({ loggerInstance: logger as never });
+    const warn = vi.spyOn(recognitionLogger, 'warn').mockImplementation(() => undefined);
+    const app = Fastify();
+    await registerRateLimit(app);
     const backfill = vi.fn().mockRejectedValue(new Error('db closed'));
     const stop = vi.fn();
     const ctx = {
@@ -41,6 +27,7 @@ describe('recognitionRoutes startup backfill', () => {
       'embedding backfill failed',
     );
     await app.close();
+    warn.mockRestore();
     expect(stop).toHaveBeenCalledTimes(1);
   });
 });

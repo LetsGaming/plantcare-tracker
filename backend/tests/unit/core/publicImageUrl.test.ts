@@ -55,3 +55,30 @@ describe('toPublicImageUrl', () => {
     );
   });
 });
+
+describe('signImageUrl', () => {
+  const sign = async (viewerId: number | undefined, url: string) => {
+    const { signImageUrl, requestContext } = await load({});
+    return requestContext.run({ requestId: 'r', viewerId }, () => signImageUrl(url));
+  };
+
+  it('adds a signature for the signed-in viewer', async () => {
+    const relative = await sign(5, '/uploads/plant/a.webp');
+    expect(relative).toMatch(/^\/uploads\/plant\/a\.webp\?exp=\d+&v=5&sig=[0-9a-f]{64}$/);
+    const absolute = await sign(5, 'https://h.test/uploads/plant/a-160.webp');
+    expect(absolute).toMatch(/^https:\/\/h\.test\/uploads\/plant\/a-160\.webp\?exp=\d+&v=5&sig=/);
+  });
+
+  it('leaves urls unsigned without a viewer or outside a request', async () => {
+    expect(await sign(undefined, '/uploads/plant/a.webp')).toBe('/uploads/plant/a.webp');
+    const { signImageUrl } = await load({});
+    expect(signImageUrl('/uploads/plant/a.webp')).toBe('/uploads/plant/a.webp');
+  });
+
+  it('leaves foreign urls and urls with a query untouched', async () => {
+    expect(await sign(5, 'https://cdn.example/elsewhere/x.webp')).toBe(
+      'https://cdn.example/elsewhere/x.webp',
+    );
+    expect(await sign(5, '/uploads/plant/a.webp?v=1')).toBe('/uploads/plant/a.webp?v=1');
+  });
+});

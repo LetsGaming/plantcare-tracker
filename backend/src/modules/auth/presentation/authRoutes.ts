@@ -15,7 +15,7 @@
  *  - DELETE /auth/me          → 204 No Content
  */
 
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { SQLiteUserRepository } from '../infrastructure/SQLiteUserRepository';
 import { createImageCleanup } from '../../images';
 import { clearRefreshCookies, readRefreshToken, setRefreshCookie } from './refreshCookie';
@@ -36,7 +36,13 @@ import {
   numericParam,
   perUserKey,
 } from '../../../core/middleware';
-import { AUTH, AUTH_RATE_LIMIT, USER_RATE_LIMIT, HTTP_STATUS } from '../../../core/config';
+import {
+  AUTH,
+  AUTH_RATE_LIMIT,
+  USER_RATE_LIMIT,
+  HTTP_STATUS,
+  getConfig,
+} from '../../../core/config';
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   const repo = new SQLiteUserRepository();
@@ -54,12 +60,24 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
     max: AUTH_RATE_LIMIT.MAX_PER_IP,
   });
+  const accountName = (request: FastifyRequest): string | undefined => {
+    const body = request.body as Record<string, unknown> | null | undefined;
+    return typeof body?.username === 'string' ? body.username.trim().toLowerCase() : undefined;
+  };
   const accountLimiter = createLimiter(app, {
     windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
     max: AUTH_RATE_LIMIT.MAX_PER_ACCOUNT,
     key: (request) => {
-      const body = request.body as Record<string, unknown> | null | undefined;
-      return typeof body?.username === 'string' ? `account:${body.username}` : undefined;
+      const name = accountName(request);
+      return name === undefined ? undefined : `account:${name}:${request.ip}`;
+    },
+  });
+  const accountAnyIpLimiter = createLimiter(app, {
+    windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
+    max: AUTH_RATE_LIMIT.MAX_PER_ACCOUNT_ANY_IP,
+    key: (request) => {
+      const name = accountName(request);
+      return name === undefined ? undefined : `account-any-ip:${name}`;
     },
   });
   const ticketLimiter = createLimiter(app, {
@@ -73,11 +91,15 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     return reply.code(HTTP_STATUS.CREATED).header('Location', '/auth/me').send({ data: user });
   });
 
-  app.post('/login', { preHandler: [ipLimiter, accountLimiter] }, async (request, reply) => {
-    const { accessToken, refreshToken } = await login.execute(request.body);
-    setRefreshCookie(request, reply, refreshToken, AUTH.REFRESH_COOKIE_MAX_AGE_MS);
-    return { data: { accessToken } };
-  });
+  app.post(
+    '/login',
+    { preHandler: [ipLimiter, accountLimiter, accountAnyIpLimiter] },
+    async (request, reply) => {
+      const { accessToken, refreshToken } = await login.execute(request.body);
+      setRefreshCookie(request, reply, refreshToken, getConfig().jwt.refreshTtlMs);
+      return { data: { accessToken } };
+    },
+  );
 
   app.post('/login/guest', { preHandler: [ipLimiter] }, async (request, reply) => {
     const { accessToken, refreshToken } = await guestLogin.execute();

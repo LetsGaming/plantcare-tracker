@@ -125,6 +125,15 @@ export class SQLiteComponentRepository implements ComponentRepository {
     return Number(result.numUpdatedRows) > 0;
   }
 
+  async countSubstratesUsing(id: number): Promise<number> {
+    const row = await getKysely()
+      .selectFrom('substrate_components')
+      .select((eb) => eb.fn.count<number>('substrate_id').distinct().as('n'))
+      .where('component_id', '=', id)
+      .executeTakeFirstOrThrow();
+    return Number(row.n);
+  }
+
   async delete(id: number): Promise<boolean> {
     const result = await getKysely()
       .deleteFrom('components')

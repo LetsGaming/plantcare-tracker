@@ -4,7 +4,7 @@
  * Maps the substrate API shapes to frozen view models.
  *
  * Lists (GET /substrates, envelope): APISubstrateListItem with id, name,
- * user_id, is_public, created_at (epoch ms), cover and component_count; the
+ * user_id, is_public, source_substrate_id, created_at (epoch ms), cover and component_count; the
  * mix itself (`components`) is null on list items.
  * Details (GET /substrates/:id, POST/PATCH): APISubstrateDetail with the
  * legacy substrate_* field names, images and components.
@@ -23,6 +23,7 @@ export default class SubstrateMapper {
       name: substrate.name,
       userId: substrate.user_id,
       isPublic: substrate.is_public,
+      sourceSubstrateId: substrate.source_substrate_id ?? null,
       createdAt: substrate.created_at,
       cover: toCoverView(substrate.cover),
       componentCount: substrate.component_count ?? 0,
@@ -40,6 +41,7 @@ export default class SubstrateMapper {
       name: substrate.substrate_name,
       userId: substrate.substrate_user_id,
       isPublic: substrate.is_public,
+      sourceSubstrateId: substrate.source_substrate_id ?? null,
       createdAt: substrate.substrate_created_at,
       cover: toCoverView(substrate.cover),
       componentCount: components.length,

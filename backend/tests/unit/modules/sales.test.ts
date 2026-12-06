@@ -98,6 +98,21 @@ describe('Sale.fromRaw', () => {
     expect(a.sale_id).not.toBe(b.sale_id);
   });
 
+  it('uses "Unnamed Product" when the scraped name is not a string', () => {
+    const sale = Sale.fromRaw(
+      {
+        name: 42 as unknown as string,
+        link: 'https://x.com/p',
+        img: null,
+        oldPrice: null,
+        newPrice: 5,
+      },
+      'Seller',
+      1,
+    );
+    expect(sale!.sale_name).toBe('Unnamed Product');
+  });
+
   it('uses "Unnamed Product" as fallback name', () => {
     const sale = Sale.fromRaw(
       { link: 'https://shop.com', newPrice: 5, name: null },
@@ -229,6 +244,16 @@ describe('resolveLink', () => {
 
   it('resolves root-relative paths against base', () => {
     expect(resolveLink('/products/p1', 'https://shop.com')).toBe('https://shop.com/products/p1');
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,x',
+    'mailto:a@b.c',
+    'ftp://shop.com/p',
+    'http://',
+  ])('returns null for the non-http(s) link %s', (href) => {
+    expect(resolveLink(href, 'https://shop.com')).toBeNull();
   });
 
   it('returns null for empty href', () => {

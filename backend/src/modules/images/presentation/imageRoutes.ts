@@ -27,7 +27,7 @@ import {
   perUserKey,
 } from '../../../core/middleware';
 import type { Hook } from '../../../core/middleware';
-import { MAX_UPLOAD_BYTES, translateUploadError } from './uploadErrors';
+import { MULTIPART_LIMITS, translateUploadError } from './uploadErrors';
 
 const UPLOAD_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const UPLOAD_RATE_LIMIT_MAX_PER_USER = 30;
@@ -69,7 +69,7 @@ export const imageRoutes =
     // any other input; the size cap bounds memory per upload.
     await app.register(multipart, {
       attachFieldsToBody: true,
-      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+      limits: MULTIPART_LIMITS,
     });
     app.setErrorHandler((error, request, reply) =>
       globalErrorHandler(translateUploadError(error), request, reply),

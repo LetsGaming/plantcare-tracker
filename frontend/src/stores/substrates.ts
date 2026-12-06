@@ -259,6 +259,13 @@ export const useSubstratesStore = defineStore("substrates", {
       this.usedByComponent = Object.freeze(markRaw({}));
     },
 
+    /** Marks only the own list stale, for example after the server made a private copy for a plant. */
+    invalidateMine(): void {
+      invalidateInFlight(this.mine);
+      this.mine.fetchedAt = 0;
+      if (this.mine.items.length > 0) this.mine.items = commitList(this.mine.items.slice());
+    },
+
     /** Fetches one substrate with its mix and images (GET /substrates/:id); the catalogue is never loaded. */
     async fetchOne(id: number): Promise<SubstrateView> {
       const isCurrent = epoch.guard();

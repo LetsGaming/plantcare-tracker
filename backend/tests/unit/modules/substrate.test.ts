@@ -40,6 +40,8 @@ const makeMockRepo = (): SubstrateRepository => ({
   create: vi.fn().mockResolvedValue(1),
   update: vi.fn().mockResolvedValue(true),
   delete: vi.fn().mockResolvedValue(true),
+  cloneFor: vi.fn().mockResolvedValue(2),
+  findOwnCopyOf: vi.fn().mockResolvedValue(null),
 });
 
 const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeof vi.fn>;

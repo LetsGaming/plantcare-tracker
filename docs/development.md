@@ -32,6 +32,7 @@ Nothing leaves the machine.
 | Watering records | Fertilizer organic and synthetic, short and long rhythms, edit and delete through the calendar |
 | Photos | Monty (4 dated photos), Calathea Cleo (3), Pink Princess and Rare Albo (2), single photos, and many plants without any |
 | Substrates | Four components, seven components (component search), none (`Moss pole filler`), public and private |
+| Substrate copy on use | `collector` plant Borrowed Aroid and `admin` plant Office Peat Fern sit on public substrates of `grower`, so each of those users owns a private copy (same name and mix, no photos, source set). The public original is hidden in their picker. Deleting the original keeps the copy. |
 | Components | Admin only; some with photos, three fineness levels |
 | Care guide | Success (any plant), error mid stream (`Failing Fern`), no external link (`Unknown Orchid`) |
 | Sales | The refresher warms on start (1 s) and stores four mock shops (healthy, degraded, failing, partial with half of its items lacking an image); the Sales tab only shows what it stored, so it is empty for the first seconds. A quarter of the items are NEW (pills, tab badge), every third item has a falling price-history chart, pull to refresh replays from the database, the admin recheck in scraper health still scrapes. `DEV_MOCK_SALES_DELAY_MS` delays every mock shop page |

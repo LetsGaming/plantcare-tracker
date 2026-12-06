@@ -17,6 +17,15 @@ import { ValidationError } from '../../../core/errors';
  */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
+/** Multipart parser limits shared by every upload route: one file and a few short text fields. */
+export const MULTIPART_LIMITS = {
+  fileSize: MAX_UPLOAD_BYTES,
+  files: 1,
+  fields: 4,
+  fieldSize: 1024,
+  parts: 5,
+} as const;
+
 const MULTIPART_ERROR_CODES = new Set([
   'FST_REQ_FILE_TOO_LARGE',
   'FST_FILES_LIMIT',

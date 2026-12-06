@@ -59,7 +59,7 @@ Rules for contract tests:
 - Talk to `TestClient.request({ method, url, json | rawBody | multipart, headers, cookies })` only. Never import Fastify or any HTTP library in a test file: `harness.ts` is the single place that knows the transport, so the same test files can run unchanged against another server implementation.
 - Create users with `app.signIn(role)` (inserts a row and mints a session without HTTP). Use the real `/auth/register` and `/auth/login` endpoints only where those endpoints are under test; the auth routes are rate limited to 50 requests per IP and 10 per account in 15 minutes.
 - Each test file builds its own app and temp database (`createContractApp()`); use unique names instead of resetting state.
-- Behavior that is wrong today but pinned on purpose lives in a `known defects` block that names the finding. Fixing the behavior means flipping that test in the same change. A few remain: public `/uploads` files are served without authentication, and the access token cookie is ignored by design.
+- Behavior that is wrong today but pinned on purpose lives in a `known defects` block that names the finding. Fixing the behavior means flipping that test in the same change. One that remains: the access token cookie is ignored by design. Private `/uploads` files are not a known defect: they answer `404` without a valid signature.
 
 ## Test Structure
 

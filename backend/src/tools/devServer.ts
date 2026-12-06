@@ -28,6 +28,7 @@ const authLimits = AUTH_RATE_LIMIT as { -readonly [K in keyof typeof AUTH_RATE_L
 
 const start = async (): Promise<void> => {
   authLimits.MAX_PER_ACCOUNT = 10_000;
+  authLimits.MAX_PER_ACCOUNT_ANY_IP = 10_000;
   authLimits.MAX_PER_IP = 10_000;
   await initDatabase();
   app = await buildApp({

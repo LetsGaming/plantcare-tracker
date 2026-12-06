@@ -1,11 +1,10 @@
-import { execSync, spawn, spawnSync } from "child_process";
+import { execSync, spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
 /**
  * CONFIGURATION
  */
-const DEV_CHECK_DURATION = 10000;
 const IGNORE_DIRS = [
   "node_modules",
   ".git",
@@ -206,76 +205,6 @@ function runSync(command, cwd) {
   }
 }
 
-function killTree(child) {
-  if (!child || !child.pid) return;
-  if (process.platform === "win32") {
-    try {
-      execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: "ignore" });
-    } catch (e) {}
-  } else {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch (e) {
-      try {
-        child.kill("SIGKILL");
-      } catch (err) {}
-    }
-  }
-}
-
-async function testProject(cwd, manager) {
-  const pkg = JSON.parse(
-    fs.readFileSync(path.join(cwd, "package.json"), "utf8"),
-  );
-
-  // Dynamic script detection priority: dev -> start -> test
-  const testScript = ["dev", "start", "test"].find(
-    (s) => pkg.scripts && pkg.scripts[s],
-  );
-
-  if (!testScript) {
-    log.warn("No suitable test/dev script found. Skipping smoke test.");
-    return true;
-  }
-
-  return new Promise((resolve) => {
-    log.info(`Smoke testing via '${manager} run ${testScript}'...`);
-    const child = spawn(manager, ["run", testScript], {
-      cwd,
-      shell: true,
-      detached: process.platform !== "win32",
-      stdio: "pipe",
-    });
-
-    let isResolved = false;
-    child.on("error", () => {
-      if (!isResolved) {
-        isResolved = true;
-        resolve(false);
-      }
-    });
-
-    child.on("exit", (code) => {
-      if (!isResolved) {
-        isResolved = true;
-        if (code !== 0 && code !== null)
-          log.error(`Process exited with code ${code}`);
-        resolve(false);
-      }
-    });
-
-    const timer = setTimeout(() => {
-      if (!isResolved) {
-        isResolved = true;
-        log.success(`Project is stable under '${testScript}'.`);
-        killTree(child);
-        resolve(true);
-      }
-    }, DEV_CHECK_DURATION);
-    timer.unref();
-  });
-}
-
 class ProjectGuard {
   constructor(cwd) {
     this.cwd = cwd;
@@ -376,11 +305,7 @@ async function updateProject(fullPath) {
     }
     log.success("Lockfile synced.");
 
-    // 4. Dynamic Smoke Test
-    const isStable = await testProject(fullPath, manager);
-    if (!isStable) throw new Error("Project failed stability check.");
-
-    log.success("Project updated and verified.");
+    log.success("Project updated. Run the project gates to verify it.");
   } catch (error) {
     log.error(error.message);
     guard.rollback(manager);

@@ -8,6 +8,7 @@
  */
 
 import type { FastifyRequest } from 'fastify';
+import { requestContext } from '../logging/logger';
 import { UnauthorizedError, ForbiddenError } from '../errors';
 import {
   ticketStore,
@@ -34,6 +35,8 @@ export const authenticateToken: Hook = async (request) => {
   if (!session) throw new UnauthorizedError('Invalid session. Please log in again.');
 
   request.user = session;
+  const context = requestContext.getStore();
+  if (context) context.viewerId = session.id;
 };
 
 /**
@@ -47,6 +50,8 @@ export const optionalAuthenticateToken: Hook = async (request) => {
     await authenticateToken(request);
   } catch {
     request.user = undefined;
+    const context = requestContext.getStore();
+    if (context) context.viewerId = undefined;
   }
 };
 

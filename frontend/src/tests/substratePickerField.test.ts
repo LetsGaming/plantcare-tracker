@@ -242,6 +242,30 @@ describe("search", () => {
   });
 });
 
+describe("private copies of public substrates", () => {
+  it("hides the public row a private copy was made from", async () => {
+    const copy = item(9, { user_id: 1, is_public: false, source_substrate_id: 50 });
+    routeLists([copy], [item(50, { user_id: 7 }), item(51, { user_id: 7 })]);
+    const wrapper = await mountPicker();
+    await open(wrapper);
+    expect(optionNames(wrapper)).toEqual(["Mix 009", "Mix 051"]);
+  });
+
+  it("tells that a private copy is created for the plant above the public rows", async () => {
+    routeLists(mineItems(1), [item(50, { user_id: 7 })]);
+    const wrapper = await mountPicker();
+    await open(wrapper);
+    expect(wrapper.find(".copy-hint").text()).toBe("substrates.picker_copy_hint");
+  });
+
+  it("shows no hint when there are no public rows", async () => {
+    routeLists(mineItems(2), []);
+    const wrapper = await mountPicker();
+    await open(wrapper);
+    expect(wrapper.find(".copy-hint").exists()).toBe(false);
+  });
+});
+
 describe("choosing", () => {
   it("emits the substrate id and closes", async () => {
     routeLists(mineItems(3));

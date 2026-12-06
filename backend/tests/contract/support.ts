@@ -37,7 +37,12 @@ export const createPlant = async (
     },
   });
   if (res.status !== 201) throw new Error(`createPlant failed: ${res.status} ${res.text}`);
-  return res.body.data as { plant_id: number; plant_name: string; user_id: number };
+  return res.body.data as {
+    plant_id: number;
+    plant_name: string;
+    user_id: number;
+    substrate: { substrate_id: number; substrate_name: string };
+  };
 };
 
 export const createComponent = async (app: ContractApp, adminAuth: Auth, name = 'Perlite') => {

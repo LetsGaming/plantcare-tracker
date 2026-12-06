@@ -10,6 +10,7 @@
 
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { isGuestRole } from '../auth';
 import { TooManyRequestsError } from '../errors';
 import type { Hook } from './types';
 
@@ -37,6 +38,9 @@ export const createLimiter = (app: FastifyInstance, options: RateLimitOptions): 
   };
 };
 
-/** One bucket per authenticated user; falls back to the IP when none is attached. */
+/**
+ * One bucket per authenticated user; falls back to the IP when none is
+ * attached. All guests share one account, so they are keyed by IP too.
+ */
 export const perUserKey = (request: FastifyRequest): string | undefined =>
-  request.user ? `user:${request.user.id}` : undefined;
+  request.user && !isGuestRole(request.user.role) ? `user:${request.user.id}` : undefined;

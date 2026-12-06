@@ -107,6 +107,8 @@ export default {
 
   "auth.login_failed": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
 
+  "auth.logout_failed": "Der Server war nicht erreichbar. Du bist nur auf diesem Gerät abgemeldet.",
+
   "auth.session_expired": "Sitzung abgelaufen. Du wurdest abgemeldet.",
 
   "auth.refresh_failed": "Token-Aktualisierung fehlgeschlagen. Abmeldung...",
@@ -1324,6 +1326,15 @@ export default {
   "modal2.substrate_delete_consequence":
     "Das Substrat wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
 
+  "modal2.component_delete_consequence.none":
+    "Kein Substrat verwendet diese Komponente. Sie wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+
+  "modal2.component_delete_consequence.one":
+    "{count} Substrat verwendet diese Komponente. Sie wird aus dieser Mischung entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
+
+  "modal2.component_delete_consequence.other":
+    "{count} Substrate verwenden diese Komponente. Sie wird aus diesen Mischungen entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
+
   "modal2.confirm_mismatch": "Das passt noch nicht. Tippe „{text}“ genau so.",
 
   "modal2.file_choose": "Bild auswählen",
@@ -1431,6 +1442,7 @@ export default {
   "components.selected_count": "Ausgewählt ({count})",
   "substrates.picker_title": "Substrat wählen",
   "substrates.picker_search": "Substrate suchen",
+  "substrates.picker_copy_hint": "Für deine Pflanze wird eine private Kopie angelegt.",
   "careGuide.show": "Pflegehinweise anzeigen",
   "sales.updated_at": "Aktualisiert {time}",
   "page.plant_details": "Pflanze",

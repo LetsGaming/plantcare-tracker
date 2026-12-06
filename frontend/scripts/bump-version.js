@@ -1,46 +1,78 @@
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
-// --- Configuration ---
+// Usage: pnpm run bump-version:<patch|minor|major>
+// Write the CHANGELOG.md section for the new version first. The script stops before it
+// changes anything when that section is missing. Pushing the vX.Y.Z tag starts release.yml.
+
 const VERSION_TYPES = ["patch", "minor", "major"];
+const frontendDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(frontendDir, "..");
+const packageFile = join(frontendDir, "package.json");
+const changelogFile = join(repoRoot, "CHANGELOG.md");
 
-// --- Helper Function for Executing Shell Commands ---
-function runCommand(command, errorMessage) {
+function git(...args) {
   try {
-    return execSync(command, { stdio: "pipe" }).toString().trim();
+    return execFileSync("git", args, { cwd: repoRoot, stdio: "pipe" }).toString().trim();
   } catch (error) {
-    console.error(`${errorMessage}:`, error.message);
+    console.error(`git ${args.join(" ")} failed: ${error.message}`);
     process.exit(1);
   }
 }
 
-// --- Main Script Logic ---
-async function main() {
-  const type = process.argv[2];
+function nextVersion(current, type) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);
+  if (!match) {
+    console.error(`Cannot bump version "${current}": expected MAJOR.MINOR.PATCH.`);
+    process.exit(1);
+  }
+  const [major, minor, patch] = match.slice(1).map(Number);
+  if (type === "major") return `${major + 1}.0.0`;
+  if (type === "minor") return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
+}
 
+function main() {
+  const type = process.argv[2];
   if (!VERSION_TYPES.includes(type)) {
     console.error(`Invalid version type: "${type}". Allowed types: ${VERSION_TYPES.join(", ")}`);
     process.exit(1);
   }
 
-  console.log(`Bumping ${type} version in package.json and package-lock.json...`);
+  const pkg = JSON.parse(readFileSync(packageFile, "utf8"));
+  const version = nextVersion(pkg.version, type);
+  const tag = `v${version}`;
 
-  const newVersion = runCommand(
-    `npm version ${type} --no-git-tag-version`,
-    "Failed to bump version",
-  );
+  const changelog = existsSync(changelogFile) ? readFileSync(changelogFile, "utf8") : "";
+  if (!changelog.includes(`## [${version}]`)) {
+    console.error(
+      `CHANGELOG.md has no section "## [${version}]". Add it, then run this script again.`,
+    );
+    process.exit(1);
+  }
+  if (git("status", "--porcelain", "--untracked-files=no")) {
+    console.error("The working tree has uncommitted changes. Commit or discard them first.");
+    process.exit(1);
+  }
+  if (git("tag", "--list", tag)) {
+    console.error(`Tag ${tag} already exists.`);
+    process.exit(1);
+  }
 
-  console.log(`New version set: ${newVersion}`);
+  pkg.version = version;
+  writeFileSync(packageFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  console.log(`New version set: ${version}`);
 
-  const commitMessage = `chore: bump ${type} version to ${newVersion}`;
-  console.log("Staging and committing changes...");
-  runCommand("git add package.json package-lock.json", "Failed to stage files");
-  runCommand(`git commit -m "${commitMessage}"`, "Failed to commit changes");
-  console.log(`Commit created: "${commitMessage}"`);
+  git("add", "frontend/package.json");
+  git("commit", "-m", `chore: bump ${type} version to ${version}`);
+  git("tag", tag);
+  console.log(`Commit and tag ${tag} created. Pushing...`);
 
-  console.log("Pushing changes to GitHub...");
-  runCommand("git push", "Failed to push changes");
-  console.log("Version bump successfully pushed!");
+  git("push");
+  git("push", "origin", tag);
+  console.log(`Pushed ${tag}. The release workflow publishes the release.`);
 }
 
-// Execute
 main();

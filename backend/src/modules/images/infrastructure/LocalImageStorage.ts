@@ -122,6 +122,9 @@ const anonymizeImageName = (fileName: string, contextKeywords: string[] = []): s
 
 const uploadSlots = createSemaphore(MAX_CONCURRENT_UPLOADS);
 
+/** Runs image decoding work inside the shared upload concurrency limit. */
+export const runInUploadSlot = <T>(task: () => Promise<T>): Promise<T> => uploadSlots.run(task);
+
 const toHex = (channel: number): string => channel.toString(16).padStart(2, '0');
 
 export const variantFilename = (filename: string, width: number): string =>

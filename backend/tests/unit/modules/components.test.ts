@@ -17,6 +17,7 @@ import {
   ListComponentsUseCase,
   GetFinenessLevelsUseCase,
   GetComponentUseCase,
+  GetComponentUsageUseCase,
   CreateComponentUseCase,
   UpdateComponentUseCase,
   DeleteComponentUseCase,
@@ -49,6 +50,7 @@ const makeMockRepo = (): ComponentRepository => ({
   create: vi.fn().mockResolvedValue(3),
   update: vi.fn().mockResolvedValue(true),
   delete: vi.fn().mockResolvedValue(true),
+  countSubstratesUsing: vi.fn().mockResolvedValue(0),
 });
 
 const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeof vi.fn>;
@@ -102,6 +104,22 @@ describe('GetComponentUseCase', () => {
   it('throws NotFoundError for a missing component', async () => {
     const repo = makeMockRepo();
     await expect(new GetComponentUseCase(repo).execute(999)).rejects.toThrow(NotFoundError);
+  });
+});
+
+describe('GetComponentUsageUseCase', () => {
+  it('throws NotFoundError for a missing component without counting', async () => {
+    const repo = makeMockRepo();
+    await expect(new GetComponentUsageUseCase(repo).execute(999)).rejects.toThrow(NotFoundError);
+    expect(repo.countSubstratesUsing).not.toHaveBeenCalled();
+  });
+
+  it('returns the substrate count of an existing component', async () => {
+    const repo = makeMockRepo();
+    asMock(repo.findById).mockResolvedValue({ id: 3 });
+    asMock(repo.countSubstratesUsing).mockResolvedValue(4);
+    expect(await new GetComponentUsageUseCase(repo).execute(3)).toEqual({ substrate_count: 4 });
+    expect(repo.countSubstratesUsing).toHaveBeenCalledWith(3);
   });
 });
 

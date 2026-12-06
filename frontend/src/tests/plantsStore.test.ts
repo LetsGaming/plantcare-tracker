@@ -43,7 +43,7 @@ vi.mock("@/services/ImageService", () => ({ default: { uploadImage: vi.fn(async 
 import { isProxy } from "vue";
 import ApiUtils from "@/utils/apiUtils";
 import ImageService from "@/services/ImageService";
-import { epoch } from "@/stores/resource";
+import { epoch, isStale } from "@/stores/resource";
 import { useWateringStore } from "@/stores/watering";
 import { useSubstratesStore } from "@/stores/substrates";
 import { useSessionStore } from "@/stores/session";
@@ -575,6 +575,61 @@ describe("addPlant (optimistic)", () => {
     vi.mocked(ApiUtils.post).mockRejectedValue(new Error("boom"));
     await expect(store.addPlant({ name: "Nope", substrateId: null })).rejects.toThrow("boom");
     expect(store.personalPlants).toBe(before);
+  });
+});
+
+describe("substrate copies made by the server", () => {
+  const withFreshSubstrates = async () => {
+    route({ mine: () => page([item(1)]) });
+    const store = await newStore();
+    await store.ensureMine();
+    const substrates = useSubstratesStore();
+    substrates.mine.fetchedAt = Date.now();
+    substrates.mine.status = "ready";
+    return { store, substrates };
+  };
+
+  it("takes the copy the server returns on create and marks the own substrates stale", async () => {
+    const { store, substrates } = await withFreshSubstrates();
+    vi.mocked(ApiUtils.post).mockResolvedValue(
+      apiPlantDetail({
+        plant_id: 8,
+        user_id: 1,
+        substrate: { substrate_id: 77, substrate_name: "Aroid Mix" },
+      }),
+    );
+    const created = await store.addPlant({ name: "N", substrateId: 5 });
+    expect(created.substrate).toEqual({ id: 77, name: "Aroid Mix" });
+    expect(store.personalPlants.at(-1)?.substrate?.id).toBe(77);
+    expect(isStale(substrates.mine.fetchedAt)).toBe(true);
+  });
+
+  it("marks the own substrates stale when an edit moves the plant onto a copy", async () => {
+    const { store, substrates } = await withFreshSubstrates();
+    vi.mocked(ApiUtils.patch).mockResolvedValue(
+      apiPlantDetail({
+        plant_id: 1,
+        user_id: 1,
+        substrate: { substrate_id: 78, substrate_name: "Aroid Mix" },
+      }),
+    );
+    const updated = await store.editPlant(1, { substrateId: 5 });
+    expect(updated.substrate?.id).toBe(78);
+    expect(isStale(substrates.mine.fetchedAt)).toBe(true);
+  });
+
+  it("leaves the own substrates alone when the substrate is the one requested or not touched", async () => {
+    const { store, substrates } = await withFreshSubstrates();
+    vi.mocked(ApiUtils.patch).mockResolvedValue(
+      apiPlantDetail({
+        plant_id: 1,
+        user_id: 1,
+        substrate: { substrate_id: 5, substrate_name: "Aroid Mix" },
+      }),
+    );
+    await store.editPlant(1, { substrateId: 5 });
+    await store.editPlant(1, { name: "Renamed" });
+    expect(isStale(substrates.mine.fetchedAt)).toBe(false);
   });
 });
 

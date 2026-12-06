@@ -26,6 +26,8 @@ describe('baseline migration', () => {
       '0008_sales',
       '0009_sessions',
       '0010_watering_history_id_index',
+      '0011_substrate_copy_on_use',
+      '0012_image_url_index',
     ]);
     const tables = sqlite
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
@@ -273,6 +275,133 @@ describe('image data migrations', () => {
       { image_url: '/uploads/plant/c.webp' },
       { image_url: 'https://cdn.example.com/elsewhere/d.webp' },
     ]);
+    await db.destroy();
+  });
+});
+
+describe('substrate copy on use migration', () => {
+  const atPrevious = async () => {
+    const { sqlite, db } = open();
+    sqlite.pragma('foreign_keys = ON');
+    const migrator = new Migrator({ db, provider: migrationProvider });
+    const { error } = await migrator.migrateTo('0010_watering_history_id_index');
+    if (error) throw error;
+    return { sqlite, db, migrator };
+  };
+
+  it('gives each plant owner one private copy of a foreign substrate and repoints the plants', async () => {
+    const { sqlite, db, migrator } = await atPrevious();
+    sqlite.exec(`
+      INSERT INTO users (id, username, password) VALUES (1, 'a', 'h'), (2, 'b', 'h'), (3, 'c', 'h');
+      INSERT INTO fineness_levels (id, name) VALUES (50, 'x');
+      INSERT INTO components (id, name, fineness_id) VALUES (1, 'Bark', 50), (2, 'Perlite', 50);
+      INSERT INTO substrates (id, name, user_id, is_public) VALUES (10, 'Shared', 1, 1), (11, 'Own', 2, 0);
+      INSERT INTO substrate_components (substrate_id, component_id, parts) VALUES (10, 1, 2), (10, 2, 1.5), (11, 1, 1);
+      INSERT INTO plants (id, name, user_id, substrate_id) VALUES
+        (1, 'p1', 2, 10), (2, 'p2', 2, 10), (3, 'p3', 3, 10),
+        (4, 'p4', 1, 10), (5, 'p5', 2, 11), (6, 'p6', 2, NULL);
+    `);
+
+    const { error } = await migrator.migrateToLatest();
+    expect(error).toBeUndefined();
+
+    const copies = sqlite
+      .prepare(
+        'SELECT id, name, user_id, is_public, source_substrate_id FROM substrates WHERE source_substrate_id IS NOT NULL ORDER BY user_id',
+      )
+      .all() as {
+      id: number;
+      name: string;
+      user_id: number;
+      is_public: number;
+      source_substrate_id: number;
+    }[];
+    expect(copies).toHaveLength(2);
+    expect(copies.map((c) => [c.name, c.user_id, c.is_public, c.source_substrate_id])).toEqual([
+      ['Shared', 2, 0, 10],
+      ['Shared', 3, 0, 10],
+    ]);
+    const plants = sqlite.prepare('SELECT id, substrate_id FROM plants ORDER BY id').all();
+    expect(plants).toEqual([
+      { id: 1, substrate_id: copies[0].id },
+      { id: 2, substrate_id: copies[0].id },
+      { id: 3, substrate_id: copies[1].id },
+      { id: 4, substrate_id: 10 },
+      { id: 5, substrate_id: 11 },
+      { id: 6, substrate_id: null },
+    ]);
+    const mix = sqlite
+      .prepare(
+        'SELECT component_id, parts FROM substrate_components WHERE substrate_id = ? ORDER BY component_id',
+      )
+      .all(copies[1].id);
+    expect(mix).toEqual([
+      { component_id: 1, parts: 2 },
+      { component_id: 2, parts: 1.5 },
+    ]);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM substrates').get()).toEqual({ n: 4 });
+    await db.destroy();
+  });
+
+  it('sets the source to null when the original is deleted and indexes the lookup', async () => {
+    const { sqlite, db, migrator } = await atPrevious();
+    sqlite.exec(`
+      INSERT INTO users (id, username, password) VALUES (1, 'a', 'h'), (2, 'b', 'h');
+      INSERT INTO substrates (id, name, user_id, is_public) VALUES (10, 'Shared', 1, 1);
+      INSERT INTO plants (id, name, user_id, substrate_id) VALUES (1, 'p1', 2, 10);
+    `);
+    await migrator.migrateToLatest();
+
+    sqlite.exec('DELETE FROM substrates WHERE id = 10');
+    const plant = sqlite.prepare('SELECT substrate_id FROM plants WHERE id = 1').get() as {
+      substrate_id: number | null;
+    };
+    expect(plant.substrate_id).not.toBeNull();
+    expect(
+      sqlite
+        .prepare('SELECT source_substrate_id FROM substrates WHERE id = ?')
+        .get(plant.substrate_id),
+    ).toEqual({ source_substrate_id: null });
+    const index = sqlite
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_substrates_user_source'",
+      )
+      .get();
+    expect(index).toEqual({ name: 'idx_substrates_user_source' });
+    await db.destroy();
+  });
+
+  it('changes nothing on a database without cross-owner references', async () => {
+    const { sqlite, db, migrator } = await atPrevious();
+    sqlite.exec(`
+      INSERT INTO users (id, username, password) VALUES (1, 'a', 'h');
+      INSERT INTO substrates (id, name, user_id) VALUES (10, 'Mine', 1);
+      INSERT INTO plants (id, name, user_id, substrate_id) VALUES (1, 'p1', 1, 10);
+    `);
+    await migrator.migrateToLatest();
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM substrates').get()).toEqual({ n: 1 });
+    expect(sqlite.prepare('SELECT substrate_id FROM plants WHERE id = 1').get()).toEqual({
+      substrate_id: 10,
+    });
+    await db.destroy();
+  });
+});
+
+describe('image url index migration', () => {
+  it('adds an index on images(image_url) that the upload lookup uses', async () => {
+    const { sqlite, db } = open();
+    const migrator = new Migrator({ db, provider: migrationProvider });
+    const { error } = await migrator.migrateToLatest();
+    expect(error).toBeUndefined();
+
+    const indexes = sqlite.prepare("PRAGMA index_list('images')").all() as { name: string }[];
+    expect(indexes.map((index) => index.name)).toContain('idx_images_url');
+    const plan = sqlite
+      .prepare(
+        "EXPLAIN QUERY PLAN SELECT entity_type FROM images WHERE image_url = '/uploads/plant/a.webp'",
+      )
+      .all() as { detail: string }[];
+    expect(plan.map((row) => row.detail).join(' ')).toContain('idx_images_url');
     await db.destroy();
   });
 });

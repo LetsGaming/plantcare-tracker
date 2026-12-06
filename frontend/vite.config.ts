@@ -60,6 +60,15 @@ export default defineConfig({
             options: {
               cacheName: "uploads",
               cacheableResponse: { statuses: [200] },
+              plugins: [
+                {
+                  cacheKeyWillBeUsed: async ({ request }: { request: Request }) => {
+                    const url = new URL(request.url);
+                    url.search = "";
+                    return url.href;
+                  },
+                },
+              ],
               expiration: {
                 maxEntries: 300,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

@@ -161,6 +161,14 @@ describe('recognition with a model', () => {
       [res.body.data.imageId],
     );
     expect(rows[0].n).toBe(1);
+    const [image] = app.db.query<{
+      variants: number;
+      width: number | null;
+      placeholder: string | null;
+    }>('SELECT variants, width, placeholder FROM images WHERE id = ?', [res.body.data.imageId]);
+    expect(image.variants).toBe(1);
+    expect(image.width).toBeGreaterThan(0);
+    expect(image.placeholder).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('confirm without keepPhoto waters only', async () => {
@@ -225,6 +233,26 @@ describe('recognition with a model', () => {
     const huge = await match(owner.auth, Buffer.alloc(MAX_UPLOAD_BYTES + 1024, 1));
     expect(huge.status).toBe(400);
     expect(huge.body.error.message).toContain('File too large');
+  });
+
+  it('rejects a second file part and surplus fields with 400', async () => {
+    const { owner } = await setup();
+    const file = {
+      field: 'image',
+      filename: 'snap',
+      contentType: 'image/png',
+      data: await solid(...RED),
+    };
+    const post = (extra: { field: string; data: string; filename?: string }[]) =>
+      app.client.request({
+        method: 'post',
+        url: `${API}/recognition/match`,
+        headers: owner.auth,
+        multipart: [file, ...extra],
+      });
+    expect((await post([{ field: 'b', filename: 'b.png', data: 'x' }])).status).toBe(400);
+    const fields = Array.from({ length: 5 }, (_, i) => ({ field: `f${i}`, data: 'x' }));
+    expect((await post(fields)).status).toBe(400);
   });
 
   it('rejects a missing file and an undecodable image', async () => {
@@ -297,6 +325,31 @@ describe('recognition without a model', () => {
     expect((await upload(owner.auth, a.plant_id, await solid(...RED))).status).toBe(201);
     await new Promise((r) => setTimeout(r, 100));
     expect(embeddingCount()).toBe(0);
+  });
+});
+
+describe('recognition rate limits', () => {
+  beforeAll(async () => {
+    app = await createContractApp();
+  });
+  afterAll(() => app.close());
+
+  it('allows 60 matches per user per window and answers 429 afterwards, per user', async () => {
+    const { owner } = await setup();
+    const other = await app.signIn('user');
+    const png = await solid(...RED);
+    for (let i = 0; i < 60; i++) expect((await match(owner.auth, png)).status).toBe(503);
+    const res = await match(owner.auth, png);
+    expect(res.status).toBe(429);
+    expect(res.body.error.type).toBe('TooManyRequestsError');
+    expect((await match(other.auth, png)).status).toBe(503);
+  });
+
+  it('limits confirms with their own bucket', async () => {
+    const { owner } = await setup();
+    for (let i = 0; i < 60; i++) expect((await confirm(owner.auth, 'none', {})).status).toBe(503);
+    expect((await confirm(owner.auth, 'none', {})).status).toBe(429);
+    expect((await match(owner.auth, await solid(...RED))).status).toBe(503);
   });
 });
 

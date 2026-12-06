@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API, createContractApp, type ContractApp } from './harness';
+import { createSubstrate } from './support';
 
 let app: ContractApp;
 
@@ -144,6 +145,52 @@ describe('GET /components/:id', () => {
       method: 'get',
       url: `${API}/components/999999`,
       headers: user.auth,
+    });
+    expect(missing.status).toBe(404);
+  });
+});
+
+describe('GET /components/:id/usage', () => {
+  it('counts the distinct substrates of all owners that use the component, for an admin', async () => {
+    const component = await createComponent(admin.auth, 'Usage Bark');
+    const other = await createComponent(admin.auth, 'Usage Unused');
+    const a = await createSubstrate(app, user.auth, { name: 'A' });
+    const b = await createSubstrate(app, admin.auth, { name: 'B', isPublic: true });
+    for (const s of [a, b]) {
+      app.db.execute(
+        'INSERT INTO substrate_components (substrate_id, component_id, parts) VALUES (?, ?, 1)',
+        [s.substrate_id, component.id],
+      );
+    }
+
+    const res = await app.client.request({
+      method: 'get',
+      url: `${API}/components/${component.id}/usage`,
+      headers: admin.auth,
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { substrate_count: 2 } });
+
+    const none = await app.client.request({
+      method: 'get',
+      url: `${API}/components/${other.id}/usage`,
+      headers: admin.auth,
+    });
+    expect(none.body.data.substrate_count).toBe(0);
+  });
+
+  it('answers 403 for a regular user and 404 for an unknown component', async () => {
+    const component = await createComponent(admin.auth, 'Usage Guarded');
+    const denied = await app.client.request({
+      method: 'get',
+      url: `${API}/components/${component.id}/usage`,
+      headers: user.auth,
+    });
+    expect(denied.status).toBe(403);
+    const missing = await app.client.request({
+      method: 'get',
+      url: `${API}/components/987654/usage`,
+      headers: admin.auth,
     });
     expect(missing.status).toBe(404);
   });

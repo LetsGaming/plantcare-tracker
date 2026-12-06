@@ -1,7 +1,8 @@
 /** Names double as test hooks: "Failing Fern" ends its mocked guide stream with an error, "Unknown Orchid"
  *  has no external link, the long name and the umlaut exercise layout, "Windowsill Cutting" has neither species
  *  nor substrate. The watering state of each plant is
- *  set in 05-watering.mjs. */
+ *  set in 05-watering.mjs. "Borrowed Aroid" and "Office Peat Fern" sit on public substrates of another owner, so
+ *  their owners each get a private copy of it. */
 const PLANTS = [
   { owner: "grower", name: "Monty", species: "Monstera deliciosa", substrate: "Aroid chunky mix", isPublic: true },
   { owner: "grower", name: "Pink Princess", species: "Philodendron erubescens", substrate: "Aroid chunky mix", isPublic: true },
@@ -25,6 +26,8 @@ const PLANTS = [
   { owner: "admin", name: "Office Hoya", species: "Hoya kerrii", substrate: "Orchid bark blend", isPublic: true },
   { owner: "collector", name: "Rare Albo", species: "Monstera deliciosa", substrate: "Semi hydro starter", isPublic: true },
   { owner: "collector", name: "Collector Hoya", species: "Hoya carnosa", substrate: "Semi hydro starter", isPublic: true },
+  { owner: "collector", name: "Borrowed Aroid", species: "Monstera adansonii", substrate: "Aroid chunky mix", isPublic: false },
+  { owner: "admin", name: "Office Peat Fern", species: "Nephrolepis exaltata", substrate: "Peat free basic", isPublic: false },
   { owner: "collector", name: "Private Treasure", species: "Anthurium veitchii", substrate: "Semi hydro starter", isPublic: false },
 ];
 

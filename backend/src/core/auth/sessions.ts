@@ -10,7 +10,7 @@
 
 import crypto from 'crypto';
 import type { Database as SqliteDatabase, Statement } from 'better-sqlite3';
-import { AUTH } from '../config';
+import { AUTH, getConfig } from '../config';
 import { getSqlite } from '../database/db';
 
 export interface SessionPolicy {
@@ -21,7 +21,9 @@ export interface SessionPolicy {
 
 export const USER_SESSION_POLICY: SessionPolicy = {
   maxSessions: AUTH.MAX_SESSIONS_PER_USER,
-  ttlMs: AUTH.REFRESH_COOKIE_MAX_AGE_MS,
+  get ttlMs() {
+    return getConfig().jwt.refreshTtlMs;
+  },
 };
 
 /** The guest account is shared, so many visitors hold sessions on one user id. */

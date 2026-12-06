@@ -23,6 +23,8 @@ export interface SubstrateData {
   substrate_user_id: number;
   substrate_name: string;
   is_public: boolean;
+  /** The public substrate this private copy was made from, null otherwise. */
+  source_substrate_id: number | null;
   substrate_created_at: number; // Unix epoch milliseconds
   /** Newest image, null when the substrate has none. */
   cover: ImageDTO | null;
@@ -36,6 +38,7 @@ export interface SubstrateListItem {
   name: string;
   user_id: number;
   is_public: boolean;
+  source_substrate_id: number | null;
   created_at: number; // Unix epoch milliseconds
   cover: ImageDTO | null;
   component_count: number;
@@ -85,4 +88,8 @@ export interface SubstrateRepository {
   /** One transaction; false (nothing written) when the substrate is not owned by `userId`. */
   update(id: number, userId: number, fields: SubstrateUpdateFields): Promise<boolean>;
   delete(id: number, userId: number): Promise<boolean>;
+  /** Private copy of `sourceId` for `ownerId`: same name and mix, no images. Returns the new id. */
+  cloneFor(sourceId: number, ownerId: number): Promise<number>;
+  /** Id of the copy `userId` already owns of `sourceId`, null when there is none. */
+  findOwnCopyOf(sourceId: number, userId: number): Promise<number | null>;
 }

@@ -2,6 +2,8 @@
 
 Audit only. No application code was changed. Date: 2026-10-11. Baseline: `main` at `f11430d`.
 
+Status (2026-12-06): this is a historical report of the code at that baseline. Later releases changed several of the findings: sales are stored by a background refresher, images have variants, sessions are persisted, lists are paged and the plant list carries the watering summary. Check the code before acting on a finding.
+
 Evidence labels: **Confirmed** = traced in code (file:line) and/or measured. **Suspected** = pattern-based, not measured. Sections 1 to 4, 6 and 7 are the synthesis. The complete per-finding write-ups (evidence, root cause, fix, layers, impact, effort, dependencies) are in section 5 and the appendices A to D, one per area, with finding IDs `SALES-n`, `IMG-n`, `FE-n`, `BE-n`, `DB-n`.
 
 ---
@@ -567,7 +569,7 @@ Impact: CPU on long guides drops from O(n^2) to O(n); fewer wasted AI calls. Eff
 
 ##### FE-8 serve.js fallback server (Medium, Confirmed)
 
-Evidence (`frontend/serve.js`): `cacheControlFor` (`:94-98`) returns `public, max-age=31536000, immutable` for everything except `.html`, including `sw.js`, `workbox-*.js`, `manifest.json`, icons. A browser that has cached `sw.js` for a year never checks for updates through this server (browsers cap SW script cache at 24h for update checks, but intermediaries and the immutable hint still harm). `sendFile` (`:113-121`) reads the full file with `fs.readFile` per request, no caching of buffers, no `ETag`/`Last-Modified`, no gzip/brotli, no `Range`. Used by `scripts/deploy.mjs` (copied as `serve.cjs`).
+Evidence (`frontend/serve.js`): `cacheControlFor` (`:94-98`) returns `public, max-age=31536000, immutable` for everything except `.html`, including `sw.js`, `workbox-*.js`, `manifest.json`, icons. A browser that has cached `sw.js` for a year never checks for updates through this server (browsers cap SW script cache at 24h for update checks, but intermediaries and the immutable hint still harm). `sendFile` (`:113-121`) reads the full file with `fs.readFile` per request, no caching of buffers, no `ETag`/`Last-Modified`, no gzip/brotli, no `Range`.
 
 Root cause: a hand-rolled static server that only treats `.html` as mutable.
 

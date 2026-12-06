@@ -50,7 +50,7 @@ src/modules/plants/
 
 Two modules have additional ports beyond the repository:
 
-- **images**, `ImageStorage` (implemented by `LocalImageStorage`): decodes an upload once and writes three WebP variants (160, 480 and 1024 px) with a dominant-colour placeholder, extracts EXIF capture dates, deletes files and their variants. There is no resize-on-read route: files are static and immutable under `/uploads`. A future object-storage backend only has to satisfy this interface.
+- **images**, `ImageStorage` (implemented by `LocalImageStorage`): decodes an upload once and writes three WebP variants (160, 480 and 1024 px) with a dominant-colour placeholder, extracts EXIF capture dates, deletes files and their variants. There is no resize-on-read route. The module's `uploadRoutes` serves the stored files on `GET /uploads/:type/:file`; `UploadAccess` decides per file: public entities are open, private ones need a URL signed for their owner (`core/auth/signedUrl.ts`), everything else answers `404`. Image DTOs carry signed URLs for signed-in callers. A future object-storage backend only has to satisfy this interface.
   The module also exports `EntityImageCleanup` (`createImageCleanup()`): plants, substrates and components call it after deleting an entity, which removes the image rows and files. Cleanup failures are logged, never raised, because the entity is already gone.
 - **moreInfo**, `PlantGuideStreamer` (OpenAI adapter) and `PlantLinkSearcher` (7 scraper/API adapters), orchestrated by the `StreamPlantInfoUseCase`.
 

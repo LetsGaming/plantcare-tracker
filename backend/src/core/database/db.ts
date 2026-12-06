@@ -19,7 +19,7 @@ import BetterSqlite3 from 'better-sqlite3';
 import type { Database as SqliteDatabase } from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
-import { Kysely } from 'kysely';
+import { Kysely, sql } from 'kysely';
 import { Migrator } from 'kysely/migration';
 import { logger } from '../logging';
 import { getConfig } from '../config';
@@ -68,9 +68,52 @@ export const getKysely = (): Kysely<Database> => {
 /** Drops every cached prepared statement so the next queries prepare afresh. */
 export const clearStatementCache = (): void => statements?.clear();
 
-/** Applies every pending migration to the given database. Throws when one fails. */
-export const applyMigrations = async (db: Kysely<Database>): Promise<string[]> => {
+const fileHasData = (file: string): boolean => {
+  try {
+    return fs.statSync(file).size > 0;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Writes a consistent copy of the database next to `dbFile` before pending
+ * migrations change stored data. A failure is logged and never blocks startup.
+ */
+const snapshotBeforeMigrating = async (
+  db: Kysely<Database>,
+  migrator: Migrator,
+  dbFile: string,
+): Promise<void> => {
+  try {
+    const stored = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM sqlite_master
+      WHERE type = 'table' AND name NOT IN ('kysely_migration', 'kysely_migration_lock') AND name NOT LIKE 'sqlite%'`.execute(
+      db,
+    );
+    if (!stored.rows[0]?.n) return;
+    const known = await migrator.getMigrations();
+    if (!known.some((m) => m.executedAt === undefined)) return;
+    const applied = known.filter((m) => m.executedAt !== undefined).map((m) => m.name);
+    const last = applied.length ? applied[applied.length - 1] : 'none';
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const target = `${dbFile}.${stamp}.after-${last}.bak`;
+    await sql`VACUUM INTO ${target}`.execute(db);
+    logger.info(`Database snapshot written to ${target}`);
+  } catch (error) {
+    logger.warn(`Database snapshot before migrating failed: ${String(error)}`);
+  }
+};
+
+/**
+ * Applies every pending migration to the given database. Throws when one fails.
+ * With `dbFile`, an existing non-empty database file is copied first when
+ * migrations are pending.
+ */
+export const applyMigrations = async (db: Kysely<Database>, dbFile?: string): Promise<string[]> => {
   const migrator = new Migrator({ db, provider: migrationProvider });
+  if (dbFile && dbFile !== IN_MEMORY && fileHasData(dbFile)) {
+    await snapshotBeforeMigrating(db, migrator, dbFile);
+  }
   let outcome: Awaited<ReturnType<Migrator['migrateToLatest']>>;
   try {
     outcome = await migrator.migrateToLatest();
@@ -84,7 +127,9 @@ export const applyMigrations = async (db: Kysely<Database>): Promise<string[]> =
 
 /** Brings the process database up to date; must finish before requests are served. */
 export const initDatabase = async (): Promise<void> => {
-  for (const name of await applyMigrations(getKysely())) logger.info(`Applied migration ${name}`);
+  for (const name of await applyMigrations(getKysely(), getConfig().dbPath)) {
+    logger.info(`Applied migration ${name}`);
+  }
   const db = getSqlite();
   db.pragma('analysis_limit = 1000');
   db.pragma('optimize = 0x10002');

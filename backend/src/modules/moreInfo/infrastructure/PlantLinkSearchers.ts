@@ -26,13 +26,22 @@ const normalize = (s: string) =>
     .trim()
     .split(/\s+/);
 
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
 const score = (query: string, url: string): number => {
   const qWords = normalize(query);
-  const uWords = normalize(decodeURIComponent(url));
+  const decoded = safeDecode(url);
+  const uWords = normalize(decoded);
   const matches = qWords.filter((w) => uWords.includes(w)).length;
   return (
     Math.round((matches / qWords.length) * 100) +
-    (decodeURIComponent(url).includes(query.toLowerCase()) ? 20 : 0) +
+    (decoded.includes(query.toLowerCase()) ? 20 : 0) +
     (uWords.indexOf(qWords[0]) === 0 ? 10 : 0) +
     Math.max(0, 10 - uWords.length)
   );
@@ -99,7 +108,9 @@ const htmlSearchLinks = async (config: ShopSearchConfig, plantName: string): Pro
     .querySelectorAll(config.selector)
     .map((a) => a.getAttribute('href'))
     .filter((href): href is string => !!href && (!config.filter || config.filter(href)));
-  return [...new Set(hrefs)].map((href) => resolveLink(href, config.baseUrl)!);
+  return [...new Set(hrefs)]
+    .map((href) => resolveLink(href, config.baseUrl))
+    .filter((link): link is string => link !== null);
 };
 
 interface SuggestResponse {

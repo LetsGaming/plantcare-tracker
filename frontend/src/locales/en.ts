@@ -107,6 +107,8 @@ export default {
 
   "auth.login_failed": "Login failed. Please try again.",
 
+  "auth.logout_failed": "Could not reach the server. You are logged out on this device only.",
+
   "auth.session_expired": "Session expired. You have been logged out.",
 
   "auth.refresh_failed": "Failed to refresh token. Logging out...",
@@ -1314,6 +1316,15 @@ export default {
   "modal2.substrate_delete_consequence":
     "The substrate is deleted for good. This cannot be undone.",
 
+  "modal2.component_delete_consequence.none":
+    "No substrate uses this component. It is deleted for good. This cannot be undone.",
+
+  "modal2.component_delete_consequence.one":
+    "{count} substrate uses this component. It is removed from that mix, including private ones. This cannot be undone.",
+
+  "modal2.component_delete_consequence.other":
+    "{count} substrates use this component. It is removed from those mixes, including private ones. This cannot be undone.",
+
   "modal2.confirm_mismatch": 'That does not match yet. Type "{text}" exactly.',
 
   "modal2.file_choose": "Choose an image",
@@ -1418,6 +1429,7 @@ export default {
   "components.selected_count": "Selected ({count})",
   "substrates.picker_title": "Choose substrate",
   "substrates.picker_search": "Search substrates",
+  "substrates.picker_copy_hint": "A private copy is created for your plant.",
   "careGuide.show": "Show care guide",
   "sales.updated_at": "Updated {time}",
   "page.plant_details": "Plant",

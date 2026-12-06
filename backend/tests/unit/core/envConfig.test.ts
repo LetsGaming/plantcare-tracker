@@ -25,6 +25,67 @@ describe('loadConfig defaults', () => {
   });
 });
 
+describe('environment mode', () => {
+  it('treats an unset NODE_ENV like production for development-only behavior', () => {
+    expect(load().isDevelopment).toBe(false);
+    expect(load({ NODE_ENV: 'test' }).isDevelopment).toBe(false);
+  });
+
+  it('enables development behavior only for NODE_ENV=development', () => {
+    expect(load({ NODE_ENV: 'development' }).isDevelopment).toBe(true);
+  });
+});
+
+describe('production secrets', () => {
+  const long = 'a'.repeat(32);
+  const other = 'b'.repeat(32);
+  const prod = (extra: Record<string, string> = {}) =>
+    loadConfig({ NODE_ENV: 'production', JWT_SECRET: long, JWT_REFRESH_SECRET: other, ...extra });
+
+  it('accepts two distinct secrets of 32 characters', () => {
+    expect(prod().isProduction).toBe(true);
+  });
+
+  it('rejects a secret shorter than 32 characters and names the variable', () => {
+    expect(() => prod({ JWT_SECRET: 'short' })).toThrow(/JWT_SECRET must be at least 32/);
+    expect(() => prod({ JWT_REFRESH_SECRET: 'short' })).toThrow(
+      /JWT_REFRESH_SECRET must be at least 32/,
+    );
+  });
+
+  it('rejects equal secrets', () => {
+    expect(() => prod({ JWT_REFRESH_SECRET: long })).toThrow(/must differ/);
+  });
+
+  it('does not enforce secret strength outside production', () => {
+    expect(() => load({ NODE_ENV: 'development' })).not.toThrow();
+  });
+});
+
+describe('token lifetimes', () => {
+  it('defaults to 15 minutes and 7 days', () => {
+    const { jwt } = load();
+    expect(jwt.expiration).toBe('15m');
+    expect(jwt.refreshExpiration).toBe('7d');
+    expect(jwt.refreshTtlMs).toBe(7 * 24 * 60 * 60 * 1000);
+  });
+
+  it.each([
+    ['30m', 30 * 60_000],
+    ['12h', 12 * 3_600_000],
+    ['2 d', 2 * 86_400_000],
+    ['90s', 90_000],
+    ['500', 500],
+  ])('parses the refresh lifetime "%s"', (value, ms) => {
+    expect(load({ JWT_REFRESH_EXPIRATION: value }).jwt.refreshTtlMs).toBe(ms);
+  });
+
+  it.each(['abc', '0', '-5m', '1.5h', '7 days', '5x'])('rejects the bad duration "%s"', (value) => {
+    expect(() => load({ JWT_REFRESH_EXPIRATION: value })).toThrow(/JWT_REFRESH_EXPIRATION/);
+    expect(() => load({ JWT_EXPIRATION: value })).toThrow(/JWT_EXPIRATION/);
+  });
+});
+
 describe('integer parsing', () => {
   it('accepts plain decimal integers at the bounds', () => {
     expect(load({ TRUST_PROXY_HOPS: '0' }).trustProxyHops).toBe(0);

@@ -81,6 +81,7 @@
         :is-open="showEditingModal"
         :component="modalComponent"
         :is-loading="isEditing"
+        :usage-count="usageCount"
         @close="showEditingModal = false"
         @save="handleComponentSave"
         @delete="handleComponentDelete"
@@ -105,6 +106,7 @@ import { useSessionStore } from "@/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { finenessLabel } from "@/utils/enumLabels";
+import { withoutErrorToasts } from "@/utils/requestFeedback";
 
 export default defineComponent({
   name: "ComponentDetails",
@@ -127,12 +129,22 @@ export default defineComponent({
       phase: "loading" as LoadPhase,
     };
   },
+  watch: {
+    showEditingModal(open: boolean) {
+      if (open && this.isAdmin) {
+        withoutErrorToasts(() => this.loadUsage(this.componentId)).catch(() => undefined);
+      }
+    },
+  },
   async ionViewWillEnter() {
     await this.reload();
   },
   computed: {
     ...mapState(useSessionStore, ["isAdmin"]),
-    ...mapState(useComponentsStore, ["byId"]),
+    ...mapState(useComponentsStore, ["byId", "usageCounts"]),
+    usageCount(): number | null {
+      return this.usageCounts[this.componentId] ?? null;
+    },
     ...mapState(useSubstratesStore, { usedIn: "usedByComponent" }),
     usingSubstrates(): readonly UsedInSubstrate[] {
       return this.usedIn[this.componentId] ?? [];
@@ -154,6 +166,7 @@ export default defineComponent({
       loadComponent: "getComponent",
       saveComponent: "editComponent",
       removeComponent: "deleteComponent",
+      loadUsage: "loadUsage",
     }),
     ...mapActions(useSubstratesStore, { loadUsedIn: "loadUsedByComponent" }),
     t(key: string, vars?: Record<string, string | number>) {

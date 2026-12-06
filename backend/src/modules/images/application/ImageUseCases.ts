@@ -34,7 +34,7 @@ import type { ImageAccessPolicy } from './ImageAccessPolicy';
 import { parseCaptureDate } from './captureDate';
 import { NotFoundError, ValidationError } from '../../../core/errors';
 import { toEpochSeconds } from '../../../core/utils/time';
-import { toPublicImageUrl, toStoredImagePath } from '../../../core/config';
+import { signImageUrl, toPublicImageUrl, toStoredImagePath } from '../../../core/config';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -126,7 +126,7 @@ export class UploadImageUseCase {
     }
     this.onStored?.({ imageId, entityType: input.entityType, imageUrl: stored });
 
-    return { url: toPublicImageUrl(stored), capturedAt };
+    return { url: signImageUrl(toPublicImageUrl(stored)), capturedAt };
   }
 }
 
@@ -230,8 +230,8 @@ export class DeleteImageUseCase {
     if (!image) throw new NotFoundError('Image');
     await this.access.assertCanModify(image.entityType, image.entityId, actor);
 
-    await this.storage.remove(image.entityType, image.url, image.variants);
     await this.repo.delete(imageId);
+    await this.storage.remove(image.entityType, image.url, image.variants);
     this.onRemoved?.({ entityType: image.entityType, ownerUserId: actor.id });
   }
 }
