@@ -32,8 +32,6 @@ export const AUTH = {
   SSE_TICKET_TTL_MS: 60_000,
   /** Cookie name used on the wire, shared with the frontend contract. */
   REFRESH_TOKEN_COOKIE: 'refreshToken',
-  /** Refresh cookie lifetime for a full login (mirrors JWT_REFRESH_EXPIRATION default). */
-  REFRESH_COOKIE_MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,
   /** Guest sessions are short-lived by design. */
   GUEST_REFRESH_COOKIE_MAX_AGE_MS: 60 * 60 * 1000,
 } as const;

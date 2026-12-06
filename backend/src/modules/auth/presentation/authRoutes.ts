@@ -36,7 +36,13 @@ import {
   numericParam,
   perUserKey,
 } from '../../../core/middleware';
-import { AUTH, AUTH_RATE_LIMIT, USER_RATE_LIMIT, HTTP_STATUS } from '../../../core/config';
+import {
+  AUTH,
+  AUTH_RATE_LIMIT,
+  USER_RATE_LIMIT,
+  HTTP_STATUS,
+  getConfig,
+} from '../../../core/config';
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   const repo = new SQLiteUserRepository();
@@ -75,7 +81,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
 
   app.post('/login', { preHandler: [ipLimiter, accountLimiter] }, async (request, reply) => {
     const { accessToken, refreshToken } = await login.execute(request.body);
-    setRefreshCookie(request, reply, refreshToken, AUTH.REFRESH_COOKIE_MAX_AGE_MS);
+    setRefreshCookie(request, reply, refreshToken, getConfig().jwt.refreshTtlMs);
     return { data: { accessToken } };
   });
 
