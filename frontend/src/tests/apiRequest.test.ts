@@ -100,6 +100,32 @@ describe("requests", () => {
     expect((init.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
   });
 
+  it("sends a JSON body with a DELETE and none when no data is given", async () => {
+    await ApiUtils.delete("/auth/me", { currentPassword: "pw" });
+    const withBody = lastCall(fetchMock);
+    expect(withBody.init.method).toBe("DELETE");
+    expect(withBody.init.body).toBe('{"currentPassword":"pw"}');
+    expect((withBody.init.headers as Record<string, string>)["Content-Type"]).toBe(
+      "application/json",
+    );
+    await ApiUtils.delete("/plants/1");
+    expect(lastCall(fetchMock).init.body).toBeUndefined();
+  });
+
+  it("keeps the session on a 400 with field errors", async () => {
+    vi.mocked(TokenUtils.getTokenSync).mockReturnValue("stored");
+    fetchMock.mockImplementationOnce(async () =>
+      jsonResponse(400, {
+        error: { message: "Validation failed", fields: { currentPassword: "Wrong password" } },
+      }),
+    );
+    await expect(ApiUtils.delete("/auth/me", { currentPassword: "x" })).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(bridge.refresh).not.toHaveBeenCalled();
+    expect(bridge.onAuthFailure).not.toHaveBeenCalled();
+  });
+
   it("leaves the content type to the browser for uploads", async () => {
     const form = new FormData();
     form.append("image", new Blob(["x"]), "x.png");

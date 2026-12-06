@@ -28,6 +28,7 @@ interface LoginResponse {
 
 /** Profile update payload for PATCH /auth/me */
 interface EditProfile {
+  currentPassword?: string;
   username?: string;
   password?: string;
   passwordConfirmation?: string;

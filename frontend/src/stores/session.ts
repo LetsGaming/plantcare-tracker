@@ -268,9 +268,9 @@ export const useSessionStore = defineStore("session", {
       );
     },
 
-    async deleteProfile() {
+    async deleteProfile(currentPassword: string) {
       const response = await handleRequest(
-        ApiUtils.delete(`${BASE_ENDPOINT}/me`),
+        ApiUtils.delete(`${BASE_ENDPOINT}/me`, { currentPassword }),
         "profile.title",
         "profile.delete_failed",
       );

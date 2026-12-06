@@ -124,7 +124,7 @@ describe("logout and local logout", () => {
   it("deleteProfile wipes all storage including persistent entries", async () => {
     memoryStore.set("sales_data", { data: [], keepOnClear: true });
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect([...memoryStore.keys()]).toEqual(["logged_out"]);
     expect(redirect).toHaveBeenCalledOnce();
   });
@@ -198,9 +198,37 @@ describe("logout ordering", () => {
     );
   });
 
+  it("deleteProfile sends the current password with the request", async () => {
+    vi.mocked(ApiUtils.delete).mockResolvedValue(null);
+    await useSessionStore().deleteProfile("pw");
+    expect(ApiUtils.delete).toHaveBeenCalledWith("/auth/me", { currentPassword: "pw" });
+  });
+
+  it("a rejected deleteProfile wipes nothing and keeps the session", async () => {
+    memoryStore.set("sales_data", { data: [], keepOnClear: true });
+    vi.mocked(ApiUtils.delete).mockRejectedValue(new Error("wrong password"));
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    await expect(session.deleteProfile("bad")).rejects.toThrow("wrong password");
+    expect(storageService.clearAll).not.toHaveBeenCalled();
+    expect(resetAllStores).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+    expect(session.token).not.toBeNull();
+    expect(memoryStore.has("sales_data")).toBe(true);
+  });
+
+  it("editProfile sends the current password in the patch body", async () => {
+    vi.mocked(ApiUtils.patch).mockResolvedValue(null);
+    await useSessionStore().editProfile({ username: "n", currentPassword: "pw" });
+    expect(ApiUtils.patch).toHaveBeenCalledWith("/auth/me", {
+      username: "n",
+      currentPassword: "pw",
+    });
+  });
+
   it("deleteProfile resets the stores before the full wipe", async () => {
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect(vi.mocked(resetAllStores).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(storageService.clearAll).mock.invocationCallOrder[0],
     );
@@ -215,7 +243,7 @@ describe("logout ordering", () => {
       tokenAtWipe = TokenUtils.getTokenSync();
       await wipe?.();
     });
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect(tokenAtWipe).toBeNull();
   });
 
@@ -447,7 +475,7 @@ describe("logout that fails half way", () => {
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
     vi.mocked(storageService.clearAll).mockRejectedValueOnce(new Error("blocked"));
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await expect(useSessionStore().deleteProfile()).resolves.toBeNull();
+    await expect(useSessionStore().deleteProfile("pw")).resolves.toBeNull();
     expect(redirect).toHaveBeenCalledOnce();
     error.mockRestore();
   });

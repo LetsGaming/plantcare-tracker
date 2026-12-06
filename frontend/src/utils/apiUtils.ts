@@ -423,8 +423,8 @@ const ApiUtils = {
     return performRequest<R>({ method: "PATCH", endpoint, data });
   },
 
-  delete<R>(endpoint: string): Promise<R> {
-    return performRequest<R>({ method: "DELETE", endpoint });
+  delete<R>(endpoint: string, data?: unknown): Promise<R> {
+    return performRequest<R>({ method: "DELETE", endpoint, data });
   },
 
   /**
