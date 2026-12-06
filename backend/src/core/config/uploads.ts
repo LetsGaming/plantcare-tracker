@@ -10,6 +10,7 @@
 
 import { getConfig } from './env';
 import { requestContext } from '../logging/logger';
+import { signUploadPath } from '../auth/signedUrl';
 
 /** Public route prefix under which uploads are statically served. */
 export const STATIC_UPLOADS_ROUTE = '/uploads';
@@ -46,3 +47,17 @@ export const toPublicImageUrl = (stored: string): string => {
  */
 export const variantUrl = (imageUrl: string, width: number): string =>
   imageUrl.replace(/\.webp$/i, `-${width}.webp`);
+
+const UPLOAD_URL = /^((?:https?:\/\/[^/?#]+)?)(\/uploads\/[^?#]*)$/i;
+
+/**
+ * Adds the viewer's signature to an upload url. Requests without a signed-in
+ * viewer, and urls that are not plain upload paths, pass through unchanged.
+ */
+export const signImageUrl = (url: string): string => {
+  const viewerId = requestContext.getStore()?.viewerId;
+  if (viewerId === undefined) return url;
+  const match = UPLOAD_URL.exec(url);
+  if (!match) return url;
+  return `${url}?${signUploadPath(match[2], viewerId)}`;
+};

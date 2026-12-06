@@ -33,6 +33,8 @@ export interface RequestContext {
   path?: string;
   /** protocol://host of the current request. */
   origin?: string;
+  /** Id of the authenticated user; set by the auth hook. */
+  viewerId?: number;
 }
 
 export const requestContext = new AsyncLocalStorage<RequestContext>();

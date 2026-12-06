@@ -34,7 +34,7 @@ import type { ImageAccessPolicy } from './ImageAccessPolicy';
 import { parseCaptureDate } from './captureDate';
 import { NotFoundError, ValidationError } from '../../../core/errors';
 import { toEpochSeconds } from '../../../core/utils/time';
-import { toPublicImageUrl, toStoredImagePath } from '../../../core/config';
+import { signImageUrl, toPublicImageUrl, toStoredImagePath } from '../../../core/config';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -126,7 +126,7 @@ export class UploadImageUseCase {
     }
     this.onStored?.({ imageId, entityType: input.entityType, imageUrl: stored });
 
-    return { url: toPublicImageUrl(stored), capturedAt };
+    return { url: signImageUrl(toPublicImageUrl(stored)), capturedAt };
   }
 }
 

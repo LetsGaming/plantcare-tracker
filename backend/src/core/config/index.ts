@@ -7,4 +7,5 @@ export {
   getUploadsDirectory,
   toStoredImagePath,
   toPublicImageUrl,
+  signImageUrl,
 } from './uploads';
