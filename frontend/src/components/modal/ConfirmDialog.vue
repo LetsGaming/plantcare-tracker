@@ -43,6 +43,28 @@
         />
       </FieldShell>
 
+      <FieldShell
+        v-if="passwordLabel"
+        class="confirm-guard"
+        :label="passwordLabel"
+        :error="passwordError"
+        :message-id="passwordMessageId"
+        :label-id="passwordLabelId"
+        @label-click="focusPassword"
+      >
+        <IonInput
+          ref="password"
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          enterkeyhint="done"
+          :aria-labelledby="passwordLabelId"
+          :aria-describedby="passwordError ? passwordMessageId : undefined"
+          :aria-invalid="passwordError ? 'true' : undefined"
+          @keyup.enter="confirm"
+        />
+      </FieldShell>
+
       <div class="confirm-actions">
         <IonButton fill="outline" color="medium" :disabled="loading" @click="cancel">
           {{ cancelText }}
@@ -82,19 +104,29 @@ export default defineComponent({
     /** When set, the confirm button stays disabled until the user types exactly this text. */
     requireText: { type: String, default: "" },
     requireLabel: { type: String, default: "" },
+    /** When set, the dialog asks for a password and the confirm event carries it. */
+    passwordLabel: { type: String, default: "" },
+    passwordError: { type: String, default: "" },
   },
-  emits: ["confirm", "cancel", "closed"],
+  emits: {
+    confirm: (_password?: string) => true,
+    cancel: () => true,
+    closed: () => true,
+  },
   setup(props) {
     return useMountWhileOpen(() => props.isOpen);
   },
   data() {
     return {
       typed: "",
+      password: "",
       guardTouched: false,
       titleId: nextFieldId("confirm-title"),
       messageId: nextFieldId("confirm-message"),
       guardMessageId: nextFieldId("field-msg"),
       guardLabelId: nextFieldId("field-label"),
+      passwordMessageId: nextFieldId("field-msg"),
+      passwordLabelId: nextFieldId("field-label"),
     };
   },
   computed: {
@@ -102,6 +134,7 @@ export default defineComponent({
       return this.cancelLabel || localizationService.t("modal.cancel", undefined, "Cancel");
     },
     guardPassed(): boolean {
+      if (this.passwordLabel && !this.password) return false;
       if (!this.requireText) return true;
       return this.typed.trim().toLowerCase() === this.requireText.trim().toLowerCase();
     },
@@ -124,15 +157,21 @@ export default defineComponent({
     },
     onPresent() {
       this.typed = "";
+      this.password = "";
       this.guardTouched = false;
       if (this.requireText) focusControlRef(this.$refs.guard);
+      else if (this.passwordLabel) focusControlRef(this.$refs.password);
+    },
+    focusPassword() {
+      focusControlRef(this.$refs.password);
     },
     focusGuard() {
       focusControlRef(this.$refs.guard);
     },
     confirm() {
       if (this.loading || !this.guardPassed) return;
-      this.$emit("confirm");
+      if (this.passwordLabel) this.$emit("confirm", this.password);
+      else this.$emit("confirm");
     },
     cancel() {
       if (!this.loading) this.$emit("cancel");

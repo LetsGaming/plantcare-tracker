@@ -37,6 +37,7 @@
         :show-delete="true"
         :account-name="username"
         :field-errors="profileErrors"
+        :delete-error="deleteError"
         @save="editProfile"
         @delete="deleteProfile"
         @close="showEditingModal = false"
@@ -59,6 +60,7 @@ import { fieldErrorsFrom } from "@/utils/apiErrorMessage";
 import { showRequestFailure, withoutErrorToasts } from "@/utils/requestFeedback";
 
 const blankProfile = (username: string): EditProfile => ({
+  currentPassword: "",
   username,
   password: "",
   passwordConfirmation: "",
@@ -82,6 +84,7 @@ export default defineComponent({
       username: "",
       editProfileData: blankProfile(""),
       profileErrors: {} as Record<string, string>,
+      deleteError: "",
     };
   },
   computed: {
@@ -99,6 +102,13 @@ export default defineComponent({
     },
     profileFormFields(): FormField[] {
       return [
+        {
+          type: "password",
+          modelKey: "currentPassword",
+          label: "profile.field.current_password.placeholder",
+          autocomplete: "current-password",
+          enterkeyhint: "next",
+        },
         {
           type: "input",
           modelKey: "username",
@@ -129,6 +139,7 @@ export default defineComponent({
       if (open) {
         this.editProfileData = blankProfile(this.username);
         this.profileErrors = {};
+        this.deleteError = "";
       }
     },
     sessionUsername: {
@@ -151,6 +162,10 @@ export default defineComponent({
     },
     async editProfile(profile: EditProfile) {
       this.profileErrors = {};
+      if (!profile.currentPassword) {
+        this.profileErrors = { currentPassword: this.t("account.error_current_password_required") };
+        return;
+      }
       const changesUsername = !!profile.username && profile.username !== this.username;
       const changesPassword = !!profile.password;
 
@@ -185,13 +200,16 @@ export default defineComponent({
         this.isLoading = false;
       }
     },
-    async deleteProfile() {
+    async deleteProfile({ currentPassword }: { currentPassword: string }) {
+      this.deleteError = "";
       this.isLoading = true;
       try {
-        await this.removeProfile();
+        await withoutErrorToasts(() => this.removeProfile(currentPassword));
         this.showEditingModal = false;
       } catch (error) {
-        console.error("Profile delete failed:", error);
+        const message = fieldErrorsFrom(error).currentPassword;
+        if (message) this.deleteError = message;
+        else showRequestFailure(error, "profile.title", "profile.delete_failed");
       } finally {
         this.isLoading = false;
       }
