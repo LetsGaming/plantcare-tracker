@@ -4,11 +4,9 @@ import { FORCE_EXIT_MS, createShutdownHandler } from '../../../src/core/shutdown
 const setup = (overrides: Partial<Parameters<typeof createShutdownHandler>[0]> = {}) => {
   const calls: string[] = [];
   const timers: { callback: () => void; ms: number; unref: ReturnType<typeof vi.fn> }[] = [];
-  const track =
-    (name: string) =>
-    async (..._args: unknown[]) => {
-      calls.push(name);
-    };
+  const track = (name: string) => async () => {
+    calls.push(name);
+  };
   const deps = {
     closeStreams: vi.fn(track('streams')),
     closeApp: vi.fn(track('app')),
