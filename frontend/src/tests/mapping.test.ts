@@ -230,6 +230,7 @@ describe("SubstrateMapper list and detail", () => {
       name: "Aroid Mix",
       userId: 99,
       isPublic: true,
+      sourceSubstrateId: null,
       createdAt: 1736928000000,
       cover: null,
       componentCount: 2,

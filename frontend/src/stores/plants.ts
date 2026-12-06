@@ -311,6 +311,16 @@ export const usePlantsStore = defineStore("plants", {
       return name === null ? null : Object.freeze({ id: substrateId, name });
     },
 
+    /**
+     * The server stores a private copy when a plant picks another user's public
+     * substrate, so the returned reference differs from the requested one and the
+     * own substrate list is out of date.
+     */
+    refreshSubstratesAfterCopy(requestedId: number | null | undefined, plant: PlantView): void {
+      if (typeof requestedId !== "number" || !plant.substrate) return;
+      if (plant.substrate.id !== requestedId) useSubstratesStore().invalidateMine();
+    },
+
     /** Creates a plant (optimistic); resolves with the plant carrying the real id. */
     async addPlant(plantToAdd: AddPlant): Promise<PlantView> {
       // `image` is handled by uploadPlantImage after creation, never sent here.
@@ -352,6 +362,7 @@ export const usePlantsStore = defineStore("plants", {
         (plant) => plant,
       );
       syncPublicMembership(this.public, created);
+      this.refreshSubstratesAfterCopy(substrateId, created);
       return created;
     },
 
@@ -402,6 +413,7 @@ export const usePlantsStore = defineStore("plants", {
       editPublic(this.public, replacing(updated));
       editDetails(this, replacing(updated));
       syncPublicMembership(this.public, updated);
+      this.refreshSubstratesAfterCopy(updatedPlantData.substrateId, updated);
       return updated;
     },
 

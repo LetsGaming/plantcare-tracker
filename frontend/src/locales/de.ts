@@ -1442,6 +1442,7 @@ export default {
   "components.selected_count": "Ausgewählt ({count})",
   "substrates.picker_title": "Substrat wählen",
   "substrates.picker_search": "Substrate suchen",
+  "substrates.picker_copy_hint": "Für deine Pflanze wird eine private Kopie angelegt.",
   "careGuide.show": "Pflegehinweise anzeigen",
   "sales.updated_at": "Aktualisiert {time}",
   "page.plant_details": "Pflanze",

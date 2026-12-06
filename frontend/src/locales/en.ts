@@ -1429,6 +1429,7 @@ export default {
   "components.selected_count": "Selected ({count})",
   "substrates.picker_title": "Choose substrate",
   "substrates.picker_search": "Search substrates",
+  "substrates.picker_copy_hint": "A private copy is created for your plant.",
   "careGuide.show": "Show care guide",
   "sales.updated_at": "Updated {time}",
   "page.plant_details": "Plant",
