@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
 import { MAX_IMAGES_PER_ENTITY } from '../../images/domain/Image';
 import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
-import { toStoredImagePath } from '../../../core/config';
+import { GENERATED_VARIANT_WIDTHS, toStoredImagePath, variantName } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
 import { parseOrThrow } from '../../../core/validation';
 import type {
@@ -76,7 +76,7 @@ export class ConfirmSnapshotUseCase {
   }
 
   private async removeFiles(target: string, includeMain = true): Promise<void> {
-    const files = [160, 480].map((width) => target.replace(/\.webp$/i, `-${width}.webp`));
+    const files = GENERATED_VARIANT_WIDTHS.map((width) => variantName(target, width));
     if (includeMain) files.push(target);
     await Promise.all(files.map((file) => rm(file, { force: true })));
   }

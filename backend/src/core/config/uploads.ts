@@ -41,12 +41,25 @@ export const toPublicImageUrl = (stored: string): string => {
   return `${origin}${stored.startsWith('/') ? stored : `/${stored}`}`;
 };
 
+/** Pixel widths of every image size; the main one is the stored file itself. */
+export const IMAGE_WIDTHS = { small: 160, medium: 480, main: 1024 } as const;
+
+/** Widths that exist as separate `-<width>.webp` files next to the stored file. */
+export const GENERATED_VARIANT_WIDTHS = [IMAGE_WIDTHS.small, IMAGE_WIDTHS.medium] as const;
+
+/** Matches the `-<width>` ending of a generated variant file; group 1 is the extension. */
+export const VARIANT_SUFFIX = new RegExp(
+  `-(?:${GENERATED_VARIANT_WIDTHS.join('|')})(\\.[A-Za-z0-9]+)$`,
+);
+
 /**
- * URL of a resized variant of a stored or public image URL. The 1024 px
- * variant is the stored URL itself.
+ * Path or URL of a resized variant of a stored or public image. The main
+ * width is the stored value itself.
  */
-export const variantUrl = (imageUrl: string, width: number): string =>
-  imageUrl.replace(/\.webp$/i, `-${width}.webp`);
+export const variantName = (pathOrUrl: string, width: number): string =>
+  pathOrUrl.replace(/\.webp$/i, `-${width}.webp`);
+
+export const variantUrl = variantName;
 
 const UPLOAD_URL = /^((?:https?:\/\/[^/?#]+)?)(\/uploads\/[^?#]*)$/i;
 

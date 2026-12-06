@@ -13,11 +13,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getKysely, initDatabase, closeDb } from '../core/database/db';
 import { createModuleLogger } from '../core/logging';
-import { getUploadsDirectory } from '../core/config';
-import {
-  createVariantsFromFile,
-  variantFilename,
-} from '../modules/images/infrastructure/LocalImageStorage';
+import { GENERATED_VARIANT_WIDTHS, getUploadsDirectory, variantName } from '../core/config';
+import { createVariantsFromFile } from '../modules/images/infrastructure/LocalImageStorage';
 
 const log = createModuleLogger('backfillImageVariants');
 
@@ -25,7 +22,6 @@ const DEFAULT_BATCH_SIZE = 50;
 const VARIANTS_PENDING = 0;
 const VARIANTS_PRESENT = 1;
 const VARIANTS_NONE = -1;
-const VARIANT_WIDTHS = [160, 480];
 
 export interface BackfillOptions {
   batchSize?: number;
@@ -126,7 +122,9 @@ export const runVariantBackfill = async (
               .executeTakeFirst();
             if (Number(update.numUpdatedRows) === 0) {
               await Promise.all(
-                VARIANT_WIDTHS.map((width) => removeQuietly(variantFilename(mainPath, width))),
+                GENERATED_VARIANT_WIDTHS.map((width) =>
+                  removeQuietly(variantName(mainPath, width)),
+                ),
               );
             } else {
               result.processed += 1;

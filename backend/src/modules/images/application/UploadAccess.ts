@@ -7,13 +7,12 @@
  * including an unknown file, is "not found" so nothing is revealed.
  */
 
+import { VARIANT_SUFFIX } from '../../../core/config';
 import { verifyUploadSignature, type UploadSignatureParams } from '../../../core/auth';
 import type { EntityType, ImageEntityLookup } from '../domain/Image';
 import type { StoredImageIndex } from '../domain/StoredImageIndex';
 
 export type UploadAccessResult = 'public' | 'private' | 'denied';
-
-const VARIANT_SUFFIX = /-(?:160|480)(\.[A-Za-z0-9]+)$/;
 
 export class UploadAccess {
   constructor(
