@@ -176,6 +176,39 @@ describe('chromium fetching', () => {
     expect(await fetchDocument(URL_, true)).toEqual({ html: '<html>x</html>', finalUrl: URL_ });
     expect(context.close).toHaveBeenCalledTimes(1);
   });
+
+  it('closes the context and returns null when the page does not open', async () => {
+    const context = {
+      newPage: vi.fn(async () => {
+        throw new Error('target closed');
+      }),
+      close: vi.fn(async () => undefined),
+    };
+    mocks.launch.mockResolvedValue(fakeBrowser(context));
+
+    expect(await fetchDocument(URL_, true)).toBeNull();
+    expect(context.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the result when closing the context fails', async () => {
+    const page = {
+      route: vi.fn(async () => undefined),
+      goto: vi.fn(async () => undefined),
+      waitForTimeout: vi.fn(async () => undefined),
+      evaluate: vi.fn(async () => undefined),
+      content: vi.fn(async () => '<html>x</html>'),
+      url: () => URL_,
+    };
+    const context = {
+      newPage: vi.fn(async () => page),
+      close: vi.fn(async () => {
+        throw new Error('already closed');
+      }),
+    };
+    mocks.launch.mockResolvedValue(fakeBrowser(context));
+
+    expect(await fetchDocument(URL_, true)).toEqual({ html: '<html>x</html>', finalUrl: URL_ });
+  });
 });
 
 describe('OUTBOUND_LIMITS', () => {

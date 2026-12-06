@@ -154,9 +154,9 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
     locale: 'de-DE',
   });
-  const page = await context.newPage();
 
   try {
+    const page = await context.newPage();
     await page.route('**/*.{png,jpg,jpeg,gif,webp,svg,css,woff,woff2}', (route) => {
       void route.abort();
     });
@@ -174,7 +174,9 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
     log.error(`Chromium fetch failed for ${hostOf(url)}`, { err });
     return null;
   } finally {
-    await context.close();
+    await context.close().catch((err: unknown) => {
+      log.warn(`Could not close the browser context for ${hostOf(url)}`, { err });
+    });
   }
 };
 
