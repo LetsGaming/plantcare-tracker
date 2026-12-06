@@ -100,3 +100,18 @@ Order: backend and frontend of SEC-016 land in the same PR (the PR is one deploy
   6. Browser console with the Report-Only CSP: walk login, plants, details, sales stream, upload, dark mode, offline and PWA install; no violations (or list them).
   7. Leave a plant detail page open across a faked midnight (browser devtools clock) and see the "today" marker move; last fertilized shows on a plant with fertilizer records.
   8. `docker compose` on the dev machine is not available in CI-less form: rely on the CI Docker and PM2 jobs for the compose and nginx changes (`security-headers.conf`, `stop_grace_period`, `/uploads` proxy).
+
+## Deviations from the plan
+
+- The health details route lives in `backend/src/core/middleware/healthRoutes.ts`, because lint forbids fastify imports under `core/health`.
+- `LocalImageStorage` still writes the small and medium variants by name, because the placeholder colour comes from the small one.
+- `StorageService` is unchanged; the cache scoping is done entirely in `persistence.ts`.
+- `hydrate` does not load the token itself, so a cache read before the token loads is dropped.
+- Watering add, edit and delete also refetch on a timeout, not only the create.
+- A timed-out `addBatch` refetches the touched plants and does not call `deleteChunks`.
+- `SseManager` has an `untrack()` method instead of a close listener, because tests assert the listener count.
+- The fixture rows for the dump parser went into `fertilizer_types`.
+- The photo cap test seeds rows directly, because the upload rate limit also allows 30 requests.
+- `execute` on the profile use cases stays as the admin or internal path and `executeSelf` is the checked path.
+- The dump literal marker is written as explicit `` escapes after a security review.
+- The compose `LOG_TO_STDOUT` default is true.
