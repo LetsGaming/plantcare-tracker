@@ -31,7 +31,10 @@ const SalesDetails = () => import("@/views/sales/SalesDetails.vue");
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const ScraperHealth = () => import("@/views/admin/ScraperHealth.vue");
 
-const Debug = import.meta.env.DEV ? () => import("@/views/Debug.vue") : null;
+const Debug =
+  import.meta.env.DEV && import.meta.env.MODE === "development"
+    ? () => import("@/views/Debug.vue")
+    : null;
 
 const authMeta = { requiresAuth: true };
 const adminMeta = { requiresAuth: true, requiresAdmin: true };
