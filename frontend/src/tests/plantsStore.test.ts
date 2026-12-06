@@ -42,6 +42,7 @@ vi.mock("@/services/ImageService", () => ({ default: { uploadImage: vi.fn(async 
 
 import { isProxy } from "vue";
 import ApiUtils from "@/utils/apiUtils";
+import { RequestTimeoutError } from "@/utils/requestErrors";
 import ImageService from "@/services/ImageService";
 import { epoch, isStale } from "@/stores/resource";
 import { useWateringStore } from "@/stores/watering";
@@ -574,6 +575,42 @@ describe("addPlant (optimistic)", () => {
     const before = store.personalPlants;
     vi.mocked(ApiUtils.post).mockRejectedValue(new Error("boom"));
     await expect(store.addPlant({ name: "Nope", substrateId: null })).rejects.toThrow("boom");
+    expect(store.personalPlants).toBe(before);
+  });
+});
+
+describe("addPlant after a timeout", () => {
+  it("keeps the temporary plant and refetches the list instead of rolling back", async () => {
+    let created = false;
+    route({ mine: () => page(created ? [item(1), item(42, { plant_name: "New" })] : [item(1)]) });
+    const store = await newStore();
+    await store.ensureMine();
+    vi.mocked(ApiUtils.post).mockImplementation((async () => {
+      created = true;
+      throw new RequestTimeoutError();
+    }) as never);
+    const before = vi.mocked(ApiUtils.get).mock.calls.length;
+
+    await expect(store.addPlant({ name: "New", substrateId: null })).rejects.toBeInstanceOf(
+      RequestTimeoutError,
+    );
+
+    expect(vi.mocked(ApiUtils.get).mock.calls.length).toBeGreaterThan(before);
+    expect(ids(store.personalPlants)).toEqual([1, 42]);
+  });
+
+  it("rolls the temporary plant back when the refetch fails too", async () => {
+    route({ mine: () => page([item(1)]) });
+    const store = await newStore();
+    await store.ensureMine();
+    const before = store.personalPlants;
+    vi.mocked(ApiUtils.post).mockRejectedValue(new RequestTimeoutError());
+    vi.mocked(ApiUtils.get).mockRejectedValue(new Error("offline"));
+
+    await expect(store.addPlant({ name: "New", substrateId: null })).rejects.toBeInstanceOf(
+      RequestTimeoutError,
+    );
+
     expect(store.personalPlants).toBe(before);
   });
 });

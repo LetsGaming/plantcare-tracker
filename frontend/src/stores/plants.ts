@@ -360,6 +360,7 @@ export const usePlantsStore = defineStore("plants", {
             ),
           ),
         (plant) => plant,
+        { onIndeterminate: () => this.ensureMine({ force: true }) },
       );
       syncPublicMembership(this.public, created);
       this.refreshSubstratesAfterCopy(substrateId, created);
