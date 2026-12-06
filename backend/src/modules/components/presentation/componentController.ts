@@ -16,6 +16,7 @@ import {
   ListComponentsUseCase,
   GetFinenessLevelsUseCase,
   GetComponentUseCase,
+  GetComponentUsageUseCase,
   CreateComponentUseCase,
   UpdateComponentUseCase,
   DeleteComponentUseCase,
@@ -23,6 +24,7 @@ import {
 import type {
   ComponentRepository,
   ComponentDetail,
+  ComponentUsage,
   ComponentListItem,
   FinenessLevel,
 } from '../domain/Component';
@@ -40,6 +42,9 @@ import { HTTP_STATUS } from '../../../core/config';
 export type ComponentListResponse = ListEnvelope<ComponentListItem>;
 export interface ComponentResponse {
   data: ComponentDetail;
+}
+export interface ComponentUsageResponse {
+  data: ComponentUsage;
 }
 const FINENESS_MAX_AGE_SECONDS = 3600;
 
@@ -59,6 +64,7 @@ export interface ComponentController {
   getAllComponents: Handler;
   getFinenessLevels: Handler;
   getComponent: Handler;
+  getComponentUsage: Handler;
   addComponent: Handler;
   editComponent: Handler;
   deleteComponent: Handler;
@@ -71,6 +77,7 @@ export const createComponentController = (
   const list = new ListComponentsUseCase(repo);
   const getLevels = new GetFinenessLevelsUseCase(repo);
   const getOne = new GetComponentUseCase(repo);
+  const getUsage = new GetComponentUsageUseCase(repo);
   const create = new CreateComponentUseCase(repo);
   const update = new UpdateComponentUseCase(repo);
   const remove = new DeleteComponentUseCase(repo, imageCleanup);
@@ -101,6 +108,13 @@ export const createComponentController = (
       const component = await getOne.execute(numericParam(req, 'id'));
       privateRevalidate(reply);
       const body: ComponentResponse = { data: component };
+      return body;
+    },
+
+    getComponentUsage: async (req: FastifyRequest, reply: FastifyReply) => {
+      const usage = await getUsage.execute(numericParam(req, 'id'));
+      reply.header('Cache-Control', 'no-store');
+      const body: ComponentUsageResponse = { data: usage };
       return body;
     },
 

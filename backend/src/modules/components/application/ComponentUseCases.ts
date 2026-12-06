@@ -12,6 +12,7 @@ import type {
   ComponentDetail,
   ComponentListItem,
   ComponentPageQuery,
+  ComponentUsage,
   FinenessLevel,
 } from '../domain/Component';
 import type { Page } from '../../../core/pagination';
@@ -81,6 +82,15 @@ export class GetComponentUseCase {
     const component = await this.repo.findById(id);
     if (!component) throw new NotFoundError('Component');
     return component;
+  }
+}
+
+export class GetComponentUsageUseCase {
+  constructor(private readonly repo: ComponentRepository) {}
+
+  async execute(id: number): Promise<ComponentUsage> {
+    if (!(await this.repo.findById(id))) throw new NotFoundError('Component');
+    return { substrate_count: await this.repo.countSubstratesUsing(id) };
   }
 }
 
