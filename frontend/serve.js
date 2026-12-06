@@ -183,6 +183,12 @@ function proxyToBackend(req, res) {
   const upstream = backendClient.request(options, (backendRes) => {
     res.writeHead(backendRes.statusCode, backendRes.headers);
     backendRes.pipe(res, { end: true });
+    res.on("close", () => backendRes.destroy());
+  });
+
+  // A client that leaves early must not keep the backend request or its body alive.
+  res.on("close", () => {
+    if (!res.writableFinished) upstream.destroy();
   });
 
   upstream.setTimeout(CONFIG.proxyTimeoutMs, () => {

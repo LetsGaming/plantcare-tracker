@@ -206,3 +206,107 @@ describe("serve.js static files", () => {
     expect((await request("POST", "/index.html")).status).toBe(405);
   });
 });
+
+describe("serve.js backend proxy", () => {
+  let backend: http.Server;
+  let proxy: ChildProcess;
+  let proxyPort: number;
+  let backendRoot: string;
+  let backendRequestClosed: Promise<void>;
+  let signalRequestClosed: () => void;
+
+  beforeAll(async () => {
+    backendRequestClosed = new Promise((resolve) => (signalRequestClosed = resolve));
+    backend = http.createServer((req, res) => {
+      if (req.url === "/api/echo") {
+        res.writeHead(200, { "Content-Type": "text/plain", "X-Seen-Host": req.headers.host ?? "" });
+        res.end("pong");
+        return;
+      }
+      if (req.url === "/api/stream") {
+        res.writeHead(200, { "Content-Type": "text/plain" });
+        res.write("first");
+        res.on("close", () => signalRequestClosed());
+        return;
+      }
+      res.writeHead(404).end();
+    });
+    const backendPort = await new Promise<number>((resolve) =>
+      backend.listen(0, "127.0.0.1", () => resolve((backend.address() as net.AddressInfo).port)),
+    );
+
+    backendRoot = fs.mkdtempSync(path.join(os.tmpdir(), "serve-js-proxy-"));
+    const script = path.join(backendRoot, "serve.cjs");
+    fs.copyFileSync(serveSource, script);
+    proxyPort = await freePort();
+    proxy = spawn(process.execPath, [script], {
+      env: {
+        ...process.env,
+        PORT: String(proxyPort),
+        BIND_HOST: "127.0.0.1",
+        DIST_DIR: backendRoot,
+        BACKEND_HOST: "127.0.0.1",
+        BACKEND_PORT: String(backendPort),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("serve.js did not start")), 10000);
+      proxy.stdout?.on("data", (d: Buffer) => {
+        if (d.toString().includes(String(proxyPort))) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      proxy.on("exit", (code) => reject(new Error(`serve.js exited with ${code}`)));
+    });
+  }, 15000);
+
+  afterAll(async () => {
+    proxy?.kill();
+    backend?.closeAllConnections();
+    await new Promise((resolve) => backend?.close(resolve));
+    fs.rmSync(backendRoot, { recursive: true, force: true });
+  });
+
+  it("forwards a request to the backend and returns its answer", async () => {
+    const reply = await new Promise<Reply>((resolve, reject) => {
+      http
+        .get({ host: "127.0.0.1", port: proxyPort, path: "/api/echo" }, (res) => {
+          const chunks: Buffer[] = [];
+          res.on("data", (c: Buffer) => chunks.push(c));
+          res.on("end", () =>
+            resolve({
+              status: res.statusCode ?? 0,
+              headers: res.headers,
+              body: Buffer.concat(chunks),
+            }),
+          );
+        })
+        .on("error", reject);
+    });
+    expect(reply.status).toBe(200);
+    expect(reply.body.toString()).toBe("pong");
+    expect(reply.headers["x-seen-host"]).toMatch(/^127\.0\.0\.1:\d+$/);
+  });
+
+  it("closes the backend connection when the client disconnects mid response", async () => {
+    await new Promise<void>((resolve, reject) => {
+      const req = http.get({ host: "127.0.0.1", port: proxyPort, path: "/api/stream" }, (res) => {
+        res.once("data", () => {
+          req.destroy();
+          resolve();
+        });
+      });
+      req.on("error", (error) => {
+        if ((error as NodeJS.ErrnoException).code !== "ECONNRESET") reject(error);
+      });
+    });
+    await Promise.race([
+      backendRequestClosed,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("backend connection stayed open")), 5000),
+      ),
+    ]);
+  });
+});
