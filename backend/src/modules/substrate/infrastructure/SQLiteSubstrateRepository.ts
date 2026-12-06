@@ -3,7 +3,12 @@ import { getKysely } from '../../../core/database/db';
 import type { Database } from '../../../core/database/schema';
 import { applyKeyset, containsLike, toPage } from '../../../core/pagination';
 import type { ImageDTO } from '../../images/domain/imageDto';
-import { IMAGE_COLUMNS, imageRowToDto } from '../../images/infrastructure/imageRows';
+import {
+  coverOf,
+  loadCoverMap,
+  loadEntityImages,
+  newestImageIdSql,
+} from '../../images/infrastructure/imageRows';
 import type {
   ComponentInput,
   ComponentRef,
@@ -94,7 +99,7 @@ const assemble = (
       is_public: base.is_public === 1,
       source_substrate_id: base.source_substrate_id,
       substrate_created_at: base.created_at * MS_PER_SECOND,
-      cover: own.length ? own[own.length - 1] : null,
+      cover: coverOf(own),
       images: own,
       components: components.get(base.id) ?? [],
     };
@@ -178,14 +183,7 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
       .orderBy('sc.component_id')
       .execute();
 
-    const imageRows = await db
-      .selectFrom('images')
-      .select([...IMAGE_COLUMNS, 'entity_id'])
-      .where('entity_type', '=', 'substrate')
-      .where('entity_id', '=', id)
-      .orderBy('upload_date')
-      .orderBy('id')
-      .execute();
+    const images = await loadEntityImages('substrate', [id], db);
 
     const components = new Map<number, ComponentRef[]>();
     for (const row of componentRows) {
@@ -198,13 +196,6 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
       });
       components.set(row.substrate_id, list);
     }
-    const images = new Map<number, ImageDTO[]>();
-    for (const row of imageRows) {
-      const list = images.get(row.entity_id) ?? [];
-      list.push(imageRowToDto(row));
-      images.set(row.entity_id, list);
-    }
-
     return assemble([base], components, images)[0];
   }
 
@@ -301,13 +292,7 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
             'component_count',
           ),
         )
-        .select(
-          sql<
-            number | null
-          >`(SELECT img.id FROM images img WHERE img.entity_type = 'substrate' AND img.entity_id = s.id ORDER BY img.upload_date DESC, img.id DESC LIMIT 1)`.as(
-            'cover_id',
-          ),
-        ),
+        .select(newestImageIdSql('substrate', 's.id').as('cover_id')),
       {
         column: byName ? 's.name' : 's.created_at',
         idColumn: 's.id',
@@ -324,16 +309,7 @@ export class SQLiteSubstrateRepository implements SubstrateRepository {
       key: (row) => ({ v: byName ? row.name : row.created_at, id: row.id }),
     });
 
-    const coverIds = page.items.flatMap((row) => (row.cover_id === null ? [] : [row.cover_id]));
-    const covers = new Map<number, ImageDTO>();
-    if (coverIds.length) {
-      const images = await getKysely()
-        .selectFrom('images')
-        .select([...IMAGE_COLUMNS])
-        .where('id', 'in', coverIds)
-        .execute();
-      for (const image of images) covers.set(image.id, imageRowToDto(image));
-    }
+    const covers = await loadCoverMap(page.items.map((row) => row.cover_id));
 
     const items = page.items.map((row): SubstrateListItem => ({
       id: row.id,
