@@ -54,6 +54,7 @@ pnpm run build && pnpm run start
 |--|--|
 | [Testing](./testing.md) | Running tests, coverage, writing unit and integration tests |
 | [Deployment](./deployment.md) | Production build, PM2, nginx, health checks, logging |
+| [Operator runbook](./operations.md) | Data map, backup and restore, upgrade and rollback, secrets, health, maintenance commands in Docker |
 | [Roadmap](./roadmap.md) | Known limitations, planned improvements |
 
 ---

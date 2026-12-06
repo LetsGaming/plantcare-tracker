@@ -15,5 +15,6 @@ Project level context:
 - [GLOSSARY.md](./GLOSSARY.md): project terms that are easy to misread
 - [CHANGELOG.md](../CHANGELOG.md): released versions
 - [Audits](./audits/): full code audit reports
+- [Operator runbook](../backend/docs/operations.md): backup, restore, upgrade, rollback, secrets
 - [CLAUDE.md](../CLAUDE.md): local development stack with mock data, gates, conventions
 - [readme.md](../readme.md): overview and quick start

@@ -171,6 +171,7 @@ Go through this before every production deployment:
 - [ ] `TRUST_PROXY_HOPS` equals the real number of reverse proxies in front of the backend
 - [ ] After upgrading from a release without persisted sessions: users sign in once more; run `pnpm run images:backfill` (or set `IMAGE_BACKFILL_ON_START=true` for one start)
 - [ ] `/uploads` is served by nginx (or the proxy) from the same directory as `NAS_PATH`, with a long immutable cache
+- [ ] Backup, restore, upgrade, rollback and secret rotation: see the [operator runbook](./operations.md)
 - [ ] Playwright Chromium installed, run `pnpm exec playwright install chromium` if using the sales scraper
 
 Generate secrets:
