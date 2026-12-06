@@ -72,8 +72,12 @@ export class OnnxEmbedder implements Embedder {
     return this.enqueue(() => toTensorData(source, this.limitInputPixels));
   }
 
+  isBusy(): boolean {
+    return this.pending >= MAX_PENDING_EMBEDS;
+  }
+
   private enqueue(toData: () => Promise<Float32Array>): Promise<Float32Array> {
-    if (this.pending >= MAX_PENDING_EMBEDS) return Promise.reject(new EmbedderBusyError());
+    if (this.isBusy()) return Promise.reject(new EmbedderBusyError());
     this.pending++;
     const run = this.tail.then(async () => {
       const input = new this.tensor('float32', await toData(), [1, 3, CROP, CROP]);

@@ -7,6 +7,8 @@ export interface Embedder {
   embed(image: Buffer): Promise<Float32Array>;
   /** Embeds an opened, orientation-corrected pipeline by cloning it, so the caller opens the file once. */
   embedDecoded?(source: Sharp): Promise<Float32Array>;
+  /** True when the embed queue is full and a new request would be refused. */
+  isBusy?(): boolean;
 }
 
 export interface PlantVector {

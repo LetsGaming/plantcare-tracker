@@ -14,6 +14,7 @@ vi.mock('sharp', async (importOriginal) => {
 
 import { ValidationError } from '../../../src/core/errors';
 import { MatchSnapshotUseCase } from '../../../src/modules/recognition/application/MatchSnapshot';
+import { EmbedderBusyError } from '../../../src/modules/recognition/infrastructure/OnnxEmbedder';
 import type { Embedder, SnapshotStore } from '../../../src/modules/recognition/domain/Recognition';
 
 const PNG = Buffer.from(
@@ -52,6 +53,17 @@ describe('MatchSnapshotUseCase', () => {
     await useCase.execute(1, { buffer: PNG } as never);
     expect(factory.calls).toHaveLength(1);
     expect(embed).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses early without decoding when the embed queue is full', async () => {
+    const embed = vi.fn(async () => Float32Array.of(1));
+    const embedder: Embedder = { modelId: 'm', confidentScore: 0.5, embed, isBusy: () => true };
+    const useCase = new MatchSnapshotUseCase(embedder, embeddings, snapshots(), 1234);
+    await expect(useCase.execute(1, { buffer: PNG } as never)).rejects.toBeInstanceOf(
+      EmbedderBusyError,
+    );
+    expect(factory.calls).toHaveLength(0);
+    expect(embed).not.toHaveBeenCalled();
   });
 
   it('rejects an unreadable upload as a validation error', async () => {

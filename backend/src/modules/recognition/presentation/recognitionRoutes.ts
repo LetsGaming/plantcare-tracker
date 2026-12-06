@@ -1,8 +1,13 @@
 import os from 'node:os';
 import multipart from '@fastify/multipart';
 import type { FastifyPluginAsync } from 'fastify';
-import { getConfig, getUploadsDirectory } from '../../../core/config';
-import { authenticateToken, globalErrorHandler } from '../../../core/middleware';
+import { USER_RATE_LIMIT, getConfig, getUploadsDirectory } from '../../../core/config';
+import {
+  authenticateToken,
+  createLimiter,
+  globalErrorHandler,
+  perUserKey,
+} from '../../../core/middleware';
 import { SQLiteImageRepository } from '../../images/infrastructure/SQLiteImageRepository';
 import { MULTIPART_LIMITS, translateUploadError } from '../../images/presentation/uploadErrors';
 import { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
@@ -76,6 +81,12 @@ export const recognitionRoutes =
     );
 
     app.get('/status', { onRequest: authenticateToken }, ctrl.status);
-    app.post('/match', { onRequest: authenticateToken }, ctrl.match);
-    app.post('/snapshots/:id/confirm', { onRequest: authenticateToken }, ctrl.confirm);
+    const limiter = () =>
+      createLimiter(app, {
+        windowMs: USER_RATE_LIMIT.WINDOW_MS,
+        max: USER_RATE_LIMIT.MAX_RECOGNITION,
+        key: perUserKey,
+      });
+    app.post('/match', { onRequest: [authenticateToken, limiter()] }, ctrl.match);
+    app.post('/snapshots/:id/confirm', { onRequest: [authenticateToken, limiter()] }, ctrl.confirm);
   };

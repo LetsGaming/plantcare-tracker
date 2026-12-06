@@ -320,6 +320,31 @@ describe('recognition without a model', () => {
   });
 });
 
+describe('recognition rate limits', () => {
+  beforeAll(async () => {
+    app = await createContractApp();
+  });
+  afterAll(() => app.close());
+
+  it('allows 60 matches per user per window and answers 429 afterwards, per user', async () => {
+    const { owner } = await setup();
+    const other = await app.signIn('user');
+    const png = await solid(...RED);
+    for (let i = 0; i < 60; i++) expect((await match(owner.auth, png)).status).toBe(503);
+    const res = await match(owner.auth, png);
+    expect(res.status).toBe(429);
+    expect(res.body.error.type).toBe('TooManyRequestsError');
+    expect((await match(other.auth, png)).status).toBe(503);
+  });
+
+  it('limits confirms with their own bucket', async () => {
+    const { owner } = await setup();
+    for (let i = 0; i < 60; i++) expect((await confirm(owner.auth, 'none', {})).status).toBe(503);
+    expect((await confirm(owner.auth, 'none', {})).status).toBe(429);
+    expect((await match(owner.auth, await solid(...RED))).status).toBe(503);
+  });
+});
+
 describe('recognition with a saturated embedder', () => {
   const busy: Embedder = {
     modelId: 'busy',

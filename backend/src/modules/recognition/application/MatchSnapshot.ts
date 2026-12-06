@@ -1,6 +1,8 @@
 import sharp, { type Sharp } from 'sharp';
 import type { UploadedFile } from '../../images/domain/Image';
 import { ValidationError } from '../../../core/errors';
+import { runInUploadSlot } from '../../images/infrastructure/LocalImageStorage';
+import { EmbedderBusyError } from '../infrastructure/OnnxEmbedder';
 import type {
   Embedder,
   EmbeddingRepository,
@@ -28,6 +30,19 @@ export class MatchSnapshotUseCase {
   ) {}
 
   async execute(userId: number, file: UploadedFile): Promise<MatchResult> {
+    if (this.embedder.isBusy?.()) throw new EmbedderBusyError();
+    const { webp, vector } = await runInUploadSlot(() => this.encodeAndEmbed(file));
+    const candidates = rankPlants(
+      vector,
+      await this.embeddings.vectorsForUser(userId, this.embedder.modelId),
+    );
+    const snapshotId = await this.snapshots.put(userId, webp, vector);
+    return { snapshotId, threshold: this.embedder.confidentScore, candidates };
+  }
+
+  private async encodeAndEmbed(
+    file: UploadedFile,
+  ): Promise<{ webp: Buffer; vector: Float32Array }> {
     const unreadable = () => new ValidationError('Unreadable image', { image: 'Unreadable image' });
     let source: Sharp;
     let encoded: Promise<Buffer>;
@@ -50,11 +65,6 @@ export class MatchSnapshotUseCase {
       throw unreadable();
     }
     const vector = await (embedded ?? this.embedder.embed(webp));
-    const candidates = rankPlants(
-      vector,
-      await this.embeddings.vectorsForUser(userId, this.embedder.modelId),
-    );
-    const snapshotId = await this.snapshots.put(userId, webp, vector);
-    return { snapshotId, threshold: this.embedder.confidentScore, candidates };
+    return { webp, vector };
   }
 }

@@ -51,6 +51,8 @@ export const USER_RATE_LIMIT = {
   MAX_TICKETS: 60,
   /** AI care guide streams per user per window. */
   MAX_AI_STREAMS: 20,
+  /** Snapshot matches, and separately confirms, per user per window. */
+  MAX_RECOGNITION: 60,
 } as const;
 
 // ── List endpoints (keyset pagination) ────────────────────────────────────────
