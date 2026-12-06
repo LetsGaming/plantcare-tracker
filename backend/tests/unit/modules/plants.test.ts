@@ -54,7 +54,6 @@ const makeMockRepo = (): PlantRepository => ({
   create: vi.fn().mockResolvedValue(1),
   update: vi.fn().mockResolvedValue(true),
   delete: vi.fn().mockResolvedValue(true),
-  isSubstrateUsableBy: vi.fn().mockResolvedValue(true),
 });
 
 // ── Plant entity ──────────────────────────────────────────────────────────────
@@ -278,21 +277,22 @@ describe('CreatePlantUseCase', () => {
     ).rejects.toThrow(ValidationError);
   });
 
-  it('throws NotFoundError for a substrate the user may not use, without writing', async () => {
-    const repo = makeMockRepo();
-    (repo.isSubstrateUsableBy as ReturnType<typeof vi.fn>).mockResolvedValue(false);
-    await expect(
-      new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: 7 }, 2, 0),
-    ).rejects.toThrow(NotFoundError);
-    expect(repo.isSubstrateUsableBy).toHaveBeenCalledWith(7, 2);
-    expect(repo.create).not.toHaveBeenCalled();
-  });
-
-  it('skips the substrate check when no substrate is given', async () => {
+  it('passes the picked substrate id to the repository, which resolves it', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    await new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: null }, 2, 0);
-    expect(repo.isSubstrateUsableBy).not.toHaveBeenCalled();
+    await new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: 7 }, 2, 0);
+    expect(repo.create).toHaveBeenCalledWith(
+      expect.objectContaining({ substrateId: 7, userId: 2 }),
+    );
+  });
+
+  it('lets the repository refuse an unusable substrate', async () => {
+    const repo = makeMockRepo();
+    (repo.create as ReturnType<typeof vi.fn>).mockRejectedValue(new NotFoundError('Substrate'));
+    await expect(
+      new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: 7 }, 2, 0),
+    ).rejects.toThrow('Substrate not found');
+    expect(repo.findById).not.toHaveBeenCalled();
   });
 
   it('defaults isPublic to false', async () => {
@@ -325,31 +325,27 @@ describe('UpdatePlantUseCase', () => {
     );
   });
 
-  it('throws NotFoundError for a substrate the user may not use, without writing', async () => {
+  it('lets the repository refuse an unusable substrate', async () => {
     const repo = makeMockRepo();
-    (repo.isSubstrateUsableBy as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+    (repo.update as ReturnType<typeof vi.fn>).mockRejectedValue(new NotFoundError('Substrate'));
     await expect(new UpdatePlantUseCase(repo).execute(1, 2, { substrateId: 7 }, 0)).rejects.toThrow(
       'Substrate not found',
     );
-    expect(repo.isSubstrateUsableBy).toHaveBeenCalledWith(7, 2);
-    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.findById).not.toHaveBeenCalled();
   });
 
-  it('skips the substrate check when the plant keeps its substrate', async () => {
+  it('passes the substrate id through even when the plant keeps it', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    (repo.isSubstrateUsableBy as ReturnType<typeof vi.fn>).mockResolvedValue(false);
     await new UpdatePlantUseCase(repo).execute(1, 2, { name: 'Renamed', substrateId: 1 }, 0);
-    expect(repo.isSubstrateUsableBy).not.toHaveBeenCalled();
     expect(repo.update).toHaveBeenCalledWith(1, 2, { name: 'Renamed', substrateId: 1 });
   });
 
-  it("throws Plant not found for someone else's plant without checking or writing", async () => {
+  it("throws Plant not found for someone else's plant without writing", async () => {
     const repo = makeMockRepo();
     await expect(
       new UpdatePlantUseCase(repo).execute(1, 99, { substrateId: 7 }, 0),
     ).rejects.toThrow('Plant not found');
-    expect(repo.isSubstrateUsableBy).not.toHaveBeenCalled();
     expect(repo.update).not.toHaveBeenCalled();
   });
 

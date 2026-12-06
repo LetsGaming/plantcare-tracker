@@ -34,7 +34,7 @@ const count = (table: string, where: string, ...params: number[]) =>
   app.db.query<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`, params)[0].n;
 
 describe('DELETE /auth/me for a substrate owner', () => {
-  it('deletes the account, its data and its image files, and detaches other users plants', async () => {
+  it('deletes the account, its data and its image files, and keeps other users plants on their copy', async () => {
     const owner = await app.signIn('user');
     const other = await app.signIn('user');
 
@@ -84,7 +84,17 @@ describe('DELETE /auth/me for a substrate owner', () => {
       'SELECT substrate_id FROM plants WHERE id = ?',
       [foreignPlant.plant_id],
     );
-    expect(kept).toEqual([{ substrate_id: null }]);
+    expect(kept).toHaveLength(1);
+    expect(kept[0].substrate_id).not.toBeNull();
+    expect(kept[0].substrate_id).not.toBe(publicSubstrate.substrate_id);
+    expect(
+      count('substrates', 'id = ? AND user_id = ?', kept[0].substrate_id as number, other.user.id),
+    ).toBe(1);
+    expect(
+      app.db.query('SELECT source_substrate_id FROM substrates WHERE id = ?', [
+        kept[0].substrate_id,
+      ]),
+    ).toEqual([{ source_substrate_id: null }]);
     expect(count('images', "entity_type = 'plant' AND entity_id = ?", foreignPlant.plant_id)).toBe(
       1,
     );

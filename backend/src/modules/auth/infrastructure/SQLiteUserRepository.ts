@@ -86,8 +86,8 @@ export class SQLiteUserRepository implements UserRepository {
 
   /**
    * substrates.user_id has no ON DELETE action, so the user's substrates are
-   * removed explicitly (other users' plants fall back to substrate_id NULL,
-   * junction rows cascade). Image rows are polymorphic and have no foreign key.
+   * removed explicitly (copies made from them keep their mix and lose their
+   * source, junction rows cascade). Image rows are polymorphic and have no foreign key.
    */
   async deleteAccount(userId: number): Promise<RemovedImageFile[] | null> {
     return getKysely()

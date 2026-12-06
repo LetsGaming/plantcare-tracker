@@ -42,6 +42,8 @@ export interface SubstratesTable {
   user_id: number;
   is_public: Generated<number>;
   created_at: Generated<number>;
+  /** The public substrate this private copy was made from; null when not a copy or the source was deleted. */
+  source_substrate_id: Generated<number | null>;
 }
 
 export interface PlantsTable {

@@ -140,9 +140,12 @@ export interface PlantRepository {
   findById(id: number, viewerId: number | null, tz: number): Promise<Plant | null>;
   /** Owner and substrate of a plant without loading the detail; null when it does not exist. */
   findOwnership(id: number): Promise<PlantOwnership | null>;
-  create(dto: CreatePlantDTO): Promise<number>; // returns new plant ID
+  /**
+   * Returns the new plant ID. A substrate of another user is replaced by the owner's private
+   * copy in the same transaction; an unusable one throws NotFoundError.
+   */
+  create(dto: CreatePlantDTO): Promise<number>;
+  /** Resolves `substrateId` like create does. */
   update(id: number, userId: number, dto: UpdatePlantDTO): Promise<boolean>;
   delete(id: number, userId: number): Promise<boolean>;
-  /** True when the substrate exists and is public or owned by the user. */
-  isSubstrateUsableBy(substrateId: number, userId: number): Promise<boolean>;
 }
