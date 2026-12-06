@@ -13,6 +13,7 @@ import { rankPlants } from './rankPlants';
 
 const SNAPSHOT_WIDTH = 1024;
 const SNAPSHOT_QUALITY = 70;
+const MAX_PENDING_MATCHES = 8;
 
 export interface MatchResult {
   snapshotId: string;
@@ -30,9 +31,20 @@ export class MatchSnapshotUseCase {
     private readonly runInSlot: <T>(task: () => Promise<T>) => Promise<T> = (task) => task(),
   ) {}
 
+  private waiting = 0;
+
   async execute(userId: number, file: UploadedFile): Promise<MatchResult> {
-    if (this.embedder.isBusy?.()) throw new EmbedderBusyError();
-    const { webp, vector } = await this.runInSlot(() => this.encodeAndEmbed(file));
+    if (this.waiting >= MAX_PENDING_MATCHES || this.embedder.isBusy?.()) {
+      throw new EmbedderBusyError();
+    }
+    this.waiting += 1;
+    let encoded: { webp: Buffer; vector: Float32Array };
+    try {
+      encoded = await this.runInSlot(() => this.encodeAndEmbed(file));
+    } finally {
+      this.waiting -= 1;
+    }
+    const { webp, vector } = encoded;
     const candidates = rankPlants(
       vector,
       await this.embeddings.vectorsForUser(userId, this.embedder.modelId),

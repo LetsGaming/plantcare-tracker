@@ -66,6 +66,27 @@ describe('MatchSnapshotUseCase', () => {
     expect(embed).not.toHaveBeenCalled();
   });
 
+  it('refuses matches that would queue behind a full upload slot and frees the count afterwards', async () => {
+    const embed = vi.fn(async () => Float32Array.of(1));
+    const embedder: Embedder = { modelId: 'm', confidentScore: 0.5, embed };
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const runInSlot = async <T>(task: () => Promise<T>): Promise<T> => {
+      await gate;
+      return task();
+    };
+    const useCase = new MatchSnapshotUseCase(embedder, embeddings, snapshots(), 1234, runInSlot);
+    const queued = Array.from({ length: 8 }, () => useCase.execute(1, { buffer: PNG } as never));
+    await expect(useCase.execute(1, { buffer: PNG } as never)).rejects.toBeInstanceOf(
+      EmbedderBusyError,
+    );
+    release();
+    await Promise.all(queued);
+    await expect(useCase.execute(1, { buffer: PNG } as never)).resolves.toBeDefined();
+  });
+
   it('rejects an unreadable upload as a validation error', async () => {
     const embedder: Embedder = {
       modelId: 'm',
