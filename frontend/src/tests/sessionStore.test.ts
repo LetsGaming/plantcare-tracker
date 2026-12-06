@@ -263,6 +263,40 @@ describe("refresh", () => {
     expect(memoryStore.get("authToken")).toBe("old");
   });
 
+  it("keeps retrying when a server error body says the session expired", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () =>
+        jsonResponse(500, { error: { message: "Session expired" } }),
+      )
+      .mockImplementation(async () => jsonResponse(200, { data: { accessToken: "fresh" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = useSessionStore().refresh();
+    await vi.advanceTimersByTimeAsync(1500);
+    await expect(result).resolves.toBe("fresh");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks only a 401 as a rejected refresh", async () => {
+    const unauthorized = vi
+      .fn()
+      .mockImplementation(async () => jsonResponse(401, { error: { message: "no" } }));
+    vi.stubGlobal("fetch", unauthorized);
+    await expect(useSessionStore().refresh()).rejects.toMatchObject({ rejected: true });
+
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => jsonResponse(503, { error: { message: "down" } })),
+    );
+    const result = useSessionStore()
+      .refresh()
+      .catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(await result).toMatchObject({ rejected: false });
+  });
+
   it("retries three times, one second apart, on a server error and then rethrows", async () => {
     vi.useFakeTimers();
     const fetchMock = vi

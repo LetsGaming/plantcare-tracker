@@ -4,6 +4,7 @@ import TokenUtils, { decodeJwtPayload } from "@/utils/tokenUtils";
 import Utils from "@/utils/utils";
 import storageService from "@/services/general/StorageService";
 import ToastService from "@/services/general/ToastService";
+import { RefreshError } from "@/utils/requestErrors";
 import { handleRequest } from "@/utils/requestFeedback";
 import { clearRuntimeCaches } from "@/pwa";
 import { pinia as appPinia, resetAllStores } from "./pinia";
@@ -15,13 +16,6 @@ const LOGGED_OUT_KEY = "logged_out";
 const RESOURCE_KEY = "auth.title";
 const REFRESH_RETRY_DELAY_MS = 1000;
 const REFRESH_TIMEOUT_MS = 20_000;
-
-class RefreshError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "RefreshError";
-  }
-}
 
 const decodeToken = (token: string | null): AuthToken | null => {
   if (!token) return null;
@@ -183,7 +177,7 @@ export const useSessionStore = defineStore("session", {
             signal: scope.signal,
           });
 
-          if (response.status === 401) throw new RefreshError("Refresh token expired");
+          if (response.status === 401) throw new RefreshError("Refresh token expired", true);
 
           if (!response.ok) {
             let message = `HTTP ${response.status}`;
@@ -208,9 +202,7 @@ export const useSessionStore = defineStore("session", {
           await this.storeToken(accessToken);
           return accessToken;
         } catch (error) {
-          const final =
-            attempt === retryCount ||
-            (error instanceof RefreshError && error.message.includes("expired"));
+          const final = attempt === retryCount || (error instanceof RefreshError && error.rejected);
           if (final || epoch.isStale(startEpoch)) throw error;
           await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY_MS));
           if (epoch.isStale(startEpoch)) throw error;

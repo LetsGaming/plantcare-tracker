@@ -1,5 +1,6 @@
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
+import { RefreshError, RequestTimeoutError } from "./requestErrors";
 import TokenUtils from "./tokenUtils";
 import Utils from "./utils";
 import { epoch, requestScope, type RequestScope } from "./epoch";
@@ -63,15 +64,6 @@ const untilAborted = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> =
     );
   });
 };
-
-const timeoutError = (): TypeError =>
-  new TypeError(
-    localizationService.t(
-      "toast2.network",
-      undefined,
-      "No connection. Check your network and try again.",
-    ),
-  );
 
 // ── ApiError ──────────────────────────────────────────────────────────────────
 
@@ -256,10 +248,12 @@ const handleNoAuth = async (
   const bridge = requireAuthBridge();
   try {
     await untilAborted(bridge.refresh(), scope.signal);
-    return await requestFn();
   } catch (error) {
     // A timeout, a caller abort or a logout ended the request: the session is fine.
     if (scope.signal.aborted) throw error;
+    // Only a rejected refresh token proves the session is dead. A network
+    // failure or a server error keeps the session for the next attempt.
+    if (!(error instanceof RefreshError && error.rejected)) throw error;
     const msg = localizationService.t(
       "auth.session_expired",
       undefined,
@@ -276,6 +270,7 @@ const handleNoAuth = async (
     ToastService.showError(msg);
     throw new Error(msg);
   }
+  return requestFn();
 };
 
 // ── Request engine ────────────────────────────────────────────────────────────
@@ -345,7 +340,7 @@ const performRequest = async <T>(config: RequestConfig): Promise<T> => {
   } catch (error) {
     if (signal?.aborted) throw error;
     if (epoch.isStale(startEpoch)) throw abortError();
-    if (scope.timedOut) throw timeoutError();
+    if (scope.timedOut) throw new RequestTimeoutError();
     throw error;
   } finally {
     scope.dispose();
@@ -489,7 +484,7 @@ const ApiUtils = {
       const armIdleTimer = () => {
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
-          onError?.(timeoutError());
+          onError?.(new RequestTimeoutError());
           cleanup("error");
         }, idleTimeoutMs);
       };

@@ -28,6 +28,7 @@ import { epoch } from "@/stores/resource";
 import TokenUtils from "../utils/tokenUtils";
 import ToastService from "@/services/general/ToastService";
 import { handleRequest } from "@/utils/requestFeedback";
+import { RefreshError, RequestTimeoutError, isTimeout } from "../utils/requestErrors";
 
 const bridge = { refresh: vi.fn(), onAuthFailure: vi.fn() };
 
@@ -149,7 +150,7 @@ describe("refresh gate", () => {
 
   it("tears down locally and shows one toast when the refresh itself fails", async () => {
     fetchMock.mockImplementation(async () => jsonResponse(401, { error: { message: "expired" } }));
-    vi.mocked(bridge.refresh).mockRejectedValue(new Error("Refresh token expired"));
+    vi.mocked(bridge.refresh).mockRejectedValue(new RefreshError("Refresh token expired", true));
     await expect(ApiUtils.get("/plants")).rejects.toThrow("Session expired. Please log in again.");
     expect(bridge.onAuthFailure).toHaveBeenCalledTimes(1);
     expect(ToastService.showError).toHaveBeenCalledTimes(1);
@@ -173,11 +174,62 @@ describe("refresh gate", () => {
 
   it("tears the session down once when two concurrent 401s both fail to refresh", async () => {
     fetchMock.mockImplementation(async () => jsonResponse(401, { error: { message: "expired" } }));
-    vi.mocked(bridge.refresh).mockRejectedValue(new Error("expired"));
+    vi.mocked(bridge.refresh).mockRejectedValue(new RefreshError("expired", true));
     const results = await Promise.allSettled([ApiUtils.get("/a"), ApiUtils.get("/b")]);
     expect(results.map((r) => r.status)).toEqual(["rejected", "rejected"]);
     expect(bridge.onAuthFailure).toHaveBeenCalledTimes(1);
     expect(ToastService.showError).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the session when the refresh fails for a transient reason", async () => {
+    fetchMock.mockImplementation(async () => jsonResponse(401, { error: { message: "expired" } }));
+    const failure = new RefreshError("HTTP 500");
+    vi.mocked(bridge.refresh).mockRejectedValue(failure);
+    await expect(ApiUtils.get("/plants")).rejects.toBe(failure);
+    expect(bridge.onAuthFailure).not.toHaveBeenCalled();
+    expect(ToastService.showError).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session when the refresh cannot reach the server", async () => {
+    fetchMock.mockImplementation(async () => jsonResponse(401, { error: { message: "expired" } }));
+    const offline = new TypeError("Failed to fetch");
+    vi.mocked(bridge.refresh).mockRejectedValue(offline);
+    await expect(ApiUtils.get("/plants")).rejects.toBe(offline);
+    expect(bridge.onAuthFailure).not.toHaveBeenCalled();
+  });
+
+  it("does not tear the session down when the retried request itself fails", async () => {
+    fetchMock
+      .mockImplementationOnce(async () => jsonResponse(401, { error: { message: "expired" } }))
+      .mockImplementationOnce(async () => {
+        throw new TypeError("Failed to fetch");
+      });
+    await expect(ApiUtils.get("/plants")).rejects.toThrow("Failed to fetch");
+    expect(bridge.onAuthFailure).not.toHaveBeenCalled();
+    expect(ToastService.showError).not.toHaveBeenCalled();
+  });
+
+  it("rejects a timed-out request with a RequestTimeoutError", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("x", "AbortError")),
+            );
+          }),
+      );
+      const result = ApiUtils.get("/plants").catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(21_000);
+      const error = await result;
+      expect(error).toBeInstanceOf(RequestTimeoutError);
+      expect(error).toBeInstanceOf(TypeError);
+      expect(isTimeout(error)).toBe(true);
+      expect(isTimeout(new TypeError("x"))).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
