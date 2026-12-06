@@ -11,9 +11,6 @@
 # proxy should speak HTTP/2 to browsers; the frontend container itself serves
 # plain HTTP/1.1 on port 80.
 #
-# nginx reads the uploaded images straight from the data volume (mounted
-# read-only below), so /uploads/ never goes through Node.
-
 name: plantcare
 
 services:
@@ -64,8 +61,6 @@ services:
         condition: service_healthy
     ports:
       - "${HTTP_PORT:-8080}:80"
-    volumes:
-      - plantcare-data:/data:ro
     mem_limit: 128m
     logging: *log-rotation
     security_opt:
