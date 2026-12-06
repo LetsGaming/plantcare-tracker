@@ -23,6 +23,7 @@ import fs from 'fs';
 import { createLogger, format, transports, Logger } from 'winston';
 import { AsyncLocalStorage } from 'async_hooks';
 import { isLogToStdoutEnv, isProductionEnv } from '../config/env';
+import { serializeError } from './serializeError';
 
 // ── Request-ID store ──────────────────────────────────────────────────────────
 
@@ -32,6 +33,8 @@ export interface RequestContext {
   path?: string;
   /** protocol://host of the current request. */
   origin?: string;
+  /** Id of the authenticated user; set by the auth hook. */
+  viewerId?: number;
 }
 
 export const requestContext = new AsyncLocalStorage<RequestContext>();
@@ -72,6 +75,15 @@ const injectRequestId = format((info) => {
   const ctx = requestContext.getStore();
   if (ctx) {
     info['requestId'] = ctx.requestId;
+  }
+  return info;
+});
+
+// Errors passed as `err` or `error` meta would serialize to `{}` in JSON.
+// Runs after splat, which copies the original meta over the info object.
+const serializeErrorMeta = format((info) => {
+  for (const key of ['err', 'error']) {
+    if (info[key] instanceof Error) info[key] = serializeError(info[key]);
   }
   return info;
 });
@@ -134,8 +146,21 @@ const devConsoleFormat = format.printf(
 // stacks belong in error.log only, bodies must never leave the server.
 
 const prodConsoleFormat = format.printf(
-  ({ level, message, timestamp, requestId, module: mod, method, path: routePath, sqliteCode }) => {
+  ({
+    level,
+    message,
+    timestamp,
+    requestId,
+    module: mod,
+    method,
+    path: routePath,
+    sqliteCode,
+    err,
+    error,
+  }) => {
     const entry: Record<string, unknown> = { timestamp, level, message };
+    const cause = (err ?? error) as { message?: unknown } | undefined;
+    if (typeof cause?.message === 'string') entry['err'] = cause.message;
     if (requestId) entry['requestId'] = requestId;
     if (mod) entry['module'] = mod;
     if (method) entry['method'] = method;
@@ -157,6 +182,7 @@ export const logger: Logger = createLogger({
     format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     format.errors({ stack: true }),
     format.splat(),
+    serializeErrorMeta(),
     format.json(),
   ),
   transports: [

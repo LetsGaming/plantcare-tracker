@@ -64,6 +64,7 @@
 
         <section v-if="visiblePublic.length" aria-labelledby="picker-public">
           <h3 id="picker-public" class="section-title">{{ t("segment.public") }}</h3>
+          <p class="copy-hint">{{ t("substrates.picker_copy_hint") }}</p>
           <ul class="options">
             <li v-for="substrate in visiblePublic" :key="substrate.id">
               <button
@@ -184,8 +185,12 @@ export default defineComponent({
       return this.sortedMine.filter((s) => (s.searchText ?? s.name.toLowerCase()).includes(needle));
     },
     publicOnly(): SubstrateView[] {
-      const own = new Set(this.mine.items.map((s) => s.id));
-      return this.public.items.filter((s) => !own.has(s.id));
+      const hidden = new Set<number>();
+      for (const own of this.mine.items) {
+        hidden.add(own.id);
+        if (own.sourceSubstrateId !== null) hidden.add(own.sourceSubstrateId);
+      }
+      return this.public.items.filter((s) => !hidden.has(s.id));
     },
     visibleMine(): SubstrateView[] {
       return this.filteredMine.slice(0, this.mineWindow);
@@ -334,6 +339,12 @@ export default defineComponent({
 
 .none {
   color: var(--ink-soft);
+}
+
+.copy-hint {
+  margin: 0 var(--space-4) var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
 }
 
 .no-results {

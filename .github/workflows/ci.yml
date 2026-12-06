@@ -23,6 +23,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -36,17 +39,17 @@ jobs:
         working-directory: backend
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Must come before setup-node: the pnpm cache needs pnpm on PATH.
       # The version is read from package.json's `packageManager` field.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           package_json_file: backend/package.json
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -80,15 +83,15 @@ jobs:
         working-directory: frontend
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           package_json_file: frontend/package.json
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -106,6 +109,9 @@ jobs:
       - name: Format check
         run: pnpm run format:check
 
+      - name: Locale keys
+        run: pnpm run check-keys
+
       # Explicit `vitest run`: the package script starts watch mode.
       - name: Tests with coverage gate
         run: pnpm exec vitest run --coverage
@@ -120,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Create a throwaway environment
         run: |
@@ -174,14 +180,28 @@ jobs:
             echo "ok: $1"
           }
 
-          # A file in the data volume, written by the backend user and read by nginx through the read-only mount.
-          docker compose exec -T backend sh -c 'mkdir -p /data/uploads/plant && printf "ci-smoke" > /data/uploads/plant/ci-smoke.webp'
-          h=$(headers "$base/uploads/plant/ci-smoke.webp")
+          # An image uploaded through the API, then fetched through nginx at the signed URL the API returns.
+          token=$(curl -fsS -X POST -H "$json" \
+            -d '{"username":"smoke-user","password":"smoke-pass-1"}' \
+            "$base/api/v2/auth/login" | grep -o '"accessToken":"[^"]*"' | cut -d'"' -f4)
+          test -n "$token" || { echo "FAILED: login returned no access token"; exit 1; }
+          plant=$(curl -fsS -X POST -H "$json" -H "authorization: Bearer $token" \
+            -d '{"name":"Smoke plant","isPublic":false}' "$base/api/v2/plants" | grep -o '"plant_id":[0-9]*' | head -n 1 | cut -d: -f2)
+          test -n "$plant" || { echo "FAILED: plant was not created"; exit 1; }
+          echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "$RUNNER_TEMP/smoke.png"
+          curl -fsS -H "authorization: Bearer $token" -F "image=@$RUNNER_TEMP/smoke.png;type=image/png" \
+            "$base/api/v2/images/plant/$plant" > /dev/null
+          url=$(curl -fsS -H "authorization: Bearer $token" "$base/api/v2/plants?scope=mine" \
+            | grep -o '"url":"[^"]*"' | head -n 1 | cut -d'"' -f4)
+          test -n "$url" || { echo "FAILED: the uploaded image has no url on the plant list"; exit 1; }
+          upload="/${url#*://*/}"
+          h=$(headers "$base$upload")
           expect "upload is served" "$h" '^http/1\.1 200'
-          expect "upload is immutable" "$h" '^cache-control: .*immutable'
+          expect "private upload is not shared-cacheable" "$h" '^cache-control: private, max-age='
           count=$(printf '%s\n' "$h" | grep -c '^cache-control:' || true)
           test "$count" = 1 || { echo "FAILED: upload has $count Cache-Control headers"; printf '%s\n' "$h"; exit 1; }
-          test "$(curl -fsS "$base/uploads/plant/ci-smoke.webp")" = ci-smoke
+          h=$(headers "$base${upload%%\?*}")
+          expect "upload without its signature is refused" "$h" '^http/1\.1 404'
 
           # A hashed build asset, compressed ahead of time.
           asset=$(curl -fsS "$base/" | grep -o '/assets/[^"]*\.js' | head -n 1)
@@ -218,15 +238,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           package_json_file: backend/package.json
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -241,7 +261,7 @@ jobs:
       - name: Start an old style deployment under PM2
         run: |
           set -e
-          npm install -g pm2
+          npm install -g pm2@7.1.4
           old="$RUNNER_TEMP/old-backend"
           mkdir -p "$old"
           {
@@ -258,9 +278,10 @@ jobs:
           curl -fsS -X POST -H "$json" -d "$creds" http://127.0.0.1:5000/api/v2/auth/register >/dev/null
           token=$(curl -fsS -X POST -H "$json" -d "$creds" http://127.0.0.1:5000/api/v2/auth/login | grep -o '"accessToken":"[^"]*"' | cut -d'"' -f4)
           sub=$(curl -fsS -X POST -H "$json" -H "authorization: Bearer $token" -d '{"name":"Legacy mix","isPublic":false}' http://127.0.0.1:5000/api/v2/substrates | grep -o '"substrate_id":[0-9]*' | cut -d: -f2)
-          curl -fsS -X POST -H "$json" -H "authorization: Bearer $token" -d "{\"name\":\"Legacy Monstera\",\"species\":\"Monstera deliciosa\",\"substrateId\":$sub,\"isPublic\":false}" http://127.0.0.1:5000/api/v2/plants >/dev/null
-          mkdir -p "$old/uploads/plant"
-          echo legacy > "$old/uploads/plant/legacy.webp"
+          plant=$(curl -fsS -X POST -H "$json" -H "authorization: Bearer $token" -d "{\"name\":\"Legacy Monstera\",\"species\":\"Monstera deliciosa\",\"substrateId\":$sub,\"isPublic\":false}" http://127.0.0.1:5000/api/v2/plants | grep -o '"plant_id":[0-9]*' | head -n 1 | cut -d: -f2)
+          test -n "$plant"
+          echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "$RUNNER_TEMP/legacy.png"
+          curl -fsS -H "authorization: Bearer $token" -F "image=@$RUNNER_TEMP/legacy.png;type=image/png" "http://127.0.0.1:5000/api/v2/images/plant/$plant" >/dev/null
           pm2 describe plantcare-backend > /dev/null
           # The old frontend app occupies the port the new stack wants, as on a real server.
           echo "require('http').createServer((req, res) => res.end('old frontend')).listen(8080)" > "$RUNNER_TEMP/old-frontend.js"
@@ -277,8 +298,11 @@ jobs:
           json='content-type: application/json'
           token=$(curl -fsS -X POST -H "$json" -d '{"username":"migrated-user","password":"migrate-pass-1"}' "$base/api/v2/auth/login" | grep -o '"accessToken":"[^"]*"' | cut -d'"' -f4)
           test -n "$token"
-          curl -fsS -H "authorization: Bearer $token" "$base/api/v2/plants" | grep -q 'Legacy Monstera'
-          curl -fsS "$base/uploads/plant/legacy.webp" | grep -q legacy
+          plants=$(curl -fsS -H "authorization: Bearer $token" "$base/api/v2/plants?scope=mine")
+          printf '%s' "$plants" | grep -q 'Legacy Monstera'
+          url=$(printf '%s' "$plants" | grep -o '"url":"[^"]*"' | head -n 1 | cut -d'"' -f4)
+          test -n "$url"
+          curl -fsS -o /dev/null "$base/${url#*://*/}"
           ls "$RUNNER_TEMP/migration-backup/plantcare.db"
           if pm2 describe plantcare-backend > /dev/null 2>&1; then echo "PM2 backend app still registered"; exit 1; fi
           if pm2 describe plantcare-frontend > /dev/null 2>&1; then echo "PM2 frontend app still registered"; exit 1; fi

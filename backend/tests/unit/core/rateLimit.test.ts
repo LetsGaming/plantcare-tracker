@@ -63,4 +63,9 @@ describe('perUserKey', () => {
     expect(perUserKey({ user: { id: 7 } } as never)).toBe('user:7');
     expect(perUserKey({} as never)).toBeUndefined();
   });
+
+  it('defers to the IP for guests, who share one account', () => {
+    expect(perUserKey({ user: { id: 0, role: 'guest' } } as never)).toBeUndefined();
+    expect(perUserKey({ user: { id: 0, role: 'Guest' } } as never)).toBeUndefined();
+  });
 });

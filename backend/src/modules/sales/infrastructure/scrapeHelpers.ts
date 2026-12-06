@@ -50,13 +50,16 @@ export const getText = (el: NodeLike, selector?: string): string | null => {
 
 // ── Robust link resolver (restored V1 logic) ──────────────────────────────────
 
+const HTTP_LINK = /^https?:\/\//i;
+
 export const resolveLink = (href: string | null | undefined, baseUrl: string): string | null => {
   if (!href) return null;
 
   try {
-    return new URL(href, baseUrl).href;
+    const resolved = new URL(href, baseUrl).href;
+    return HTTP_LINK.test(resolved) ? resolved : null;
   } catch {
-    return href;
+    return null;
   }
 };
 

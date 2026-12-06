@@ -32,8 +32,6 @@ export const AUTH = {
   SSE_TICKET_TTL_MS: 60_000,
   /** Cookie name used on the wire, shared with the frontend contract. */
   REFRESH_TOKEN_COOKIE: 'refreshToken',
-  /** Refresh cookie lifetime for a full login (mirrors JWT_REFRESH_EXPIRATION default). */
-  REFRESH_COOKIE_MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,
   /** Guest sessions are short-lived by design. */
   GUEST_REFRESH_COOKIE_MAX_AGE_MS: 60 * 60 * 1000,
 } as const;
@@ -42,8 +40,10 @@ export const AUTH_RATE_LIMIT = {
   WINDOW_MS: 15 * 60 * 1000,
   /** Requests per window from a single IP across all auth endpoints. */
   MAX_PER_IP: 50,
-  /** Requests per window against a single account (email/username). */
+  /** Requests per window against a single account from one IP. */
   MAX_PER_ACCOUNT: 10,
+  /** Requests per window against a single account from all IPs. Above MAX_PER_IP so one address cannot lock the account. */
+  MAX_PER_ACCOUNT_ANY_IP: 100,
 } as const;
 
 /** Per-user limits on endpoints that cost money or start outbound work. */
@@ -53,6 +53,8 @@ export const USER_RATE_LIMIT = {
   MAX_TICKETS: 60,
   /** AI care guide streams per user per window. */
   MAX_AI_STREAMS: 20,
+  /** Snapshot matches, and separately confirms, per user per window. */
+  MAX_RECOGNITION: 60,
 } as const;
 
 // ── List endpoints (keyset pagination) ────────────────────────────────────────

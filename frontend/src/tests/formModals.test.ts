@@ -19,6 +19,8 @@ import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import UploadField from "@/components/formcomponent/fields/UploadField.vue";
 import ComponentSelection from "@/components/substrates/ComponentSelection.vue";
 import SubstrateFormModal from "@/components/substrates/SubstrateFormModal.vue";
+import ComponentEditingModal from "@/components/components/ComponentEditingModal.vue";
+import BaseFormModal from "@/components/modal/BaseFormModal.vue";
 import { useComponentsStore } from "@/stores/components";
 
 const passthrough = (tag = "div") =>
@@ -266,6 +268,33 @@ describe("ComponentSelection", () => {
     });
     await wrapper.find("input").setValue("3");
     expect(wrapper.emitted("update-part")![0]).toEqual([1, "3"]);
+  });
+});
+
+describe("ComponentEditingModal", () => {
+  const component = { id: 4, name: "Perlite", finenessId: 1 } as unknown as ComponentView;
+
+  const consequenceFor = (usageCount: number | null) => {
+    const pinia = createTestingPinia({ createSpy: vi.fn });
+    vi.mocked(useComponentsStore(pinia).ensureFinenessLevels).mockResolvedValue(undefined);
+    const wrapper = mount(ComponentEditingModal, {
+      props: { isOpen: true, component, usageCount },
+      global: {
+        plugins: [pinia],
+        stubs: { BaseFormModal: true },
+      },
+    });
+    return wrapper.findComponent(BaseFormModal).props("deleteConsequence");
+  };
+
+  it("passes no consequence until the usage count is known", () => {
+    expect(consequenceFor(null)).toBe("");
+  });
+
+  it("names the affected mixes by count", () => {
+    expect(consequenceFor(0)).toBe("modal2.component_delete_consequence.none");
+    expect(consequenceFor(1)).toBe("modal2.component_delete_consequence.one");
+    expect(consequenceFor(5)).toBe("modal2.component_delete_consequence.other");
   });
 });
 

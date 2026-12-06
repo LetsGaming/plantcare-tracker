@@ -694,42 +694,114 @@ describe('substrate access', () => {
     app.db.query<{ n: number }>('SELECT COUNT(*) AS n FROM plants WHERE user_id = ?', [userId])[0]
       .n;
 
-  const plantOnSubstrateTurnedPrivate = async () => {
+  const copiesOf = (sourceId: number, userId: number) =>
+    app.db.query<{ id: number; name: string; is_public: number }>(
+      'SELECT id, name, is_public FROM substrates WHERE source_substrate_id = ? AND user_id = ?',
+      [sourceId, userId],
+    );
+
+  it("stores a private copy when a plant uses another user's public substrate", async () => {
+    const owner = await app.signIn('user');
+    const stranger = await app.signIn('user');
+    const shared = await createSubstrate(app, stranger.auth, {
+      name: 'Shared Mix',
+      isPublic: true,
+    });
+    const plant = await createPlant(app, owner.auth, shared.substrate_id);
+
+    const copies = copiesOf(shared.substrate_id, owner.user.id);
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toMatchObject({ name: 'Shared Mix', is_public: 0 });
+    expect(plant.substrate.substrate_id).toBe(copies[0].id);
+    expect(plant.substrate.substrate_id).not.toBe(shared.substrate_id);
+  });
+
+  it('reuses the copy for a second plant of the same user', async () => {
+    const owner = await app.signIn('user');
+    const stranger = await app.signIn('user');
+    const shared = await createSubstrate(app, stranger.auth, { isPublic: true });
+    const first = await createPlant(app, owner.auth, shared.substrate_id);
+    const second = await createPlant(app, owner.auth, shared.substrate_id, { name: 'Second' });
+    expect(second.substrate.substrate_id).toBe(first.substrate.substrate_id);
+    expect(copiesOf(shared.substrate_id, owner.user.id)).toHaveLength(1);
+  });
+
+  it('keeps the plant on its copy when the owner deletes or hides the original', async () => {
     const owner = await app.signIn('user');
     const stranger = await app.signIn('user');
     const shared = await createSubstrate(app, stranger.auth, { isPublic: true });
     const plant = await createPlant(app, owner.auth, shared.substrate_id);
-    const hide = await app.client.request({
+    const copyId = plant.substrate.substrate_id;
+
+    const del = await app.client.request({
+      method: 'delete',
+      url: `${API}/substrates/${shared.substrate_id}`,
+      headers: stranger.auth,
+    });
+    expect(del.status).toBe(204);
+
+    const after = await app.client.request({
+      method: 'get',
+      url: `${API}/plants/${plant.plant_id}`,
+      headers: owner.auth,
+    });
+    expect(after.body.data.substrate.substrate_id).toBe(copyId);
+    const source = app.db.query<{ source_substrate_id: number | null }>(
+      'SELECT source_substrate_id FROM substrates WHERE id = ?',
+      [copyId],
+    );
+    expect(source).toEqual([{ source_substrate_id: null }]);
+  });
+
+  it('copies the mix of the original and none of its images', async () => {
+    const owner = await app.signIn('user');
+    const stranger = await app.signIn('user');
+    const shared = await createSubstrate(app, stranger.auth, { isPublic: true });
+    app.db.execute('INSERT INTO components (name, fineness_id) VALUES (?, 1)', ['Bark']);
+    const bark = app.db.query<{ id: number }>('SELECT id FROM components WHERE name = ?', [
+      'Bark',
+    ])[0].id;
+    app.db.execute(
+      'INSERT INTO substrate_components (substrate_id, component_id, parts) VALUES (?, ?, 2.5)',
+      [shared.substrate_id, bark],
+    );
+    app.db.execute(
+      "INSERT INTO images (image_url, entity_type, entity_id) VALUES ('/uploads/substrate/a.webp', 'substrate', ?)",
+      [shared.substrate_id],
+    );
+    const plant = await createPlant(app, owner.auth, shared.substrate_id);
+    const copyId = plant.substrate.substrate_id;
+
+    expect(
+      app.db.query('SELECT component_id, parts FROM substrate_components WHERE substrate_id = ?', [
+        copyId,
+      ]),
+    ).toEqual([{ component_id: bark, parts: 2.5 }]);
+    expect(
+      app.db.query<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM images WHERE entity_type = 'substrate' AND entity_id = ?",
+        [copyId],
+      )[0].n,
+    ).toBe(0);
+  });
+
+  it("refuses another user's substrate that turned private and keeps the plant on its copy", async () => {
+    const owner = await app.signIn('user');
+    const stranger = await app.signIn('user');
+    const shared = await createSubstrate(app, stranger.auth, { isPublic: true });
+    const plant = await createPlant(app, owner.auth, shared.substrate_id);
+    await app.client.request({
       method: 'patch',
       url: `${API}/substrates/${shared.substrate_id}`,
       headers: stranger.auth,
       json: { isPublic: false },
     });
-    expect(hide.status).toBe(200);
-    return { owner, stranger, shared, plant };
-  };
 
-  it('keeps a substrate that turned private when the plant is saved with the same id', async () => {
-    const { owner, shared, plant } = await plantOnSubstrateTurnedPrivate();
     const res = await app.client.request({
       method: 'patch',
       url: `${API}/plants/${plant.plant_id}`,
       headers: owner.auth,
       json: { name: 'renamed', substrateId: shared.substrate_id },
-    });
-    expect(res.status).toBe(200);
-    expect(res.body.data.plant_name).toBe('renamed');
-    expect(res.body.data.substrate.substrate_id).toBe(shared.substrate_id);
-  });
-
-  it('still refuses moving that plant to a different foreign private substrate', async () => {
-    const { owner, stranger, shared, plant } = await plantOnSubstrateTurnedPrivate();
-    const other = await createSubstrate(app, stranger.auth, { isPublic: false });
-    const res = await app.client.request({
-      method: 'patch',
-      url: `${API}/plants/${plant.plant_id}`,
-      headers: owner.auth,
-      json: { name: 'renamed', substrateId: other.substrate_id },
     });
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBe('Substrate not found');
@@ -739,7 +811,23 @@ describe('substrate access', () => {
       headers: owner.auth,
     });
     expect(after.body.data.plant_name).toBe('Monstera');
-    expect(after.body.data.substrate.substrate_id).toBe(shared.substrate_id);
+    expect(after.body.data.substrate.substrate_id).toBe(plant.substrate.substrate_id);
+  });
+
+  it('writes no copy when the plant update is refused', async () => {
+    const { owner, substrate } = await setup();
+    const plant = await createPlant(app, owner.auth, substrate.substrate_id);
+    const stranger = await app.signIn('user');
+    const shared = await createSubstrate(app, stranger.auth, { isPublic: true });
+    const intruder = await app.signIn('user');
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/plants/${plant.plant_id}`,
+      headers: intruder.auth,
+      json: { substrateId: shared.substrate_id },
+    });
+    expect(res.status).toBe(404);
+    expect(copiesOf(shared.substrate_id, intruder.user.id)).toHaveLength(0);
   });
 
   it("answers 404 Plant for someone else's plant before checking the substrate", async () => {
@@ -818,7 +906,8 @@ describe('substrate access', () => {
       json: { name: 'Shared', substrateId: shared.substrate_id },
     });
     expect(created.status).toBe(201);
-    expect(created.body.data.substrate.substrate_id).toBe(shared.substrate_id);
+    expect(created.body.data.substrate.substrate_id).not.toBe(shared.substrate_id);
+    expect(created.body.data.substrate.substrate_name).toBe(shared.substrate_name);
 
     const moved = await app.client.request({
       method: 'patch',

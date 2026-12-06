@@ -14,10 +14,13 @@ export interface JwtSettings {
   refreshSecret: string;
   expiration: string;
   refreshExpiration: string;
+  /** `refreshExpiration` in milliseconds; sessions and the cookie follow it. */
+  refreshTtlMs: number;
 }
 
 export interface AppConfig {
   isProduction: boolean;
+  isDevelopment: boolean;
   port: number;
   allowedOrigins: string[];
   /** Explicit API version path segment; null defers to package.json. */
@@ -57,6 +60,53 @@ export interface SalesSettings {
 /** Cheap check that does not require the rest of the configuration to be valid. */
 export const isProductionEnv = (env: NodeJS.ProcessEnv = process.env): boolean =>
   env.NODE_ENV === 'production';
+
+/** Verbose errors and localhost CORS are opt-in: an unset NODE_ENV behaves like production. */
+export const isDevelopmentEnv = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  env.NODE_ENV === 'development';
+
+const DURATION_UNIT_MS: Record<string, number> = {
+  ms: 1,
+  s: 1000,
+  m: 60_000,
+  h: 3_600_000,
+  d: 86_400_000,
+  w: 604_800_000,
+  y: 31_557_600_000,
+};
+
+/** Parses the short jsonwebtoken duration forms ("15m", "7d"); a bare number is milliseconds. */
+const parseDurationMs = (key: string, raw: string): number => {
+  const match = /^(\d+)\s*(ms|s|m|h|d|w|y)?$/i.exec(raw.trim());
+  const ms = match
+    ? Number(match[1]) * DURATION_UNIT_MS[match[2]?.toLowerCase() ?? 'ms']!
+    : Number.NaN;
+  if (!Number.isSafeInteger(ms) || ms <= 0) {
+    throw new Error(
+      `Environment variable ${key} must be a positive duration such as "15m" or "7d", got "${raw}".`,
+    );
+  }
+  return ms;
+};
+
+const MIN_PRODUCTION_SECRET_LENGTH = 32;
+
+const assertProductionSecrets = (secret: string, refreshSecret: string): void => {
+  const short = [
+    ['JWT_SECRET', secret],
+    ['JWT_REFRESH_SECRET', refreshSecret],
+  ]
+    .filter(([, value]) => (value as string).length < MIN_PRODUCTION_SECRET_LENGTH)
+    .map(([key]) => key);
+  if (short.length) {
+    throw new Error(
+      `${short.join(' and ')} must be at least ${MIN_PRODUCTION_SECRET_LENGTH} characters in production.`,
+    );
+  }
+  if (secret === refreshSecret) {
+    throw new Error('JWT_SECRET and JWT_REFRESH_SECRET must differ in production.');
+  }
+};
 
 const IN_MEMORY_DB = ':memory:';
 
@@ -113,8 +163,16 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
   }
 
   const isProduction = isProductionEnv(env);
+  if (isProduction) {
+    assertProductionSecrets(env.JWT_SECRET as string, env.JWT_REFRESH_SECRET as string);
+  }
+  const expiration = env.JWT_EXPIRATION?.trim() || '15m';
+  const refreshExpiration = env.JWT_REFRESH_EXPIRATION?.trim() || '7d';
+  parseDurationMs('JWT_EXPIRATION', expiration);
+  const refreshTtlMs = parseDurationMs('JWT_REFRESH_EXPIRATION', refreshExpiration);
   return {
     isProduction,
+    isDevelopment: isDevelopmentEnv(env),
     port: readInt(env, 'PORT', 5000, 1, 65535),
     allowedOrigins: env.ALLOWED_ORIGINS
       ? env.ALLOWED_ORIGINS.split(',')
@@ -128,8 +186,9 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
     jwt: {
       secret: env.JWT_SECRET as string,
       refreshSecret: env.JWT_REFRESH_SECRET as string,
-      expiration: env.JWT_EXPIRATION ?? '15m',
-      refreshExpiration: env.JWT_REFRESH_EXPIRATION ?? '7d',
+      expiration,
+      refreshExpiration,
+      refreshTtlMs,
     },
     openAiApiKey: env.OPENAI_API_KEY || null,
     recognitionModelPath: env.RECOGNITION_MODEL_PATH || null,

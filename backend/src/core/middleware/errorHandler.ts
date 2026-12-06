@@ -11,11 +11,12 @@
  *      so format.errors() can extract the full stack into error.log.
  *  - Unknown / programming errors → logger.error with full serialized
  *      context: message, stack, SQLite code/offset, method+path.
- *      Request body is included in dev only — never logged in prod.
+ *      Request body values are never logged, only its keys.
  *
  * Client response design:
- *  - prod: minimal — type, message, statusCode only. No internals leak.
- *  - dev:  adds detail, sqliteCode, stack for faster local debugging.
+ *  - default (production, test, unset NODE_ENV): minimal — type, message,
+ *      statusCode only. No internals leak.
+ *  - NODE_ENV=development: adds detail, sqliteCode, stack for local debugging.
  *
  * Why serializeError() instead of passing the Error directly?
  *   Winston's format.errors() extracts stacks from Errors passed as the
@@ -27,27 +28,13 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { isAppError, ValidationError } from '../errors';
 import { translateError } from '../errors/translateError';
 import { logger } from '../logging/logger';
-import { isProductionEnv } from '../config';
+import { serializeError } from '../logging/serializeError';
+import { isDevelopmentEnv } from '../config';
 
-const isDev = !isProductionEnv();
+const isDev = isDevelopmentEnv();
 
-/** Pull every useful field out of an unknown thrown value into a plain object. */
-function serializeError(err: unknown): Record<string, unknown> {
-  if (err instanceof Error) {
-    const out: Record<string, unknown> = {
-      errorType: err.constructor.name,
-      message: err.message,
-      stack: err.stack,
-    };
-    // better-sqlite3 / SQLite-specific fields
-    const e = err as Error & { code?: string; offset?: number };
-    if (e.code) out['sqliteCode'] = e.code;
-    if (e.offset) out['sqliteOffset'] = e.offset;
-    return out;
-  }
-  // Thrown non-Error values (rare, but defensible)
-  return { thrownValue: String(err) };
-}
+const bodyKeys = (body: unknown): string[] | undefined =>
+  typeof body === 'object' && body !== null ? Object.keys(body) : undefined;
 
 const pathOf = (request: FastifyRequest): string => request.url.split('?')[0];
 
@@ -119,9 +106,8 @@ export const globalErrorHandler = (
     ...errData,
     method: request.method,
     path: pathOf(request),
-    // Body aids debugging in dev. Must never be logged in prod:
-    // it can contain passwords, tokens, or PII.
-    ...(isDev && { body: request.body }),
+    // Keys only: the values can contain passwords, tokens, or PII.
+    bodyKeys: bodyKeys(request.body),
   });
 
   void reply.code(500).send({

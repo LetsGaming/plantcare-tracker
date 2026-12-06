@@ -8,7 +8,10 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { NodeCacheAdapter } from '../../../core/cache';
+import { isGuestRole } from '../../../core/auth';
+import { ForbiddenError } from '../../../core/errors';
 import { createLimiter, makeAuthenticateSSE, perUserKey } from '../../../core/middleware';
+import type { Hook } from '../../../core/middleware';
 import { USER_RATE_LIMIT } from '../../../core/config';
 import { SourceHealthTracker, SQLiteSourceHealthRepository } from '../../../core/scrapeHealth';
 import { createSseEndpoint } from '../../../core/sse';
@@ -19,6 +22,13 @@ import type { PlantGuideStreamer, PlantInfoRequest, PlantLinkSearcher } from '..
 
 /** AI care guides are cached for 12 hours (matches V1). */
 const AI_GUIDE_CACHE_TTL_SECONDS = 43_200;
+
+/** The AI guide costs money per stream, so the shared guest account may not start one. */
+const rejectGuests: Hook = async (request) => {
+  if (isGuestRole(request.user?.role)) {
+    throw new ForbiddenError('Guests are not allowed to perform this action');
+  }
+};
 
 export interface MoreInfoRouterDeps {
   /** Replaces the OpenAI care-guide client. */
@@ -44,7 +54,10 @@ export const moreInfoRoutes =
 
     app.get(
       '/',
-      { onRequest: makeAuthenticateSSE({ loadUserFromDb: true }), preHandler: [aiStreamLimiter] },
+      {
+        onRequest: makeAuthenticateSSE({ loadUserFromDb: true }),
+        preHandler: [rejectGuests, aiStreamLimiter],
+      },
       createSseEndpoint<PlantInfoRequest>({
         name: 'MoreInfo',
         errorMessage: 'Information stream interrupted',

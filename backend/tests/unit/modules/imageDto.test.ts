@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { requestContext } from '../../../src/core/logging/logger';
 import { toImageDto } from '../../../src/modules/images/domain/imageDto';
 import { imageRowToDto, IMAGE_COLUMNS } from '../../../src/modules/images/infrastructure/imageRows';
 import { variantUrl } from '../../../src/core/config/uploads';
@@ -69,5 +70,19 @@ describe('toImageDto', () => {
   it('passes null dimensions and placeholder through', () => {
     const dto = toImageDto({ ...row, variants: 0, width: null, height: null, placeholder: null });
     expect([dto.width, dto.height, dto.placeholder]).toEqual([null, null, null]);
+  });
+});
+
+describe('toImageDto for a signed-in viewer', () => {
+  it('signs the url and every srcset entry with its own signature', () => {
+    const dto = requestContext.run({ requestId: 'r', viewerId: 3 }, () => toImageDto(row));
+    expect(dto.url).toMatch(/\/a\.webp\?exp=\d+&v=3&sig=[0-9a-f]{64}$/);
+    const entries = dto.srcset!.split(', ');
+    expect(entries).toHaveLength(3);
+    const signatures = entries.map((entry) => /sig=([0-9a-f]{64}) \d+w$/.exec(entry)?.[1]);
+    expect(signatures.every(Boolean)).toBe(true);
+    expect(new Set(signatures).size).toBe(3);
+    expect(entries[0]).toContain('/a-160.webp?');
+    expect(entries[1]).toContain('/a-480.webp?');
   });
 });

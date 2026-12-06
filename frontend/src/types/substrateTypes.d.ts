@@ -23,6 +23,8 @@ interface APISubstrateListItem {
   name: string;
   user_id: number;
   is_public: boolean;
+  /** The public substrate this private copy was made from, null otherwise. */
+  source_substrate_id: number | null;
   created_at: number;
   cover: APIImageDTO | null;
   component_count: number;
@@ -34,6 +36,7 @@ interface APISubstrateDetail {
   substrate_user_id: number;
   substrate_name: string;
   is_public: boolean;
+  source_substrate_id: number | null;
   /** Epoch ms. */
   substrate_created_at: number;
   cover: APIImageDTO | null;
@@ -47,6 +50,8 @@ interface SubstrateView {
   readonly name: string;
   readonly userId: number;
   readonly isPublic: boolean;
+  /** The public substrate this private copy was made from, null otherwise. */
+  readonly sourceSubstrateId: number | null;
   /** Epoch ms. */
   readonly createdAt: number;
   readonly cover: ImageView | null;

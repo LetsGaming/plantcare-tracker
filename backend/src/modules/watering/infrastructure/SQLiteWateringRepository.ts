@@ -1,4 +1,4 @@
-import { sql } from 'kysely';
+import { sql, type RawBuilder } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import { applyKeyset } from '../../../core/pagination';
 import type { WateringSummary } from '../../plants/domain/wateringSummary';
@@ -102,11 +102,17 @@ export class SQLiteWateringRepository implements WateringRepository {
     const changes: {
       date?: number;
       used_fertilizer?: number;
-      fertilizer_type_id?: number | null;
+      fertilizer_type_id?: number | null | RawBuilder<number | null>;
     } = {};
     if (dto.date !== undefined && dto.date !== null) changes.date = dto.date;
     if (dto.usedFertilizer !== undefined) changes.used_fertilizer = dto.usedFertilizer ? 1 : 0;
-    if (dto.fertilizerTypeId !== undefined) changes.fertilizer_type_id = dto.fertilizerTypeId;
+    if (dto.fertilizerTypeId !== undefined) {
+      // Without an explicit flag the stored one decides: no type on an unfertilized record.
+      changes.fertilizer_type_id =
+        dto.usedFertilizer === undefined && dto.fertilizerTypeId !== null
+          ? sql<number | null>`CASE WHEN used_fertilizer = 1 THEN ${dto.fertilizerTypeId} END`
+          : dto.fertilizerTypeId;
+    }
     if (dto.usedFertilizer === false) changes.fertilizer_type_id = null;
     if (!Object.keys(changes).length) return null;
 

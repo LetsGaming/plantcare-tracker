@@ -10,6 +10,7 @@ import {
   type SummaryColumns,
   type SummaryRow,
 } from '../../watering/infrastructure/wateringSummary';
+import { resolveSubstrateFor } from './resolveSubstrate';
 import type { SpeciesResolver } from '../domain/SpeciesResolver';
 import type {
   PlantRepository,
@@ -80,9 +81,9 @@ const newestImageId = sql<
 >`(SELECT i.id FROM images i WHERE i.entity_type = 'plant' AND i.entity_id = p.id ORDER BY i.upload_date DESC, i.id DESC LIMIT 1)`;
 const imageCount = sql<number>`(SELECT COUNT(*) FROM images i WHERE i.entity_type = 'plant' AND i.entity_id = p.id)`;
 
-/** A private substrate stays hidden from everyone but its owner and the owner of the plant that uses it. */
+/** A plant always uses a substrate of its own owner; a private one is shown only to that owner. */
 const visibleSubstrate = (viewerId: number | null) =>
-  sql<SqlBool>`(s.is_public = 1 OR s.user_id = ${viewerId} OR p.user_id = ${viewerId})`;
+  sql<SqlBool>`(s.is_public = 1 OR p.user_id = ${viewerId})`;
 
 const scopePredicate = (scope: ListScope) =>
   scope.kind === 'mine' ? sql<SqlBool>`p.user_id = ${scope.userId}` : sql<SqlBool>`p.is_public = 1`;
@@ -286,12 +287,16 @@ export class SQLitePlantRepository implements PlantRepository {
       .transaction()
       .execute(async (trx) => {
         const speciesId = await this.speciesFor(trx).resolve(dto.species);
+        const substrateId =
+          dto.substrateId == null
+            ? null
+            : await resolveSubstrateFor(trx, dto.substrateId, dto.userId);
         const result = await trx
           .insertInto('plants')
           .values({
             name: dto.name,
             species_id: speciesId,
-            substrate_id: dto.substrateId ?? null,
+            substrate_id: substrateId,
             is_public: dto.isPublic ? 1 : 0,
             user_id: dto.userId,
             created_at: sql<number>`strftime('%s', 'now')`,
@@ -315,7 +320,21 @@ export class SQLitePlantRepository implements PlantRepository {
         if (dto.species !== undefined) {
           changes.species_id = await this.speciesFor(trx).resolve(dto.species);
         }
-        if (dto.substrateId !== undefined) changes.substrate_id = dto.substrateId;
+        if (dto.substrateId !== undefined) {
+          if (dto.substrateId !== null) {
+            const owned = await trx
+              .selectFrom('plants')
+              .select('id')
+              .where('id', '=', id)
+              .where('user_id', '=', userId)
+              .executeTakeFirst();
+            if (!owned) return false;
+          }
+          changes.substrate_id =
+            dto.substrateId === null
+              ? null
+              : await resolveSubstrateFor(trx, dto.substrateId, userId);
+        }
         if (dto.isPublic !== undefined) changes.is_public = dto.isPublic ? 1 : 0;
         if (Object.keys(changes).length === 0) return false;
 
@@ -336,15 +355,5 @@ export class SQLitePlantRepository implements PlantRepository {
       .where('user_id', '=', userId)
       .executeTakeFirst();
     return Number(result.numDeletedRows) > 0;
-  }
-
-  async isSubstrateUsableBy(substrateId: number, userId: number): Promise<boolean> {
-    const row = await getKysely()
-      .selectFrom('substrates')
-      .select('id')
-      .where('id', '=', substrateId)
-      .where((eb) => eb.or([eb('is_public', '=', 1), eb('user_id', '=', userId)]))
-      .executeTakeFirst();
-    return row !== undefined;
   }
 }

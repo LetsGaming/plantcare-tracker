@@ -1,8 +1,9 @@
 import sharp, { type Sharp } from 'sharp';
 import type { UploadedFile } from '../../images/domain/Image';
 import { ValidationError } from '../../../core/errors';
-import type {
-  Embedder,
+import {
+  EmbedderBusyError,
+  type Embedder,
   EmbeddingRepository,
   PlantMatch,
   SnapshotStore,
@@ -12,6 +13,7 @@ import { rankPlants } from './rankPlants';
 
 const SNAPSHOT_WIDTH = 1024;
 const SNAPSHOT_QUALITY = 70;
+const MAX_PENDING_MATCHES = 8;
 
 export interface MatchResult {
   snapshotId: string;
@@ -25,9 +27,35 @@ export class MatchSnapshotUseCase {
     private readonly embeddings: EmbeddingRepository,
     private readonly snapshots: SnapshotStore,
     private readonly limitInputPixels: number,
+    /** Bounds concurrent image decoding; the default runs the task at once. */
+    private readonly runInSlot: <T>(task: () => Promise<T>) => Promise<T> = (task) => task(),
   ) {}
 
+  private waiting = 0;
+
   async execute(userId: number, file: UploadedFile): Promise<MatchResult> {
+    if (this.waiting >= MAX_PENDING_MATCHES || this.embedder.isBusy?.()) {
+      throw new EmbedderBusyError();
+    }
+    this.waiting += 1;
+    let encoded: { webp: Buffer; vector: Float32Array };
+    try {
+      encoded = await this.runInSlot(() => this.encodeAndEmbed(file));
+    } finally {
+      this.waiting -= 1;
+    }
+    const { webp, vector } = encoded;
+    const candidates = rankPlants(
+      vector,
+      await this.embeddings.vectorsForUser(userId, this.embedder.modelId),
+    );
+    const snapshotId = await this.snapshots.put(userId, webp, vector);
+    return { snapshotId, threshold: this.embedder.confidentScore, candidates };
+  }
+
+  private async encodeAndEmbed(
+    file: UploadedFile,
+  ): Promise<{ webp: Buffer; vector: Float32Array }> {
     const unreadable = () => new ValidationError('Unreadable image', { image: 'Unreadable image' });
     let source: Sharp;
     let encoded: Promise<Buffer>;
@@ -50,11 +78,6 @@ export class MatchSnapshotUseCase {
       throw unreadable();
     }
     const vector = await (embedded ?? this.embedder.embed(webp));
-    const candidates = rankPlants(
-      vector,
-      await this.embeddings.vectorsForUser(userId, this.embedder.modelId),
-    );
-    const snapshotId = await this.snapshots.put(userId, webp, vector);
-    return { snapshotId, threshold: this.embedder.confidentScore, candidates };
+    return { webp, vector };
   }
 }

@@ -80,6 +80,7 @@ const main = async () => {
     env: {
       ...process.env,
       NODE_ENV: "development",
+      LOG_TO_STDOUT: "true",
       PORT: String(backendPort),
       DB_PATH: dbPath,
       NAS_PATH: path.join(dataDir, "uploads"),

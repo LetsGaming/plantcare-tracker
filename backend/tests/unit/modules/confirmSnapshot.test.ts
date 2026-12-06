@@ -8,16 +8,19 @@ import type {
   PendingSnapshot,
   SnapshotStore,
 } from '../../../src/modules/recognition/domain/Recognition';
-import type { ImageRepository } from '../../../src/modules/images/domain/Image';
+import type { ImageRepository, ImageVariantMeta } from '../../../src/modules/images/domain/Image';
 import type { CreateWateringRecordUseCase } from '../../../src/modules/watering/application/WateringUseCases';
 
 afterEach(() => vi.restoreAllMocks());
+
+const PRESENT: ImageVariantMeta = { width: 1024, height: 768, placeholder: '#336699', variants: 1 };
 
 interface Opts {
   createImage?: () => Promise<number>;
   saveEmbedding?: () => Promise<void>;
   missingSnapshotFile?: boolean;
   rescan?: () => void;
+  createVariants?: (filename: string) => Promise<ImageVariantMeta>;
 }
 
 const setup = async (opts: Opts = {}) => {
@@ -39,10 +42,12 @@ const setup = async (opts: Opts = {}) => {
     },
   };
   const rows = new Map<number, string>();
+  const metas: Array<ImageVariantMeta | undefined> = [];
   let nextId = 1;
   const images = {
-    create: async (_t: string, _e: number, url: string) => {
+    create: async (_t: string, _e: number, url: string, _d?: number, meta?: ImageVariantMeta) => {
       if (opts.createImage) return opts.createImage();
+      metas.push(meta);
       rows.set(nextId, url);
       return nextId++;
     },
@@ -68,9 +73,10 @@ const setup = async (opts: Opts = {}) => {
     uploads,
     log,
     opts.rescan,
+    opts.createVariants ?? (async () => PRESENT),
   );
   const files = async () => readdir(path.join(uploads, 'plant')).catch(() => [] as string[]);
-  return { useCase, addSnapshot, rows, files, log };
+  return { useCase, addSnapshot, rows, files, log, metas };
 };
 
 describe('ConfirmSnapshotUseCase photo handling', () => {
@@ -136,5 +142,26 @@ describe('ConfirmSnapshotUseCase photo handling', () => {
     expect(b.imageId).not.toBeNull();
     expect(await files()).toHaveLength(2);
     expect(new Set(rows.values()).size).toBe(2);
+  });
+
+  it('stores the row with the variant metadata of the generated variants', async () => {
+    const { useCase, addSnapshot, metas } = await setup();
+    await addSnapshot('s1');
+    await useCase.execute(1, 's1', { plantId: 3 });
+    expect(metas).toEqual([PRESENT]);
+  });
+
+  it('keeps the photo as a pending row when the variants cannot be generated', async () => {
+    const { useCase, addSnapshot, metas, files, log } = await setup({
+      createVariants: async () => {
+        throw new Error('sharp failed');
+      },
+    });
+    await addSnapshot('s1');
+    const result = await useCase.execute(1, 's1', { plantId: 3 });
+    expect(result).toEqual({ recordId: 7, imageId: 1 });
+    expect(metas).toEqual([undefined]);
+    expect(await files()).toHaveLength(1);
+    expect(log.warn).toHaveBeenCalled();
   });
 });

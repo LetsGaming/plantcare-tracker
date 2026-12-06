@@ -30,7 +30,7 @@ The sales scraper selectors in `src/modules/sales/infrastructure/scrapers/index.
 
 ### Playwright Memory Usage
 
-Playwright launches a full Chromium browser for 5 of the 9 scrapers. The concurrency limiter caps simultaneous Chromium sessions at 2, and the browser is closed after 10 idle minutes, but a running scrape still holds ~150–300 MB.
+Playwright launches a full Chromium browser for 1 of the 14 sources (the one with `useChromium: true`). The concurrency limiter caps simultaneous Chromium sessions at 2, and the browser is closed after 10 idle minutes, but a running scrape still holds ~150–300 MB.
 
 **Alternative:** Run Playwright in a separate microservice or sidecar container, expose it over HTTP, and call it from the main process. This decouples scraping memory from the API server.
 
@@ -52,29 +52,13 @@ Winston is already configured. Adding a transport for a log aggregation service 
 
 ### Image CDN Integration
 
-Images are currently served directly from Node.js via `@fastify/static`. For better performance, store originals in object storage (S3, MinIO, Cloudflare R2) and serve via CDN. The images module already isolates file handling behind the `ImageStorage` port (`LocalImageStorage` today), an S3/R2 backend is a second adapter implementing the same interface; no use case or route changes required.
+Images are currently served directly from Node.js by the `GET /uploads/:type/:file` route, which checks signed URLs for private images (a CDN would need to keep that check). For better performance, store originals in object storage (S3, MinIO, Cloudflare R2) and serve via CDN. The images module already isolates file handling behind the `ImageStorage` port (`LocalImageStorage` today), an S3/R2 backend is a second adapter implementing the same interface; no use case or route changes required.
 
 ---
 
 ### E2E Test Suite
 
 The contract suite already drives the whole app over HTTP against a real SQLite file. A browser-level E2E suite for the frontend against a running backend is still missing.
-
----
-
-### Watering Summary Endpoint
-
-The plant list shows when each plant was last watered, so the frontend loads the watering records of every
-visible personal plant (three requests at a time, cached per account). A single read, for example
-`GET /watering/summary` returning the last date and the average interval per plant, would replace that fan-out.
-
----
-
-### Server-Side Sales Price History
-
-Price history is built in the browser from the prices it sees on each load, so a new device starts empty.
-Persisting a price point per sale on the server (written by the scrape that already runs) would give every
-client the full history and make the price chart useful from the first visit.
 
 ---
 

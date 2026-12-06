@@ -1,7 +1,4 @@
 {
   "name": "plantcare-frontend",
-  "integrations": {
-    "capacitor": {}
-  },
   "type": "vue-vite"
 }
