@@ -968,6 +968,8 @@ export default {
   "plantdetail.never_watered": "Not watered yet",
 
   "plantdetail.interval_label": "Rhythm",
+  "plantdetail.last_fertilized": "Last fertilized",
+  "plantdetail.never_fertilized": "Not fertilized yet",
 
   "plantdetail.interval_unknown": "Log a second watering to see the rhythm",
 

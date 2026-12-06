@@ -101,3 +101,49 @@ describe("WateringStatus without loaded records", () => {
     wrapper.unmount();
   });
 });
+
+describe("WateringStatus last fertilized", () => {
+  const fact = (wrapper: ReturnType<typeof mountStatus>["wrapper"]) =>
+    wrapper
+      .findAll(".fact")
+      .find((f) => f.find("dt").text() === "plantdetail.last_fertilized")
+      ?.find("dd")
+      .text();
+
+  afterEach(() => vi.useRealTimers());
+
+  it("says so when the plant was never fertilized", () => {
+    const { wrapper } = mountStatus({ lastWateredAt: Date.now() });
+    expect(fact(wrapper)).toBe("plantdetail.never_fertilized");
+    wrapper.unmount();
+  });
+
+  it("shows nothing while the plant is loading", () => {
+    const pinia = createTestingPinia({ createSpy: vi.fn });
+    const wrapper = shallowMount(WateringStatus, {
+      props: { plantId: 99, plantName: "Ghost" },
+      global: { plugins: [pinia] },
+    });
+    expect(fact(wrapper)).toBe("");
+    wrapper.unmount();
+  });
+
+  it("shows the days since the last fertilizing", () => {
+    const { wrapper } = mountStatus({ lastFertilizedAt: Date.now() - 3 * DAY });
+    expect(fact(wrapper)).toBe("3 days ago");
+    wrapper.unmount();
+  });
+
+  it("moves on when midnight passes", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 4, 1, 23, 59, 0));
+    const { wrapper } = mountStatus({
+      lastWateredAt: Date.now(),
+      lastFertilizedAt: new Date(2026, 4, 1, 12, 0, 0).getTime(),
+    });
+    expect(fact(wrapper)).toBe("today");
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(fact(wrapper)).toBe("yesterday");
+    wrapper.unmount();
+  });
+});

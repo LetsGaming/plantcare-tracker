@@ -973,6 +973,8 @@ export default {
   "plantdetail.never_watered": "Noch nicht gegossen",
 
   "plantdetail.interval_label": "Rhythmus",
+  "plantdetail.last_fertilized": "Zuletzt gedüngt",
+  "plantdetail.never_fertilized": "Noch nicht gedüngt",
 
   "plantdetail.interval_unknown": "Trage ein zweites Gießen ein, um den Rhythmus zu sehen",
 

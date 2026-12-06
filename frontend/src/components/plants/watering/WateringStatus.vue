@@ -16,6 +16,10 @@
         <dt>{{ t("plantdetail.interval_label") }}</dt>
         <dd>{{ intervalText }}</dd>
       </div>
+      <div class="fact">
+        <dt>{{ t("plantdetail.last_fertilized") }}</dt>
+        <dd>{{ lastFertilizedText }}</dd>
+      </div>
     </dl>
 
     <div v-if="canWater" class="actions">
@@ -40,6 +44,8 @@ import { useWateringStore } from "@/stores/watering";
 import { usePlantsStore } from "@/stores/plants";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
+import { dayTick } from "@/utils/dayTick";
+import { calendarDaysBetween } from "@/utils/localDate";
 import { UNDO_TOAST_MS } from "@/utils/undo";
 import { describeInterval, relativeDaysText, wateringStatus } from "@/utils/wateringStats";
 
@@ -48,6 +54,7 @@ let statusCount = 0;
 
 export default defineComponent({
   name: "WateringStatus",
+  mixins: [dayTick],
   components: { IonButton, IonIcon, IonSpinner },
   props: {
     plantId: { type: Number, required: true },
@@ -78,6 +85,7 @@ export default defineComponent({
       return this.plant === undefined;
     },
     status(): ReturnType<typeof wateringStatus> {
+      void this.dayTick;
       return wateringStatus(this.plant?.watering, Date.now());
     },
     lastWateredText(): string {
@@ -85,6 +93,13 @@ export default defineComponent({
         return this.loading ? "" : this.t("plantdetail.never_watered");
       }
       return relativeDaysText(this.status.daysSince, localizationService.getLocale());
+    },
+    lastFertilizedText(): string {
+      const at = this.plant?.watering?.lastFertilizedAt ?? null;
+      if (at === null) return this.loading ? "" : this.t("plantdetail.never_fertilized");
+      void this.dayTick;
+      const days = Math.max(0, calendarDaysBetween(at, Date.now()));
+      return relativeDaysText(days, localizationService.getLocale());
     },
     intervalText(): string {
       const average = this.plant?.watering?.avgIntervalDays ?? null;
