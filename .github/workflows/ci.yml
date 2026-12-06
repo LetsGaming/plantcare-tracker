@@ -189,9 +189,11 @@ jobs:
             -d '{"name":"Smoke plant","isPublic":false}' "$base/api/v2/plants" | grep -o '"plant_id":[0-9]*' | head -n 1 | cut -d: -f2)
           test -n "$plant" || { echo "FAILED: plant was not created"; exit 1; }
           echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "$RUNNER_TEMP/smoke.png"
-          url=$(curl -fsS -H "authorization: Bearer $token" -F "image=@$RUNNER_TEMP/smoke.png;type=image/png" \
-            "$base/api/v2/images/plant/$plant" | grep -o '"url":"[^"]*"' | head -n 1 | cut -d'"' -f4)
-          test -n "$url" || { echo "FAILED: upload returned no url"; exit 1; }
+          curl -fsS -H "authorization: Bearer $token" -F "image=@$RUNNER_TEMP/smoke.png;type=image/png" \
+            "$base/api/v2/images/plant/$plant" > /dev/null
+          url=$(curl -fsS -H "authorization: Bearer $token" "$base/api/v2/plants?scope=mine" \
+            | grep -o '"url":"[^"]*"' | head -n 1 | cut -d'"' -f4)
+          test -n "$url" || { echo "FAILED: the uploaded image has no url on the plant list"; exit 1; }
           upload="/${url#*://*/}"
           h=$(headers "$base$upload")
           expect "upload is served" "$h" '^http/1\.1 200'
