@@ -231,6 +231,16 @@ describe('resolveLink', () => {
     expect(resolveLink('/products/p1', 'https://shop.com')).toBe('https://shop.com/products/p1');
   });
 
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,x',
+    'mailto:a@b.c',
+    'ftp://shop.com/p',
+    'http://',
+  ])('returns null for the non-http(s) link %s', (href) => {
+    expect(resolveLink(href, 'https://shop.com')).toBeNull();
+  });
+
   it('returns null for empty href', () => {
     expect(resolveLink(null, 'https://shop.com')).toBeNull();
     expect(resolveLink('', 'https://shop.com')).toBeNull();

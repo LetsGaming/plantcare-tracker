@@ -83,6 +83,19 @@ describe('shop link searchers', () => {
     expect(outcomes[0].error).toContain('shopifyJson: unexpected response structure');
   });
 
+  it('never returns a link that is not http(s)', async () => {
+    mockRequest.mockResolvedValue({ data: {} });
+    mockGet.mockResolvedValue({
+      data: `<product-card><a class="product-card-title" href="javascript:alert(1)">Monstera</a></product-card>
+        <product-card><a class="product-card-title" href="/products/monstera">Monstera</a></product-card>`,
+    });
+    const { search } = setup();
+
+    await expect(search('Monstera')).resolves.toBe(
+      'https://www.jungle-leaves.de/products/monstera',
+    );
+  });
+
   it('reports failing and returns null when both searches fail', async () => {
     mockRequest.mockRejectedValue(new Error('503'));
     mockGet.mockRejectedValue(new Error('timeout'));

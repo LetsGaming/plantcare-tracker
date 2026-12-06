@@ -99,7 +99,9 @@ const htmlSearchLinks = async (config: ShopSearchConfig, plantName: string): Pro
     .querySelectorAll(config.selector)
     .map((a) => a.getAttribute('href'))
     .filter((href): href is string => !!href && (!config.filter || config.filter(href)));
-  return [...new Set(hrefs)].map((href) => resolveLink(href, config.baseUrl)!);
+  return [...new Set(hrefs)]
+    .map((href) => resolveLink(href, config.baseUrl))
+    .filter((link): link is string => link !== null);
 };
 
 interface SuggestResponse {
