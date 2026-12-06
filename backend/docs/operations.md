@@ -10,7 +10,7 @@ Tasks for the person who runs a deployment. Setup and settings are in [Deploymen
 | Uploaded images | `/data/uploads/plant`, `/substrate` and `/component`: one original `.webp` per image and its `-160`, `-480` and `-1024` variants. The backend serves them on `/uploads` (nginx only proxies); private images need a signed URL | `NAS_PATH`, default `backend/uploads` | Yes, with the database |
 | Pre-migration snapshots | `/data/plantcare.db.<timestamp>.after-<lastApplied>.bak`, next to the database; see [Automatic snapshot](#automatic-snapshot-before-migrations) | Next to `DB_PATH` | Not needed |
 | Settings and secrets | `.env` next to `docker-compose.yml` | `backend/.env` | Yes, stored apart from the data |
-| Log files | `/app/logs` (volume `plantcare_plantcare-logs`) | `backend/logs` | No |
+| Log files | `/app/logs` (volume `plantcare_plantcare-logs`), empty while `LOG_TO_STDOUT=true`, the Docker default | `backend/logs` | No |
 | Plant recognition model | `/app/models/dinov2-small-q8.onnx`, inside the image | `backend/models/` | No (`pnpm run model:fetch` downloads it again) |
 
 The database also holds the sessions, the stored sales and the image embeddings. The SSE tickets and the caches live in process memory and are lost on every restart. A restart costs at most a retried stream.
@@ -71,7 +71,7 @@ Upgrade:
 
 1. Make a verified backup (above). This step is not optional: migrations are forward only, and the backup is the only way back.
 2. `git pull`, then `docker compose up -d --build` (PM2: `pnpm install`, then `pm2 reload plantcare-backend --update-env`).
-3. Migrations run when the server starts, before it accepts requests. In production the console shows only `warn` and above, so look for `Applied migration` in `/app/logs/combined.log` (`docker compose exec backend tail -n 50 /app/logs/combined.log`), or in `logs/combined.log` for PM2.
+3. Migrations run when the server starts, before it accepts requests. Under Docker the default `LOG_TO_STDOUT=true` sends `info` lines to the console, so look for `Applied migration` in `docker compose logs backend`. With `LOG_TO_STDOUT=false` the console shows only `warn` and above: read `/app/logs/combined.log` instead (`docker compose exec backend tail -n 50 /app/logs/combined.log`), or `logs/combined.log` for PM2.
 4. Check [health](#health) and open the app.
 
 If a migration fails, the server logs the cause and exits, and Docker restarts it in a loop. Stop it (`docker compose stop backend`), restore the backup, and return to the previous version (rollback below). Report the log lines.

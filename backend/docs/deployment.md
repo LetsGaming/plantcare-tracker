@@ -16,7 +16,7 @@ docker compose up -d --build
 | `backend/Dockerfile` | Multi-stage: build with pnpm, prune to production dependencies, runtime on `node:22-bookworm-slim` with Playwright Chromium for the shop scrapers, runs as the `node` user, health check on `/api/v2/health/ready` |
 | `frontend/Dockerfile` | Builds the app with `VITE_API_URL=/api/v2` (relative), precompresses the build with `scripts/precompress.mjs` (`.gz` and `.br` siblings next to every js, css, html, json and svg file of 1 KB or more) and serves it from `nginx:1.27-alpine` |
 | `frontend/nginx.conf` | See [nginx in the Docker stack](#nginx-in-the-docker-stack) below |
-| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; only the backend mounts it, and it serves `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). In production `docker compose logs` shows only `warn` and above, so `Applied migration` lines are in `combined.log` (`docker compose exec backend tail /app/logs/combined.log`). Set `LOG_TO_STDOUT=true` in the backend `environment` block to send all `info` entries to stdout and write no files |
+| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; only the backend mounts it, and it serves `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). The volume holds files only when `LOG_TO_STDOUT=false`. The compose file sets `LOG_TO_STDOUT=true` by default, so `docker compose logs` shows all `info` entries, including `Applied migration` lines, and the backend writes no files. Set `LOG_TO_STDOUT=false` in `.env` to write the files and to limit the console to `warn` and above |
 | Limits | `mem_limit` 2g (backend) and 128m (frontend), the backend runs with `NODE_OPTIONS=--max-old-space-size=384` and `UV_THREADPOOL_SIZE=8`, both containers rotate their Docker logs (10 MB, 3 files) |
 | Secrets | Only through `.env` (gitignored); compose refuses to start without the two JWT secrets |
 
@@ -84,8 +84,8 @@ The backend runs periodic jobs in the background: expired sessions and SSE ticke
 
 - The backend is sized for a small host: about 384 MB of V8 heap inside a 2 GB container limit. Chromium (sales scraping) starts on demand and is closed after 10 idle minutes; the recognition model loads after the port opens.
 - `TRUST_PROXY_HOPS` (default `1`) must equal the number of reverse proxies between the client and the backend. The Docker stack has one (the bundled nginx); add one for a TLS proxy in front of it. A value that is too high lets clients spoof `X-Forwarded-For` and bypass the per-IP rate limits.
-- `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout.
-- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN` and `IMAGE_BACKFILL_ON_START`. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. The other variables in [Setup](./setup.md) (`SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `UPLOAD_MAX_PIXELS`, `LOG_TO_STDOUT`) are not forwarded: add them to the backend `environment` block to change a default.
+- `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout. The compose file defaults it to `true`; outside Docker the default is `false`.
+- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN`, `SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS` and `LOG_TO_STDOUT`. Each has the code default unless noted (`LOG_TO_STDOUT` defaults to `true` in the compose file). `.env.docker.example` lists them all. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. Any other variable in [Setup](./setup.md) is not forwarded: add it to the backend `environment` block to use it.
 
 ### Migrating a PM2 deployment
 
@@ -314,7 +314,7 @@ Logs are written to `./logs/` (relative to the working directory):
 - `logs/error.log`: error-level entries only
 - `logs/combined.log`: all levels
 
-Both files rotate at 10 MB and keep 5 files. The console receives `warn` and above in production, and everything in development. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
+Both files rotate at 10 MB and keep 5 files. The console receives `warn` and above in production, and everything in development. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). The Docker stack sets `LOG_TO_STDOUT=true`, so there the `plantcare-logs` volume stays empty and `docker compose logs backend` carries the `info` lines. Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
 
 In development, logs are also printed to stdout with color and human-readable timestamps.
 
