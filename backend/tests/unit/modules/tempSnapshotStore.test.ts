@@ -53,6 +53,30 @@ describe('TempSnapshotStore', () => {
     await store.stop();
   });
 
+  it('keeps at most 5 pending snapshots per user and evicts the oldest with its file', async () => {
+    const { store, advance } = await make();
+    const ids: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      advance(1);
+      ids.push(await store.put(1, Buffer.from('x'), Float32Array.from([i])));
+    }
+    const other = await store.put(2, Buffer.from('x'), Float32Array.from([1]));
+    expect(store.peekPath(ids[0])).toBeUndefined();
+    expect(store.take(ids[0], 1)).toBeNull();
+    for (const id of ids.slice(1)) expect(store.peekPath(id)).toBeDefined();
+    expect(store.take(other, 2)).not.toBeNull();
+    await store.stop();
+  });
+
+  it('deletes the file of an evicted snapshot', async () => {
+    const { store } = await make();
+    const first = await store.put(1, Buffer.from('x'), Float32Array.from([1]));
+    const file = store.peekPath(first)!;
+    for (let i = 0; i < 5; i += 1) await store.put(1, Buffer.from('x'), Float32Array.from([1]));
+    expect(existsSync(file)).toBe(false);
+    await store.stop();
+  });
+
   it('works in a unique private directory under the given parent', async () => {
     const { parent, store } = await make();
     const other = new TempSnapshotStore(parent);
