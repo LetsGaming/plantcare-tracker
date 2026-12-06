@@ -249,6 +249,21 @@ describe('SalesRefresher runs', () => {
     expect(fns.deactivateSource).not.toHaveBeenCalled();
   });
 
+  it('turns an item that cannot be read into a failed run instead of a thrown error', async () => {
+    const source = fakeSource('a', [[item(1), null as unknown as RawSaleItem]]);
+    const { fns, states, repo } = fakeRepository([recentSuccess('a')]);
+    refresher = new SalesRefresher([source], repo, options());
+
+    const outcome = await refresher.refreshSource('a');
+
+    expect(outcome.status).toBe('failed');
+    expect(fns.applySourceSnapshot).not.toHaveBeenCalled();
+    expect(states.get('a')).toMatchObject({
+      consecutive_failures: 1,
+      next_due_at: T0 + FAILURE_BACKOFF_BASE_MS * 2,
+    });
+  });
+
   it('keeps the stored items when a later page fails', async () => {
     const source = fakeSource('a', [[item(1)], new Error('timeout'), [item(3)]]);
     const { fns, states, repo } = fakeRepository();

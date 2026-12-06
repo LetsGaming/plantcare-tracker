@@ -107,7 +107,7 @@ export class Sale {
 
     return new Sale({
       sale_id: Sale.generateId(seller, raw.link),
-      sale_name: raw.name?.trim() ?? 'Unnamed Product',
+      sale_name: typeof raw.name === 'string' ? raw.name.trim() : 'Unnamed Product',
       sale_seller: seller,
       sale_link: raw.link,
       sale_image_url: raw.img ?? null,

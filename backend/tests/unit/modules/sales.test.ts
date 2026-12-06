@@ -98,6 +98,21 @@ describe('Sale.fromRaw', () => {
     expect(a.sale_id).not.toBe(b.sale_id);
   });
 
+  it('uses "Unnamed Product" when the scraped name is not a string', () => {
+    const sale = Sale.fromRaw(
+      {
+        name: 42 as unknown as string,
+        link: 'https://x.com/p',
+        img: null,
+        oldPrice: null,
+        newPrice: 5,
+      },
+      'Seller',
+      1,
+    );
+    expect(sale!.sale_name).toBe('Unnamed Product');
+  });
+
   it('uses "Unnamed Product" as fallback name', () => {
     const sale = Sale.fromRaw(
       { link: 'https://shop.com', newPrice: 5, name: null },
