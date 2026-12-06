@@ -381,6 +381,27 @@ describe('PATCH /watering/:id', () => {
     });
   });
 
+  it('ignores a fertilizer type sent for a record that was not fertilized', async () => {
+    const { owner, plant } = await setup();
+    const created = await addRecord(owner, plant.plant_id, { usedFertilizer: false });
+    const res = await patch(owner.auth, created.body.data.record.id, { fertilizerTypeId: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.data.record).toMatchObject({
+      used_fertilizer: false,
+      fertilizer_type_id: null,
+    });
+  });
+
+  it('keeps a fertilizer type change on a fertilized record', async () => {
+    const { owner, plant } = await setup();
+    const created = await addRecord(owner, plant.plant_id, {
+      usedFertilizer: true,
+      fertilizerTypeId: 1,
+    });
+    const res = await patch(owner.auth, created.body.data.record.id, { fertilizerTypeId: 2 });
+    expect(res.body.data.record).toMatchObject({ used_fertilizer: true, fertilizer_type_id: 2 });
+  });
+
   it('applies tz_offset from the body to the summary', async () => {
     const { owner, plant } = await setup();
     await addRecord(owner, plant.plant_id, { date: Date.UTC(2026, 2, 1, 23, 30) });
