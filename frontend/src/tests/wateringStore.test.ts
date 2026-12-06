@@ -35,6 +35,7 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
 import { epoch } from "@/stores/resource";
 import { usePlantsStore } from "@/stores/plants";
+import { RequestTimeoutError } from "@/utils/requestErrors";
 import { HISTORY_CACHE_SIZE, useWateringStore } from "@/stores/watering";
 
 const DAY = 86_400_000;
@@ -433,6 +434,48 @@ describe("writes", () => {
       tz_offset: -new Date().getTimezoneOffset(),
     });
     expect(ids(store, 7)).toEqual([1]);
+  });
+
+  it("a timed-out add keeps the temporary record until the history is refetched", async () => {
+    const store = await loaded([item(1)]);
+    const ensureMine = vi.spyOn(usePlantsStore(), "ensureMine").mockResolvedValue();
+    api.post.mockRejectedValue(new RequestTimeoutError());
+    api.get.mockResolvedValue(envelope([item(30), item(1)], null).data);
+    await expect(
+      store.addRecord(7, { date: T0 + DAY, usedFertilizer: false }),
+    ).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(ensureMine).toHaveBeenCalledWith({ force: true });
+    expect(ids(store, 7)).toEqual([30, 1]);
+  });
+
+  it("a timed-out add rolls back when the refetch fails too", async () => {
+    const store = await loaded([item(1)]);
+    vi.spyOn(usePlantsStore(), "ensureMine").mockResolvedValue();
+    api.post.mockRejectedValue(new RequestTimeoutError());
+    api.get.mockRejectedValue(new Error("offline"));
+    await expect(
+      store.addRecord(7, { date: T0 + DAY, usedFertilizer: false }),
+    ).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(ids(store, 7)).toEqual([1]);
+  });
+
+  it("a timed-out batch refetches the touched plants and deletes nothing", async () => {
+    const store = await loaded([item(1)]);
+    const ensureMine = vi.spyOn(usePlantsStore(), "ensureMine").mockResolvedValue();
+    const entries = Array.from({ length: 201 }, () => ({ plantId: 7, usedFertilizer: false }));
+    api.post
+      .mockResolvedValueOnce({
+        records: [apiWateringItem({ id: 20, plant_id: 7, date: T0 })],
+        summaries: { "7": summary(T0) },
+      })
+      .mockRejectedValueOnce(new RequestTimeoutError());
+    api.get.mockResolvedValue(envelope([item(20), item(1)], null).data);
+    await expect(store.addBatch(entries)).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(api.post).toHaveBeenCalledTimes(2);
+    expect(api.post).not.toHaveBeenCalledWith("/watering/batch/delete", expect.anything());
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(ensureMine).toHaveBeenCalledWith({ force: true });
   });
 
   it("batch add stops posting chunks after a logout", async () => {
