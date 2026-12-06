@@ -17,6 +17,10 @@ describe("service worker configuration", () => {
     expect(config).toMatch(/purgeOnQuotaError: true/);
   });
 
+  it("keys upload cache entries by path so a changing signature never duplicates a file", () => {
+    expect(config).toMatch(/cacheKeyWillBeUsed[\s\S]*?url\.search = ""/);
+  });
+
   it("keeps unused font subsets and maskable icons out of the precache", () => {
     expect(config).toContain('"**/*-latin-ext-*.woff2"');
     expect(config).toContain('"**/*-vietnamese-*.woff2"');
