@@ -279,6 +279,7 @@ export default defineComponent({
         this.showEditModal = false;
         this.$router.replace({ name: "substrate-overview" });
       } catch (error) {
+        this.deletedSubstrate = null;
         // handleRequest has already shown the error toast.
         console.error("Substrate delete failed:", error);
       } finally {

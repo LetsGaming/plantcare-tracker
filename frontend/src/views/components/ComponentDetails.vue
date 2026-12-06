@@ -218,6 +218,7 @@ export default defineComponent({
         });
         this.$router.replace({ name: "component-overview" });
       } catch {
+        this.deletedComponent = null;
         // The store already reported the failure.
       } finally {
         this.isEditing = false;
