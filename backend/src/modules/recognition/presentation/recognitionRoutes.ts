@@ -4,7 +4,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { getConfig, getUploadsDirectory } from '../../../core/config';
 import { authenticateToken, globalErrorHandler } from '../../../core/middleware';
 import { SQLiteImageRepository } from '../../images/infrastructure/SQLiteImageRepository';
-import { MAX_UPLOAD_BYTES, translateUploadError } from '../../images/presentation/uploadErrors';
+import { MULTIPART_LIMITS, translateUploadError } from '../../images/presentation/uploadErrors';
 import { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
 import { SQLiteWateringRepository } from '../../watering/infrastructure/SQLiteWateringRepository';
 import { ConfirmSnapshotUseCase } from '../application/ConfirmSnapshot';
@@ -69,7 +69,7 @@ export const recognitionRoutes =
 
     await app.register(multipart, {
       attachFieldsToBody: true,
-      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+      limits: MULTIPART_LIMITS,
     });
     app.setErrorHandler((error, request, reply) =>
       globalErrorHandler(translateUploadError(error), request, reply),

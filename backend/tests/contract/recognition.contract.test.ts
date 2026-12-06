@@ -227,6 +227,26 @@ describe('recognition with a model', () => {
     expect(huge.body.error.message).toContain('File too large');
   });
 
+  it('rejects a second file part and surplus fields with 400', async () => {
+    const { owner } = await setup();
+    const file = {
+      field: 'image',
+      filename: 'snap',
+      contentType: 'image/png',
+      data: await solid(...RED),
+    };
+    const post = (extra: { field: string; data: string; filename?: string }[]) =>
+      app.client.request({
+        method: 'post',
+        url: `${API}/recognition/match`,
+        headers: owner.auth,
+        multipart: [file, ...extra],
+      });
+    expect((await post([{ field: 'b', filename: 'b.png', data: 'x' }])).status).toBe(400);
+    const fields = Array.from({ length: 5 }, (_, i) => ({ field: `f${i}`, data: 'x' }));
+    expect((await post(fields)).status).toBe(400);
+  });
+
   it('rejects a missing file and an undecodable image', async () => {
     const { owner } = await setup();
     const none = await app.client.request({

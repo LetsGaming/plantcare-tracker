@@ -141,6 +141,26 @@ describe('POST /images/:entityType/:entityId', () => {
     expect(res.body.error.message).toBe('File too large. Maximum size is 10 MB.');
   });
 
+  it('rejects a second file part and more than five parts with 400', async () => {
+    const { owner, plant } = await setup();
+    const file = { field: 'image', filename: 'photo.png', contentType: 'image/png', data: png };
+    const url = `${API}/images/plant/${plant.plant_id}`;
+    const twoFiles = await app.client.request({
+      method: 'post',
+      url,
+      headers: owner.auth,
+      multipart: [file, { ...file, field: 'other' }],
+    });
+    expect(twoFiles.status).toBe(400);
+    const manyFields = await app.client.request({
+      method: 'post',
+      url,
+      headers: owner.auth,
+      multipart: [file, ...Array.from({ length: 5 }, (_, i) => ({ field: `f${i}`, data: 'x' }))],
+    });
+    expect(manyFields.status).toBe(400);
+  });
+
   it('answers 401 without a token and 403 for a guest', async () => {
     const anon = await app.client.request({ method: 'post', url: `${API}/images/plant/1` });
     expect(anon.status).toBe(401);
