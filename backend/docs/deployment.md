@@ -2,7 +2,7 @@
 
 ## Docker
 
-The repository root has a Compose stack: an nginx container that serves the PWA and the uploaded images and proxies `/api` to the backend container, and the backend with a named volume for its SQLite file and the uploaded
+The repository root has a Compose stack: an nginx container that serves the PWA and proxies `/api` and `/uploads` to the backend container, and the backend with a named volume for its SQLite file and the uploaded
 images. The browser only talks to nginx, so no CORS configuration is needed.
 
 ```bash
@@ -16,7 +16,7 @@ docker compose up -d --build
 | `backend/Dockerfile` | Multi-stage: build with pnpm, prune to production dependencies, runtime on `node:22-bookworm-slim` with Playwright Chromium for the shop scrapers, runs as the `node` user, health check on `/api/v2/health/ready` |
 | `frontend/Dockerfile` | Builds the app with `VITE_API_URL=/api/v2` (relative), precompresses the build with `scripts/precompress.mjs` (`.gz` and `.br` siblings next to every js, css, html, json and svg file of 1 KB or more) and serves it from `nginx:1.27-alpine` |
 | `frontend/nginx.conf` | See [nginx in the Docker stack](#nginx-in-the-docker-stack) below |
-| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; the frontend container mounts the same volume read-only at `/data` to serve `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). In production `docker compose logs` shows only `warn` and above, so `Applied migration` lines are in `combined.log` (`docker compose exec backend tail /app/logs/combined.log`). Set `LOG_TO_STDOUT=true` in the backend `environment` block to send all `info` entries to stdout and write no files |
+| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; only the backend mounts it, and it serves `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). In production `docker compose logs` shows only `warn` and above, so `Applied migration` lines are in `combined.log` (`docker compose exec backend tail /app/logs/combined.log`). Set `LOG_TO_STDOUT=true` in the backend `environment` block to send all `info` entries to stdout and write no files |
 | Limits | `mem_limit` 2g (backend) and 128m (frontend), the backend runs with `NODE_OPTIONS=--max-old-space-size=384` and `UV_THREADPOOL_SIZE=8`, both containers rotate their Docker logs (10 MB, 3 files) |
 | Secrets | Only through `.env` (gitignored); compose refuses to start without the two JWT secrets |
 
@@ -42,7 +42,7 @@ registration, login, an authenticated read) on every push.
 
 | Location | Behaviour |
 |----------|-----------|
-| `/uploads/` | Served by nginx itself from the data volume (`alias /data/uploads/`), not proxied. `Cache-Control: public, max-age=31536000, immutable` (stored files are never rewritten under the same name), `open_file_cache`, no access log. The backend container must create files readable by the nginx worker user (default umask: files 0644, directories 0755); with a restrictive umask proxy `/uploads/` to the backend instead |
+| `/uploads/` | Proxied to the backend (`proxy_pass http://backend_api`), which checks the signed URL of private images and sets the cache headers (`public, max-age=86400` for public entities, `private, max-age=3600` for private ones). Query strings pass unchanged. nginx does not read the data volume, adds no cache header of its own and writes no access log |
 | `/api/v<N>/sales` and `/api/v<N>/more-info` | The server-sent-event streams: `proxy_buffering off`, `proxy_cache off`, `proxy_read_timeout 3600s`. Exactly these two paths; `/sales/summary`, `/sales/:id` and `/sales/health` are ordinary buffered requests |
 | `/api/` | Everything else, buffered, 60 s read timeout. The backend's `ETag` and `Cache-Control: private, no-cache` pass through untouched |
 | `/assets/`, `workbox-*.js` | Hashed files, one year, `immutable` |
@@ -50,7 +50,7 @@ registration, login, an authenticated read) on every push.
 
 Compression: `gzip_static on` serves the precompressed `.gz` files, `gzip on` (level 5, `Vary: Accept-Encoding`) compresses the rest. The build also writes `.br` files, but stock `nginx:alpine` has no brotli module, so they are used only with a brotli-enabled image. The security headers are repeated in every location that sets its own `add_header` (nginx does not inherit them otherwise), and the backend's copies are hidden so no header is sent twice. The stack speaks HTTP/1.1; terminate TLS and HTTP/2 at the proxy in front of it.
 
-The backend's own `/uploads` handler (`@fastify/static`, one-year immutable cache) stays active and serves the same files when the backend runs without this nginx.
+The backend always serves `/uploads` itself (`GET /uploads/:type/:file`), with or without this nginx. Any proxy in front of it must forward `/uploads/` with the query string, because private images are authorised by the `exp`, `v` and `sig` parameters. Signatures use a key derived from `JWT_SECRET`: rotating that secret invalidates private image URLs until clients fetch their lists again. See [Serving files](./api-reference.md#serving-files).
 
 ### Upgrading to the performance release
 
@@ -170,7 +170,7 @@ Go through this before every production deployment:
 - [ ] Migrations: they are applied automatically at startup; check the log for `Applied migration` lines after an upgrade
 - [ ] `TRUST_PROXY_HOPS` equals the real number of reverse proxies in front of the backend
 - [ ] After upgrading from a release without persisted sessions: users sign in once more; run `pnpm run images:backfill` (or set `IMAGE_BACKFILL_ON_START=true` for one start)
-- [ ] `/uploads` is served by nginx (or the proxy) from the same directory as `NAS_PATH`, with a long immutable cache
+- [ ] `/uploads/` is proxied to the backend with its query string (no static alias to `NAS_PATH`, no cache override), so signed URLs of private images keep working
 - [ ] Backup, restore, upgrade, rollback and secret rotation: see the [operator runbook](./operations.md)
 - [ ] Playwright Chromium installed, run `pnpm exec playwright install chromium` if using the sales scraper
 
@@ -266,23 +266,7 @@ PM2 sends `SIGTERM` before killing a process, so graceful shutdown works automat
 
 ## Static File Serving
 
-Uploaded images are served from the `uploads/` directory (or `NAS_PATH` if set) via `@fastify/static`:
-
-```typescript
-await app.register(fastifyStatic, { root: uploadDir, prefix: '/uploads/', decorateReply: false });
-```
-
-For production, consider serving uploads through **nginx** instead:
-
-```nginx
-location /uploads/ {
-    alias /mnt/nas/plantcare/uploads/;
-    expires 1y;
-    add_header Cache-Control "public, max-age=31536000, immutable";
-}
-```
-
-Stored files are never rewritten under the same name, so the long immutable cache is safe. This offloads static file serving from Node.js and enables kernel-level sendfile optimization.
+The backend serves uploaded images itself, from the `uploads/` directory (or `NAS_PATH` if set), on `GET /uploads/:type/:file`. The route checks access (public entities are open, private ones need a signed URL), answers `404` otherwise, and sets the cache headers. Do not serve this directory from a static alias in the proxy: that would bypass the access check and expose private images. Proxy the path to the backend instead (see the nginx example below).
 
 ## Reverse Proxy (nginx)
 
@@ -311,10 +295,12 @@ server {
         proxy_read_timeout 3600s;
     }
 
+    # Keep the query string: private images are authorised by exp, v and sig.
     location /uploads/ {
-        alias /mnt/nas/plantcare/uploads/;
-        expires 1y;
-        add_header Cache-Control "public, max-age=31536000, immutable";
+        proxy_pass http://localhost:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
 ```

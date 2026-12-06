@@ -52,7 +52,7 @@ Winston is already configured. Adding a transport for a log aggregation service 
 
 ### Image CDN Integration
 
-Images are currently served directly from Node.js via `@fastify/static`. For better performance, store originals in object storage (S3, MinIO, Cloudflare R2) and serve via CDN. The images module already isolates file handling behind the `ImageStorage` port (`LocalImageStorage` today), an S3/R2 backend is a second adapter implementing the same interface; no use case or route changes required.
+Images are currently served directly from Node.js by the `GET /uploads/:type/:file` route, which checks signed URLs for private images (a CDN would need to keep that check). For better performance, store originals in object storage (S3, MinIO, Cloudflare R2) and serve via CDN. The images module already isolates file handling behind the `ImageStorage` port (`LocalImageStorage` today), an S3/R2 backend is a second adapter implementing the same interface; no use case or route changes required.
 
 ---
 

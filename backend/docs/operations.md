@@ -7,7 +7,8 @@ Tasks for the person who runs a deployment. Setup and settings are in [Deploymen
 | What | Docker | PM2 or plain Node | Back it up |
 |------|--------|-------------------|------------|
 | Database | `/data/plantcare.db`, plus `plantcare.db-wal` and `plantcare.db-shm` while the server runs (volume `plantcare_plantcare-data`) | `DB_PATH`, default `backend/data/plantcare.db` | Yes |
-| Uploaded images | `/data/uploads/plant`, `/substrate` and `/component`: one original `.webp` per image and its `-160`, `-480` and `-1024` variants | `NAS_PATH`, default `backend/uploads` | Yes, with the database |
+| Uploaded images | `/data/uploads/plant`, `/substrate` and `/component`: one original `.webp` per image and its `-160`, `-480` and `-1024` variants. The backend serves them on `/uploads` (nginx only proxies); private images need a signed URL | `NAS_PATH`, default `backend/uploads` | Yes, with the database |
+| Pre-migration snapshots | `/data/plantcare.db.<timestamp>.after-<lastApplied>.bak`, next to the database; see [Automatic snapshot](#automatic-snapshot-before-migrations) | Next to `DB_PATH` | Not needed |
 | Settings and secrets | `.env` next to `docker-compose.yml` | `backend/.env` | Yes, stored apart from the data |
 | Log files | `/app/logs` (volume `plantcare_plantcare-logs`) | `backend/logs` | No |
 | Plant recognition model | `/app/models/dinov2-small-q8.onnx`, inside the image | `backend/models/` | No (`pnpm run model:fetch` downloads it again) |
@@ -84,8 +85,26 @@ Rollback:
 Notes on migrations:
 
 - Migration `0002_purge_orphan_images` deletes image files first and then the image rows whose plant, substrate or component no longer exists. A database restored from a backup that predates `0002` runs it on its first start. Restore the uploads folder from the same backup, and expect the orphan files to go.
-- Migrations `0001` to `0005` are not wrapped in a transaction, `0006` to `0010` are. After a failed start of a database that predates `0005`, restore the backup before you try again.
+- Migration `0011_substrate_copy_on_use` gives every user who has plants on another user's public substrate a private copy of it (same name and mix, no photos) and moves those plants to the copy. It runs in one transaction and fails the start if any plant still points to another user's substrate. After it, deleting or editing a public substrate no longer affects other users' plants. Migration `0012_image_url_index` adds an index on `images.image_url`.
+- Migrations `0001` to `0005` are not wrapped in a transaction, `0006` to `0011` are (`0012` is one statement). After a failed start of a database that predates `0005`, restore the backup before you try again.
 - After an upgrade from a release without persisted sessions, every user signs in once. See [Upgrading to the performance release](./deployment.md#upgrading-to-the-performance-release).
+
+## Automatic snapshot before migrations
+
+When the server starts, the database file already holds tables and at least one migration is pending, the server first writes a consistent copy with `VACUUM INTO`. The copy sits next to the database file and is named `<db>.<timestamp>.after-<lastApplied>.bak`. `<timestamp>` is the UTC time (ISO format, with `:` and `.` replaced by `-`). `<lastApplied>` is the name of the last migration that the database had applied, or `none`. Example: `plantcare.db.2026-12-06T10-00-00-000Z.after-0010_watering_history_id_index.bak`. The server logs `Database snapshot written to <path>` at info level.
+
+A new, empty database gets no snapshot. A failed snapshot is logged as a warning (`Database snapshot before migrating failed`) and never stops the start. Do not rely on it as your only backup: make a verified backup first.
+
+Restore from a snapshot (backend stopped):
+
+1. Pick the `.bak` file with the `after-` name that matches the state you want to return to. Check it with the integrity check from the Backup section.
+2. Delete `plantcare.db`, `plantcare.db-wal` and `plantcare.db-shm`.
+3. Copy the `.bak` file to `plantcare.db`. Fix the owner if needed (`chown 1000:1000` in Docker).
+4. Return the code to the version that matches the snapshot, then start the backend.
+
+The snapshot holds the database only. Restore the uploads folder from a backup of the same moment.
+
+The server never deletes snapshots. Each upgrade with pending migrations adds one file of the size of the database. After the upgrade runs well, delete the old `.bak` files by hand (in Docker, `docker compose exec backend sh -c 'rm /data/plantcare.db.*.bak'` removes all of them).
 
 ## Secrets
 

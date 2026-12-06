@@ -75,7 +75,7 @@ Mutating endpoints (POST / PATCH / PUT) respond with the **full resource** in th
 - List and detail reads (plants, substrates, components, watering history, sales summary and detail) answer `Cache-Control: private, no-cache` plus a weak `ETag`. Send it back as `If-None-Match` to get `304 Not Modified` with no body when nothing changed.
 - `GET /watering/fertilizer-types` and `GET /components/fineness-levels` answer `Cache-Control: private, max-age=3600`.
 - Responses of 1 KB or more are compressed with brotli or gzip according to `Accept-Encoding`. The ETag is computed over the uncompressed body. SSE streams are never compressed.
-- Uploaded image files under `/uploads` are immutable: `Cache-Control: public, max-age=31536000, immutable` (served by nginx in the Docker deployment, by the backend otherwise). A replaced image always gets a new file name.
+- Uploaded image files under `/uploads` are served by the backend (nginx only proxies them). Files of public entities answer `Cache-Control: public, max-age=86400`, files of private entities `Cache-Control: private, max-age=3600`. Both carry a weak `ETag` and `Last-Modified`, and answer `304 Not Modified` to a matching `If-None-Match`. See [Images](#images-apiv2images).
 
 ## Authentication Header
 
@@ -223,8 +223,8 @@ The list items and the detail share one shape; the detail adds `images`.
   "substrate": { "substrate_id": 1, "substrate_name": "Aroid Mix" },
   "cover": {
     "id": 3,
-    "url": "http://localhost:5000/uploads/plant/img-a1b2.webp",
-    "srcset": "http://.../img-a1b2-160.webp 160w, http://.../img-a1b2-480.webp 480w, http://.../img-a1b2.webp 1024w",
+    "url": "http://localhost:5000/uploads/plant/img-a1b2.webp?exp=1717286400&v=2&sig=9f2c...",
+    "srcset": "http://.../img-a1b2-160.webp?exp=...&v=2&sig=... 160w, http://.../img-a1b2-480.webp?exp=...&v=2&sig=... 480w, http://.../img-a1b2.webp?exp=...&v=2&sig=... 1024w",
     "width": 1024,
     "height": 768,
     "placeholder": "#4a6b3c",
@@ -264,11 +264,13 @@ Only `name` (1 to 100 characters) is required. `species` (up to 100 characters) 
 
 A `substrateId` must name a substrate that is public or owned by the caller. A missing substrate and another user's private one both answer `404` (`Substrate not found`), and nothing is written.
 
+**Copy on use.** A plant only ever uses a substrate of its own owner. When `substrateId` names another user's public substrate, the API creates a private copy for the plant's owner (same name and mix, no photos, `source_substrate_id` set to the original) and stores the copy on the plant. If the owner already has a copy of that original, it is reused. The response therefore carries the copy's id in `substrate.substrate_id`, not the id that was sent. Later edits or deletion of the original do not change the copy or the plants that use it.
+
 Errors: `400` (validation), `401`, `403` (guest), `404` (substrate not usable)
 
 ### PATCH `/:id`
 
-All fields optional (at least one required). Only the owner can update. `"species": ""` or `"species": null` clears the species, `"substrateId": null` clears the substrate. A new `substrateId` follows the same rule as on create.
+All fields optional (at least one required). Only the owner can update. `"species": ""` or `"species": null` clears the species, `"substrateId": null` clears the substrate. A new `substrateId` follows the same rule as on create, including copy on use: the response carries the id of the copy.
 
 ```json
 // Request
@@ -409,6 +411,8 @@ After a `5xx` on a write, clients should refetch the plant instead of retrying a
 
 `GET /` takes the [paged list parameters](#paged-lists) (`limit`, `cursor`, `q`, `sort=created|name`, `scope`) and `component_id` (a positive integer): only substrates containing that component, within the chosen scope. A "used in" view that wants own and public substrates calls both scopes and dedupes by id. Guests default to `public`; their `scope=mine` is an empty page.
 
+A private copy made by copy on use (see [Plants](#plants-apiv2plants)) is an ordinary private substrate of its owner. It lists under `scope=mine` with `is_public: false` and a `source_substrate_id`. Its owner may rename it, change its mix, make it public or delete it like any other substrate. `source_substrate_id` is `null` for substrates that are not copies, and it becomes `null` when the original is deleted.
+
 `GET /:id` answers `404` for a private substrate the caller does not own. Mutations require ownership; a foreign or unknown substrate answers `404` (not `403`), guests get `403`. Every mutation responds with the full, freshly read substrate detail.
 
 ### Substrate list item
@@ -419,6 +423,7 @@ After a `5xx` on a write, clients should refetch the plant instead of retrying a
   "name": "Aroid Mix",
   "user_id": 2,
   "is_public": true,
+  "source_substrate_id": null,
   "created_at": 1704067200000,
   "cover": { "id": 9, "url": "...", "srcset": "...", "width": 1024, "height": 768, "placeholder": "#6b5a3c", "date": 1717236000 },
   "component_count": 4
@@ -435,6 +440,7 @@ The detail keeps its longer field names:
   "substrate_user_id": 2,
   "substrate_name": "Aroid Mix",
   "is_public": true,
+  "source_substrate_id": null,
   "substrate_created_at": 1704067200000,
   "cover": null,
   "images": [],
@@ -482,6 +488,7 @@ The former `POST` and `PATCH /:id/components` routes were removed: create and `P
 | GET | `/:id` | JWT | Single component with its images |
 | POST | `/` | **admin** | Create component |
 | PUT | `/:id` | **admin** | Update component |
+| GET | `/:id/usage` | **admin** | Number of substrates that use the component |
 | DELETE | `/:id` | **admin** | Delete component |
 
 The component catalogue is global, so all mutations are admin-only (`403` otherwise). `GET /` takes `limit`, `cursor` and `q` (name contains) of the [paged lists](#paged-lists); the only sort is `name` (case-insensitive, A to Z).
@@ -513,6 +520,15 @@ The request body names the fineness by id (`fineness`), the response carries `fi
 { "data": { "id": 5, "name": "Perlite", "fineness_id": 1, "fineness_name": "coarse", "cover": null, "images": [] } }
 ```
 
+### GET `/:id/usage`
+
+Admin only. Counts the distinct substrates that contain the component, of every owner. Private copies made by [copy on use](#substrates-apiv2substrates) count too. An unknown component answers `404`. The response carries `Cache-Control: no-store`.
+
+```json
+// Response 200
+{ "data": { "substrate_count": 3 } }
+```
+
 ### DELETE `/:id`
 
 ```
@@ -531,7 +547,7 @@ The request body names the fineness by id (`fineness`), the response carries `fi
 | DELETE | `/:id` | JWT | Delete single image by image id |
 | DELETE | `/:entityType/:entityId` | JWT | Delete all images for an entity |
 
-There is no route that serves image bytes: files are static under `/uploads` and are addressed by the `url`, `srcset` and variant URLs of the image object. The former `GET /:entityType/:entityId?size=` resize route is gone.
+These routes manage image records. The bytes are served by a separate route outside the versioned API base path, `GET /uploads/:type/:file` (see [Serving files](#serving-files)). Clients address files by the `url`, `srcset` and variant URLs of the image object. The former `GET /:entityType/:entityId?size=` resize route is gone.
 
 `entityType` must be one of: `plant`, `substrate`, `component`. Every route checks the caller against the entity the image belongs to:
 
@@ -540,7 +556,7 @@ There is no route that serves image bytes: files are static under `/uploads` and
 | plant, substrate | owner, or anyone when public | owner only |
 | component | any signed-in user | admin only |
 
-Image URLs in responses are absolute. The database stores only the path (`/uploads/plant/<file>.webp`); the origin comes from `PUBLIC_BASE_URL` when set, otherwise from the request's own origin. Deleting a plant, substrate or component also deletes its image rows and files, variants included.
+Image URLs in responses are absolute. The database stores only the path (`/uploads/plant/<file>.webp`); the origin comes from `PUBLIC_BASE_URL` when set, otherwise from the request's own origin. For a signed-in caller (guests included) every URL also carries a signature query, see [Serving files](#serving-files). Deleting a plant, substrate or component also deletes its image rows and files, variants included.
 
 A private entity the caller does not own, and an unknown entity, answer `404`. A write to a public entity owned by someone else answers `403`. Mutations answer `403` for guests. Uploads of an unsupported type, larger than **10 MB**, corrupt, or above the pixel cap (`UPLOAD_MAX_PIXELS`, default 40 million pixels) answer `400`. JPEG, PNG and WebP are accepted.
 
@@ -555,8 +571,8 @@ Plant, substrate and component DTOs embed this shape as `cover` and `images`; th
 ```json
 {
   "id": 3,
-  "url": "http://localhost:5000/uploads/plant/1717-monstera-a1b2.webp",
-  "srcset": "http://localhost:5000/uploads/plant/1717-monstera-a1b2-160.webp 160w, http://localhost:5000/uploads/plant/1717-monstera-a1b2-480.webp 480w, http://localhost:5000/uploads/plant/1717-monstera-a1b2.webp 1024w",
+  "url": "http://localhost:5000/uploads/plant/1717-monstera-a1b2.webp?exp=1717286400&v=2&sig=9f2c...",
+  "srcset": "http://localhost:5000/uploads/plant/1717-monstera-a1b2-160.webp?exp=...&v=2&sig=... 160w, http://localhost:5000/uploads/plant/1717-monstera-a1b2-480.webp?exp=...&v=2&sig=... 480w, http://localhost:5000/uploads/plant/1717-monstera-a1b2.webp?exp=...&v=2&sig=... 1024w",
   "width": 1024,
   "height": 768,
   "placeholder": "#4a6b3c",
@@ -566,13 +582,25 @@ Plant, substrate and component DTOs embed this shape as `cover` and `images`; th
 
 | Field | Meaning |
 |-------|---------|
-| `url` | Absolute URL of the 1024 px file |
+| `url` | Absolute URL of the 1024 px file; carries `exp`, `v` and `sig` for a signed-in caller |
 | `srcset` | `"<160 url> 160w, <480 url> 480w, <url> 1024w"`, or `null` for images without variants (only the single file exists) |
 | `width`, `height` | Pixel size of the 1024 px file after rotation; `null` for legacy images |
 | `placeholder` | Dominant colour as `#rrggbb`, usable as a loading background; `null` for legacy images |
 | `date` | Capture date in epoch **seconds** (the one date in the API that is not milliseconds) |
 
-Files are served immutable (`Cache-Control: public, max-age=31536000, immutable`), so a replaced image always gets a new, randomly suffixed file name.
+### Serving files
+
+`GET /uploads/:type/:file` streams a stored file. It sits at the server root, not under `/api/v2`. `:type` is `plant`, `substrate` or `component`. The `<name>-160` and `<name>-480` variants use the access rule of their base image.
+
+| Case | Needs | Answer |
+|------|-------|--------|
+| Image of a public entity (components always, plants and substrates when public) | nothing | `200`, `Cache-Control: public, max-age=86400` |
+| Image of a private entity | `exp`, `v` and `sig` query parameters issued to the owner | `200`, `Cache-Control: private, max-age=3600` |
+| Unknown file, unsupported name or type, missing signature, wrong or expired signature, signature of another viewer | | `404` |
+
+The `404` is the same for every refusal, so nothing reveals that a private file exists. Responses carry a weak `ETag` and `Last-Modified`; a matching `If-None-Match` answers `304`. The route has its own rate limit of 1500 requests per minute per IP.
+
+**Signed URLs.** The API signs every upload URL in image objects for a signed-in caller, including guests. Anonymous callers get unsigned URLs, which only work for public entities. The signature is an HMAC-SHA256 over the path, `exp` and `v`. The key is derived from `JWT_SECRET`, so rotating `JWT_SECRET` invalidates all signatures of private image URLs until clients fetch their lists again. `v` is the id of the viewer the URL was issued to, and it must be the owner of the private entity. `exp` is the end of the next UTC day (unix seconds), so the same URL is returned for a whole UTC day and browser and service worker caches stay warm. A URL is valid for 24 to 48 hours after it is issued. Clients must not build or alter these URLs.
 
 ### GET `/:entityType?entityId=1`
 
