@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory } from "@ionic/vue-router";
 import { RouteRecordRaw } from "vue-router";
 
 import Utils from "@/utils/utils";
-import { isDevelopment } from "@/utils/devMode";
 import { pinia } from "@/stores/pinia";
 import { useSessionStore } from "@/stores/session";
 import ToastService from "@/services/general/ToastService";
@@ -32,7 +31,7 @@ const SalesDetails = () => import("@/views/sales/SalesDetails.vue");
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const ScraperHealth = () => import("@/views/admin/ScraperHealth.vue");
 
-const Debug = () => import("@/views/Debug.vue");
+const Debug = import.meta.env.DEV ? () => import("@/views/Debug.vue") : null;
 
 const authMeta = { requiresAuth: true };
 const adminMeta = { requiresAuth: true, requiresAdmin: true };
@@ -75,7 +74,7 @@ const routes: Array<RouteRecordRaw> = [
     redirect: "/tabs/plants",
     children: [
       // The debug tools exist only in development builds.
-      ...(isDevelopment
+      ...(Debug
         ? [{ name: "debug", path: "debug", meta: titled("tabs.debug"), component: Debug }]
         : []),
       {
