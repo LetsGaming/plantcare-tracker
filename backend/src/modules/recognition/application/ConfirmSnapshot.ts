@@ -3,7 +3,11 @@ import { constants } from 'node:fs';
 import { copyFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import type { ImageRepository } from '../../images/domain/Image';
+import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
+import {
+  createVariantsFromFile,
+  variantFilename,
+} from '../../images/infrastructure/LocalImageStorage';
 import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
 import { toStoredImagePath } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
@@ -37,6 +41,7 @@ export class ConfirmSnapshotUseCase {
     private readonly uploadsDir: string,
     private readonly log: Pick<RecognitionLogger, 'warn'>,
     private readonly rescanEmbeddings: () => void = () => undefined,
+    private readonly createVariants?: (filename: string) => Promise<ImageVariantMeta>,
   ) {}
 
   async execute(userId: number, snapshotId: string, input: unknown): Promise<ConfirmResult> {
@@ -57,6 +62,29 @@ export class ConfirmSnapshotUseCase {
     }
   }
 
+  /** Without variants the row stays pending and the image is served at full size. */
+  private async variantsOrNull(
+    filename: string,
+    target: string,
+    plantId: number,
+  ): Promise<ImageVariantMeta | null> {
+    try {
+      if (this.createVariants) return await this.createVariants(filename);
+      const meta = await createVariantsFromFile('plant', filename, { rootDir: this.uploadsDir });
+      return { ...meta, variants: 1 };
+    } catch (err) {
+      this.log.warn({ err, plantId }, 'snapshot photo variants could not be created');
+      await this.removeFiles(target, false);
+      return null;
+    }
+  }
+
+  private async removeFiles(target: string, includeMain = true): Promise<void> {
+    const files = [160, 480].map((width) => variantFilename(target, width));
+    if (includeMain) files.push(target);
+    await Promise.all(files.map((file) => rm(file, { force: true })));
+  }
+
   /** Best effort: the watering record already exists, so a photo failure never fails the request. */
   private async keepPhoto(snap: PendingSnapshot, plantId: number): Promise<number | null> {
     const filename = `${Date.now()}-${randomUUID()}-snapshot.webp`;
@@ -65,15 +93,17 @@ export class ConfirmSnapshotUseCase {
     try {
       await mkdir(path.dirname(target), { recursive: true });
       await copyFile(snap.path, target, constants.COPYFILE_EXCL);
+      const meta = await this.variantsOrNull(filename, target, plantId);
       imageId = await this.images.create(
         'plant',
         plantId,
         toStoredImagePath('plant', filename),
         Math.floor(Date.now() / 1000),
+        meta ?? undefined,
       );
     } catch (err) {
       this.log.warn({ err, plantId }, 'snapshot photo could not be stored');
-      await rm(target, { force: true });
+      await this.removeFiles(target);
       return null;
     }
     try {

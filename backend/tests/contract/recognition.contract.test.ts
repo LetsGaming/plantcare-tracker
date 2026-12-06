@@ -161,6 +161,14 @@ describe('recognition with a model', () => {
       [res.body.data.imageId],
     );
     expect(rows[0].n).toBe(1);
+    const [image] = app.db.query<{
+      variants: number;
+      width: number | null;
+      placeholder: string | null;
+    }>('SELECT variants, width, placeholder FROM images WHERE id = ?', [res.body.data.imageId]);
+    expect(image.variants).toBe(1);
+    expect(image.width).toBeGreaterThan(0);
+    expect(image.placeholder).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('confirm without keepPhoto waters only', async () => {
