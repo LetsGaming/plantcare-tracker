@@ -25,6 +25,18 @@ describe('loadConfig defaults', () => {
   });
 });
 
+describe('environment mode', () => {
+  it('treats an unset NODE_ENV like production for development-only behavior', () => {
+    expect(load().isDevelopment).toBe(false);
+    expect(load({ NODE_ENV: 'test' }).isDevelopment).toBe(false);
+    expect(load({ NODE_ENV: 'production' }).isDevelopment).toBe(false);
+  });
+
+  it('enables development behavior only for NODE_ENV=development', () => {
+    expect(load({ NODE_ENV: 'development' }).isDevelopment).toBe(true);
+  });
+});
+
 describe('integer parsing', () => {
   it('accepts plain decimal integers at the bounds', () => {
     expect(load({ TRUST_PROXY_HOPS: '0' }).trustProxyHops).toBe(0);

@@ -18,6 +18,7 @@ export interface JwtSettings {
 
 export interface AppConfig {
   isProduction: boolean;
+  isDevelopment: boolean;
   port: number;
   allowedOrigins: string[];
   /** Explicit API version path segment; null defers to package.json. */
@@ -57,6 +58,10 @@ export interface SalesSettings {
 /** Cheap check that does not require the rest of the configuration to be valid. */
 export const isProductionEnv = (env: NodeJS.ProcessEnv = process.env): boolean =>
   env.NODE_ENV === 'production';
+
+/** Verbose errors and localhost CORS are opt-in: an unset NODE_ENV behaves like production. */
+export const isDevelopmentEnv = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  env.NODE_ENV === 'development';
 
 const IN_MEMORY_DB = ':memory:';
 
@@ -115,6 +120,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
   const isProduction = isProductionEnv(env);
   return {
     isProduction,
+    isDevelopment: isDevelopmentEnv(env),
     port: readInt(env, 'PORT', 5000, 1, 65535),
     allowedOrigins: env.ALLOWED_ORIGINS
       ? env.ALLOWED_ORIGINS.split(',')

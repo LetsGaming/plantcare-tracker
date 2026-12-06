@@ -20,6 +20,7 @@ const LARGE_BODY = {
 };
 
 beforeAll(async () => {
+  process.env.NODE_ENV = 'development';
   workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plantcare-http-'));
   process.env.DB_PATH = path.join(workDir, 'http.db');
   process.env.NAS_PATH = path.join(workDir, 'uploads');

@@ -12,6 +12,7 @@ import { MatchSnapshotUseCase } from '../application/MatchSnapshot';
 import type { Embedder } from '../domain/Recognition';
 import type { RecognitionContext } from '../index';
 import { TempSnapshotStore } from '../infrastructure/TempSnapshotStore';
+import { recognitionLogger } from '../infrastructure/recognitionLogger';
 import { createRecognitionController } from './recognitionController';
 
 export const recognitionRoutes =
@@ -26,7 +27,7 @@ export const recognitionRoutes =
     app.addHook('onReady', async () => {
       ctx.embedImages
         ?.backfill()
-        .catch((err) => app.log.warn({ err }, 'embedding backfill failed'));
+        .catch((err) => recognitionLogger.warn({ err }, 'embedding backfill failed'));
     });
 
     let built: {
@@ -53,7 +54,7 @@ export const recognitionRoutes =
             snapshots,
             embedder.modelId,
             getUploadsDirectory(),
-            app.log,
+            recognitionLogger,
             () => ctx.embedImages?.scheduleRescan(),
           ),
         };

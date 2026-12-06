@@ -4,6 +4,7 @@ import { API, createContractApp, type ContractApp } from './harness';
 let app: ContractApp;
 
 beforeAll(async () => {
+  process.env.NODE_ENV = 'development';
   app = await createContractApp();
 });
 afterAll(() => app.close());

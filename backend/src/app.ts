@@ -46,6 +46,7 @@ import { imageRoutes } from './modules/images/presentation/imageRoutes';
 import { startVariantBackfill } from './tools/startVariantBackfill';
 import { createRecognition, recognitionRoutes } from './modules/recognition';
 import type { RecognitionDeps } from './modules/recognition';
+import { recognitionLogger } from './modules/recognition/infrastructure/recognitionLogger';
 import { moreInfoRoutes } from './modules/moreInfo/presentation/moreInfoRoutes';
 import type { MoreInfoRouterDeps } from './modules/moreInfo/presentation/moreInfoRoutes';
 
@@ -71,7 +72,7 @@ const BYTES_PER_MB = 1024 * 1024;
 const toMs = (ns: number): number => Math.round((ns / NS_PER_MS) * 100) / 100;
 
 export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => {
-  const { isProduction, allowedOrigins, trustProxyHops } = getConfig();
+  const { isDevelopment, allowedOrigins, trustProxyHops } = getConfig();
 
   const app = Fastify({
     // Trust exactly the configured number of upstream proxies: `true` would
@@ -109,7 +110,7 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
   await app.register(cors, {
     origin: (origin, cb) => {
       const isLocalhost =
-        !isProduction && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin ?? '');
+        isDevelopment && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin ?? '');
       cb(null, !origin || isLocalhost || allowedOrigins.includes(origin));
     },
     credentials: true,
@@ -150,7 +151,7 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
   // Guests are read-only everywhere: one rule on the prefix, not one per route.
   app.addHook('onRequest', makeGuestReadOnly(V));
 
-  const recognition = createRecognition(deps.recognition ?? {}, app.log);
+  const recognition = createRecognition(deps.recognition ?? {}, recognitionLogger);
 
   await app.register(authRoutes, { prefix: `${V}/auth` });
   await app.register(salesRoutes(deps.sales), { prefix: `${V}/sales` });
