@@ -431,6 +431,113 @@ describe("transport connection", () => {
   });
 });
 
+describe("logout that fails half way", () => {
+  it("still redirects when clearing the cache rejects", async () => {
+    vi.mocked(storageService.clear).mockRejectedValueOnce(new Error("quota"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    await expect(session.localLogout()).resolves.toBeUndefined();
+    expect(redirect).toHaveBeenCalledOnce();
+    expect(session.token).toBeNull();
+    error.mockRestore();
+  });
+
+  it("still redirects when the wipe after deleting the account rejects", async () => {
+    vi.mocked(ApiUtils.delete).mockResolvedValue(null);
+    vi.mocked(storageService.clearAll).mockRejectedValueOnce(new Error("blocked"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(useSessionStore().deleteProfile()).resolves.toBeNull();
+    expect(redirect).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+});
+
+describe("logout in another tab", () => {
+  const KEY = "plantcare.session";
+  let at = Date.now() + 10_000;
+
+  const signal = (value: unknown = { event: "logout", at: ++at }) =>
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: KEY,
+        newValue: typeof value === "string" ? value : JSON.stringify(value),
+      }),
+    );
+
+  const signedIn = async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    connectSessionToTransport(pinia);
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    vi.clearAllMocks();
+    return session;
+  };
+
+  afterEach(() => {
+    localStorage.removeItem(KEY);
+  });
+
+  it("writes a fresh signal on every logout", async () => {
+    const session = useSessionStore();
+    await session.localLogout();
+    const first = JSON.parse(localStorage.getItem(KEY) as string);
+    expect(first).toMatchObject({ event: "logout", at: expect.any(Number) });
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    await session.localLogout();
+    expect(JSON.parse(localStorage.getItem(KEY) as string).at).toBeGreaterThan(first.at);
+  });
+
+  it("still logs out when the signal cannot be written", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    await useSessionStore().localLogout();
+    expect(redirect).toHaveBeenCalledOnce();
+    setItem.mockRestore();
+  });
+
+  it("ends this tab locally without a request, a storage clear or an echo", async () => {
+    const session = await signedIn();
+    signal();
+    await vi.waitFor(() => expect(redirect).toHaveBeenCalledOnce());
+    expect(session.token).toBeNull();
+    expect(resetAllStores).toHaveBeenCalledOnce();
+    expect(ApiUtils.post).not.toHaveBeenCalled();
+    expect(storageService.clear).not.toHaveBeenCalled();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("ignores repeated, stale, unrelated and malformed signals", async () => {
+    const session = await signedIn();
+    const stale = { event: "logout", at: 1 };
+    signal(stale);
+    signal("not json");
+    signal({ event: "login", at: ++at });
+    window.dispatchEvent(new StorageEvent("storage", { key: "other", newValue: "x" }));
+    await Promise.resolve();
+    expect(redirect).not.toHaveBeenCalled();
+    expect(session.token).not.toBeNull();
+
+    const first = { event: "logout", at: ++at };
+    signal(first);
+    signal(first);
+    await vi.waitFor(() => expect(redirect).toHaveBeenCalledOnce());
+    await Promise.resolve();
+    expect(redirect).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing in a tab that is already signed out", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    connectSessionToTransport(pinia);
+    signal();
+    await Promise.resolve();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});
+
 describe("identity getters", () => {
   const signInAs = async (payload: Record<string, unknown>) => {
     const session = useSessionStore();

@@ -16,6 +16,7 @@ const LOGGED_OUT_KEY = "logged_out";
 const RESOURCE_KEY = "auth.title";
 const REFRESH_RETRY_DELAY_MS = 1000;
 const REFRESH_TIMEOUT_MS = 20_000;
+const SESSION_SIGNAL_KEY = "plantcare.session";
 
 const decodeToken = (token: string | null): AuthToken | null => {
   if (!token) return null;
@@ -43,6 +44,18 @@ const endSessionLocally = (): Promise<void> => {
   epoch.abortAll();
   resetAllStores();
   return TokenUtils.clearToken();
+};
+
+/**
+ * Tells the other tabs of this browser that the session ended. The timestamp
+ * makes every write a new value, so the `storage` event fires each time.
+ */
+const signalLogout = (): void => {
+  try {
+    localStorage.setItem(SESSION_SIGNAL_KEY, JSON.stringify({ event: "logout", at: Date.now() }));
+  } catch {
+    // Storage blocked or full: the other tabs keep their session until their own 401.
+  }
 };
 
 /** Where to send the user once the local session is gone; set by the app shell. */
@@ -139,13 +152,38 @@ export const useSessionStore = defineStore("session", {
 
     /** Drops every trace of the account from memory and storage and leaves the app. */
     async localLogout(): Promise<void> {
-      await endSessionLocally();
-      await storageService.clear();
-      await storageService.set(LOGGED_OUT_KEY, true);
-      await clearRuntimeCaches();
-      this.token = null;
-      this.hydrated = true;
-      await redirectToLogin?.();
+      signalLogout();
+      try {
+        await endSessionLocally();
+        await storageService.clear();
+        await storageService.set(LOGGED_OUT_KEY, true);
+        await clearRuntimeCaches();
+      } catch (error) {
+        console.error("Local logout did not finish:", error);
+      } finally {
+        this.token = null;
+        this.hydrated = true;
+        await redirectToLogin?.();
+      }
+    },
+
+    /**
+     * Ends this tab's session after another tab logged out. Storage is shared
+     * and the other tab already cleared it, so nothing is written or sent.
+     */
+    async endSessionFromOtherTab(): Promise<void> {
+      if (!this.token) return;
+      try {
+        epoch.abortAll();
+        resetAllStores();
+        TokenUtils.forget();
+      } catch (error) {
+        console.error("Ending the session after another tab logged out failed:", error);
+      } finally {
+        this.token = null;
+        this.hydrated = true;
+        await redirectToLogin?.();
+      }
     },
 
     /**
@@ -236,17 +274,24 @@ export const useSessionStore = defineStore("session", {
         "profile.title",
         "profile.delete_failed",
       );
-      // Stop and reset everything first so no late action re-persists into the wipe.
-      const tokenCleared = endSessionLocally();
-      // Full wipe including keepOnClear data: the account is gone.
-      await Promise.all([tokenCleared, storageService.clearAll()]);
-      await this.localLogout();
+      try {
+        // Stop and reset everything first so no late action re-persists into the wipe.
+        const tokenCleared = endSessionLocally();
+        // Full wipe including keepOnClear data: the account is gone.
+        await Promise.all([tokenCleared, storageService.clearAll()]);
+      } catch (error) {
+        console.error("Wiping local data after deleting the account failed:", error);
+      } finally {
+        await this.localLogout();
+      }
       return response;
     },
   },
 });
 
 let resumeListenersAttached = false;
+let listenerPinia: Pinia | null = null;
+let lastSignalAt = 0;
 
 const onVisibilityChange = (): void => {
   if (document.visibilityState === "visible") void ApiUtils.ensureFresh();
@@ -256,23 +301,43 @@ const onOnline = (): void => {
   void ApiUtils.ensureFresh();
 };
 
+const onStorage = (event: StorageEvent): void => {
+  if (event.key !== SESSION_SIGNAL_KEY || !event.newValue || !listenerPinia) return;
+  let signal: { event?: unknown; at?: unknown };
+  try {
+    signal = JSON.parse(event.newValue);
+  } catch {
+    return;
+  }
+  if (signal.event !== "logout" || typeof signal.at !== "number" || signal.at <= lastSignalAt) {
+    return;
+  }
+  lastSignalAt = signal.at;
+  void useSessionStore(listenerPinia).endSessionFromOtherTab();
+};
+
 /** Lets the transport renew and tear down the session without importing the store. */
 export const connectSessionToTransport = (pinia: Pinia): void => {
   ApiUtils.configureAuth({
     refresh: (retryCount?: number) => useSessionStore(pinia).refresh(retryCount),
     onAuthFailure: () => useSessionStore(pinia).localLogout(),
   });
+  listenerPinia = pinia;
   if (resumeListenersAttached || typeof document === "undefined") return;
   resumeListenersAttached = true;
+  lastSignalAt = Date.now();
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("online", onOnline);
+  window.addEventListener("storage", onStorage);
 };
 
 import.meta.hot?.dispose(() => {
   if (!resumeListenersAttached) return;
   document.removeEventListener("visibilitychange", onVisibilityChange);
   window.removeEventListener("online", onOnline);
+  window.removeEventListener("storage", onStorage);
   resumeListenersAttached = false;
+  listenerPinia = null;
 });
 
 /** The signed-in user's id for code that has no component context; -1 when signed out. */
