@@ -492,6 +492,8 @@ At least one field is required. `components` **replaces** the whole mix (one tra
 { "data": { "substrate_id": 1, "...": "full updated Substrate Object" } }
 ```
 
+Each `parts` value is rounded to 2 decimals first and must then lie between `0.01` and `1000`, so `0.004` answers `400`.
+
 The former `POST` and `PATCH /:id/components` routes were removed: create and `PATCH /:id` carry the mix (`components` replaces it as a whole).
 
 ---

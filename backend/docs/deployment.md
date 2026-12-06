@@ -48,7 +48,7 @@ registration, login, an authenticated read) on every push.
 | `/assets/`, `workbox-*.js` | Hashed files, one year, `immutable` |
 | `index.html`, `sw.js` | `no-cache` so a new build is picked up |
 
-Compression: `gzip_static on` serves the precompressed `.gz` files, `gzip on` (level 5, `Vary: Accept-Encoding`) compresses the rest. The build also writes `.br` files, but stock `nginx:alpine` has no brotli module, so they are used only with a brotli-enabled image. The security headers are repeated in every location that sets its own `add_header` (nginx does not inherit them otherwise), and the backend's copies are hidden so no header is sent twice. The stack speaks HTTP/1.1; terminate TLS and HTTP/2 at the proxy in front of it.
+Compression: `gzip_static on` serves the precompressed `.gz` files, `gzip on` (level 5, `Vary: Accept-Encoding`) compresses the rest. The build also writes `.br` files, but stock `nginx:alpine` has no brotli module, so they are used only with a brotli-enabled image. The security headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy` and `Content-Security-Policy-Report-Only`) live in `frontend/security-headers.conf`, which every location that sets its own `add_header` includes (nginx does not inherit them otherwise), and the backend's copies are hidden so no header is sent twice. `frontend/serve.js` (the static server without nginx) sends the same headers on files, errors and proxied responses. `/uploads/` also gets `Content-Security-Policy: default-src 'none'; sandbox`. The policy is report-only for now: browsers log violations and block nothing. Enforcing it is a later step. The theme script that runs before the first paint is served as `/theme-boot.js` (not inline), so `script-src 'self'` holds; the policy keeps `'unsafe-inline'` for styles. The stack speaks HTTP/1.1; terminate TLS and HTTP/2 at the proxy in front of it.
 
 The backend always serves `/uploads` itself (`GET /uploads/:type/:file`), with or without this nginx. Any proxy in front of it must forward `/uploads/` with the query string, because private images are authorised by the `exp`, `v` and `sig` parameters. Signatures use a key derived from `JWT_SECRET`: rotating that secret invalidates private image URLs until clients fetch their lists again. See [Serving files](./api-reference.md#serving-files).
 
@@ -86,6 +86,10 @@ The backend runs periodic jobs in the background: expired sessions and SSE ticke
 - `TRUST_PROXY_HOPS` (default `1`) must equal the number of reverse proxies between the client and the backend. The Docker stack has one (the bundled nginx); add one for a TLS proxy in front of it. A value that is too high lets clients spoof `X-Forwarded-For` and bypass the per-IP rate limits.
 - `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout. The compose file defaults it to `true`; outside Docker the default is `false`.
 - `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN`, `SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS` and `LOG_TO_STDOUT`. Each has the code default unless noted (`LOG_TO_STDOUT` defaults to `true` in the compose file). `.env.docker.example` lists them all. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. Any other variable in [Setup](./setup.md) is not forwarded: add it to the backend `environment` block to use it.
+
+### Sales scraper limits
+
+Requests to shops and link searchers (`core/http/outbound.ts`) accept responses up to 5 MB, send bodies up to 1 MB, follow at most 3 redirects and refuse a redirect to any scheme except `http` and `https`. A scan that returns fewer than half of the items stored as active for a source (with at least 20 stored) is not applied the first time: the stored items stay and the run counts as partial. If the next run is also small, it is accepted as the new normal. An empty scan follows its own rule and deactivates the source only after repeated empty runs.
 
 ### Migrating a PM2 deployment
 
@@ -265,13 +269,15 @@ livenessProbe:
 
 The server handles `SIGTERM` and `SIGINT` (Ctrl+C) gracefully:
 
-1. Stops accepting new HTTP connections
-2. Stops the background refresher and maintenance jobs
+1. Ends the open event streams
+2. Stops the background refresher and maintenance jobs and stops accepting new HTTP connections
 3. Closes the Playwright Chromium browser instance
 4. Closes the SQLite database (WAL checkpoint via `closeDb()`)
 5. Exits with code `0`
 
-If shutdown takes longer than 10 seconds, the process force-exits with code `1`.
+If shutdown takes longer than 25 seconds, the process releases its resources and force-exits with code `1` (`core/shutdown.ts`). The compose file sets `stop_grace_period: 30s` for the backend, so Docker sends `SIGKILL` only after that timer.
+
+Open server-sent-event streams (care guide and sales) end first with a final `done` event, because closing the HTTP server waits for open connections.
 
 PM2 sends `SIGTERM` before killing a process, so graceful shutdown works automatically with `pm2 reload` and `pm2 stop`.
 
