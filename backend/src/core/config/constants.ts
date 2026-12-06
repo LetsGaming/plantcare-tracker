@@ -40,8 +40,10 @@ export const AUTH_RATE_LIMIT = {
   WINDOW_MS: 15 * 60 * 1000,
   /** Requests per window from a single IP across all auth endpoints. */
   MAX_PER_IP: 50,
-  /** Requests per window against a single account (email/username). */
+  /** Requests per window against a single account from one IP. */
   MAX_PER_ACCOUNT: 10,
+  /** Requests per window against a single account from all IPs. Above MAX_PER_IP so one address cannot lock the account. */
+  MAX_PER_ACCOUNT_ANY_IP: 100,
 } as const;
 
 /** Per-user limits on endpoints that cost money or start outbound work. */

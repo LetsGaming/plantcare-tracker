@@ -30,4 +30,12 @@ describe('login account throttle', () => {
     expect((await login('target', '203.0.113.7')).status).toBe(429);
     expect((await login('target', '203.0.113.8')).status).toBe(401);
   });
+
+  it('caps attempts against one account across many addresses', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 101; i++)
+      statuses.push((await login('spread', `198.51.100.${i + 1}`)).status);
+    expect(statuses.slice(0, 100).every((s) => s === 401)).toBe(true);
+    expect(statuses[100]).toBe(429);
+  });
 });
