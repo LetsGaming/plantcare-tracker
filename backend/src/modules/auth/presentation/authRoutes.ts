@@ -17,6 +17,7 @@
 
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { SQLiteUserRepository } from '../infrastructure/SQLiteUserRepository';
+import { ValidationError } from '../../../core/errors';
 import { createImageCleanup } from '../../images';
 import { clearRefreshCookies, readRefreshToken, setRefreshCookie } from './refreshCookie';
 import {
@@ -54,7 +55,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   const logout = new LogoutUseCase();
   const requestTicket = new RequestTicketUseCase();
   const updateProfile = new UpdateProfileUseCase(repo);
-  const deleteProfile = new DeleteProfileUseCase(repo, createImageCleanup());
+  const deleteProfile = new DeleteProfileUseCase(repo, createImageCleanup(), repo);
 
   const ipLimiter = createLimiter(app, {
     windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
@@ -79,6 +80,11 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       const name = accountName(request);
       return name === undefined ? undefined : `account-any-ip:${name}`;
     },
+  });
+  const credentialLimiter = createLimiter(app, {
+    windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
+    max: AUTH_RATE_LIMIT.MAX_CREDENTIAL_CHANGES_PER_USER,
+    key: (request) => (request.user ? `me-cred:${request.user.id}` : undefined),
   });
   const ticketLimiter = createLimiter(app, {
     windowMs: USER_RATE_LIMIT.WINDOW_MS,
@@ -129,20 +135,32 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     return reply.code(HTTP_STATUS.NO_CONTENT).send();
   });
 
-  app.patch('/me', { onRequest: authenticateToken }, async (request) => {
-    await updateProfile.execute(request.user!.id, request.body);
-    // Sessions are invalidated after a profile change; data: null signals
-    // "log out cleanly".
-    return { data: null };
-  });
+  app.patch(
+    '/me',
+    { onRequest: authenticateToken, preHandler: [credentialLimiter] },
+    async (request) => {
+      await updateProfile.executeSelf(request.user!.id, request.body);
+      // Sessions are invalidated after a profile change; data: null signals
+      // "log out cleanly".
+      return { data: null };
+    },
+  );
 
   app.patch('/:id', { onRequest: [authenticateToken, isAdmin] }, async (request) => {
-    await updateProfile.execute(numericParam(request, 'id'), request.body);
+    const targetId = numericParam(request, 'id');
+    if (targetId === request.user!.id) {
+      throw new ValidationError('Change your own account through /auth/me');
+    }
+    await updateProfile.execute(targetId, request.body);
     return { data: null };
   });
 
-  app.delete('/me', { onRequest: authenticateToken }, async (request, reply) => {
-    await deleteProfile.execute(request.user!.id);
-    return reply.code(HTTP_STATUS.NO_CONTENT).send();
-  });
+  app.delete(
+    '/me',
+    { onRequest: authenticateToken, preHandler: [credentialLimiter] },
+    async (request, reply) => {
+      await deleteProfile.executeSelf(request.user!.id, request.body);
+      return reply.code(HTTP_STATUS.NO_CONTENT).send();
+    },
+  );
 };

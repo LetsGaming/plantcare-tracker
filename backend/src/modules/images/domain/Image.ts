@@ -25,6 +25,12 @@ export type EntityType = (typeof IMAGE_ENTITY_TYPES)[number];
 export const isEntityType = (value: string): value is EntityType =>
   (IMAGE_ENTITY_TYPES as readonly string[]).includes(value);
 
+/** Photos one plant, substrate or component may hold. */
+export const MAX_IMAGES_PER_ENTITY = 30;
+
+/** Decoded formats an upload may have, whatever its file name or content type says. */
+export const ACCEPTED_IMAGE_FORMATS: readonly string[] = ['jpeg', 'png', 'webp'];
+
 // ── Image record ──────────────────────────────────────────────────────────────
 
 /** Variant metadata persisted with every image row; variants = 1 means the 160 and 480 files exist. */
@@ -106,6 +112,7 @@ export interface UploadedFile {
 export interface ImageRepository {
   findByEntity(entityType: EntityType, entityId: number): Promise<ImageRecord[]>;
   findById(imageId: number): Promise<StoredImage | null>;
+  countByEntity(entityType: EntityType, entityId: number): Promise<number>;
   create(
     entityType: EntityType,
     entityId: number,

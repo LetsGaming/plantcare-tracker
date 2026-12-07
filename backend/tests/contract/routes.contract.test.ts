@@ -44,6 +44,7 @@ const AUTHENTICATED_ROUTES: RouteSpec[] = [
   { method: 'get', path: '/sales/summary' },
   { method: 'get', path: '/sales/1' },
   { method: 'get', path: '/sales/health', admin: true },
+  { method: 'get', path: '/health/details', admin: true },
   { method: 'post', path: '/sales/health/alpha/check', admin: true },
 ];
 

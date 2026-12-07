@@ -175,6 +175,8 @@ export default {
 
   "profile.field.username.placeholder": "Neuer Benutzername",
 
+  "profile.field.current_password.placeholder": "Aktuelles Passwort",
+
   "profile.field.password.placeholder": "Neues Passwort",
 
   "profile.field.confirm_password.placeholder": "Neues Passwort bestätigen",
@@ -973,6 +975,8 @@ export default {
   "plantdetail.never_watered": "Noch nicht gegossen",
 
   "plantdetail.interval_label": "Rhythmus",
+  "plantdetail.last_fertilized": "Zuletzt gedüngt",
+  "plantdetail.never_fertilized": "Noch nicht gedüngt",
 
   "plantdetail.interval_unknown": "Trage ein zweites Gießen ein, um den Rhythmus zu sehen",
 
@@ -1161,6 +1165,10 @@ export default {
   "account.error_min_fields": "Gib einen neuen Benutzernamen oder ein neues Passwort ein.",
 
   "account.error_password_mismatch": "Die Passwörter stimmen nicht überein.",
+
+  "account.error_current_password_required": "Gib dein aktuelles Passwort ein.",
+
+  "account.delete_password_label": "Aktuelles Passwort zur Bestätigung",
 
   "account.delete_heading": "Konto löschen",
 

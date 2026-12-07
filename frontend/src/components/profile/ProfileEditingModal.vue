@@ -35,9 +35,11 @@
     :confirm-label="t('account.delete_confirm')"
     :require-text="accountName"
     :require-label="t('account.delete_type_label', { name: accountName })"
+    :password-label="t('account.delete_password_label')"
+    :password-error="deleteError"
     :loading="isLoading"
     danger
-    @confirm="$emit('delete')"
+    @confirm="confirmDelete"
     @cancel="showConfirm = false"
   />
 </template>
@@ -66,9 +68,14 @@ export default defineComponent({
     showDelete: { type: Boolean, default: false },
     /** The signed-in username; the user types it to confirm deleting the account. */
     accountName: { type: String, default: "" },
+    deleteError: { type: String, default: "" },
     fieldErrors: { type: Object as PropType<Record<string, string>>, default: () => ({}) },
   },
-  emits: ["close", "save", "delete"],
+  emits: {
+    close: () => true,
+    save: (_profile: EditProfile) => true,
+    delete: (_payload: { currentPassword: string }) => true,
+  },
   data() {
     return { showConfirm: false };
   },
@@ -80,6 +87,9 @@ export default defineComponent({
   methods: {
     t(key: string, vars?: Record<string, string>) {
       return localizationService.t(key, vars, key);
+    },
+    confirmDelete(currentPassword?: string) {
+      this.$emit("delete", { currentPassword: currentPassword ?? "" });
     },
     submit() {
       this.$emit("save", { ...this.profileData });

@@ -31,6 +31,7 @@ import {
   MaintenanceScheduler,
   createDefaultMaintenanceJobs,
 } from '../../../src/core/maintenance/MaintenanceScheduler';
+import { GENERATED_VARIANT_WIDTHS } from '../../../src/core/config';
 import { sweepOrphanUploads } from '../../../src/modules/images/application/OrphanUploadSweep';
 import { globalErrorHandler } from '../../../src/core/middleware/errorHandler';
 import { NotFoundError, UnauthorizedError, ValidationError } from '../../../src/core/errors';
@@ -185,11 +186,10 @@ describe('sweepOrphanUploads', () => {
 
   it('keeps referenced files with their variants and recent files, removes the rest', async () => {
     await put('plant/a-1.webp', old);
-    await put('plant/a-1-160.webp', old);
-    await put('plant/a-1-480.webp', old);
+    for (const width of GENERATED_VARIANT_WIDTHS) await put(`plant/a-1-${width}.webp`, old);
     await put('plant/legacy.jpg', old);
     await put('plant/orphan-2.webp', old);
-    await put('plant/orphan-2-160.webp', old);
+    for (const width of GENERATED_VARIANT_WIDTHS) await put(`plant/orphan-2-${width}.webp`, old);
     await put('substrate/fresh.webp', new Date(now - 60 * MINUTE));
 
     const result = await sweepOrphanUploads({
@@ -201,14 +201,16 @@ describe('sweepOrphanUploads', () => {
       ],
     });
 
-    expect(result).toEqual({ scanned: 6, removed: 2 });
+    const perImage = 1 + GENERATED_VARIANT_WIDTHS.length;
+    expect(result).toEqual({ scanned: 2 * perImage + 1, removed: perImage });
     expect(await exists('plant/a-1.webp')).toBe(true);
-    expect(await exists('plant/a-1-160.webp')).toBe(true);
-    expect(await exists('plant/a-1-480.webp')).toBe(true);
     expect(await exists('plant/legacy.jpg')).toBe(true);
     expect(await exists('substrate/fresh.webp')).toBe(true);
     expect(await exists('plant/orphan-2.webp')).toBe(false);
-    expect(await exists('plant/orphan-2-160.webp')).toBe(false);
+    for (const width of GENERATED_VARIANT_WIDTHS) {
+      expect(await exists(`plant/a-1-${width}.webp`)).toBe(true);
+      expect(await exists(`plant/orphan-2-${width}.webp`)).toBe(false);
+    }
   });
 
   it('never touches files outside the uploads directory', async () => {

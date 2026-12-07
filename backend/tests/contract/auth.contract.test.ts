@@ -248,7 +248,7 @@ describe('PATCH /auth/me', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { username: uniqueName('renamed') },
+      json: { username: uniqueName('renamed'), currentPassword: SEED_PASSWORD },
     });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ data: null });
@@ -273,7 +273,11 @@ describe('PATCH /auth/me', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { password: 'brand-new', passwordConfirmation: 'brand-new' },
+      json: {
+        password: 'brand-new',
+        passwordConfirmation: 'brand-new',
+        currentPassword: SEED_PASSWORD,
+      },
     });
     expect(res.status).toBe(200);
     expect((await login(username, 'brand-new')).status).toBe(200);
@@ -286,7 +290,7 @@ describe('PATCH /auth/me', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { password: 'brand-new' },
+      json: { password: 'brand-new', currentPassword: SEED_PASSWORD },
     });
     expect(missing.status).toBe(400);
     expect(missing.body.error.message).toBe('Password confirmation is required');
@@ -295,7 +299,11 @@ describe('PATCH /auth/me', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { password: 'brand-new', passwordConfirmation: 'other' },
+      json: {
+        password: 'brand-new',
+        passwordConfirmation: 'other',
+        currentPassword: SEED_PASSWORD,
+      },
     });
     expect(mismatch.status).toBe(400);
     expect(mismatch.body.error.message).toBe('Passwords do not match');
@@ -307,9 +315,59 @@ describe('PATCH /auth/me', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: {},
+      json: { currentPassword: SEED_PASSWORD },
     });
     expect(res.status).toBe(400);
+  });
+
+  it('rejects a wrong current password with 400, not 401, and changes nothing', async () => {
+    const { auth, username } = await newSession();
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/auth/me`,
+      headers: auth,
+      json: { username: uniqueName('nope'), currentPassword: 'wrong-password' },
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields).toEqual({ currentPassword: 'Current password is incorrect' });
+    expect((await login(username, SEED_PASSWORD)).status).toBe(200);
+  });
+
+  it('checks the current password before the username conflict', async () => {
+    const { username: taken } = await newSession();
+    const { auth } = await newSession();
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/auth/me`,
+      headers: auth,
+      json: { username: taken, currentPassword: 'wrong-password' },
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects a missing current password with 400', async () => {
+    const { auth } = await newSession();
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/auth/me`,
+      headers: auth,
+      json: { username: uniqueName('nope') },
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.currentPassword).toBe('Current password is required');
+  });
+
+  it('throttles credential changes per user after 10 attempts', async () => {
+    const { auth } = await newSession();
+    const attempt = () =>
+      app.client.request({
+        method: 'patch',
+        url: `${API}/auth/me`,
+        headers: auth,
+        json: { username: uniqueName('x'), currentPassword: 'wrong-password' },
+      });
+    for (let i = 0; i < 10; i++) expect((await attempt()).status).toBe(400);
+    expect((await attempt()).status).toBe(429);
   });
 
   it('answers 401 without a token', async () => {
@@ -334,6 +392,29 @@ describe('PATCH /auth/:id', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ data: null });
+  });
+
+  it('needs no current password for an admin', async () => {
+    const admin = await app.signIn('admin');
+    const target = await app.createUser('user');
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/auth/${target.id}`,
+      headers: admin.auth,
+      json: { password: 'admin-set-pass', passwordConfirmation: 'admin-set-pass' },
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects an admin changing their own account through this route', async () => {
+    const admin = await app.signIn('admin');
+    const res = await app.client.request({
+      method: 'patch',
+      url: `${API}/auth/${admin.user.id}`,
+      headers: admin.auth,
+      json: { username: uniqueName('self') },
+    });
+    expect(res.status).toBe(400);
   });
 
   it('answers 403 for a non-admin', async () => {
@@ -367,9 +448,29 @@ describe('DELETE /auth/me', () => {
       method: 'delete',
       url: `${API}/auth/me`,
       headers: auth,
+      json: { currentPassword: SEED_PASSWORD },
     });
     expect(res.status).toBe(204);
     expect((await login(username, SEED_PASSWORD)).status).toBe(401);
+  });
+
+  it('rejects a wrong or missing current password with 400 and keeps the account', async () => {
+    const { auth, username } = await newSession();
+    const wrong = await app.client.request({
+      method: 'delete',
+      url: `${API}/auth/me`,
+      headers: auth,
+      json: { currentPassword: 'wrong-password' },
+    });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error.fields).toEqual({ currentPassword: 'Current password is incorrect' });
+    const missing = await app.client.request({
+      method: 'delete',
+      url: `${API}/auth/me`,
+      headers: auth,
+    });
+    expect(missing.status).toBe(400);
+    expect((await login(username, SEED_PASSWORD)).status).toBe(200);
   });
 });
 
@@ -611,7 +712,7 @@ describe('input limits and conflicts', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { password: 'short', passwordConfirmation: 'short' },
+      json: { password: 'short', passwordConfirmation: 'short', currentPassword: SEED_PASSWORD },
     });
     expect(res.status).toBe(400);
   });
@@ -633,7 +734,7 @@ describe('input limits and conflicts', () => {
       method: 'patch',
       url: `${API}/auth/me`,
       headers: auth,
-      json: { username: taken },
+      json: { username: taken, currentPassword: SEED_PASSWORD },
     });
     expect(res.status).toBe(409);
     expect(res.body.error.message).toBe('Username already exists');

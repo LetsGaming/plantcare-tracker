@@ -16,7 +16,7 @@ docker compose up -d --build
 | `backend/Dockerfile` | Multi-stage: build with pnpm, prune to production dependencies, runtime on `node:22-bookworm-slim` with Playwright Chromium for the shop scrapers, runs as the `node` user, health check on `/api/v2/health/ready` |
 | `frontend/Dockerfile` | Builds the app with `VITE_API_URL=/api/v2` (relative), precompresses the build with `scripts/precompress.mjs` (`.gz` and `.br` siblings next to every js, css, html, json and svg file of 1 KB or more) and serves it from `nginx:1.27-alpine` |
 | `frontend/nginx.conf` | See [nginx in the Docker stack](#nginx-in-the-docker-stack) below |
-| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; only the backend mounts it, and it serves `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). In production `docker compose logs` shows only `warn` and above, so `Applied migration` lines are in `combined.log` (`docker compose exec backend tail /app/logs/combined.log`). Set `LOG_TO_STDOUT=true` in the backend `environment` block to send all `info` entries to stdout and write no files |
+| Volumes | `plantcare-data`: `/data/plantcare.db` and `/data/uploads`, migrations run on start; only the backend mounts it, and it serves `/uploads` itself; `plantcare-logs`: the winston file logs (`error.log`, `combined.log`, each rotated at 10 MB with 5 files kept). The volume holds files only when `LOG_TO_STDOUT=false`. The compose file sets `LOG_TO_STDOUT=true` by default, so `docker compose logs` shows all `info` entries, including `Applied migration` lines, and the backend writes no files. Set `LOG_TO_STDOUT=false` in `.env` to write the files and to limit the console to `warn` and above |
 | Limits | `mem_limit` 2g (backend) and 128m (frontend), the backend runs with `NODE_OPTIONS=--max-old-space-size=384` and `UV_THREADPOOL_SIZE=8`, both containers rotate their Docker logs (10 MB, 3 files) |
 | Secrets | Only through `.env` (gitignored); compose refuses to start without the two JWT secrets |
 
@@ -48,7 +48,7 @@ registration, login, an authenticated read) on every push.
 | `/assets/`, `workbox-*.js` | Hashed files, one year, `immutable` |
 | `index.html`, `sw.js` | `no-cache` so a new build is picked up |
 
-Compression: `gzip_static on` serves the precompressed `.gz` files, `gzip on` (level 5, `Vary: Accept-Encoding`) compresses the rest. The build also writes `.br` files, but stock `nginx:alpine` has no brotli module, so they are used only with a brotli-enabled image. The security headers are repeated in every location that sets its own `add_header` (nginx does not inherit them otherwise), and the backend's copies are hidden so no header is sent twice. The stack speaks HTTP/1.1; terminate TLS and HTTP/2 at the proxy in front of it.
+Compression: `gzip_static on` serves the precompressed `.gz` files, `gzip on` (level 5, `Vary: Accept-Encoding`) compresses the rest. The build also writes `.br` files, but stock `nginx:alpine` has no brotli module, so they are used only with a brotli-enabled image. The security headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy` and `Content-Security-Policy-Report-Only`) live in `frontend/security-headers.conf`, which every location that sets its own `add_header` includes (nginx does not inherit them otherwise), and the backend's copies are hidden so no header is sent twice. `frontend/serve.js` (the static server without nginx) sends the same headers on files, errors and proxied responses. `/uploads/` also gets `Content-Security-Policy: default-src 'none'; sandbox`. The policy is report-only for now: browsers log violations and block nothing. Enforcing it is a later step. The theme script that runs before the first paint is served as `/theme-boot.js` (not inline), so `script-src 'self'` holds; the policy keeps `'unsafe-inline'` for styles. The stack speaks HTTP/1.1; terminate TLS and HTTP/2 at the proxy in front of it.
 
 The backend always serves `/uploads` itself (`GET /uploads/:type/:file`), with or without this nginx. Any proxy in front of it must forward `/uploads/` with the query string, because private images are authorised by the `exp`, `v` and `sig` parameters. Signatures use a key derived from `JWT_SECRET`: rotating that secret invalidates private image URLs until clients fetch their lists again. See [Serving files](./api-reference.md#serving-files).
 
@@ -84,8 +84,12 @@ The backend runs periodic jobs in the background: expired sessions and SSE ticke
 
 - The backend is sized for a small host: about 384 MB of V8 heap inside a 2 GB container limit. Chromium (sales scraping) starts on demand and is closed after 10 idle minutes; the recognition model loads after the port opens.
 - `TRUST_PROXY_HOPS` (default `1`) must equal the number of reverse proxies between the client and the backend. The Docker stack has one (the bundled nginx); add one for a TLS proxy in front of it. A value that is too high lets clients spoof `X-Forwarded-For` and bypass the per-IP rate limits.
-- `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout.
-- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN` and `IMAGE_BACKFILL_ON_START`. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. The other variables in [Setup](./setup.md) (`SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `UPLOAD_MAX_PIXELS`, `LOG_TO_STDOUT`) are not forwarded: add them to the backend `environment` block to change a default.
+- `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout. The compose file defaults it to `true`; outside Docker the default is `false`.
+- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN`, `SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS` and `LOG_TO_STDOUT`. Each has the code default unless noted (`LOG_TO_STDOUT` defaults to `true` in the compose file). `.env.docker.example` lists them all. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. Any other variable in [Setup](./setup.md) is not forwarded: add it to the backend `environment` block to use it.
+
+### Sales scraper limits
+
+Requests to shops and link searchers (`core/http/outbound.ts`) accept responses up to 5 MB, send bodies up to 1 MB, follow at most 3 redirects and refuse a redirect to any scheme except `http` and `https`. A scan that returns fewer than half of the items stored as active for a source (with at least 20 stored) is not applied the first time: the stored items stay and the run counts as partial. If the next run is also small, it is accepted as the new normal. An empty scan follows its own rule and deactivates the source only after repeated empty runs.
 
 ### Migrating a PM2 deployment
 
@@ -213,20 +217,31 @@ pm2 reload ecosystem.config.js --update-env
 
 ## Health Checks
 
-Two endpoints are available for monitoring and orchestration:
+Three endpoints are available for monitoring and orchestration:
+
+| Endpoint | Access | Answer |
+|----------|--------|--------|
+| `GET /api/v2/health` | public | `{ "status": "ok", "db": "connected" }`, or 503 `{ "status": "error", "db": "disconnected" }` |
+| `GET /api/v2/health/ready` | public | `{ "ready": true }`, or 503 `{ "ready": false }` |
+| `GET /api/v2/health/details` | admin Bearer token | `{ "data": { ... } }` with uptime, version, memory, event loop delay, last migration, free disk space, last sales refresh and recognition state |
 
 ```
 GET /api/v2/health
-→ { "status": "ok", "uptime": "0d 0h 20m 34s", "uptime_s": 1234, "db": "connected", "version": "v2",
-    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 }, "rss_mb": 212.5 }
+→ { "status": "ok", "db": "connected" }
 → 503 if DB is unreachable
+
+GET /api/v2/health/details   (Authorization: Bearer <admin token>)
+→ { "data": { "status": "ok", "db": "connected", "uptime_s": 1234, "version": "v2", "rss_mb": 212.5,
+    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
+    "migration": "0012_image_url_index", "data_free_mb": 20480,
+    "sales_last_refresh": 1767225600000, "recognition": "ready" } }
 
 GET /api/v2/health/ready
 → { "ready": true }
 → 503 { "ready": false } if the DB is unreachable or the recognition model is still loading
 ```
 
-`/health` is a cheap liveness probe (one DB ping). `event_loop_delay` covers the last completed 60 second window, so alert on `p99_ms` or `max_ms` at any poll rate. `/health/ready` answers `200` only after the model has loaded (the load starts after the port opens, so a restart serves requests before it is ready; with recognition disabled it is ready at once).
+`/health` is a cheap liveness probe (one DB ping) and shows nothing else, so it is safe to expose. `/health/details` needs an admin token: use it for dashboards and manual checks, not for probes. Its `event_loop_delay` covers the last completed 60 second window, so alert on `p99_ms` or `max_ms` at any poll rate. `recognition` is `loading`, `ready`, `failed` or `disabled`; `data_free_mb` is the free space next to the database file. `/health/ready` answers `200` only after the model has loaded (the load starts after the port opens, so a restart serves requests before it is ready; with recognition disabled it is ready at once).
 
 **Kubernetes / Docker usage:**
 - Use `/api/v2/health/ready` for **readiness probes**: no traffic before the DB is reachable and the model is loaded. The backend Docker image uses it as its `HEALTHCHECK` (20 s start period)
@@ -254,13 +269,15 @@ livenessProbe:
 
 The server handles `SIGTERM` and `SIGINT` (Ctrl+C) gracefully:
 
-1. Stops accepting new HTTP connections
-2. Stops the background refresher and maintenance jobs
+1. Ends the open event streams
+2. Stops the background refresher and maintenance jobs and stops accepting new HTTP connections
 3. Closes the Playwright Chromium browser instance
 4. Closes the SQLite database (WAL checkpoint via `closeDb()`)
 5. Exits with code `0`
 
-If shutdown takes longer than 10 seconds, the process force-exits with code `1`.
+If shutdown takes longer than 25 seconds, the process releases its resources and force-exits with code `1` (`core/shutdown.ts`). The compose file sets `stop_grace_period: 30s` for the backend, so Docker sends `SIGKILL` only after that timer.
+
+Open server-sent-event streams (care guide and sales) end first with a final `done` event, because closing the HTTP server waits for open connections.
 
 PM2 sends `SIGTERM` before killing a process, so graceful shutdown works automatically with `pm2 reload` and `pm2 stop`.
 
@@ -314,7 +331,7 @@ Logs are written to `./logs/` (relative to the working directory):
 - `logs/error.log`: error-level entries only
 - `logs/combined.log`: all levels
 
-Both files rotate at 10 MB and keep 5 files. The console receives `warn` and above in production, and everything in development. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
+Both files rotate at 10 MB and keep 5 files. The console receives `warn` and above in production, and everything in development. With `LOG_TO_STDOUT=true` no files are written and everything goes to stdout (in production at `info` level). The Docker stack sets `LOG_TO_STDOUT=true`, so there the `plantcare-logs` volume stays empty and `docker compose logs backend` carries the `info` lines. Expected client errors (400, 404, 409) are logged at `info`, 401 at `debug`; only server faults reach `error`.
 
 In development, logs are also printed to stdout with color and human-readable timestamps.
 

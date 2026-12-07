@@ -124,7 +124,7 @@ describe("logout and local logout", () => {
   it("deleteProfile wipes all storage including persistent entries", async () => {
     memoryStore.set("sales_data", { data: [], keepOnClear: true });
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect([...memoryStore.keys()]).toEqual(["logged_out"]);
     expect(redirect).toHaveBeenCalledOnce();
   });
@@ -198,9 +198,37 @@ describe("logout ordering", () => {
     );
   });
 
+  it("deleteProfile sends the current password with the request", async () => {
+    vi.mocked(ApiUtils.delete).mockResolvedValue(null);
+    await useSessionStore().deleteProfile("pw");
+    expect(ApiUtils.delete).toHaveBeenCalledWith("/auth/me", { currentPassword: "pw" });
+  });
+
+  it("a rejected deleteProfile wipes nothing and keeps the session", async () => {
+    memoryStore.set("sales_data", { data: [], keepOnClear: true });
+    vi.mocked(ApiUtils.delete).mockRejectedValue(new Error("wrong password"));
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    await expect(session.deleteProfile("bad")).rejects.toThrow("wrong password");
+    expect(storageService.clearAll).not.toHaveBeenCalled();
+    expect(resetAllStores).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+    expect(session.token).not.toBeNull();
+    expect(memoryStore.has("sales_data")).toBe(true);
+  });
+
+  it("editProfile sends the current password in the patch body", async () => {
+    vi.mocked(ApiUtils.patch).mockResolvedValue(null);
+    await useSessionStore().editProfile({ username: "n", currentPassword: "pw" });
+    expect(ApiUtils.patch).toHaveBeenCalledWith("/auth/me", {
+      username: "n",
+      currentPassword: "pw",
+    });
+  });
+
   it("deleteProfile resets the stores before the full wipe", async () => {
     vi.mocked(ApiUtils.delete).mockResolvedValue(null);
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect(vi.mocked(resetAllStores).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(storageService.clearAll).mock.invocationCallOrder[0],
     );
@@ -215,7 +243,7 @@ describe("logout ordering", () => {
       tokenAtWipe = TokenUtils.getTokenSync();
       await wipe?.();
     });
-    await useSessionStore().deleteProfile();
+    await useSessionStore().deleteProfile("pw");
     expect(tokenAtWipe).toBeNull();
   });
 
@@ -261,6 +289,40 @@ describe("refresh", () => {
     // Teardown is the caller's job (the transport's auth bridge).
     expect(ApiUtils.post).not.toHaveBeenCalled();
     expect(memoryStore.get("authToken")).toBe("old");
+  });
+
+  it("keeps retrying when a server error body says the session expired", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () =>
+        jsonResponse(500, { error: { message: "Session expired" } }),
+      )
+      .mockImplementation(async () => jsonResponse(200, { data: { accessToken: "fresh" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = useSessionStore().refresh();
+    await vi.advanceTimersByTimeAsync(1500);
+    await expect(result).resolves.toBe("fresh");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks only a 401 as a rejected refresh", async () => {
+    const unauthorized = vi
+      .fn()
+      .mockImplementation(async () => jsonResponse(401, { error: { message: "no" } }));
+    vi.stubGlobal("fetch", unauthorized);
+    await expect(useSessionStore().refresh()).rejects.toMatchObject({ rejected: true });
+
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => jsonResponse(503, { error: { message: "down" } })),
+    );
+    const result = useSessionStore()
+      .refresh()
+      .catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(await result).toMatchObject({ rejected: false });
   });
 
   it("retries three times, one second apart, on a server error and then rethrows", async () => {
@@ -394,6 +456,113 @@ describe("transport connection", () => {
     window.dispatchEvent(new Event("online"));
     expect(ApiUtils.ensureFresh).toHaveBeenCalledTimes(2);
     visibility.mockRestore();
+  });
+});
+
+describe("logout that fails half way", () => {
+  it("still redirects when clearing the cache rejects", async () => {
+    vi.mocked(storageService.clear).mockRejectedValueOnce(new Error("quota"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    await expect(session.localLogout()).resolves.toBeUndefined();
+    expect(redirect).toHaveBeenCalledOnce();
+    expect(session.token).toBeNull();
+    error.mockRestore();
+  });
+
+  it("still redirects when the wipe after deleting the account rejects", async () => {
+    vi.mocked(ApiUtils.delete).mockResolvedValue(null);
+    vi.mocked(storageService.clearAll).mockRejectedValueOnce(new Error("blocked"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(useSessionStore().deleteProfile("pw")).resolves.toBeNull();
+    expect(redirect).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+});
+
+describe("logout in another tab", () => {
+  const KEY = "plantcare.session";
+  let at = Date.now() + 10_000;
+
+  const signal = (value: unknown = { event: "logout", at: ++at }) =>
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: KEY,
+        newValue: typeof value === "string" ? value : JSON.stringify(value),
+      }),
+    );
+
+  const signedIn = async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    connectSessionToTransport(pinia);
+    const session = useSessionStore();
+    await session.storeToken(fakeJwt({ id: 1, username: "a", role: "user" }));
+    vi.clearAllMocks();
+    return session;
+  };
+
+  afterEach(() => {
+    localStorage.removeItem(KEY);
+  });
+
+  it("writes a fresh signal on every logout", async () => {
+    const session = useSessionStore();
+    await session.localLogout();
+    const first = JSON.parse(localStorage.getItem(KEY) as string);
+    expect(first).toMatchObject({ event: "logout", at: expect.any(Number) });
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    await session.localLogout();
+    expect(JSON.parse(localStorage.getItem(KEY) as string).at).toBeGreaterThan(first.at);
+  });
+
+  it("still logs out when the signal cannot be written", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    await useSessionStore().localLogout();
+    expect(redirect).toHaveBeenCalledOnce();
+    setItem.mockRestore();
+  });
+
+  it("ends this tab locally without a request, a storage clear or an echo", async () => {
+    const session = await signedIn();
+    signal();
+    await vi.waitFor(() => expect(redirect).toHaveBeenCalledOnce());
+    expect(session.token).toBeNull();
+    expect(resetAllStores).toHaveBeenCalledOnce();
+    expect(ApiUtils.post).not.toHaveBeenCalled();
+    expect(storageService.clear).not.toHaveBeenCalled();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("ignores repeated, stale, unrelated and malformed signals", async () => {
+    const session = await signedIn();
+    const stale = { event: "logout", at: 1 };
+    signal(stale);
+    signal("not json");
+    signal({ event: "login", at: ++at });
+    window.dispatchEvent(new StorageEvent("storage", { key: "other", newValue: "x" }));
+    await Promise.resolve();
+    expect(redirect).not.toHaveBeenCalled();
+    expect(session.token).not.toBeNull();
+
+    const first = { event: "logout", at: ++at };
+    signal(first);
+    signal(first);
+    await vi.waitFor(() => expect(redirect).toHaveBeenCalledOnce());
+    await Promise.resolve();
+    expect(redirect).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing in a tab that is already signed out", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    connectSessionToTransport(pinia);
+    signal();
+    await Promise.resolve();
+    expect(redirect).not.toHaveBeenCalled();
   });
 });
 

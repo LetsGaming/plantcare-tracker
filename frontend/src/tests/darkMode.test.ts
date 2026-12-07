@@ -105,11 +105,13 @@ describe("theme mirror", () => {
     await expect(applyInitialTheme()).resolves.toBeUndefined();
   });
 
-  it("is read by the inline script in index.html under the same key", () => {
+  it("is read by the boot script of index.html under the same key", () => {
     const html = fs.readFileSync(path.resolve(__dirname, "../../index.html"), "utf8");
-    expect(html).toContain(THEME_MIRROR_KEY);
-    expect(html).toContain("ion-palette-dark");
-    expect(html).toContain("colorScheme");
+    expect(html).toMatch(/<script src="\/theme-boot\.js"><\/script>/);
+    const boot = fs.readFileSync(path.resolve(__dirname, "../../public/theme-boot.js"), "utf8");
+    expect(boot).toContain(THEME_MIRROR_KEY);
+    expect(boot).toContain("ion-palette-dark");
+    expect(boot).toContain("colorScheme");
   });
 });
 

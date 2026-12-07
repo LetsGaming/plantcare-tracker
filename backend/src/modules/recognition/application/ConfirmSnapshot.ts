@@ -4,8 +4,9 @@ import { copyFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
+import { MAX_IMAGES_PER_ENTITY } from '../../images/domain/Image';
 import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
-import { toStoredImagePath } from '../../../core/config';
+import { GENERATED_VARIANT_WIDTHS, toStoredImagePath, variantName } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
 import { parseOrThrow } from '../../../core/validation';
 import type {
@@ -75,7 +76,7 @@ export class ConfirmSnapshotUseCase {
   }
 
   private async removeFiles(target: string, includeMain = true): Promise<void> {
-    const files = [160, 480].map((width) => target.replace(/\.webp$/i, `-${width}.webp`));
+    const files = GENERATED_VARIANT_WIDTHS.map((width) => variantName(target, width));
     if (includeMain) files.push(target);
     await Promise.all(files.map((file) => rm(file, { force: true })));
   }
@@ -86,6 +87,13 @@ export class ConfirmSnapshotUseCase {
     const target = path.join(this.uploadsDir, 'plant', filename);
     let imageId: number;
     try {
+      if ((await this.images.countByEntity('plant', plantId)) >= MAX_IMAGES_PER_ENTITY) {
+        this.log.warn(
+          { plantId },
+          'snapshot photo skipped: the plant has the maximum number of photos',
+        );
+        return null;
+      }
       await mkdir(path.dirname(target), { recursive: true });
       await copyFile(snap.path, target, constants.COPYFILE_EXCL);
       const meta = await this.variantsOrNull(filename, target, plantId);

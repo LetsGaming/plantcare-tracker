@@ -16,11 +16,87 @@ import { Kysely, SqliteDialect } from 'kysely';
 import { applyMigrations } from '../core/database/db';
 import type { Database } from '../core/database/schema';
 
-/** Converts a MySQL dump into SQL that SQLite accepts. */
-export const sanitizeDump = (sql: string): string =>
-  sql
-    .replace(/\/\*![\s\S]*?\*\//g, '')
-    .replace(/--.*$/gm, '')
+const LITERAL_MARK = '\uE000';
+const LITERAL_PATTERN = /\uE000(\d+)\uE000/g;
+
+const MYSQL_ESCAPES: Record<string, string> = {
+  n: '\n',
+  r: '\r',
+  t: '\t',
+  b: '\b',
+  Z: '\x1a',
+  '0': '',
+  '%': '\\%',
+  _: '\\_',
+};
+
+/** Rewrites a MySQL string literal body as a SQLite one: only `''` escapes a quote there. */
+const toSqliteLiteral = (body: string): string => {
+  let out = '';
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === "'") {
+      out += "''";
+      if (body[i + 1] === "'") i++;
+    } else if (ch === '\\' && i + 1 < body.length) {
+      const next = body[++i];
+      out += (MYSQL_ESCAPES[next] ?? next).replace(/'/g, "''");
+    } else {
+      out += ch;
+    }
+  }
+  return `'${out}'`;
+};
+
+/**
+ * Replaces every single-quoted literal by a numbered placeholder and drops
+ * comments, so the structural rewrites cannot touch data. A backslash or a
+ * doubled quote escapes a quote inside a literal. An unterminated literal is
+ * left in place, so loading the dump fails on it.
+ */
+const maskLiterals = (sql: string): { code: string; literals: string[] } => {
+  const literals: string[] = [];
+  let code = '';
+  let i = 0;
+  while (i < sql.length) {
+    const ch = sql[i];
+    if (ch === "'") {
+      let j = i + 1;
+      let closed = false;
+      while (j < sql.length) {
+        if (sql[j] === '\\') j += 2;
+        else if (sql[j] === "'" && sql[j + 1] === "'") j += 2;
+        else if (sql[j] === "'") {
+          closed = true;
+          break;
+        } else j++;
+      }
+      if (!closed) {
+        code += sql.slice(i);
+        break;
+      }
+      literals.push(toSqliteLiteral(sql.slice(i + 1, j)));
+      code += `${LITERAL_MARK}${literals.length - 1}${LITERAL_MARK}`;
+      i = j + 1;
+    } else if (ch === '/' && sql[i + 1] === '*') {
+      const close = sql.indexOf('*/', i + 2);
+      i = close === -1 ? sql.length : close + 2;
+    } else if (ch === '-' && sql[i + 1] === '-' && /^\s?$/.test(sql[i + 2] ?? '')) {
+      const newline = sql.indexOf('\n', i);
+      i = newline === -1 ? sql.length : newline;
+    } else {
+      code += ch;
+      i++;
+    }
+  }
+  return { code, literals };
+};
+
+const unmask = (code: string, literals: readonly string[]): string =>
+  code.replace(LITERAL_PATTERN, (_, index: string) => literals[Number(index)]);
+
+const rewriteStructure = (code: string): string =>
+  code
     .replace(/^.*LOCK TABLES.*$/gim, '')
     .replace(/^.*UNLOCK TABLES.*$/gim, '')
     .replace(/^SET\s+[^;]+;/gim, '')
@@ -39,13 +115,24 @@ export const sanitizeDump = (sql: string): string =>
     .replace(/DROP TABLE IF EXISTS .*?;/gi, '')
     .replace(/`/g, '')
     .replace(/\bCURRENT_TIMESTAMP\s*\(\)/gi, 'CURRENT_TIMESTAMP')
-    .replace(/\\'/g, "''")
     .replace(/\n{2,}/g, '\n');
 
-const loadDump = (rawDb: BetterSqlite3.Database, dumpSql: string): void => {
-  const statements = sanitizeDump(dumpSql)
+const splitStatements = (sql: string): string[] => {
+  const { code, literals } = maskLiterals(sql);
+  return rewriteStructure(code)
     .split(/;\s*\n/)
-    .filter((s) => s.trim() !== '');
+    .filter((statement) => statement.trim() !== '')
+    .map((statement) => unmask(statement, literals));
+};
+
+/** Converts a MySQL dump into SQL that SQLite accepts; string literals are converted, never rewritten structurally. */
+export const sanitizeDump = (sql: string): string => {
+  const { code, literals } = maskLiterals(sql);
+  return unmask(rewriteStructure(code), literals);
+};
+
+const loadDump = (rawDb: BetterSqlite3.Database, dumpSql: string): void => {
+  const statements = splitStatements(dumpSql);
   rawDb.pragma('foreign_keys = OFF');
   statements.forEach((statement, index) => {
     try {

@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { isProxy, reactive } from "vue";
 import { defineStore } from "pinia";
 import storageService from "@/services/general/StorageService";
+import TokenUtils from "@/utils/tokenUtils";
 import { createInstalledPinia, memoryStore, resetStore } from "./helpers";
 
 vi.mock("@/services/general/StorageService", async () =>
@@ -173,7 +174,7 @@ afterEach(() => {
 describe("l2Persistence", () => {
   it("does not store a store that is only loading, so a good snapshot is never overwritten", async () => {
     vi.useFakeTimers();
-    memoryStore.set("demo_items", { data: [1, 2], timestamp: Date.now() - 1000 });
+    memoryStore.set("demo_items", { data: [1, 2], userId: 1, timestamp: Date.now() - 1000 });
     await createInstalledPinia();
     const store = useDemoStore();
     store.setStatus("loading");
@@ -191,6 +192,34 @@ describe("l2Persistence", () => {
       data: [7],
       keepOnClear: false,
       timestamp: 1234,
+      userId: 1,
+    });
+  });
+
+  it("hydrates nothing from another user's envelope or a legacy envelope", async () => {
+    memoryStore.set("demo_items", { data: [4], userId: 2, timestamp: Date.now() });
+    await createInstalledPinia();
+    const store = useDemoStore();
+    expect(await store.$hydrate()).toBe(false);
+    expect(store.items).toEqual([]);
+
+    memoryStore.set("demo_items", { data: [4], timestamp: Date.now() });
+    expect(await useDemoStore().$hydrate()).toBe(false);
+  });
+
+  it("hydrates nothing and writes nothing without a signed-in user", async () => {
+    vi.useFakeTimers();
+    vi.mocked(TokenUtils.userIdSync).mockReturnValue(null);
+    memoryStore.set("demo_items", { data: [4], userId: 1, timestamp: Date.now() });
+    await createInstalledPinia();
+    const store = useDemoStore();
+    expect(await store.$hydrate()).toBe(false);
+    store.setItems([7], 1234);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(memoryStore.get("demo_items")).toEqual({
+      data: [4],
+      userId: 1,
+      timestamp: expect.any(Number),
     });
   });
 
@@ -209,7 +238,7 @@ describe("l2Persistence", () => {
 
   it("hydrates a fresh snapshot without writing it back", async () => {
     vi.useFakeTimers();
-    memoryStore.set("demo_items", { data: [4], timestamp: Date.now() });
+    memoryStore.set("demo_items", { data: [4], userId: 1, timestamp: Date.now() });
     const original = memoryStore.get("demo_items");
     await createInstalledPinia();
     const store = useDemoStore();
@@ -220,7 +249,11 @@ describe("l2Persistence", () => {
   });
 
   it("skips an expired snapshot", async () => {
-    memoryStore.set("demo_items", { data: [4], timestamp: Date.now() - 1000 * 60 * 60 * 24 * 30 });
+    memoryStore.set("demo_items", {
+      data: [4],
+      userId: 1,
+      timestamp: Date.now() - 1000 * 60 * 60 * 24 * 30,
+    });
     await createInstalledPinia();
     const store = useDemoStore();
     expect(await store.$hydrate()).toBe(false);
@@ -304,7 +337,7 @@ describe("l2Persistence", () => {
   });
 
   it("reads each key once for concurrent $hydrate calls", async () => {
-    memoryStore.set("demo_items", { data: [4], timestamp: Date.now() });
+    memoryStore.set("demo_items", { data: [4], userId: 1, timestamp: Date.now() });
     await createInstalledPinia();
     const store = useDemoStore();
     const results = await Promise.all([store.$hydrate(), store.$hydrate(), store.$hydrate()]);
@@ -313,8 +346,8 @@ describe("l2Persistence", () => {
   });
 
   it("reads only the requested keys", async () => {
-    memoryStore.set("scoped_label", { data: "z", timestamp: Date.now() });
-    memoryStore.set("scoped_items", { data: [9], timestamp: Date.now() });
+    memoryStore.set("scoped_label", { data: "z", userId: 1, timestamp: Date.now() });
+    memoryStore.set("scoped_items", { data: [9], userId: 1, timestamp: Date.now() });
     await createInstalledPinia();
     const store = useScopedStore();
     expect(await store.$hydrate(["scoped_label"])).toBe(true);
@@ -339,7 +372,12 @@ describe("l2Persistence", () => {
 
   it("lets a stored setting win over a change made before hydration", async () => {
     vi.useFakeTimers();
-    memoryStore.set("scoped_label", { data: "z", keepOnClear: false, timestamp: Date.now() });
+    memoryStore.set("scoped_label", {
+      data: "z",
+      keepOnClear: false,
+      userId: 1,
+      timestamp: Date.now(),
+    });
     await createInstalledPinia();
     const store = useScopedStore();
     store.setLabel("b");
@@ -447,14 +485,14 @@ describe("l2Persistence", () => {
 
     const joined = store.$hydrate();
     expect(readsOf("demo_items")).toBe(2);
-    fresh.resolve({ data: ["next account"], timestamp: Date.now() });
+    fresh.resolve({ data: ["next account"], userId: 1, timestamp: Date.now() });
     expect(await afterReset).toBe(true);
     expect(await joined).toBe(true);
     expect(store.items).toEqual(["next account"]);
   });
 
   it("shares one read between $hydrate() and $hydrate with every key in any order", async () => {
-    memoryStore.set("scoped_items", { data: [9], timestamp: Date.now() });
+    memoryStore.set("scoped_items", { data: [9], userId: 1, timestamp: Date.now() });
     await createInstalledPinia();
     const store = useScopedStore();
     await Promise.all([store.$hydrate(), store.$hydrate(["scoped_label", "scoped_items"])]);
@@ -568,6 +606,33 @@ describe("storage area routing", () => {
       vi.mocked(storageService.set).mock.calls.find(([written]) => written === key)?.[2];
     expect(areaOfWrite("routed_account")).toBe("cache");
     expect(areaOfWrite("routed_setting")).toBe("kv");
+  });
+
+  it("scopes account data to the user and leaves keepOnClear entries unscoped", async () => {
+    vi.useFakeTimers();
+    vi.mocked(TokenUtils.userIdSync).mockReturnValue(7);
+    await createInstalledPinia();
+    const store = useRoutedStore();
+    await store.$hydrate();
+    store.setAccount([1]);
+    store.setSetting(3);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(memoryStore.get("routed_account")).toMatchObject({ userId: 7 });
+    expect(memoryStore.get("routed_setting")).not.toHaveProperty("userId");
+  });
+
+  it("keeps writing and reading settings while signed out", async () => {
+    vi.useFakeTimers();
+    vi.mocked(TokenUtils.userIdSync).mockReturnValue(null);
+    memoryStore.set("routed_setting", { data: 5, keepOnClear: true, timestamp: Date.now() });
+    await createInstalledPinia();
+    const store = useRoutedStore();
+    await store.$hydrate();
+    store.setAccount([1]);
+    store.setSetting(3);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(memoryStore.get("routed_setting")).toMatchObject({ data: 3 });
+    expect(memoryStore.has("routed_account")).toBe(false);
   });
 
   it("reads each entry from the area it was written to", async () => {

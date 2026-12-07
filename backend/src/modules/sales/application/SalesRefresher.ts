@@ -28,9 +28,12 @@ export const SCHEDULE_JITTER = 0.1;
 export const EMPTY_RUNS_BEFORE_DEACTIVATE = 3;
 export const FAILURES_BEFORE_STALE = 3;
 export const SOURCE_STALE_MS = 24 * HOUR_MS;
-/** Server shutdown force-exits after 10 s, so stop() waits at most this long for writes. */
+/** Server shutdown force-exits after 25 s, so stop() waits at most this long for writes. */
 export const STOP_WRITE_WAIT_MS = 2000;
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+/** A snapshot under half of a stored count this large counts as a collapsed scan. */
+export const COLLAPSE_MIN_STORED_ITEMS = 20;
+export const COLLAPSED_RUNS_BEFORE_APPLY = 2;
 
 /**
  * - `success`: a complete run with items, written as a snapshot.
@@ -81,6 +84,7 @@ export class SalesRefresher {
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly lastRunAt = new Map<string, number>();
   private readonly emptyRuns = new Map<string, number>();
+  private readonly collapsedRuns = new Map<string, number>();
   private readonly deactivated = new Set<string>();
   private readonly writes = new Set<Promise<unknown>>();
   private readonly limiters: ScrapeLimiters;
@@ -267,11 +271,16 @@ export class SalesRefresher {
     const key = source.key;
     try {
       if (scan.sales.length > 0) {
+        if (await this.isCollapsed(key, scan.sales.length)) {
+          log.warn(`[${key}] Scan returned ${scan.sales.length} items, far fewer than stored`);
+          return this.fail(source, { ...scan, failedPage: Math.max(2, scan.pages) }, runAt);
+        }
         await new Promise<void>((resolve) => setImmediate(resolve));
         await this.repo.applySourceSnapshot(key, source.seller, scan.sales, runAt);
         this.emptyRuns.set(key, 0);
         this.deactivated.delete(key);
       } else {
+        this.collapsedRuns.set(key, 0);
         const empties = (this.emptyRuns.get(key) ?? 0) + 1;
         this.emptyRuns.set(key, empties);
         if (empties >= EMPTY_RUNS_BEFORE_DEACTIVATE && !this.deactivated.has(key)) {
@@ -303,6 +312,22 @@ export class SalesRefresher {
       runAt,
       nextDueAt,
     };
+  }
+
+  /** True for the first collapsed run in a row; the next one is accepted as the new normal. */
+  private async isCollapsed(key: string, count: number): Promise<boolean> {
+    const stored = await this.repo.countActive(key);
+    if (stored < COLLAPSE_MIN_STORED_ITEMS || count * 2 >= stored) {
+      this.collapsedRuns.set(key, 0);
+      return false;
+    }
+    const collapsed = (this.collapsedRuns.get(key) ?? 0) + 1;
+    if (collapsed >= COLLAPSED_RUNS_BEFORE_APPLY) {
+      this.collapsedRuns.set(key, 0);
+      return false;
+    }
+    this.collapsedRuns.set(key, collapsed);
+    return true;
   }
 
   private async fail(source: SalesSource, scan: PageScan, runAt: number): Promise<RefreshOutcome> {

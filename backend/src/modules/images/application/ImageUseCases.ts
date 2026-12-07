@@ -30,9 +30,10 @@ import type {
   EntityType,
   UploadedFile,
 } from '../domain/Image';
+import { MAX_IMAGES_PER_ENTITY } from '../domain/Image';
 import type { ImageAccessPolicy } from './ImageAccessPolicy';
 import { parseCaptureDate } from './captureDate';
-import { NotFoundError, ValidationError } from '../../../core/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../../../core/errors';
 import { toEpochSeconds } from '../../../core/utils/time';
 import { signImageUrl, toPublicImageUrl, toStoredImagePath } from '../../../core/config';
 
@@ -104,6 +105,11 @@ export class UploadImageUseCase {
 
   async execute(input: UploadImageInput): Promise<UploadImageResult> {
     await this.access.assertCanModify(input.entityType, input.entityId, input.actor);
+    if (
+      (await this.repo.countByEntity(input.entityType, input.entityId)) >= MAX_IMAGES_PER_ENTITY
+    ) {
+      throw new ConflictError('This item already has the maximum number of photos');
+    }
 
     const explicitMs = input.date === undefined ? undefined : parseCaptureDate(input.date);
 

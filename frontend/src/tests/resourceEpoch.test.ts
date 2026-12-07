@@ -258,6 +258,17 @@ describe("token handling in the transport", () => {
     atob.mockRestore();
   });
 
+  it("reads the user id from the token and clears it with the token", async () => {
+    vi.mocked(TokenUtils.userIdSync).mockRestore();
+    await TokenUtils.setToken(fakeJwt({ id: 12, exp: Math.floor(Date.now() / 1000) + 900 }));
+    expect(TokenUtils.userIdSync()).toBe(12);
+    await TokenUtils.setToken("not-a-jwt");
+    expect(TokenUtils.userIdSync()).toBeNull();
+    await TokenUtils.setToken(fakeJwt({ id: 3 }));
+    await TokenUtils.clearToken();
+    expect(TokenUtils.userIdSync()).toBeNull();
+  });
+
   it("anchors a received token's expiry to the local clock", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.parse("2030-01-01T00:00:00Z"));

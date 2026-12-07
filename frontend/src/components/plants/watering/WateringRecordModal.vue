@@ -49,6 +49,7 @@ import DateField from "@/components/formcomponent/fields/DateField.vue";
 import RadioField from "@/components/formcomponent/fields/RadioField.vue";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import localizationService from "@/services/general/LocalizationService";
+import { dayTick } from "@/utils/dayTick";
 import { dayKeyToMillis, formatLongDate, toDayKey } from "@/utils/localDate";
 
 export interface WateringDraft {
@@ -58,6 +59,7 @@ export interface WateringDraft {
 
 export default defineComponent({
   name: "WateringRecordModal",
+  mixins: [dayTick],
   components: {
     IonModal,
     IonContent,
@@ -93,9 +95,6 @@ export default defineComponent({
     };
   },
   computed: {
-    todayKey(): string {
-      return toDayKey(Date.now());
-    },
     title(): string {
       return this.t(
         this.mode === "edit" ? "plantdetail.modal_edit_title" : "plantdetail.modal_add_title",

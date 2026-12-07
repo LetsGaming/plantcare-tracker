@@ -85,6 +85,9 @@ export interface SalesRepository {
   /** Deletes long inactive items (with their points) and old price points, always keeping each item's newest point. */
   pruneRetention(now: number): Promise<RetentionResult>;
 
+  /** Number of active items of a source. */
+  countActive(sourceKey: string): Promise<number>;
+
   /** Deactivates all active items of a source; returns how many. */
   deactivateSource(sourceKey: string): Promise<number>;
 

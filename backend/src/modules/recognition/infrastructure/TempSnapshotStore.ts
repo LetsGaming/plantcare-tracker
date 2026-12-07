@@ -7,6 +7,7 @@ const DEFAULT_TTL_MS = 10 * 60_000;
 const SWEEP_INTERVAL_MS = 60_000;
 const DIR_PREFIX = 'plantcare-snapshots-';
 const OWNER_ONLY = 0o600;
+const MAX_PENDING_PER_USER = 5;
 
 export class TempSnapshotStore implements SnapshotStore {
   private readonly items = new Map<string, PendingSnapshot>();
@@ -32,7 +33,17 @@ export class TempSnapshotStore implements SnapshotStore {
     const file = path.join(this.dir, `${id}.webp`);
     await writeFile(file, webp, { mode: OWNER_ONLY, flag: 'wx' });
     this.items.set(id, { userId, path: file, vector, expiresAt: this.now() + this.ttlMs });
+    await this.evictOldest(userId);
     return id;
+  }
+
+  /** Map order is insertion order, so the first entries of a user are its oldest. */
+  private async evictOldest(userId: number): Promise<void> {
+    const own = [...this.items].filter(([, snap]) => snap.userId === userId);
+    for (const [id, snap] of own.slice(0, Math.max(0, own.length - MAX_PENDING_PER_USER))) {
+      this.items.delete(id);
+      await rm(snap.path, { force: true });
+    }
   }
 
   peekPath(id: string): string | undefined {

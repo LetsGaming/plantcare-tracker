@@ -184,6 +184,16 @@ export class SQLiteSalesRepository implements SalesRepository {
       });
   }
 
+  async countActive(sourceKey: string): Promise<number> {
+    const row = await getKysely()
+      .selectFrom('sales_items')
+      .select((eb) => eb.fn.countAll<number>().as('total'))
+      .where('source_key', '=', sourceKey)
+      .where(isActive)
+      .executeTakeFirstOrThrow();
+    return Number(row.total);
+  }
+
   async deactivateSource(sourceKey: string): Promise<number> {
     const result = await getKysely()
       .updateTable('sales_items')

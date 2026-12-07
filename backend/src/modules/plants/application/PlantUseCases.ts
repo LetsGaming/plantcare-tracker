@@ -20,13 +20,10 @@ import type {
 import type { EntityImageCleanup } from '../../images/domain/Image';
 import { NotFoundError, InternalError } from '../../../core/errors';
 import { emptyPage } from '../../../core/pagination';
-import { parseOrThrow } from '../../../core/validation';
+import { TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { NAME_MAX_LENGTH } from '../../../core/config/constants';
 
 // ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
-/** Read by the controller (see tzOf); declared so the schema does not silently drop it. */
-const TzOffsetField = z.union([z.string(), z.number()]).optional();
 
 export const CreatePlantSchema = z.object({
   name: z.string().min(1, 'Name is required').max(NAME_MAX_LENGTH),

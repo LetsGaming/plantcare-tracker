@@ -15,14 +15,12 @@ import {
   type WateringSummaries,
   type FertilizerType,
 } from '../domain/WateringRecord';
-import { parseTzOffset, type WateringSummary } from '../../plants/domain/wateringSummary';
+import { parseTzOffset, type WateringSummary } from '../domain/wateringSummary';
 import { NotFoundError, ValidationError } from '../../../core/errors';
-import { parseOrThrow } from '../../../core/validation';
+import { TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { toEpochSeconds } from '../../../core/utils/time';
 
 // ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
-const TzOffsetField = z.union([z.string(), z.number()]).optional();
 
 export const BATCH_MAX = 200;
 

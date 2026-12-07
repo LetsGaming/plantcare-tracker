@@ -195,6 +195,45 @@ describe("ImageModal touch", () => {
   });
 });
 
+describe("ImageModal pan limit", () => {
+  it("keeps the offsets inside the limit after a pinch", async () => {
+    const wrapper = mountModal();
+    await surface(wrapper).trigger("touchstart", { touches: touches(100) });
+    await surface(wrapper).trigger("touchmove", { touches: touches(200) });
+    expect(scale(wrapper)).toBe(2);
+    expect(Math.abs(offsets(wrapper)[0])).toBeLessThanOrEqual(150);
+    expect(Math.abs(offsets(wrapper)[1])).toBeLessThanOrEqual(150);
+  });
+
+  it("applies each pinch step relative to the previous one", async () => {
+    const wrapper = mountModal();
+    await surface(wrapper).trigger("touchstart", { touches: touches(100) });
+    await surface(wrapper).trigger("touchmove", { touches: touches(150) });
+    await surface(wrapper).trigger("touchmove", { touches: touches(150) });
+    expect(scale(wrapper)).toBe(1.5);
+  });
+
+  it("keeps the offsets inside the limit after a wheel zoom", async () => {
+    const wrapper = mountModal();
+    surface(wrapper).element.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: -100, clientX: 1000, clientY: 1000, cancelable: true }),
+    );
+    await wrapper.vm.$nextTick();
+    expect(scale(wrapper)).toBeCloseTo(1.2);
+    expect(offsets(wrapper)[0]).toBeGreaterThanOrEqual(-30.0001);
+    expect(offsets(wrapper)[1]).toBeGreaterThanOrEqual(-30.0001);
+  });
+
+  it("keeps the offsets inside the limit while dragging with the mouse", async () => {
+    const wrapper = mountModal();
+    await press(wrapper, "+");
+    await press(wrapper, "+");
+    await surface(wrapper).trigger("mousedown", { clientX: 0, clientY: 0 });
+    await surface(wrapper).trigger("mousemove", { clientX: 1000, clientY: -1000 });
+    expect(offsets(wrapper)).toEqual([150, -150]);
+  });
+});
+
 describe("ImageModal image", () => {
   it("uses the alt prop and falls back to the label", () => {
     const withAlt = mountModal({ alt: "Monty, photo of May 1" });

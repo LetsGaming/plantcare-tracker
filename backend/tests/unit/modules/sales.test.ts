@@ -55,6 +55,36 @@ describe('Sale.fromRaw', () => {
     },
   );
 
+  it('truncates a name over 200 characters', () => {
+    const sale = Sale.fromRaw(
+      { name: `  ${'n'.repeat(300)}`, link: 'https://shop.com/p', newPrice: 5 },
+      seller,
+      SCRAPED_AT,
+    );
+    expect(sale!.sale_name).toBe('n'.repeat(200));
+  });
+
+  it('rejects a link over 2048 characters and drops an image URL over 2048', () => {
+    const long = `https://shop.com/${'a'.repeat(2048)}`;
+    expect(Sale.fromRaw({ name: 'x', link: long, newPrice: 5 }, seller, SCRAPED_AT)).toBeNull();
+
+    const atLimit = `https://shop.com/${'a'.repeat(2048 - 17)}`;
+    const kept = Sale.fromRaw(
+      { name: 'x', link: atLimit, img: atLimit, newPrice: 5 },
+      seller,
+      SCRAPED_AT,
+    );
+    expect(kept!.sale_image_url).toBe(atLimit);
+
+    const dropped = Sale.fromRaw(
+      { name: 'x', link: 'https://shop.com/p', img: long, newPrice: 5 },
+      seller,
+      SCRAPED_AT,
+    );
+    expect(dropped).not.toBeNull();
+    expect(dropped!.sale_image_url).toBeNull();
+  });
+
   it('returns null when newPrice is missing', () => {
     expect(Sale.fromRaw({ name: 'x', link: 'https://shop.com' }, seller, SCRAPED_AT)).toBeNull();
   });

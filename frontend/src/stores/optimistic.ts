@@ -1,4 +1,5 @@
 import { markRaw, toRaw } from "vue";
+import { isTimeout } from "@/utils/requestErrors";
 
 type WithId = { id: number | string };
 
@@ -84,33 +85,56 @@ export const replaceItem = <T extends WithId>(
   return next.filter((entry) => entry === item || entry.id !== item.id);
 };
 
-const upsertCopyOnWrite = async <T extends WithId, R>(
-  list: ListAccess<T>,
-  optimisticItem: T,
-  request: () => Promise<R>,
-  reconcile: (response: R) => T,
-): Promise<R> => {
-  const before = list.get();
-  const existing = idIndexOf(before).get(optimisticItem.id);
+export interface OptimisticWrite<R> {
+  /** False once the session ended; a stale write neither commits nor rolls back. */
+  isCurrent?: () => boolean;
+  paint: () => void;
+  request: () => Promise<R>;
+  commit: (response: R) => void;
+  rollback: () => void;
+  /**
+   * Runs when the request timed out, so the server may or may not have applied
+   * it. It should refetch the truth; if it rejects, the write is rolled back.
+   */
+  onIndeterminate?: () => Promise<unknown>;
+}
 
-  list.set(upsertItem(before, optimisticItem));
-  const painted = list.get();
-
+/**
+ * Paints the expected state, sends the request and commits the response. A
+ * failure rolls the paint back and rethrows; a timeout with `onIndeterminate`
+ * keeps the paint and refetches instead.
+ */
+export const optimisticWrite = async <R>({
+  isCurrent = () => true,
+  paint,
+  request,
+  commit,
+  rollback,
+  onIndeterminate,
+}: OptimisticWrite<R>): Promise<R> => {
+  paint();
   try {
     const response = await request();
-    list.set(replaceItem(list.get(), optimisticItem.id, reconcile(response)));
+    if (isCurrent()) commit(response);
     return response;
   } catch (error) {
-    if (list.get() === painted) {
-      list.set(before as T[]);
-    } else if (existing) {
-      list.set(upsertItem(list.get(), existing));
+    if (!isCurrent()) throw error;
+    if (onIndeterminate && isTimeout(error)) {
+      try {
+        await onIndeterminate();
+      } catch {
+        rollback();
+      }
     } else {
-      list.set(removeItem(list.get(), optimisticItem.id));
+      rollback();
     }
     throw error;
   }
 };
+
+export interface OptimisticOptions {
+  onIndeterminate?: () => Promise<unknown>;
+}
 
 /**
  * Optimistic upsert on a list. The expected item is painted immediately (give
@@ -127,36 +151,30 @@ export function optimisticUpsert<T extends WithId, R>(
   optimisticItem: T,
   request: () => Promise<R>,
   reconcile: (response: R) => T,
+  options: OptimisticOptions = {},
 ): Promise<R> {
-  return upsertCopyOnWrite(list, optimisticItem, request, reconcile);
-}
-
-const removeCopyOnWrite = async <T extends WithId, R>(
-  list: ListAccess<T>,
-  itemId: number | string,
-  request: () => Promise<R>,
-): Promise<R> => {
   const before = list.get();
-  const item = idIndexOf(before).get(itemId);
-  const index = item === undefined ? -1 : (toRaw(before) as readonly T[]).indexOf(item);
-  if (item === undefined) return request();
-
-  const removed = removeItem(before, itemId);
-  list.set(removed);
-
-  try {
-    return await request();
-  } catch (error) {
-    if (list.get() === removed) {
-      list.set(before as T[]);
-    } else if (!idIndexOf(list.get()).has(itemId)) {
-      const next = (toRaw(list.get()) as readonly T[]).slice();
-      next.splice(Math.min(index, next.length), 0, item);
-      list.set(next);
-    }
-    throw error;
-  }
-};
+  const existing = idIndexOf(before).get(optimisticItem.id);
+  let painted: readonly T[];
+  return optimisticWrite({
+    paint: () => {
+      list.set(upsertItem(before, optimisticItem));
+      painted = list.get();
+    },
+    request,
+    commit: (response) => list.set(replaceItem(list.get(), optimisticItem.id, reconcile(response))),
+    rollback: () => {
+      if (list.get() === painted) {
+        list.set(before as T[]);
+      } else if (existing) {
+        list.set(upsertItem(list.get(), existing));
+      } else {
+        list.set(removeItem(list.get(), optimisticItem.id));
+      }
+    },
+    onIndeterminate: options.onIndeterminate,
+  });
+}
 
 /**
  * Optimistic removal from a list; the item returns to its original position if
@@ -167,6 +185,26 @@ export function optimisticRemove<T extends WithId, R>(
   list: ListAccess<T>,
   itemId: number | string,
   request: () => Promise<R>,
+  options: OptimisticOptions = {},
 ): Promise<R> {
-  return removeCopyOnWrite(list, itemId, request);
+  const before = list.get();
+  const item = idIndexOf(before).get(itemId);
+  if (item === undefined) return request();
+  const index = (toRaw(before) as readonly T[]).indexOf(item);
+  const removed = removeItem(before, itemId);
+  return optimisticWrite({
+    paint: () => list.set(removed),
+    request,
+    commit: () => undefined,
+    rollback: () => {
+      if (list.get() === removed) {
+        list.set(before as T[]);
+      } else if (!idIndexOf(list.get()).has(itemId)) {
+        const next = (toRaw(list.get()) as readonly T[]).slice();
+        next.splice(Math.min(index, next.length), 0, item);
+        list.set(next);
+      }
+    },
+    onIndeterminate: options.onIndeterminate,
+  });
 }

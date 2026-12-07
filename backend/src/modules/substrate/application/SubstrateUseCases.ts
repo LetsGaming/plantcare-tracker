@@ -23,9 +23,16 @@ import { ensureArray } from '../../../core/utils';
 
 // ── Input schemas (Zod) ───────────────────────────────────────────────────────
 
+const MIN_PARTS = 0.01;
+const MAX_PARTS = 1000;
+
 const ComponentItemSchema = z.object({
   componentId: z.number().int().positive(),
-  parts: z.coerce.number().positive(),
+  parts: z.coerce
+    .number()
+    .finite()
+    .transform((parts) => Math.round(parts * 100) / 100)
+    .pipe(z.number().min(MIN_PARTS).max(MAX_PARTS)),
 });
 
 const MAX_COMPONENTS = 100;

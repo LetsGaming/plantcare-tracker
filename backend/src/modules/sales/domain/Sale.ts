@@ -59,6 +59,8 @@ interface SaleProps {
 }
 
 const HTTP_LINK = new RegExp('^https?://', 'i');
+export const MAX_NAME_LENGTH = 200;
+export const MAX_URL_LENGTH = 2048;
 
 const isPrice = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -100,17 +102,26 @@ export class Sale {
    * An invalid old price is dropped and the item stays.
    */
   static fromRaw(raw: RawSaleItem, seller: string, scrapedAt: number): Sale | null {
-    if (!raw.link || !HTTP_LINK.test(raw.link) || !isPrice(raw.newPrice) || raw.newPrice === 0) {
+    if (
+      !raw.link ||
+      raw.link.length > MAX_URL_LENGTH ||
+      !HTTP_LINK.test(raw.link) ||
+      !isPrice(raw.newPrice) ||
+      raw.newPrice === 0
+    ) {
       return null;
     }
     const oldPrice = isPrice(raw.oldPrice) ? raw.oldPrice : null;
 
     return new Sale({
       sale_id: Sale.generateId(seller, raw.link),
-      sale_name: typeof raw.name === 'string' ? raw.name.trim() : 'Unnamed Product',
+      sale_name:
+        typeof raw.name === 'string'
+          ? raw.name.trim().slice(0, MAX_NAME_LENGTH)
+          : 'Unnamed Product',
       sale_seller: seller,
       sale_link: raw.link,
-      sale_image_url: raw.img ?? null,
+      sale_image_url: raw.img && raw.img.length <= MAX_URL_LENGTH ? raw.img : null,
       sale_old_price: oldPrice,
       sale_new_price: raw.newPrice,
       sale_discount_pct: discountPercent(raw.newPrice, oldPrice),

@@ -317,6 +317,29 @@ describe('component composition', () => {
     ]);
   });
 
+  it.each([0.004, 1000.01, 0])('rejects parts %s with 400', async (parts) => {
+    const owner = await app.signIn('user');
+    const substrate = await createSubstrate(app, owner.auth);
+    const res = await setMix(owner.auth, substrate.substrate_id, [
+      { componentId: componentA.id, parts },
+    ]);
+    expect(res.status).toBe(400);
+  });
+
+  it('accepts 0.005 as 0.01 and 1000 as the upper bound', async () => {
+    const owner = await app.signIn('user');
+    const substrate = await createSubstrate(app, owner.auth);
+    const res = await setMix(owner.auth, substrate.substrate_id, [
+      { componentId: componentA.id, parts: 0.005 },
+      { componentId: componentB.id, parts: 1000 },
+    ]);
+    expect(res.status).toBe(200);
+    expect(partsOf(res.body.data.components)).toEqual({
+      [componentA.id]: 0.01,
+      [componentB.id]: 1000,
+    });
+  });
+
   it('accepts an index-keyed object as produced by form serializers', async () => {
     const owner = await app.signIn('user');
     const substrate = await createSubstrate(app, owner.auth);

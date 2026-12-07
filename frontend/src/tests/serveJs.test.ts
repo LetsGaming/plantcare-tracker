@@ -11,6 +11,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const serveSource = path.resolve(__dirname, "..", "..", "serve.js");
 const BODY = `console.log("${"x".repeat(2000)}");`;
 
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+const expectSecurityHeaders = (headers: http.IncomingHttpHeaders) => {
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["content-security-policy-report-only"]).toBe(CSP);
+  expect(headers["content-security-policy"]).toBeUndefined();
+};
+
 interface Reply {
   status: number;
   headers: http.IncomingHttpHeaders;
@@ -205,6 +216,34 @@ describe("serve.js static files", () => {
   it("rejects other methods", async () => {
     expect((await request("POST", "/index.html")).status).toBe(405);
   });
+
+  it("sends the security headers on every kind of answer", async () => {
+    const asset = await request("GET", "/assets/index-Ab12Cd34.js");
+    expect(asset.status).toBe(200);
+    expectSecurityHeaders(asset.headers);
+
+    const notModified = await request("GET", "/assets/index-Ab12Cd34.js", {
+      "if-none-match": String(asset.headers.etag),
+    });
+    expect(notModified.status).toBe(304);
+    expectSecurityHeaders(notModified.headers);
+
+    const missing = await request("GET", "/assets/missing.png");
+    expect(missing.status).toBe(404);
+    expectSecurityHeaders(missing.headers);
+
+    const shell = await request("GET", "/plants/1");
+    expect(shell.status).toBe(200);
+    expectSecurityHeaders(shell.headers);
+
+    const wrongMethod = await request("POST", "/index.html");
+    expect(wrongMethod.status).toBe(405);
+    expectSecurityHeaders(wrongMethod.headers);
+
+    const unreachable = await request("GET", "/api/anything");
+    expect(unreachable.status).toBe(502);
+    expectSecurityHeaders(unreachable.headers);
+  });
 });
 
 describe("serve.js backend proxy", () => {
@@ -221,6 +260,11 @@ describe("serve.js backend proxy", () => {
       if (req.url === "/api/echo") {
         res.writeHead(200, { "Content-Type": "text/plain", "X-Seen-Host": req.headers.host ?? "" });
         res.end("pong");
+        return;
+      }
+      if (req.url === "/api/own-headers") {
+        res.writeHead(200, { "X-Frame-Options": "DENY" });
+        res.end();
         return;
       }
       if (req.url === "/api/stream") {
@@ -288,6 +332,22 @@ describe("serve.js backend proxy", () => {
     expect(reply.status).toBe(200);
     expect(reply.body.toString()).toBe("pong");
     expect(reply.headers["x-seen-host"]).toMatch(/^127\.0\.0\.1:\d+$/);
+    expectSecurityHeaders(reply.headers);
+  });
+
+  it("lets a header of the backend win over the default", async () => {
+    const reply = await new Promise<Reply>((resolve, reject) => {
+      http
+        .get({ host: "127.0.0.1", port: proxyPort, path: "/api/own-headers" }, (res) => {
+          res.resume();
+          res.on("end", () =>
+            resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.alloc(0) }),
+          );
+        })
+        .on("error", reject);
+    });
+    expect(reply.headers["x-frame-options"]).toBe("DENY");
+    expect(reply.headers["x-content-type-options"]).toBe("nosniff");
   });
 
   it("closes the backend connection when the client disconnects mid response", async () => {

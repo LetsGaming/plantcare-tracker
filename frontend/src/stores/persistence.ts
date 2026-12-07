@@ -1,6 +1,7 @@
 import { toRaw } from "vue";
 import type { PiniaPluginContext, StateTree } from "pinia";
 import storageService, { type StorageArea } from "@/services/general/StorageService";
+import TokenUtils from "@/utils/tokenUtils";
 import Utils from "@/utils/utils";
 
 /**
@@ -153,6 +154,9 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
   };
 
   const write = (entry: Entry, state: StateTree): void => {
+    // Account data is stored per user; without a signed-in user nothing is written.
+    const userId = entry.keepOnClear ? undefined : TokenUtils.userIdSync();
+    if (userId === null) return;
     const timestamp = entry.timestamp ? entry.timestamp(state) : Date.now();
     if (timestamp == null) return;
     if (!entry.timestamp && !hydrated.has(entry)) return;
@@ -165,7 +169,16 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
     dirty.delete(entry);
     if (entry.version) tokens.set(entry, token);
     storageService
-      .set(entry.key, { data, keepOnClear: entry.keepOnClear ?? false, timestamp }, areaOf(entry))
+      .set(
+        entry.key,
+        {
+          data,
+          keepOnClear: entry.keepOnClear ?? false,
+          timestamp,
+          ...(userId === undefined ? {} : { userId }),
+        },
+        areaOf(entry),
+      )
       .catch((error: unknown) => {
         console.error(`Could not persist ${entry.key}`, error);
         if (entry.version && Object.is(tokens.get(entry), token)) tokens.delete(entry);
@@ -217,10 +230,11 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
 
   const hydrate = async (requested: Entry[]): Promise<boolean> => {
     const started = generation;
+    const currentUser = TokenUtils.userIdSync();
     const stored = await Promise.all(
       requested.map(async (entry) => ({
         entry,
-        value: await storageService.get<{ data: unknown; timestamp: number }>(
+        value: await storageService.get<{ data: unknown; timestamp: number; userId?: number }>(
           entry.key,
           areaOf(entry),
         ),
@@ -234,6 +248,7 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
       for (const { entry, value } of stored) {
         hydrated.add(entry);
         if (!value || value.data == null) continue;
+        if (!entry.keepOnClear && (currentUser === null || value.userId !== currentUser)) continue;
         if (!entry.allowExpired && Utils.isCacheExpired(value.timestamp)) continue;
         patch((state: StateTree) => entry.apply(state, value.data, value.timestamp));
         if (entry.version) tokens.set(entry, entry.version(rawState()));

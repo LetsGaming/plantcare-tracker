@@ -96,6 +96,15 @@ const COMPRESSIBLE = new Set([
   ".map",
 ]);
 
+// Lower case so a backend header of the same name replaces it instead of repeating it.
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "content-security-policy-report-only":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+};
+
 const HASHED_ASSET = /[-.][A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/;
 const WORKBOX_CHUNK = /^workbox-[A-Za-z0-9_-]{8,}\.js$/;
 
@@ -181,7 +190,7 @@ function proxyToBackend(req, res) {
   };
 
   const upstream = backendClient.request(options, (backendRes) => {
-    res.writeHead(backendRes.statusCode, backendRes.headers);
+    res.writeHead(backendRes.statusCode, { ...SECURITY_HEADERS, ...backendRes.headers });
     backendRes.pipe(res, { end: true });
     res.on("close", () => backendRes.destroy());
   });
@@ -198,7 +207,10 @@ function proxyToBackend(req, res) {
   upstream.on("error", (err) => {
     console.error("[proxy] Backend nicht erreichbar:", err.message);
     if (!res.headersSent) {
-      res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+      res.writeHead(502, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "application/json; charset=utf-8",
+      });
     }
     if (!res.writableEnded) {
       res.end(
@@ -252,6 +264,7 @@ function sendFile(req, res, urlPath, filePath, stats, cacheKey) {
     const info = variantStats || stats;
     const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
     const headers = {
+      ...SECURITY_HEADERS,
       "Content-Type": MIME[ext] || "application/octet-stream",
       "Cache-Control": cacheControlFor(cacheKey || urlPath),
       ETag: etag,
@@ -280,7 +293,7 @@ function sendFile(req, res, urlPath, filePath, stats, cacheKey) {
 }
 
 function sendText(res, status, text) {
-  res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+  res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
   res.end(text);
 }
 
@@ -353,6 +366,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, {
+      ...SECURITY_HEADERS,
       "Content-Type": "text/plain; charset=utf-8",
       Allow: "GET, HEAD",
     });

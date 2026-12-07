@@ -8,4 +8,9 @@ export {
   toStoredImagePath,
   toPublicImageUrl,
   signImageUrl,
+  IMAGE_WIDTHS,
+  GENERATED_VARIANT_WIDTHS,
+  VARIANT_SUFFIX,
+  variantName,
+  variantUrl,
 } from './uploads';

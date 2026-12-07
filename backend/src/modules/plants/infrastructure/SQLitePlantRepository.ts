@@ -2,8 +2,12 @@ import { sql, type Kysely, type RawBuilder, type SqlBool } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import type { Database } from '../../../core/database/schema';
 import { applyKeyset, containsLike, toPage, type KeysetOptions } from '../../../core/pagination';
-import type { ImageDTO } from '../../images/domain/imageDto';
-import { IMAGE_COLUMNS, imageRowToDto } from '../../images/infrastructure/imageRows';
+import {
+  coverOf,
+  loadCoverMap,
+  loadEntityImages,
+  newestImageIdSql,
+} from '../../images/infrastructure/imageRows';
 import {
   summaryColumns,
   summaryFromRow,
@@ -76,9 +80,7 @@ const ownerOnly = (
   };
 };
 
-const newestImageId = sql<
-  number | null
->`(SELECT i.id FROM images i WHERE i.entity_type = 'plant' AND i.entity_id = p.id ORDER BY i.upload_date DESC, i.id DESC LIMIT 1)`;
+const newestImageId = newestImageIdSql('plant', 'p.id');
 const imageCount = sql<number>`(SELECT COUNT(*) FROM images i WHERE i.entity_type = 'plant' AND i.entity_id = p.id)`;
 
 /** A plant always uses a substrate of its own owner; a private one is shown only to that owner. */
@@ -184,7 +186,7 @@ export class SQLitePlantRepository implements PlantRepository {
       }),
     });
 
-    const covers = await this.loadCovers(page.items.map((row) => row.cover_id));
+    const covers = await loadCoverMap(page.items.map((row) => row.cover_id));
     const items = page.items.map((row): PlantListItem => ({
       plant_id: row.plant_id,
       plant_name: row.plant_name,
@@ -204,19 +206,6 @@ export class SQLitePlantRepository implements PlantRepository {
       result.total = counted.n;
     }
     return result;
-  }
-
-  private async loadCovers(coverIds: (number | null)[]): Promise<Map<number, ImageDTO>> {
-    const ids = coverIds.filter((id): id is number => id !== null);
-    const covers = new Map<number, ImageDTO>();
-    if (ids.length === 0) return covers;
-    const rows = await getKysely()
-      .selectFrom('images')
-      .select([...IMAGE_COLUMNS])
-      .where('id', 'in', ids)
-      .execute();
-    for (const row of rows) covers.set(row.id, imageRowToDto(row));
-    return covers;
   }
 
   async findById(id: number, viewerId: number | null, tz: number): Promise<Plant | null> {
@@ -245,15 +234,7 @@ export class SQLitePlantRepository implements PlantRepository {
       .executeTakeFirst();
     if (!row) return null;
 
-    const imageRows = await getKysely()
-      .selectFrom('images')
-      .select([...IMAGE_COLUMNS])
-      .where('entity_type', '=', 'plant')
-      .where('entity_id', '=', id)
-      .orderBy('upload_date')
-      .orderBy('id')
-      .execute();
-    const images = imageRows.map(imageRowToDto);
+    const images = (await loadEntityImages('plant', [id])).get(id) ?? [];
 
     return new Plant({
       plant_id: row.plant_id,
@@ -263,7 +244,7 @@ export class SQLitePlantRepository implements PlantRepository {
       created_at: row.created_at * MS_PER_SECOND,
       species_name: row.species_name,
       substrate: toSubstrate(row),
-      cover: images.length > 0 ? images[images.length - 1] : null,
+      cover: coverOf(images),
       image_count: images.length,
       watering:
         viewerId !== null && viewerId === row.user_id

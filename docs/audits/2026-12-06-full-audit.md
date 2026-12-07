@@ -320,6 +320,64 @@ Limits that matter:
 - No reviewer found an area to be unsound. An absence of findings in untested areas (runtime behavior, scraper selectors, recognition model quality) is not evidence they are fine.
 - Prior audits in `docs/` were not re-derived. Where findings overlap with them, the current code was the source.
 
+## Status after the hardening batches
+
+PR #50 is the first batch. The second hardening PR is the batch on `fix/audit-hardening-2`. The findings above stay as written.
+
+| ID | Status | Note |
+|---|---|---|
+| BUG-002 | Fixed in PR #50 | The logged error format is fixed. |
+| SEC-001 | Fixed in PR #50 | Production configuration is validated at startup. |
+| BUG-003 | Fixed in PR #50 | A failed server logout no longer signs the user back in. |
+| SEC-004 | Fixed in PR #50 | Multipart limits are set (see `MULTIPART_LIMITS`). |
+| PERF-005 | Fixed in PR #50 | `/recognition/match` has a rate limit and a bounded queue. |
+| BUG-006 | Fixed in PR #50 | `serve.js` ends the upstream request when the client leaves. |
+| DOC-007 | Fixed in PR #50 | Runbook written; pre-migration snapshot added. |
+| CC-008 | Fixed in PR #50 | CI runs the locale gate, sets `permissions` and pins actions. |
+| DOC-009 | Fixed in PR #50 | Operator docs match the code. |
+| SEC-010 | Fixed in PR #50 | Link-search results are scheme-checked. |
+| BUG-011 | Fixed in PR #50 | One bad scraped item no longer stops a source. |
+| SEC-012 | Fixed in PR #50 | Account throttle keys on account and IP. The cross-address cap is an accepted trade-off: it counts all attempts, not only failures. |
+| SEC-013 | Not done | No startup log of the resolved IP source; the docs state the setting. |
+| SEC-014 | Fixed in PR #50 | Guests no longer reach the AI care guide. |
+| SEC-015 | Fixed in PR #50 | Private uploads use signed URLs. |
+| SEC-016 | Fixed in the second hardening PR | Profile changes and account deletion need `currentPassword`. |
+| BUG-017 | Fixed in the second hardening PR | The persisted cache is scoped to the user; logout syncs across tabs. |
+| BUG-018 | Fixed in the second hardening PR | Transient refresh failures keep the session; timeouts refetch. |
+| SEC-019 | Fixed in PR #50 | The Debug chunk is not in the production build. |
+| SEC-020 | Fixed in the second hardening PR | Content-Security-Policy in report-only mode; enforcing it is a later step. Security headers also come from `serve.js`. |
+| BUG-021 | Fixed in the second hardening PR | A scan that drops under half of the stored items is kept as partial once. |
+| SEC-022 | Fixed in the second hardening PR | Outbound size, redirect and field limits; the browser context closes on failure. |
+| BUG-023 | Fixed in PR #50 | Link scoring handles a stray `%`. |
+| BUG-024 | Fixed in PR #50 | A fertilizer type is not stored on a plain record. |
+| BUG-025 | Fixed in PR #50 | The single image delete no longer loses the row or the file out of order. |
+| BUG-026 | Fixed in PR #50 | Snapshot photos get variants. |
+| PERF-027 | Not done | The species table is still re-read on every plant write. |
+| BUG-028 | Fixed in the second hardening PR | Event streams end first on shutdown; the force-exit timer is 25 s. |
+| BUG-029 | Fixed in the second hardening PR | Day-based values refresh after midnight. |
+| BUG-030 | Fixed in PR #50 | Substrates use copy on use; the component delete dialog shows the affected count. |
+| BUG-031 | Partly fixed in PR #50 | Logs go to stdout in dev-up. The other dev tooling items are not done. |
+| CC-032 | Fixed in the second hardening PR | Covers, variant widths, watering summary ownership, the optimistic helper and outbound limits are shared. The two-copy unsaved guard (CC-F1) and the cache helpers (CC-B3) stay as they are. |
+| CC-033 | Fixed in the second hardening PR | Sessions test timeout and the missing frontend tests. |
+| SEC-034 | Fixed in the second hardening PR | 30 photos per entity, decoded format check, 5 pending snapshots per user. |
+| BUG-035 | Fixed in the second hardening PR | The MySQL dump parser ignores markers inside string literals. |
+| BUG-036 | Fixed in the second hardening PR | The image viewer pan stays inside its limit. |
+| BUG-037 | Partly fixed in the second hardening PR | Substrate parts are rounded and limited to 0.01 to 1000. The DST shift of the watering interval is not done (BUG-B2). |
+| DOC-038 | Partly fixed in PR #50 | Most drift fixed; the rest is open. |
+| DEP-039 | Info, not done | Dev-only advisories, unreachable. DEP-A1 is mostly fixed in PR #50. |
+| BUG-040 | Info, not done | Migrations still have no `down` (BUG-A6). The runbook says to restore the backup. |
+| SEC-041 | Fixed in PR #50 | The nginx container no longer mounts the data volume (SEC-A9). |
+| SEC-042 | Fixed in PR #50 | `/health` is trimmed; details moved to the admin route (SEC-A10). |
+| BUG-043 | Info, not done | Raw sqlite handle still shared with Kysely (BUG-A5). No current trigger. |
+| CC-044 | Info, not done | `numericParam` still accepts `0x10` and `1e1` (BUG-B5). No exposure. |
+| FO-1 | Fixed in PR #50 (snapshot only) | Pre-migration snapshot with `VACUUM INTO`. |
+| FO-2 | Fixed in the second hardening PR | The plant detail page shows the last fertilization. |
+| FO-3 | Fixed in the second hardening PR | Compose forwards every documented setting; logs go to stdout. |
+| FO-4 | Fixed in the second hardening PR | Admin-only `GET /health/details`; public routes stay minimal. |
+| FO-5 | Fixed in PR #50 | The maintainer decision on the deploy and update scripts is applied. |
+
+Not done and not listed above: BUG-D5 (the admin recheck holds the request), PERF-B2, SEC-B1 and PERF-B1 (species catalog, see PERF-027), BUG-C2 and BUG-C3 (image races) and BUG-G8 (tooling quirks).
+
 ## 8. Conclusion
 
 Priorities, in order: (1) fix the logging format (BUG-002); (2) validate production config and default away from development mode (SEC-001); (3) add the cheap guards: multipart limits, `/recognition/match` limiter, `javascript:` link filter, refresher try/catch, `check-keys` in CI plus `permissions` (SEC-004, PERF-005, SEC-010, BUG-011, CC-008); (4) fix the logout re-login (BUG-003); (5) write the operator runbook and the pre-migration snapshot (DOC-007, FO-1); (6) correct the operator-facing doc drift (DOC-009). The main limitation is that everything rests on static reading plus the project gates, with no runtime verification.

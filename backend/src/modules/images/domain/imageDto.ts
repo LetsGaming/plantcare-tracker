@@ -1,4 +1,9 @@
-import { signImageUrl, variantUrl } from '../../../core/config/uploads';
+import {
+  GENERATED_VARIANT_WIDTHS,
+  IMAGE_WIDTHS,
+  signImageUrl,
+  variantName,
+} from '../../../core/config/uploads';
 
 const WEBP_URL = /\.webp$/i;
 
@@ -28,9 +33,10 @@ export const toImageDto = (row: ImageDtoSource): ImageDTO => ({
   srcset:
     row.variants === 1 && WEBP_URL.test(row.url)
       ? [
-          `${signImageUrl(variantUrl(row.url, 160))} 160w`,
-          `${signImageUrl(variantUrl(row.url, 480))} 480w`,
-          `${signImageUrl(row.url)} 1024w`,
+          ...GENERATED_VARIANT_WIDTHS.map(
+            (width) => `${signImageUrl(variantName(row.url, width))} ${width}w`,
+          ),
+          `${signImageUrl(row.url)} ${IMAGE_WIDTHS.main}w`,
         ].join(', ')
       : null,
   width: row.width,

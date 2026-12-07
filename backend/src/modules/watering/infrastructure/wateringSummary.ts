@@ -7,7 +7,7 @@ import {
   toWateringSummary,
   type WateringAggregates,
   type WateringSummary,
-} from '../../plants/domain/wateringSummary';
+} from '../domain/wateringSummary';
 
 /**
  * Programmer error, not a client error: callers validate request input with

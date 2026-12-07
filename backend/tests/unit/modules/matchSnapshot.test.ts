@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Sharp } from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 
 const factory = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 
@@ -53,6 +53,19 @@ describe('MatchSnapshotUseCase', () => {
     await useCase.execute(1, { buffer: PNG } as never);
     expect(factory.calls).toHaveLength(1);
     expect(embed).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a decoded format outside jpeg, png and webp before embedding', async () => {
+    const gif = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#336699' } })
+      .gif()
+      .toBuffer();
+    const embed = vi.fn(async () => Float32Array.of(1));
+    const embedder: Embedder = { modelId: 'm', confidentScore: 0.5, embed };
+    const useCase = new MatchSnapshotUseCase(embedder, embeddings, snapshots(), 1234);
+    await expect(useCase.execute(1, { buffer: gif } as never)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(embed).not.toHaveBeenCalled();
   });
 
   it('refuses early without decoding when the embed queue is full', async () => {

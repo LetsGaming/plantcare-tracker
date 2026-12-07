@@ -11,8 +11,11 @@
  * the behaviour uniform: one call site, always with a per-field map.
  */
 
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import { ValidationError } from '../errors';
+
+/** Optional client timezone offset. The controllers read it from the body; declared so the schemas do not drop it. */
+export const TzOffsetField = z.union([z.string(), z.number()]).optional();
 
 /**
  * Parses `input` with the given schema.

@@ -20,9 +20,16 @@ import fs from 'fs/promises';
 import sharp from 'sharp';
 import ExifParser from 'exif-parser';
 import type { ImageStorage, ProcessedUpload, UploadedFile, EntityType } from '../domain/Image';
+import { ACCEPTED_IMAGE_FORMATS } from '../domain/Image';
 import { ValidationError } from '../../../core/errors';
 import { toEpochMillis } from '../../../core/utils/time';
-import { getConfig, getUploadsDirectory } from '../../../core/config';
+import {
+  GENERATED_VARIANT_WIDTHS,
+  IMAGE_WIDTHS,
+  getConfig,
+  getUploadsDirectory,
+  variantName,
+} from '../../../core/config';
 import { createModuleLogger } from '../../../core/logging';
 import { createSemaphore } from './semaphore';
 
@@ -30,8 +37,6 @@ const log = createModuleLogger('LocalImageStorage');
 
 // ── Processing constants ──────────────────────────────────────────────────────
 
-/** Widths of the generated variants; the largest one is the stored image_url. */
-const VARIANT_WIDTHS = { small: 160, medium: 480, main: 1024 } as const;
 /** webp quality for all variants. */
 const WEBP_QUALITY = 78;
 /** Uploads processed at the same time; further uploads queue. */
@@ -127,8 +132,7 @@ export const runInUploadSlot = <T>(task: () => Promise<T>): Promise<T> => upload
 
 const toHex = (channel: number): string => channel.toString(16).padStart(2, '0');
 
-export const variantFilename = (filename: string, width: number): string =>
-  filename.replace(/\.webp$/i, `-${width}.webp`);
+export const variantFilename = variantName;
 
 const writeVariant = async (
   raw: Buffer,
@@ -184,18 +188,8 @@ export const createVariantsFromFile = (
       .raw()
       .toBuffer({ resolveWithObject: true });
     const [small] = await Promise.all([
-      writeVariant(
-        data,
-        info,
-        VARIANT_WIDTHS.small,
-        variantFilename(mainPath, VARIANT_WIDTHS.small),
-      ),
-      writeVariant(
-        data,
-        info,
-        VARIANT_WIDTHS.medium,
-        variantFilename(mainPath, VARIANT_WIDTHS.medium),
-      ),
+      writeVariant(data, info, IMAGE_WIDTHS.small, variantName(mainPath, IMAGE_WIDTHS.small)),
+      writeVariant(data, info, IMAGE_WIDTHS.medium, variantName(mainPath, IMAGE_WIDTHS.medium)),
     ]);
     return { width: info.width, height: info.height, placeholder: await dominantColour(small) };
   });
@@ -228,8 +222,8 @@ export class LocalImageStorage implements ImageStorage {
     const main = this.resolveLocalPath(entityType, imageUrl);
     await this.unlink(main);
     if (variants === 0) return;
-    for (const width of [VARIANT_WIDTHS.small, VARIANT_WIDTHS.medium]) {
-      await this.unlink(variantFilename(main, width));
+    for (const width of GENERATED_VARIANT_WIDTHS) {
+      await this.unlink(variantName(main, width));
     }
   }
 
@@ -242,23 +236,28 @@ export class LocalImageStorage implements ImageStorage {
     const baseName = anonymizeImageName(file.originalName, [entityType]).replace(/\.[^/.]+$/, '');
     const filename = `${Date.now()}-${baseName}.webp`;
     const mainPath = path.join(uploadPath, filename);
-    const smallPath = variantFilename(mainPath, VARIANT_WIDTHS.small);
-    const mediumPath = variantFilename(mainPath, VARIANT_WIDTHS.medium);
+    const smallPath = variantName(mainPath, IMAGE_WIDTHS.small);
+    const mediumPath = variantName(mainPath, IMAGE_WIDTHS.medium);
 
     const capturedAt = extractImageDate(file.buffer);
     const limitInputPixels = this.maxInputPixels ?? getConfig().uploadMaxPixels;
 
     try {
-      const { data, info } = await sharp(file.buffer, { failOn: 'error', limitInputPixels })
+      const source = sharp(file.buffer, { failOn: 'error', limitInputPixels });
+      const { format } = await source.metadata();
+      if (!format || !ACCEPTED_IMAGE_FORMATS.includes(format)) {
+        throw new ValidationError('The uploaded file is not a valid image.');
+      }
+      const { data, info } = await source
         .timeout({ seconds: SOURCE_TIMEOUT_SECONDS })
         .rotate()
-        .resize({ width: VARIANT_WIDTHS.main, withoutEnlargement: true })
+        .resize({ width: IMAGE_WIDTHS.main, withoutEnlargement: true })
         .raw()
         .toBuffer({ resolveWithObject: true });
 
       const settled = await Promise.allSettled([
-        writeVariant(data, info, VARIANT_WIDTHS.small, smallPath).then(dominantColour),
-        writeVariant(data, info, VARIANT_WIDTHS.medium, mediumPath),
+        writeVariant(data, info, IMAGE_WIDTHS.small, smallPath).then(dominantColour),
+        writeVariant(data, info, IMAGE_WIDTHS.medium, mediumPath),
         writeVariant(data, info, null, mainPath),
       ]);
       const failed = settled.find((r): r is PromiseRejectedResult => r.status === 'rejected');

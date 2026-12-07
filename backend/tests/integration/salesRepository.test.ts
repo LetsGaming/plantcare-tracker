@@ -566,6 +566,18 @@ describe('pruneRetention', () => {
   });
 });
 
+describe('countActive', () => {
+  it('counts only the active items of that source', async () => {
+    await snapshot('alpha', [1, 2, 3], 1_000);
+    await snapshot('alpha', [1, 2], 2_000);
+    await snapshot('beta', [1], 1_000);
+
+    expect(await repo.countActive('alpha')).toBe(2);
+    expect(await repo.countActive('beta')).toBe(1);
+    expect(await repo.countActive('unknown')).toBe(0);
+  });
+});
+
 describe('deactivateSource', () => {
   it('deactivates only the active items of that source and returns the count', async () => {
     await snapshot('alpha', [1, 2, 3], 1_000);

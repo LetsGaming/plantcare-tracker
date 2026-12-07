@@ -224,7 +224,7 @@ describe("persistence", () => {
   });
 
   it("ignores an entry written under the old shape instead of failing", async () => {
-    memoryStore.set("more_info_data", { records: { Aloe: [] }, timestamp: Date.now() });
+    memoryStore.set("more_info_data", { records: { Aloe: [] }, userId: 1, timestamp: Date.now() });
     stream.script = messages({ type: "link", value: "https://a.example" });
     const store = await newStore();
     await store.ensureInfo("Aloe");
@@ -234,6 +234,7 @@ describe("persistence", () => {
   it("hydrates a fresh stored guide instead of streaming", async () => {
     memoryStore.set("more_info_data", {
       data: { "en:Aloe": [{ links: [], ai: "<div>cached</div>" }] },
+      userId: 1,
       timestamp: Date.now(),
     });
     const store = await newStore();
@@ -396,6 +397,7 @@ describe("loadCached", () => {
   it("returns a fresh stored guide after hydrating and never opens a stream", async () => {
     memoryStore.set("more_info_data", {
       data: { "en:Aloe": [{ links: [], ai: "<div>cached</div>" }] },
+      userId: 1,
       timestamp: Date.now(),
     });
     const store = await newStore();
@@ -486,6 +488,7 @@ describe("guide cache bound", () => {
         fetchedAtByKey: { [guide("Old")]: Date.now() - 400 * day, [guide("New")]: Date.now() },
         usedAtByKey: { [guide("Old")]: 9, [guide("New")]: 3 },
       },
+      userId: 1,
       timestamp: Date.now(),
     });
     const store = await newStore();
@@ -499,7 +502,7 @@ describe("guide cache bound", () => {
     const data = Object.fromEntries(
       Array.from({ length: 40 }, (_, i) => [guide(`Plant ${i + 1}`), []]),
     );
-    memoryStore.set("more_info_data", { data, timestamp: Date.now() });
+    memoryStore.set("more_info_data", { data, userId: 1, timestamp: Date.now() });
     const store = await newStore();
     await store.$hydrate();
     const keys = Object.keys(store.byKey);

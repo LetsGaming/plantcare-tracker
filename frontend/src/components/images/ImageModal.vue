@@ -219,6 +219,11 @@ export default defineComponent({
           // Adjust offsets based on zoom center
           offsetX.value = startOffsetX + centerX * (zoomScale.value - 1);
           offsetY.value = startOffsetY + centerY * (zoomScale.value - 1);
+          offsetX.value = clampOffset(offsetX.value);
+          offsetY.value = clampOffset(offsetY.value);
+          startDistance = newDistance;
+          startOffsetX = offsetX.value;
+          startOffsetY = offsetY.value;
         }
       }
 
@@ -256,6 +261,8 @@ export default defineComponent({
       }
 
       zoomScale.value = limitedScale;
+      offsetX.value = clampOffset(offsetX.value);
+      offsetY.value = clampOffset(offsetY.value);
     };
 
     // Handle mouse drag start
@@ -272,6 +279,8 @@ export default defineComponent({
       if (isDragging.value && zoomScale.value > 1) {
         offsetX.value += event.clientX - lastX.value;
         offsetY.value += event.clientY - lastY.value;
+        offsetX.value = clampOffset(offsetX.value);
+        offsetY.value = clampOffset(offsetY.value);
         lastX.value = event.clientX;
         lastY.value = event.clientY;
       }

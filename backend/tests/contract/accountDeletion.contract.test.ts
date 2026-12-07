@@ -63,6 +63,7 @@ describe('DELETE /auth/me for a substrate owner', () => {
       method: 'delete',
       url: `${API}/auth/me`,
       headers: owner.auth,
+      json: { currentPassword: 'contract-password' },
     });
 
     expect(res.status).toBe(204);
@@ -111,6 +112,7 @@ describe('DELETE /auth/me for a substrate owner', () => {
       method: 'delete',
       url: `${API}/auth/me`,
       headers: gone.auth,
+      json: { currentPassword: 'contract-password' },
     });
 
     expect(res.status).toBe(401);

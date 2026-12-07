@@ -3,7 +3,7 @@
  */
 
 import type { Cursor } from '../../../core/pagination';
-import type { WateringSummary } from '../../plants/domain/wateringSummary';
+import type { WateringSummary } from './wateringSummary';
 
 /** A stored record; `date` is the raw epoch-seconds column, which is also the cursor key. */
 export interface WateringRecordRow {

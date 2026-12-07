@@ -4,6 +4,7 @@ const TOKEN_KEY = "authToken";
 
 let token: string | null = null;
 let expiresAtMs: number | null = null;
+let userId: number | null = null;
 let loaded = false;
 let loading: Promise<string | null> | null = null;
 
@@ -16,28 +17,34 @@ export const decodeJwtPayload = (token: string): Record<string, unknown> => {
   return JSON.parse(new TextDecoder().decode(bytes));
 };
 
+const decodeClaims = (value: string | null): Record<string, unknown> | null => {
+  if (!value) return null;
+  try {
+    return decodeJwtPayload(value);
+  } catch {
+    return null;
+  }
+};
+
 /**
  * A freshly received token is anchored to the local clock (receipt time plus
  * its lifetime) so a skewed device clock cannot make it look expired or
  * fresh. A token read back from storage has no receipt time, so its raw `exp`
  * is used.
  */
-const decodeExpiry = (value: string | null, receivedNow: boolean): number | null => {
-  if (!value) return null;
-  try {
-    const payload = decodeJwtPayload(value);
-    const { exp, iat } = payload;
-    if (typeof exp !== "number") return null;
-    if (receivedNow && typeof iat === "number") return Date.now() + (exp - iat) * 1000;
-    return exp * 1000;
-  } catch {
-    return null;
-  }
+const expiryOf = (claims: Record<string, unknown> | null, receivedNow: boolean): number | null => {
+  if (!claims) return null;
+  const { exp, iat } = claims;
+  if (typeof exp !== "number") return null;
+  if (receivedNow && typeof iat === "number") return Date.now() + (exp - iat) * 1000;
+  return exp * 1000;
 };
 
 const remember = (value: string | null, receivedNow: boolean): void => {
+  const claims = decodeClaims(value);
   token = value;
-  expiresAtMs = decodeExpiry(value, receivedNow);
+  expiresAtMs = expiryOf(claims, receivedNow);
+  userId = typeof claims?.id === "number" ? claims.id : null;
   loaded = true;
 };
 
@@ -58,6 +65,11 @@ const TokenUtils = {
   /** Epoch millis from the token's `exp` claim (decoded once per token), or null. */
   expiresAt(): number | null {
     return expiresAtMs;
+  },
+
+  /** The user id claim of the current token, or null when signed out or unreadable. */
+  userIdSync(): number | null {
+    return userId;
   },
 
   /** Reads storage once; later calls answer from memory. */
@@ -89,6 +101,7 @@ const TokenUtils = {
   forget(): void {
     token = null;
     expiresAtMs = null;
+    userId = null;
     loaded = false;
     loading = null;
   },

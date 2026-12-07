@@ -44,6 +44,8 @@ export const AUTH_RATE_LIMIT = {
   MAX_PER_ACCOUNT: 10,
   /** Requests per window against a single account from all IPs. Above MAX_PER_IP so one address cannot lock the account. */
   MAX_PER_ACCOUNT_ANY_IP: 100,
+  /** Profile changes and account deletions per user per window. */
+  MAX_CREDENTIAL_CHANGES_PER_USER: 10,
 } as const;
 
 /** Per-user limits on endpoints that cost money or start outbound work. */

@@ -1,7 +1,7 @@
 import { sql, type RawBuilder } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import { applyKeyset } from '../../../core/pagination';
-import type { WateringSummary } from '../../plants/domain/wateringSummary';
+import type { WateringSummary } from '../domain/wateringSummary';
 import type {
   WateringRepository,
   WateringRecordRow,
