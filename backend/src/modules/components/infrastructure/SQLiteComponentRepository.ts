@@ -1,8 +1,12 @@
 import { sql } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import { applyKeyset, containsLike, toPage, type Page } from '../../../core/pagination';
-import type { ImageDTO } from '../../images/domain/imageDto';
-import { IMAGE_COLUMNS, imageRowToDto } from '../../images/infrastructure/imageRows';
+import {
+  coverOf,
+  loadCoverMap,
+  loadEntityImages,
+  newestImageIdSql,
+} from '../../images/infrastructure/imageRows';
 import type {
   ComponentDetail,
   ComponentListItem,
@@ -10,12 +14,6 @@ import type {
   ComponentRepository,
   FinenessLevel,
 } from '../domain/Component';
-
-const componentImages = () =>
-  getKysely()
-    .selectFrom('images')
-    .select([...IMAGE_COLUMNS])
-    .where('entity_type', '=', 'component');
 
 export class SQLiteComponentRepository implements ComponentRepository {
   async findPage(query: ComponentPageQuery, sort: string): Promise<Page<ComponentListItem>> {
@@ -27,11 +25,7 @@ export class SQLiteComponentRepository implements ComponentRepository {
         'c.name',
         'c.fineness_id',
         'fl.name as fineness_name',
-        sql<number | null>`(
-          SELECT i.id FROM images i
-          WHERE i.entity_type = 'component' AND i.entity_id = c.id
-          ORDER BY i.upload_date DESC, i.id DESC LIMIT 1
-        )`.as('cover_id'),
+        newestImageIdSql('component', 'c.id').as('cover_id'),
       ]);
     if (query.q) qb = qb.where(containsLike('c.name', query.q));
 
@@ -50,12 +44,7 @@ export class SQLiteComponentRepository implements ComponentRepository {
       key: (row) => ({ v: row.name, id: row.id }),
     });
 
-    const coverIds = page.items.flatMap((r) => (r.cover_id === null ? [] : [r.cover_id]));
-    const covers = new Map<number, ImageDTO>();
-    if (coverIds.length) {
-      const imageRows = await componentImages().where('id', 'in', coverIds).execute();
-      for (const row of imageRows) covers.set(row.id, imageRowToDto(row));
-    }
+    const covers = await loadCoverMap(page.items.map((r) => r.cover_id));
 
     return {
       nextCursor: page.nextCursor,
@@ -87,13 +76,8 @@ export class SQLiteComponentRepository implements ComponentRepository {
       .executeTakeFirst();
     if (!row) return null;
 
-    const imageRows = await componentImages()
-      .where('entity_id', '=', id)
-      .orderBy('upload_date')
-      .orderBy('id')
-      .execute();
-    const images = imageRows.map(imageRowToDto);
-    return { ...row, cover: images[images.length - 1] ?? null, images };
+    const images = (await loadEntityImages('component', [id])).get(id) ?? [];
+    return { ...row, cover: coverOf(images), images };
   }
 
   async findFinenessLevels(): Promise<FinenessLevel[]> {

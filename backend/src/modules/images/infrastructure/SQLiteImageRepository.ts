@@ -48,6 +48,16 @@ export class SQLiteImageRepository implements ImageRepository {
     return rows.map(withPublicUrl);
   }
 
+  async countByEntity(entityType: EntityType, entityId: number): Promise<number> {
+    const row = await getKysely()
+      .selectFrom('images')
+      .select((eb) => eb.fn.countAll<number>().as('n'))
+      .where('entity_type', '=', entityType)
+      .where('entity_id', '=', entityId)
+      .executeTakeFirstOrThrow();
+    return Number(row.n);
+  }
+
   async findById(imageId: number): Promise<StoredImage | null> {
     const row = await imageRecords()
       .select('entity_id as entityId')

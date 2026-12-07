@@ -10,12 +10,20 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 describe('health probes', () => {
-  it('reports status, uptime, db and version', async () => {
+  it('reports status and database state only', async () => {
     const res = await app.client.request({ method: 'get', url: `${API}/health` });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'ok', db: 'connected', version: 'v2' });
-    expect(typeof res.body.uptime).toBe('string');
-    expect(typeof res.body.uptime_s).toBe('number');
+    expect(res.body).toEqual({ status: 'ok', db: 'connected' });
+  });
+
+  it('reports recognition as disabled without a model', async () => {
+    const admin = await app.signIn('admin');
+    const res = await app.client.request({
+      method: 'get',
+      url: `${API}/health/details`,
+      headers: admin.auth,
+    });
+    expect(res.body.data.recognition).toBe('disabled');
   });
 
   it('answers the readiness probe', async () => {

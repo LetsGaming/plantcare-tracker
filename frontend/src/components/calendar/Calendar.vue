@@ -86,6 +86,7 @@ import {
   ResolvedCategoryColors,
   resolveCategoryColors,
 } from "@/utils/categoryColors";
+import { dayTick } from "@/utils/dayTick";
 import { readCssColor, watchTheme } from "@/utils/themeColors";
 import { formatDisplayDate, parseDayKey, toDayKey } from "@/utils/localDate";
 import {
@@ -121,6 +122,7 @@ interface DayCell {
 
 export default defineComponent({
   name: "Calendar",
+  mixins: [dayTick],
   emits: ["settings-click", "update-date", "dismissed-popover", "edit-click"],
   components: {
     Popover,
@@ -220,9 +222,6 @@ export default defineComponent({
     },
     selectedDateText(): string {
       return this.selectedDate ? formatDisplayDate(this.selectedDate, this.locale) : "";
-    },
-    todayKey(): string {
-      return toDayKey(Date.now());
     },
     monthLabel(): string {
       return new Intl.DateTimeFormat(this.locale, { month: "long", year: "numeric" }).format(

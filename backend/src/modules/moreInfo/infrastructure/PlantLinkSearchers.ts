@@ -7,6 +7,7 @@
 
 import { parse } from 'node-html-parser';
 import axios from 'axios';
+import { OUTBOUND_LIMITS } from '../../../core/http/outbound';
 import type { CacheService } from '../../../core/cache/CacheService';
 import type { PlantLinkSearcher } from '../domain/PlantInfo';
 import type { SourceHealthReporter, StrategyName } from '../../../core/scrapeHealth';
@@ -71,6 +72,7 @@ const fetchJson = async (
     data: options?.data,
     headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
     timeout: 10_000,
+    ...OUTBOUND_LIMITS,
   });
   return res.data;
 };
@@ -79,6 +81,7 @@ const fetchHtml = async (url: string): Promise<string> => {
   const res = await axios.get<string>(url, {
     headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html' },
     timeout: 10_000,
+    ...OUTBOUND_LIMITS,
   });
   return res.data;
 };

@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { RequestTimeoutError } from "@/utils/requestErrors";
 import {
   idIndexOf,
   optimisticRemove,
+  optimisticWrite,
   optimisticUpsert,
   removeItem,
   replaceItem,
@@ -279,5 +281,79 @@ describe("idIndexOf", () => {
     expect(idIndexOf(next)).not.toBe(idIndexOf(list));
     expect(idIndexOf(next).get(2)?.name).toBe("b");
     expect(removeItem(next, 2)).toHaveLength(2);
+  });
+});
+
+describe("optimisticWrite", () => {
+  const steps = (overrides: Partial<Parameters<typeof optimisticWrite<string>>[0]> = {}) => {
+    const calls: string[] = [];
+    const base = {
+      paint: () => calls.push("paint"),
+      request: async () => {
+        calls.push("request");
+        return "ok";
+      },
+      commit: (response: string) => calls.push(`commit:${response}`),
+      rollback: () => calls.push("rollback"),
+    };
+    return { calls, options: { ...base, ...overrides } };
+  };
+
+  it("paints, sends and commits in order", async () => {
+    const { calls, options } = steps();
+    await expect(optimisticWrite(options)).resolves.toBe("ok");
+    expect(calls).toEqual(["paint", "request", "commit:ok"]);
+  });
+
+  it("rolls back and rethrows on a failure", async () => {
+    const { calls, options } = steps({ request: () => Promise.reject(new Error("boom")) });
+    await expect(optimisticWrite(options)).rejects.toThrow("boom");
+    expect(calls).toEqual(["paint", "rollback"]);
+  });
+
+  it("does not commit or roll back once the session is no longer current", async () => {
+    const { calls, options } = steps({ isCurrent: () => false });
+    await optimisticWrite(options);
+    const failing = steps({
+      isCurrent: () => false,
+      request: () => Promise.reject(new Error("x")),
+    });
+    await expect(optimisticWrite(failing.options)).rejects.toThrow("x");
+    expect(calls).toEqual(["paint", "request"]);
+    expect(failing.calls).toEqual(["paint"]);
+  });
+
+  it("refetches instead of rolling back on a timeout", async () => {
+    const onIndeterminate = vi.fn().mockResolvedValue(undefined);
+    const { calls, options } = steps({
+      request: () => Promise.reject(new RequestTimeoutError()),
+      onIndeterminate,
+    });
+    await expect(optimisticWrite(options)).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(onIndeterminate).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(["paint"]);
+  });
+
+  it("rolls back when the refetch after a timeout fails", async () => {
+    const { calls, options } = steps({
+      request: () => Promise.reject(new RequestTimeoutError()),
+      onIndeterminate: () => Promise.reject(new Error("offline")),
+    });
+    await expect(optimisticWrite(options)).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(calls).toEqual(["paint", "rollback"]);
+  });
+
+  it("rolls back a timeout when no refetch is given, and refetches only on a timeout", async () => {
+    const withoutRefetch = steps({ request: () => Promise.reject(new RequestTimeoutError()) });
+    await expect(optimisticWrite(withoutRefetch.options)).rejects.toBeInstanceOf(
+      RequestTimeoutError,
+    );
+    expect(withoutRefetch.calls).toEqual(["paint", "rollback"]);
+
+    const onIndeterminate = vi.fn();
+    const plain = steps({ request: () => Promise.reject(new Error("400")), onIndeterminate });
+    await expect(optimisticWrite(plain.options)).rejects.toThrow("400");
+    expect(onIndeterminate).not.toHaveBeenCalled();
+    expect(plain.calls).toEqual(["paint", "rollback"]);
   });
 });

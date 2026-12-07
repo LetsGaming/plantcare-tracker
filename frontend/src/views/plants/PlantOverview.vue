@@ -61,6 +61,7 @@ import { mapActions, mapState } from "pinia";
 import { segmentedList } from "@/utils/segmentedList";
 import { usePlantsStore } from "@/stores/plants";
 import { useSessionStore } from "@/stores/session";
+import { dayTick } from "@/utils/dayTick";
 import { isActive, pageActive } from "@/utils/pageActive";
 import { relativeDaysText, wateringStatus } from "@/utils/wateringStats";
 import type { OverviewItem } from "@/components/overview/ItemsOverview.vue";
@@ -116,14 +117,6 @@ const ownedOf = (list: readonly PlantView[]): ReadonlyMap<number, WateringSummar
   return owned;
 };
 
-const msUntilNextMidnight = (): number => {
-  const now = new Date();
-  return (
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1).getTime() -
-    now.getTime()
-  );
-};
-
 export default defineComponent({
   name: "PlantOverview",
   components: {
@@ -134,25 +127,13 @@ export default defineComponent({
     ItemsOverview,
     PlantAddingModal,
   },
-  mixins: [pageActive, overviewList],
+  mixins: [pageActive, dayTick, overviewList],
 
   data() {
     return {
       showAddingModal: false,
       isAddingLoading: false,
-      dayTick: 0,
-      dayTimer: 0,
     };
-  },
-
-  mounted() {
-    this.scheduleDayTick();
-    document.addEventListener("visibilitychange", this.onVisibilityChange);
-  },
-
-  beforeUnmount() {
-    window.clearTimeout(this.dayTimer);
-    document.removeEventListener("visibilitychange", this.onVisibilityChange);
   },
 
   setup() {
@@ -192,20 +173,6 @@ export default defineComponent({
   methods: {
     t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback);
-    },
-
-    scheduleDayTick() {
-      window.clearTimeout(this.dayTimer);
-      this.dayTimer = window.setTimeout(() => {
-        this.dayTick++;
-        this.scheduleDayTick();
-      }, msUntilNextMidnight());
-    },
-
-    onVisibilityChange() {
-      if (document.visibilityState !== "visible") return;
-      this.dayTick++;
-      this.scheduleDayTick();
     },
 
     ...mapActions(usePlantsStore, {

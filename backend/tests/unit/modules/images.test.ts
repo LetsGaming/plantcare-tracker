@@ -36,7 +36,12 @@ import {
 import { LocalImageStorage } from '../../../src/modules/images/infrastructure/LocalImageStorage';
 import { createSemaphore } from '../../../src/modules/images/infrastructure/semaphore';
 import { ImageAccessPolicy } from '../../../src/modules/images/application/ImageAccessPolicy';
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../src/core/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../../src/core/errors';
 import {
   MAX_UPLOAD_BYTES,
   translateUploadError,
@@ -62,6 +67,7 @@ const makeImage = (overrides: Partial<StoredImage> = {}): StoredImage => ({
 const makeMockRepo = (): ImageRepository => ({
   findByEntity: vi.fn().mockResolvedValue([]),
   findById: vi.fn().mockResolvedValue(null),
+  countByEntity: vi.fn().mockResolvedValue(0),
   create: vi.fn().mockResolvedValue(10),
   update: vi.fn().mockResolvedValue(undefined),
   delete: vi.fn().mockResolvedValue(undefined),
@@ -203,6 +209,38 @@ describe('UploadImageUseCase', () => {
       }),
     ).rejects.toThrow('db down');
     expect(storage.remove).toHaveBeenCalledWith('plant', 'new-ef01.webp', 1);
+  });
+
+  it('refuses the 31st photo before processing the file', async () => {
+    const repo = makeMockRepo();
+    const storage = makeMockStorage();
+    const { policy } = makeAllowAll();
+    asMock(repo.countByEntity).mockResolvedValue(30);
+
+    await expect(
+      new UploadImageUseCase(repo, storage, policy).execute({
+        actor,
+        entityType: 'plant',
+        entityId: 4,
+        file,
+      }),
+    ).rejects.toThrow(ConflictError);
+    expect(repo.countByEntity).toHaveBeenCalledWith('plant', 4);
+    expect(storage.processUpload).not.toHaveBeenCalled();
+  });
+
+  it('accepts the 30th photo', async () => {
+    const repo = makeMockRepo();
+    const { policy } = makeAllowAll();
+    asMock(repo.countByEntity).mockResolvedValue(29);
+
+    await new UploadImageUseCase(repo, makeMockStorage(), policy).execute({
+      actor,
+      entityType: 'plant',
+      entityId: 4,
+      file,
+    });
+    expect(repo.create).toHaveBeenCalled();
   });
 
   it('checks modify access before touching storage or the database', async () => {
@@ -649,6 +687,24 @@ describe('LocalImageStorage.processUpload', () => {
       expect(meta.orientation).toBeUndefined();
       expect(meta.exif).toBeUndefined();
     }
+  });
+
+  it.each([
+    ['gif', (s: sharp.Sharp) => s.gif()],
+    ['svg', null],
+  ])('rejects a %s upload even under an image name and leaves no files', async (kind, encode) => {
+    const buffer = encode
+      ? await encode(solid(20, 20, '#336699')).toBuffer()
+      : Buffer.from(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20"/></svg>',
+        );
+    const storage = new LocalImageStorage({ rootDir: dir, maxInputPixels: 40_000_000 });
+    const error = await storage
+      .processUpload({ buffer, originalName: `photo-${kind}.png` }, 'plant')
+      .catch((err: unknown) => err);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).message).toBe('The uploaded file is not a valid image.');
+    expect(await fs.readdir(path.join(dir, 'plant')).catch(() => [])).toEqual([]);
   });
 
   it('rejects an image over the pixel cap with a ValidationError and leaves no files', async () => {

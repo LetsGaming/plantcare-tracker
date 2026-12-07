@@ -20,6 +20,7 @@ interface Opts {
   saveEmbedding?: () => Promise<void>;
   missingSnapshotFile?: boolean;
   rescan?: () => void;
+  existingImages?: number;
   createVariants?: (filename: string) => Promise<ImageVariantMeta>;
 }
 
@@ -45,6 +46,7 @@ const setup = async (opts: Opts = {}) => {
   const metas: Array<ImageVariantMeta | undefined> = [];
   let nextId = 1;
   const images = {
+    countByEntity: async () => opts.existingImages ?? 0,
     create: async (_t: string, _e: number, url: string, _d?: number, meta?: ImageVariantMeta) => {
       if (opts.createImage) return opts.createImage();
       metas.push(meta);
@@ -94,6 +96,18 @@ describe('ConfirmSnapshotUseCase photo handling', () => {
     expect(rows.size).toBe(0);
     expect(await files()).toEqual([]);
     expect(log.warn).toHaveBeenCalled();
+  });
+
+  it('skips the photo at the cap but still records the watering', async () => {
+    const { useCase, addSnapshot, rows, files, log } = await setup({ existingImages: 30 });
+    await addSnapshot('s1');
+    await expect(useCase.execute(1, 's1', { plantId: 3 })).resolves.toEqual({
+      recordId: 7,
+      imageId: null,
+    });
+    expect(rows.size).toBe(0);
+    expect(await files()).toEqual([]);
+    expect(log.warn).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the photo and its id when only the embedding fails', async () => {

@@ -19,6 +19,7 @@ services:
       context: ./backend
     restart: unless-stopped
     init: true
+    stop_grace_period: 30s
     environment:
       NODE_ENV: production
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -32,7 +33,12 @@ services:
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       SALES_REFRESH_ENABLED: ${SALES_REFRESH_ENABLED:-true}
       SALES_REFRESH_INTERVAL_MIN: ${SALES_REFRESH_INTERVAL_MIN:-120}
+      SALES_REFRESH_WARM_DELAY_MS: ${SALES_REFRESH_WARM_DELAY_MS:-5000}
+      SALES_RETENTION_DAYS: ${SALES_RETENTION_DAYS:-30}
+      SALES_PRICE_POINTS_MAX: ${SALES_PRICE_POINTS_MAX:-30}
       IMAGE_BACKFILL_ON_START: ${IMAGE_BACKFILL_ON_START:-false}
+      UPLOAD_MAX_PIXELS: ${UPLOAD_MAX_PIXELS:-40000000}
+      LOG_TO_STDOUT: ${LOG_TO_STDOUT:-true}
       UV_THREADPOOL_SIZE: "8"
       NODE_OPTIONS: --max-old-space-size=384
     volumes:

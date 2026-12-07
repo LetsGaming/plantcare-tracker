@@ -25,6 +25,7 @@ export interface ImageFileRemover {
 }
 
 export interface UserRepository {
+  findById(userId: number): Promise<UserData | null>;
   findByUsername(username: string): Promise<UserData | null>;
   create(username: string, hashedPassword: string): Promise<{ id: number; username: string }>;
   update(userId: number, fields: Partial<Record<string, unknown>>): Promise<boolean>;

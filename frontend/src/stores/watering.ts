@@ -33,6 +33,8 @@ import ApiUtils from "@/utils/apiUtils";
 import WateringMapper from "@/mapping/WateringMapping";
 import { handleRequest, withoutErrorToasts } from "@/utils/requestFeedback";
 import { tzOffsetMinutes } from "@/utils/localDate";
+import { isTimeout } from "@/utils/requestErrors";
+import { optimisticWrite } from "./optimistic";
 import { coalesced, epoch, isStale } from "./resource";
 import { usePlantsStore } from "./plants";
 import type { ApiPage } from "./paged";
@@ -340,29 +342,30 @@ export const useWateringStore = defineStore("watering", {
 
     /** Adds a record (optimistic); resolves with the server record. */
     async addRecord(plantId: number, data: AddWateringRecord): Promise<WateringEntry> {
-      const isCurrent = epoch.guard();
       const optimistic = entryOf(-++tempSeq, plantId, data.date ?? Date.now(), data);
-      noteWrite(plantId);
-      this.applyEntry(plantId, optimistic);
-      try {
-        const response = await handleRequest(
-          ApiUtils.post<WriteBody, APIWateringRecordResponse>(
-            `${BASE_ENDPOINT}/${plantId}`,
-            writeBody(data),
+      const response = await optimisticWrite({
+        isCurrent: epoch.guard(),
+        paint: () => {
+          noteWrite(plantId);
+          this.applyEntry(plantId, optimistic);
+        },
+        request: () =>
+          handleRequest(
+            ApiUtils.post<WriteBody, APIWateringRecordResponse>(
+              `${BASE_ENDPOINT}/${plantId}`,
+              writeBody(data),
+            ),
+            RESOURCE_KEY,
+            "watering.add",
           ),
-          RESOURCE_KEY,
-          "watering.add",
-        );
-        const saved = WateringMapper.mapEntry(response.record);
-        if (isCurrent()) {
-          this.applyEntry(plantId, saved, [optimistic.id]);
-          usePlantsStore().applySummaries(summaryOf(plantId, response.summary));
-        }
-        return saved;
-      } catch (error) {
-        if (isCurrent()) this.dropEntries([optimistic.id]);
-        throw error;
-      }
+        commit: (saved) => {
+          this.applyEntry(plantId, WateringMapper.mapEntry(saved.record), [optimistic.id]);
+          usePlantsStore().applySummaries(summaryOf(plantId, saved.summary));
+        },
+        rollback: () => this.dropEntries([optimistic.id]),
+        onIndeterminate: () => this.refetchPlants([plantId]),
+      });
+      return WateringMapper.mapEntry(response.record);
     },
 
     /** Edits a record (optimistic); the previous state returns if the request fails. */
@@ -371,57 +374,72 @@ export const useWateringStore = defineStore("watering", {
       recordId: number,
       data: EditWateringRecord,
     ): Promise<WateringEntry> {
-      const isCurrent = epoch.guard();
       const { existing, boundary } = this.windowPosition(plantId, recordId);
-      noteWrite(plantId);
-      if (existing) {
-        this.applyEntry(
-          plantId,
-          entryOf(recordId, plantId, data.date ?? existing.date, data),
-          [],
-          boundary,
-        );
-      }
-      try {
-        const response = await handleRequest(
-          ApiUtils.patch<WriteBody, APIWateringRecordResponse>(
-            `${BASE_ENDPOINT}/${recordId}`,
-            writeBody(data),
+      const response = await optimisticWrite({
+        isCurrent: epoch.guard(),
+        paint: () => {
+          noteWrite(plantId);
+          if (existing) {
+            this.applyEntry(
+              plantId,
+              entryOf(recordId, plantId, data.date ?? existing.date, data),
+              [],
+              boundary,
+            );
+          }
+        },
+        request: () =>
+          handleRequest(
+            ApiUtils.patch<WriteBody, APIWateringRecordResponse>(
+              `${BASE_ENDPOINT}/${recordId}`,
+              writeBody(data),
+            ),
+            RESOURCE_KEY,
+            "watering.update",
           ),
-          RESOURCE_KEY,
-          "watering.update",
-        );
-        const saved = WateringMapper.mapEntry(response.record);
-        if (isCurrent()) {
-          this.applyEntry(plantId, saved, [], boundary);
-          usePlantsStore().applySummaries(summaryOf(plantId, response.summary));
-        }
-        return saved;
-      } catch (error) {
-        if (isCurrent() && existing) this.applyEntry(plantId, existing, [], boundary);
-        throw error;
-      }
+        commit: (saved) => {
+          this.applyEntry(plantId, WateringMapper.mapEntry(saved.record), [], boundary);
+          usePlantsStore().applySummaries(summaryOf(plantId, saved.summary));
+        },
+        rollback: () => {
+          if (existing) this.applyEntry(plantId, existing, [], boundary);
+        },
+        onIndeterminate: () => this.refetchPlants([plantId]),
+      });
+      return WateringMapper.mapEntry(response.record);
     },
 
     /** Deletes a record (optimistic); it returns to its position if the request fails. */
     async deleteRecord(plantId: number, recordId: number): Promise<void> {
-      const isCurrent = epoch.guard();
       const { existing, boundary } = this.windowPosition(plantId, recordId);
-      noteWrite(plantId);
-      this.dropEntries([recordId]);
-      try {
-        const response = await handleRequest(
-          ApiUtils.delete<APIWateringDeleteResponse>(
-            `${BASE_ENDPOINT}/${recordId}?tz_offset=${tzOffsetMinutes()}`,
+      await optimisticWrite({
+        isCurrent: epoch.guard(),
+        paint: () => {
+          noteWrite(plantId);
+          this.dropEntries([recordId]);
+        },
+        request: () =>
+          handleRequest(
+            ApiUtils.delete<APIWateringDeleteResponse>(
+              `${BASE_ENDPOINT}/${recordId}?tz_offset=${tzOffsetMinutes()}`,
+            ),
+            RESOURCE_KEY,
+            "watering.delete",
           ),
-          RESOURCE_KEY,
-          "watering.delete",
-        );
-        if (isCurrent()) usePlantsStore().applySummaries(summaryOf(plantId, response.summary));
-      } catch (error) {
-        if (isCurrent() && existing) this.applyEntry(plantId, existing, [], boundary);
-        throw error;
-      }
+        commit: (response) => usePlantsStore().applySummaries(summaryOf(plantId, response.summary)),
+        rollback: () => {
+          if (existing) this.applyEntry(plantId, existing, [], boundary);
+        },
+        onIndeterminate: () => this.refetchPlants([plantId]),
+      });
+    },
+
+    /** Reloads the histories and the plant summaries after a write whose outcome is unknown. */
+    async refetchPlants(plantIds: number[]): Promise<void> {
+      await Promise.all([
+        ...[...new Set(plantIds)].map((id) => this.ensureRecords(id, { force: true })),
+        usePlantsStore().ensureMine({ force: true }),
+      ]);
     },
 
     /** A loaded record and the oldest loaded record of its window (the paging boundary). */
@@ -460,7 +478,14 @@ export const useWateringStore = defineStore("watering", {
           usePlantsStore().applySummaries(WateringMapper.mapSummaries(created.summaries));
         }
       } catch (error) {
-        if (isCurrent()) {
+        if (isCurrent() && isTimeout(error)) {
+          // The timed-out chunk may have been applied, so deleting would guess wrong.
+          try {
+            await this.refetchPlants(entries.map((entry) => entry.plantId));
+          } catch (refetchError) {
+            console.error("Reloading after a timed-out watering batch failed:", refetchError);
+          }
+        } else if (isCurrent()) {
           try {
             await withoutErrorToasts(() => this.deleteChunks(ids));
           } catch (rollbackError) {

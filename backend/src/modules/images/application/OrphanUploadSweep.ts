@@ -1,13 +1,12 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { getUploadsDirectory } from '../../../core/config';
+import { GENERATED_VARIANT_WIDTHS, getUploadsDirectory, variantName } from '../../../core/config';
 import { createModuleLogger } from '../../../core/logging';
 import { IMAGE_ENTITY_TYPES } from '../domain/Image';
 
 const log = createModuleLogger('OrphanUploadSweep');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const VARIANT_WIDTHS = [160, 480];
 const IMAGE_FILE = /\.webp$/i;
 const MAX_REMOVAL_RATIO = 0.5;
 const MIN_FILES_FOR_RATIO_BRAKE = 20;
@@ -48,9 +47,6 @@ const toEntityKey = (url: string): string | null => {
   return `${entity}/${file}`;
 };
 
-const withVariant = (key: string, width: number): string =>
-  key.replace(/\.webp$/i, `-${width}.webp`);
-
 /** Every file an image row can own: the stored file and its resized variants. */
 const referencedKeys = (urls: Iterable<string>): Set<string> => {
   const keys = new Set<string>();
@@ -58,7 +54,7 @@ const referencedKeys = (urls: Iterable<string>): Set<string> => {
     const key = toEntityKey(url);
     if (!key) continue;
     keys.add(key);
-    for (const width of VARIANT_WIDTHS) keys.add(withVariant(key, width));
+    for (const width of GENERATED_VARIANT_WIDTHS) keys.add(variantName(key, width));
   }
   return keys;
 };

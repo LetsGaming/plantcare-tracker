@@ -35,7 +35,7 @@ import type {
   PlantScope,
   PlantSort,
 } from '../domain/Plant';
-import { parseTzOffset } from '../domain/wateringSummary';
+import { parseTzOffset } from '../../watering/domain/wateringSummary';
 import type { EntityImageCleanup } from '../../images/domain/Image';
 import { HTTP_STATUS } from '../../../core/config';
 

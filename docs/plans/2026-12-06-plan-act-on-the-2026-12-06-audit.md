@@ -130,3 +130,15 @@ End-to-end on the isolated stack (`node scripts/dev-up.mjs --id audit-fix`, neve
 6. Start the backend with short or equal JWT secrets and `NODE_ENV=production`: it exits with a clear message. Force a startup failure: the log now shows the cause.
 7. `serve.js` path: abort a care-guide stream and check the backend stops it (proxy test covers this).
 8. Run the migration on a copy of a DB with cross-owner plants: pre-migration snapshot file exists, zero cross-owner references after.
+
+## Deviations from the plan
+
+- The pre-migration snapshot uses `VACUUM INTO` instead of a file copy, because it gives a consistent file while the database is open.
+- The Debug import also checks `MODE === "development"`, because vitest runs with `DEV` true.
+- Signing happens in `toImageDto` and in the upload response, not in the repository.
+- The viewer id is set in `authenticateToken` on the request context.
+- The service worker uses a `cacheKeyWillBeUsed` plugin instead of `matchOptions` to ignore the signature.
+- The account throttle keys on account and IP, with a cross-address cap of 100 that excludes registration.
+- The match queue is bounded with its own counter.
+- Unused packages (Capacitor, Cypress, terser, `@fastify/static`) were also removed, which the plan did not list.
+- The CI smoke tests upload through the API.

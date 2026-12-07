@@ -60,15 +60,29 @@ const LoginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(LOGIN_PASSWORD_MAX),
 });
 
-export const UpdateProfileSchema = z
-  .object({
-    username: usernameRule.optional(),
-    password: passwordRule.optional(),
-    passwordConfirmation: z.string().optional(),
-  })
-  .refine((d) => d.username !== undefined || d.password !== undefined, {
-    message: 'No fields provided',
-  });
+const profileFields = {
+  username: usernameRule.optional(),
+  password: passwordRule.optional(),
+  passwordConfirmation: z.string().optional(),
+};
+
+const hasProfileChange = (d: { username?: string; password?: string }): boolean =>
+  d.username !== undefined || d.password !== undefined;
+
+export const UpdateProfileSchema = z.object(profileFields).refine(hasProfileChange, {
+  message: 'No fields provided',
+});
+
+const currentPasswordRule = z
+  .string({ error: 'Current password is required' })
+  .min(1, 'Current password is required')
+  .max(LOGIN_PASSWORD_MAX);
+
+export const UpdateOwnProfileSchema = z
+  .object({ ...profileFields, currentPassword: currentPasswordRule })
+  .refine(hasProfileChange, { message: 'No fields provided' });
+
+const DeleteOwnAccountSchema = z.object({ currentPassword: currentPasswordRule });
 
 // ── Use Cases ─────────────────────────────────────────────────────────────────
 
@@ -168,12 +182,43 @@ export class RequestTicketUseCase {
   }
 }
 
+/** A wrong value is a 400, never a 401: clients treat a 401 as an expired token and sign out. */
+const assertCurrentPassword = async (
+  repo: Pick<UserRepository, 'findById'>,
+  userId: number,
+  currentPassword: string,
+): Promise<void> => {
+  const user = await repo.findById(userId);
+  if (!user) throw new NotFoundError('User');
+  const check = await verifyPassword(currentPassword, user.password);
+  if (!check.ok) {
+    throw new ValidationError('Current password is incorrect', {
+      currentPassword: 'Current password is incorrect',
+    });
+  }
+};
+
 export class UpdateProfileUseCase {
   constructor(private readonly repo: UserRepository) {}
 
+  /** Changes the caller's own account; the current password must match first. */
+  async executeSelf(userId: number, input: unknown): Promise<void> {
+    const { currentPassword, ...fields } = parseOrThrow(
+      UpdateOwnProfileSchema,
+      input,
+      'Current password and at least one field are required',
+    );
+    await assertCurrentPassword(this.repo, userId, currentPassword);
+    await this.apply(userId, fields);
+  }
+
+  /** Changes any account without a password check. Only for admin routes. */
   async execute(userId: number, input: unknown): Promise<void> {
     const fields = parseOrThrow(UpdateProfileSchema, input, 'No fields provided');
+    await this.apply(userId, fields);
+  }
 
+  private async apply(userId: number, fields: z.infer<typeof UpdateProfileSchema>): Promise<void> {
     const updateFields: Record<string, unknown> = { ...fields };
 
     if (fields.password) {
@@ -204,7 +249,18 @@ export class DeleteProfileUseCase {
   constructor(
     private readonly repo: AccountDeleter,
     private readonly files: ImageFileRemover,
+    private readonly users: Pick<UserRepository, 'findById'>,
   ) {}
+
+  async executeSelf(userId: number, input: unknown): Promise<void> {
+    const { currentPassword } = parseOrThrow(
+      DeleteOwnAccountSchema,
+      input ?? {},
+      'Current password is required',
+    );
+    await assertCurrentPassword(this.users, userId, currentPassword);
+    await this.execute(userId);
+  }
 
   async execute(userId: number): Promise<void> {
     const removed = await this.repo.deleteAccount(userId);

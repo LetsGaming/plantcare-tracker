@@ -103,11 +103,11 @@ Three roles exist: `admin`, `user`, `guest`. **Guests are read-only**: every mut
 | POST | `/refresh-token` | cookie | Get a new access token |
 | POST | `/ticket` | JWT | Get a one-time SSE ticket |
 | POST | `/logout` | cookie | Invalidate session |
-| PATCH | `/me` | JWT | Update own profile |
-| PATCH | `/:id` | admin | Update any user |
-| DELETE | `/me` | JWT | Delete own account |
+| PATCH | `/me` | JWT | Update own profile (needs `currentPassword`) |
+| PATCH | `/:id` | admin | Update any user other than yourself |
+| DELETE | `/me` | JWT | Delete own account (needs `currentPassword`) |
 
-Login endpoints are rate-limited (per IP and per account, 15-minute window). Guest logins are limited per IP.
+Login endpoints are rate-limited in a 15-minute window. `/register` and `/login` count per IP (50), per account and IP (10) and, for `/login` only, per account across all addresses (100). The cross-address cap counts every attempt, not only failures. `/register` is not part of the cross-address cap. Guest logins are limited per IP.
 
 Sessions are persisted in the database (table `sessions`), so they survive a server restart. Each login has its own session id (`sid`) shared by its access and refresh tokens; a user keeps at most 3 sessions (the oldest is ended), the shared guest account up to 1000. Tokens issued before sessions were persisted carry no `sid` and answer `401`, which signs those users out once.
 
@@ -177,20 +177,37 @@ on the current path as well as on legacy paths from earlier releases.
 
 ### PATCH `/me`
 
-Updates the authenticated user's own profile. At least one of `username`, `password` is required.
+Updates the authenticated user's own profile. `currentPassword` is required, plus at least one of `username`, `password`.
 
 ```json
 // Request: change username
-{ "username": "new_alice" }
+{ "currentPassword": "mypassword", "username": "new_alice" }
 
 // Request: change password (confirmation required)
-{ "password": "newpass", "passwordConfirmation": "newpass" }
+{ "currentPassword": "mypassword", "password": "newpass", "passwordConfirmation": "newpass" }
 
 // Response 200
 { "data": null }
 ```
 
 A rename onto an existing username answers `409`. Any profile change invalidates **all** existing sessions, the client must log in again, which is why the response carries no resource. Errors: `400`, `404`
+
+A wrong or missing `currentPassword` answers `400` with `fields.currentPassword` (not `401`, which would make the client refresh and sign out). Attempts on `PATCH /me` and `DELETE /me` are limited per user to 10 per 15-minute window (`AUTH_RATE_LIMIT.MAX_CREDENTIAL_CHANGES_PER_USER`); more answer `429`.
+
+`PATCH /:id` (admin) needs no password. It answers `400` when the id is the caller's own id: use `/me` for that.
+
+### DELETE `/me`
+
+Deletes the caller's account, its data and its image files. The JSON body carries the password.
+
+```json
+// Request
+{ "currentPassword": "mypassword" }
+
+// Response 204: no body
+```
+
+A wrong or missing `currentPassword` answers `400` with `fields.currentPassword`. The per-user limit of `PATCH /me` applies.
 
 ---
 
@@ -475,6 +492,8 @@ At least one field is required. `components` **replaces** the whole mix (one tra
 { "data": { "substrate_id": 1, "...": "full updated Substrate Object" } }
 ```
 
+Each `parts` value is rounded to 2 decimals first and must then lie between `0.01` and `1000`, so `0.004` answers `400`.
+
 The former `POST` and `PATCH /:id/components` routes were removed: create and `PATCH /:id` carry the mix (`components` replaces it as a whole).
 
 ---
@@ -558,7 +577,7 @@ These routes manage image records. The bytes are served by a separate route outs
 
 Image URLs in responses are absolute. The database stores only the path (`/uploads/plant/<file>.webp`); the origin comes from `PUBLIC_BASE_URL` when set, otherwise from the request's own origin. For a signed-in caller (guests included) every URL also carries a signature query, see [Serving files](#serving-files). Deleting a plant, substrate or component also deletes its image rows and files, variants included.
 
-A private entity the caller does not own, and an unknown entity, answer `404`. A write to a public entity owned by someone else answers `403`. Mutations answer `403` for guests. Uploads of an unsupported type, larger than **10 MB**, corrupt, or above the pixel cap (`UPLOAD_MAX_PIXELS`, default 40 million pixels) answer `400`. JPEG, PNG and WebP are accepted.
+A plant, substrate or component holds at most **30** photos (`MAX_IMAGES_PER_ENTITY`); one more upload answers `409`. A private entity the caller does not own, and an unknown entity, answer `404`. A write to a public entity owned by someone else answers `403`. Mutations answer `403` for guests. Uploads of an unsupported type, larger than **10 MB**, corrupt, or above the pixel cap (`UPLOAD_MAX_PIXELS`, default 40 million pixels) answer `400`. The decoded format must be JPEG, PNG or WebP, whatever the file name or content type says. Multipart limits: one file, 4 fields of at most 1024 bytes each, 5 parts (`MULTIPART_LIMITS`); a request above them answers `400`.
 
 **Rate limit:** uploads (`POST`) and `PATCH` requests share one bucket of **30 per 10 minutes per user**; date-only PATCHes count. The 31st request answers `429` with the standard error envelope (`type: TooManyRequestsError`).
 
@@ -663,7 +682,7 @@ Identifies a plant from a photo of it by comparing the photo with the caller's o
 | POST | `/match` | JWT | Match a photo against the caller's plants |
 | POST | `/snapshots/:id/confirm` | JWT | Water the chosen plant and optionally keep the photo |
 
-Only JPEG and PNG photos up to **10 MB** are accepted (`400` otherwise). Mutations answer `403` for guests.
+Only photos up to **10 MB** whose decoded format is JPEG, PNG or WebP are accepted (`400` otherwise). The same multipart limits as image uploads apply. Mutations answer `403` for guests.
 
 ### GET `/status`
 
@@ -689,7 +708,7 @@ above `threshold` counts as a confident match.
 }
 ```
 
-Answers `503` when no model is loaded and `429` when the embedder is busy.
+Answers `503` when no model is loaded and `429` when the embedder is busy or too many matches already wait. `/match` and `/snapshots/:id/confirm` each allow 60 requests per user per 15 minutes (`USER_RATE_LIMIT.MAX_RECOGNITION`); more answer `429`. Each user keeps at most 5 pending snapshots; a new one evicts the oldest.
 
 ### POST `/snapshots/:id/confirm`
 
@@ -702,7 +721,7 @@ Consumes the snapshot (once, only by the user who created it; otherwise `404`).
 { "data": { "recordId": 55, "imageId": 301 } }
 ```
 
-`keepPhoto` defaults to `true`; `imageId` is `null` when the photo is not kept. A `plantId` the caller does not own answers `404`.
+`keepPhoto` defaults to `true`; `imageId` is `null` when the photo is not kept, also when the plant already holds 30 photos. A `plantId` the caller does not own answers `404`.
 
 ---
 
@@ -868,26 +887,35 @@ Registered under the versioned prefix.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/v2/health` | Liveness: server status, DB connectivity, event loop and memory figures |
+| GET | `/api/v2/health` | Liveness: server status and DB connectivity only (public) |
+| GET | `/api/v2/health/details` | Admin only: uptime, version, memory, event loop delay, last migration, free disk space, last sales refresh and recognition state |
 | GET | `/api/v2/health/ready` | Readiness: DB reachable and the recognition model loaded (or not configured) |
 
 ```json
 // GET /api/v2/health  (503 {"status":"error","db":"disconnected"} when the DB ping fails)
+{ "status": "ok", "db": "connected" }
+
+// GET /api/v2/health/details  (admin; 401 without a token, 403 for other roles; 503 with the same body shape when the DB ping fails)
 {
-  "status": "ok",
-  "uptime": "0d 3h 12m 05s",
-  "uptime_s": 11525,
-  "db": "connected",
-  "version": "v2",
-  "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
-  "rss_mb": 212.5
+  "data": {
+    "status": "ok",
+    "db": "connected",
+    "uptime_s": 11525,
+    "version": "v2",
+    "rss_mb": 212.5,
+    "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
+    "migration": "0012_image_url_index",
+    "data_free_mb": 20480,
+    "sales_last_refresh": 1767225600000,
+    "recognition": "ready"
+  }
 }
 
 // GET /api/v2/health/ready  (503 {"ready":false} while the DB is down or the model is still loading)
 { "ready": true }
 ```
 
-`event_loop_delay` is the event loop delay of the last completed 60 second window (sampled every 20 ms; before the first window ends, since start), so any poll rate sees the same recent worst case. `rss_mb` is the resident set size. The recognition model loads after the port opens, so the server answers requests while `/health/ready` is still `503`; the Docker `HEALTHCHECK` targets `/health/ready`.
+`event_loop_delay` is the event loop delay of the last completed 60 second window (sampled every 20 ms; before the first window ends, since start), so any poll rate sees the same recent worst case. `rss_mb` is the resident set size. `migration` is the name of the last applied migration. `data_free_mb` is the free space in MB of the volume that holds the database file. `sales_last_refresh` is the newest successful source refresh in epoch milliseconds. `recognition` is `loading` until the model load ends, then `ready`, `failed` (a model path is set but no model loaded) or `disabled` (no model path). Each of `event_loop_delay`, `migration`, `data_free_mb`, `sales_last_refresh` and `recognition` is `null` when it cannot be read, and `sales_last_refresh` is also `null` before any refresh succeeded. The recognition model loads after the port opens, so the server answers requests while `/health/ready` is still `503`; the Docker `HEALTHCHECK` targets `/health/ready`.
 
 ---
 

@@ -9,7 +9,7 @@ import type {
   WateringRepository,
   WateringRecordRow,
 } from '../../../src/modules/watering/domain/WateringRecord';
-import type { WateringSummary } from '../../../src/modules/plants/domain/wateringSummary';
+import type { WateringSummary } from '../../../src/modules/watering/domain/wateringSummary';
 import {
   GetFertilizerTypesUseCase,
   GetWateringHistoryUseCase,

@@ -2,7 +2,12 @@ import { EventEmitter } from 'node:events';
 import type { ServerResponse } from 'node:http';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SseManager, createSseEndpoint } from '../../../src/core/sse';
+import {
+  SseManager,
+  closeAllStreams,
+  createSseEndpoint,
+  openStreamCount,
+} from '../../../src/core/sse';
 
 class FakeResponse extends EventEmitter {
   writableEnded = false;
@@ -123,5 +128,77 @@ describe('SseManager.end on a closed response', () => {
     const pending = sse.end();
     res.disconnect();
     await expect(pending).resolves.toBeUndefined();
+  });
+});
+
+describe('open stream registry', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('tracks a stream from construction until it ends, fails or is disposed', async () => {
+    const base = openStreamCount();
+    const endedRes = new FakeResponse();
+    endedRes.end.mockImplementation(() => endedRes.emit('finish'));
+    const ended = new SseManager(asResponse(endedRes));
+    const failed = new SseManager(asResponse(new FakeResponse()));
+    const disposed = new SseManager(asResponse(new FakeResponse()));
+    expect(openStreamCount()).toBe(base + 3);
+
+    failed.fail('boom');
+    expect(openStreamCount()).toBe(base + 2);
+    disposed.dispose();
+    expect(openStreamCount()).toBe(base + 1);
+    const pending = ended.end();
+    expect(openStreamCount()).toBe(base);
+    await pending;
+  });
+
+  it('closeAllStreams ends every open stream with the given message', async () => {
+    const first = new FakeResponse();
+    const second = new FakeResponse();
+    first.end.mockImplementation(() => first.emit('finish'));
+    second.end.mockImplementation(() => second.emit('finish'));
+    new SseManager(asResponse(first));
+    new SseManager(asResponse(second));
+
+    await closeAllStreams({ status: 'shutdown' });
+
+    for (const res of [first, second]) {
+      expect(res.write).toHaveBeenCalledWith(
+        expect.stringContaining('data: {"status":"shutdown"}'),
+      );
+      expect(res.end).toHaveBeenCalledTimes(1);
+    }
+    expect(openStreamCount()).toBe(0);
+  });
+
+  it('removes the stream of a disconnected client through the endpoint', async () => {
+    const res = new FakeResponse();
+    res.write = vi.fn(() => true);
+    const reply = {
+      getHeaders: () => ({}),
+      hijack: vi.fn(),
+      raw: res,
+    } as unknown as FastifyReply;
+    let release!: () => void;
+    const handler = createSseEndpoint({
+      name: 'test',
+      errorMessage: 'failed',
+      run: () => new Promise<void>((resolve) => (release = resolve)),
+    });
+    const base = openStreamCount();
+
+    const running = handler({} as FastifyRequest, reply);
+    await Promise.resolve();
+    expect(openStreamCount()).toBe(base + 1);
+    res.disconnect();
+    expect(openStreamCount()).toBe(base);
+    release();
+    await running;
   });
 });

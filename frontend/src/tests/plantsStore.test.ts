@@ -42,6 +42,7 @@ vi.mock("@/services/ImageService", () => ({ default: { uploadImage: vi.fn(async 
 
 import { isProxy } from "vue";
 import ApiUtils from "@/utils/apiUtils";
+import { RequestTimeoutError } from "@/utils/requestErrors";
 import ImageService from "@/services/ImageService";
 import { epoch, isStale } from "@/stores/resource";
 import { useWateringStore } from "@/stores/watering";
@@ -285,6 +286,7 @@ describe("public plants", () => {
         total: 1,
         fetchedAt: Date.now(),
       },
+      userId: 1,
       timestamp: Date.now(),
       keepOnClear: false,
     });
@@ -578,6 +580,42 @@ describe("addPlant (optimistic)", () => {
   });
 });
 
+describe("addPlant after a timeout", () => {
+  it("keeps the temporary plant and refetches the list instead of rolling back", async () => {
+    let created = false;
+    route({ mine: () => page(created ? [item(1), item(42, { plant_name: "New" })] : [item(1)]) });
+    const store = await newStore();
+    await store.ensureMine();
+    vi.mocked(ApiUtils.post).mockImplementation((async () => {
+      created = true;
+      throw new RequestTimeoutError();
+    }) as never);
+    const before = vi.mocked(ApiUtils.get).mock.calls.length;
+
+    await expect(store.addPlant({ name: "New", substrateId: null })).rejects.toBeInstanceOf(
+      RequestTimeoutError,
+    );
+
+    expect(vi.mocked(ApiUtils.get).mock.calls.length).toBeGreaterThan(before);
+    expect(ids(store.personalPlants)).toEqual([1, 42]);
+  });
+
+  it("rolls the temporary plant back when the refetch fails too", async () => {
+    route({ mine: () => page([item(1)]) });
+    const store = await newStore();
+    await store.ensureMine();
+    const before = store.personalPlants;
+    vi.mocked(ApiUtils.post).mockRejectedValue(new RequestTimeoutError());
+    vi.mocked(ApiUtils.get).mockRejectedValue(new Error("offline"));
+
+    await expect(store.addPlant({ name: "New", substrateId: null })).rejects.toBeInstanceOf(
+      RequestTimeoutError,
+    );
+
+    expect(store.personalPlants).toBe(before);
+  });
+});
+
 describe("substrate copies made by the server", () => {
   const withFreshSubstrates = async () => {
     route({ mine: () => page([item(1)]) });
@@ -775,6 +813,7 @@ describe("persistence", () => {
         total: 1,
         fetchedAt: Date.now(),
       },
+      userId: 1,
       timestamp: Date.now(),
       keepOnClear: false,
     });
@@ -789,6 +828,7 @@ describe("persistence", () => {
   it("ignores an expired snapshot and fetches", async () => {
     memoryStore.set("plants_mine", {
       data: { items: [{ id: 3 }], nextCursor: null, total: 1, fetchedAt: 1 },
+      userId: 1,
       timestamp: Date.now() - 1000 * 60 * 60 * 24 * 30,
     });
     route({ mine: () => page([item(8)]) });

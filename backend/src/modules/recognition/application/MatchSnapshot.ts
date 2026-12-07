@@ -1,5 +1,6 @@
 import sharp, { type Sharp } from 'sharp';
 import type { UploadedFile } from '../../images/domain/Image';
+import { ACCEPTED_IMAGE_FORMATS } from '../../images/domain/Image';
 import { ValidationError } from '../../../core/errors';
 import {
   EmbedderBusyError,
@@ -60,7 +61,10 @@ export class MatchSnapshotUseCase {
     let source: Sharp;
     let encoded: Promise<Buffer>;
     try {
-      source = sharp(file.buffer, { limitInputPixels: this.limitInputPixels }).rotate();
+      const input = sharp(file.buffer, { limitInputPixels: this.limitInputPixels });
+      const { format } = await input.metadata();
+      if (!format || !ACCEPTED_IMAGE_FORMATS.includes(format)) throw unreadable();
+      source = input.rotate();
       encoded = source
         .clone()
         .resize({ width: SNAPSHOT_WIDTH, withoutEnlargement: true })

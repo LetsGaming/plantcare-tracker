@@ -236,9 +236,15 @@ describe('GET /images/:entityType/:entityId (removed)', () => {
 
 describe('upload rate limit', () => {
   it('allows 30 uploads per user in the window and answers 429 afterwards', async () => {
-    const { owner, plant } = await setup();
+    const { owner, substrate, plant } = await setup();
+    const plants = [
+      plant,
+      await createPlant(app, owner.auth, substrate.substrate_id),
+      await createPlant(app, owner.auth, substrate.substrate_id),
+    ];
     for (let i = 0; i < 30; i += 1) {
-      expect((await upload(owner.auth, 'plant', plant.plant_id)).status, String(i)).toBe(201);
+      const target = plants[i % plants.length];
+      expect((await upload(owner.auth, 'plant', target.plant_id)).status, String(i)).toBe(201);
     }
     const limited = await upload(owner.auth, 'plant', plant.plant_id);
     expect(limited.status).toBe(429);
@@ -250,6 +256,33 @@ describe('upload rate limit', () => {
       (await createSubstrate(app, other.auth)).substrate_id,
     );
     expect((await upload(other.auth, 'plant', otherPlant.plant_id)).status).toBe(201);
+  });
+});
+
+describe('photo cap per entity', () => {
+  it('answers 409 once a plant holds 30 photos and other plants still accept uploads', async () => {
+    const { owner, substrate, plant } = await setup();
+    for (let i = 0; i < 30; i += 1) {
+      app.db.execute(
+        "INSERT INTO images (image_url, entity_type, entity_id, variants) VALUES (?, 'plant', ?, 0)",
+        [`/uploads/plant/cap-${plant.plant_id}-${i}.webp`, plant.plant_id],
+      );
+    }
+    const res = await upload(owner.auth, 'plant', plant.plant_id);
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toBe('This item already has the maximum number of photos');
+
+    const other = await createPlant(app, owner.auth, substrate.substrate_id);
+    expect((await upload(owner.auth, 'plant', other.plant_id)).status).toBe(201);
+  });
+
+  it('rejects a GIF that claims to be a PNG with 400', async () => {
+    const { owner, plant } = await setup();
+    const gif = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#336699' } })
+      .gif()
+      .toBuffer();
+    const res = await upload(owner.auth, 'plant', plant.plant_id, { data: gif });
+    expect(res.status).toBe(400);
   });
 });
 

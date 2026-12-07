@@ -11,6 +11,7 @@ import type { Browser } from 'playwright';
 import dns from 'node:dns';
 import { createModuleLogger } from '../../../core/logging';
 import { getConfig } from '../../../core/config';
+import { OUTBOUND_LIMITS } from '../../../core/http/outbound';
 import { isSafePublicUrl } from './publicUrl';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -118,6 +119,7 @@ const requestWithAxios = async <T>(
         'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8',
       },
       timeout: 15_000,
+      ...OUTBOUND_LIMITS,
     });
     const finalUrl =
       (response.request as { res?: { responseUrl?: string } } | undefined)?.res?.responseUrl ?? url;
@@ -152,9 +154,9 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
     locale: 'de-DE',
   });
-  const page = await context.newPage();
 
   try {
+    const page = await context.newPage();
     await page.route('**/*.{png,jpg,jpeg,gif,webp,svg,css,woff,woff2}', (route) => {
       void route.abort();
     });
@@ -172,7 +174,9 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
     log.error(`Chromium fetch failed for ${hostOf(url)}`, { err });
     return null;
   } finally {
-    await context.close();
+    await context.close().catch((err: unknown) => {
+      log.warn(`Could not close the browser context for ${hostOf(url)}`, { err });
+    });
   }
 };
 

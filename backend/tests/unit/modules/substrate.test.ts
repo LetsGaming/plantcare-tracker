@@ -169,6 +169,25 @@ describe('CreateSubstrateUseCase', () => {
     expect(repo.create).not.toHaveBeenCalled();
   });
 
+  it('rounds parts to two decimals and accepts the 0.01 to 1000 range', async () => {
+    const repo = makeMockRepo();
+    asMock(repo.findById).mockResolvedValue(makeSubstrate({ substrate_id: 5 }));
+    asMock(repo.create).mockResolvedValue(5);
+    const useCase = new CreateSubstrateUseCase(repo);
+    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: 0.005 }] }, 2);
+    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: 1000 }] }, 2);
+    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: '2.456' }] }, 2);
+    expect(repo.create).toHaveBeenNthCalledWith(1, 'x', 2, false, [
+      { componentId: 3, parts: 0.01 },
+    ]);
+    expect(repo.create).toHaveBeenNthCalledWith(2, 'x', 2, false, [
+      { componentId: 3, parts: 1000 },
+    ]);
+    expect(repo.create).toHaveBeenNthCalledWith(3, 'x', 2, false, [
+      { componentId: 3, parts: 2.46 },
+    ]);
+  });
+
   it('throws ValidationError for a missing name', async () => {
     const repo = makeMockRepo();
     await expect(new CreateSubstrateUseCase(repo).execute({}, 2)).rejects.toThrow(ValidationError);
@@ -227,13 +246,16 @@ describe('UpdateSubstrateUseCase', () => {
     await expect(useCase.execute(1, 2, { components: null })).rejects.toThrow(ValidationError);
   });
 
-  it.each([0, -1])('rejects parts %s with ValidationError', async (parts) => {
-    const repo = makeMockRepo();
-    await expect(
-      new UpdateSubstrateUseCase(repo).execute(1, 2, { components: [{ componentId: 3, parts }] }),
-    ).rejects.toThrow(ValidationError);
-    expect(repo.update).not.toHaveBeenCalled();
-  });
+  it.each([0, -1, 0.004, 1000.01, Infinity, Number.NaN])(
+    'rejects parts %s with ValidationError',
+    async (parts) => {
+      const repo = makeMockRepo();
+      await expect(
+        new UpdateSubstrateUseCase(repo).execute(1, 2, { components: [{ componentId: 3, parts }] }),
+      ).rejects.toThrow(ValidationError);
+      expect(repo.update).not.toHaveBeenCalled();
+    },
+  );
 });
 
 const mix = (count: number) =>
