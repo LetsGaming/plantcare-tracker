@@ -3,6 +3,41 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.3.0] - 2026-12-09
+
+### Before you upgrade
+
+- Back up the database and the uploads folder.
+- Production refuses to start if `JWT_SECRET` or `JWT_REFRESH_SECRET` is shorter than 32 characters, or if both are equal.
+- The first start runs migrations 0011 and 0012. The server writes a database snapshot next to the database file before it runs them.
+
+### Changed
+
+- Changing or deleting your account asks for the current password. `PATCH` and `DELETE /auth/me` require `currentPassword`.
+- Photos of private plants and substrates load only through signed links. The backend serves `/uploads`, and nginx proxies it.
+- A plant that uses another user's public substrate gets its own private copy.
+- Guests cannot use the care guide.
+- At most 30 photos per plant, substrate or component.
+- The public `/health` returns only `status` and `db`. Admins read the rest from `/health/details`.
+- Docker logs show info lines by default (`LOG_TO_STDOUT=true`).
+- The refresh login lifetime follows `JWT_REFRESH_EXPIRATION`.
+
+### Added
+
+- The plant page shows when a plant was last fertilized.
+- Deleting a component shows how many substrate mixes it affects.
+- A Content-Security-Policy in report-only mode and further security headers.
+- An operator runbook in `backend/docs/operations.md`.
+
+### Fixed
+
+- A failed logout no longer signs you back in, and logout applies to every open tab.
+- A short server outage no longer signs you out, and a timed-out save no longer creates duplicates.
+- One user's cached lists no longer reach the next user of the same browser.
+- Error causes now appear in the logs.
+- Sales: a bad item or a blocked page no longer stops or empties a shop.
+- Upload and login limits are stricter.
+
 ## [3.2.0] - 2026-12-04
 
 First GitHub release. The version is the one of the frontend package.
