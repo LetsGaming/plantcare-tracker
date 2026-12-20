@@ -99,7 +99,16 @@
       />
 
       <template v-else>
-        <items-grid :items="visibleItems" :kind="kind" @select="navigateToItem" />
+        <template v-if="groupRuns">
+          <section v-for="run in groupRuns" :key="run.key" class="group">
+            <h2 v-if="run.label" class="group-title">
+              {{ run.label }}
+              <span class="group-count">{{ run.count }}</span>
+            </h2>
+            <items-grid :items="run.items" :kind="kind" @select="navigateToItem" />
+          </section>
+        </template>
+        <items-grid v-else :items="visibleItems" :kind="kind" @select="navigateToItem" />
         <ion-infinite-scroll :disabled="!canGrow" @ionInfinite="onInfinite($event)">
           <ion-infinite-scroll-content :loading-text="t('list.loading_more')" />
         </ion-infinite-scroll>
@@ -171,6 +180,13 @@ export const sortOverviewItems = (
     return byName(a.name, b.name);
   });
 };
+
+interface GroupRun {
+  key: string;
+  label: string;
+  count: number;
+  items: readonly OverviewItem[];
+}
 
 interface InfiniteTarget {
   complete: () => unknown;
@@ -246,6 +262,11 @@ export default defineComponent({
     emptyActionLabel: {
       type: String,
       default: "",
+    },
+    /** Heading per `group` key of the items. Headings show only when two or more groups are in the list. */
+    groupLabels: {
+      type: Object as PropType<Readonly<Record<string, string>> | null>,
+      default: null,
     },
     /** The parent already orders the items; keep its order instead of the default one. */
     presorted: {
@@ -327,6 +348,33 @@ export default defineComponent({
     visibleItems(): readonly OverviewItem[] {
       const filtered = this.filteredItems;
       return filtered.length > this.windowSize ? filtered.slice(0, this.windowSize) : filtered;
+    },
+    /** Headed runs of adjacent cards, or null when the list shows as one grid. */
+    groupRuns(): readonly GroupRun[] | null {
+      const labels = this.groupLabels;
+      if (!labels) return null;
+      const counts = new Map<string, number>();
+      for (const item of this.filteredItems) {
+        if (item.group !== undefined && item.group in labels) {
+          counts.set(item.group, (counts.get(item.group) ?? 0) + 1);
+        }
+      }
+      if (counts.size < 2) return null;
+      const runs: { key: string; label: string; count: number; items: OverviewItem[] }[] = [];
+      for (const item of this.visibleItems) {
+        const group = item.group !== undefined && item.group in labels ? item.group : "";
+        const last = runs[runs.length - 1];
+        if (last && last.key.startsWith(`${group}:`)) last.items.push(item);
+        else {
+          runs.push({
+            key: `${group}:${runs.length}`,
+            label: group ? labels[group] : "",
+            count: counts.get(group) ?? 0,
+            items: [item],
+          });
+        }
+      }
+      return runs;
     },
     canGrow(): boolean {
       return this.windowSize < this.filteredItems.length || this.hasMore;
@@ -468,6 +516,29 @@ ion-content {
   flex-direction: column;
   gap: var(--space-3);
   overflow-y: clip;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.group-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  color: var(--ion-text-color);
+}
+
+.group-count {
+  font-family: var(--ion-font-family);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-soft);
 }
 
 .search-row {

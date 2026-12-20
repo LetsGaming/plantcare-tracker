@@ -75,6 +75,8 @@ export interface OverviewItem {
   statusTone?: WateringTone;
   statusLabel?: string;
   sortRank?: number;
+  /** Key of the headed group the list places this item in; items of one group are adjacent. */
+  group?: string;
   /** Formatted prices of a sale card, shown between the name and the shop line. */
   priceText?: string;
   oldPriceText?: string;

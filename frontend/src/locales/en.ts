@@ -200,6 +200,8 @@ export default {
 
   "plants.title": "Plants",
   "plants.water_round": "Watering round",
+  "plants.water_round_count": "Watering round · {count}",
+  "plants.water_round_aria": "Watering round, needs water: {count}",
 
   "plants.updated": "{type} plants updated.",
 
@@ -1236,6 +1238,8 @@ export default {
   "plantlist.due": "Needs water",
 
   "plantlist.overdue": "Overdue",
+  "plantlist.group_attention": "Needs water",
+  "plantlist.group_ok": "All good",
 
   "chrome.section_navigation": "Navigation",
 

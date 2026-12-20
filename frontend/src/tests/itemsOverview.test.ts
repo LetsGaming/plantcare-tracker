@@ -142,6 +142,53 @@ describe("ItemsOverview stale data", () => {
   });
 });
 
+describe("ItemsOverview groups", () => {
+  const labels = { attention: "Needs water", rest: "All good" };
+  const grouped = (thirsty: number, fine: number): OverviewItem[] =>
+    plants(thirsty + fine).map((plant, i) =>
+      Object.freeze({
+        ...plant,
+        group: i < thirsty ? "attention" : "rest",
+        sortRank: i < thirsty ? -1 : 0,
+      }),
+    );
+  const headings = (wrapper: VueWrapper<any>) =>
+    wrapper.findAll(".group-title").map((node) => node.text().replace(/\s+/g, " "));
+
+  it("renders one heading with a count per group", () => {
+    const wrapper = mountOverview({ items: grouped(3, 2), groupLabels: labels });
+    expect(headings(wrapper)).toEqual(["Needs water 3", "All good 2"]);
+    expect(wrapper.findAllComponents(ItemsGrid)).toHaveLength(2);
+    expect(cards(wrapper)).toHaveLength(5);
+  });
+
+  it("counts the whole list, not only the mounted window, and keeps one window", async () => {
+    const wrapper = mountOverview({ items: grouped(50, 30), groupLabels: labels });
+    expect(headings(wrapper)).toEqual(["Needs water 50"]);
+    expect(cards(wrapper)).toHaveLength(WINDOW_STEP);
+    await fireInfinite(wrapper);
+    expect(headings(wrapper)).toEqual(["Needs water 50", "All good 30"]);
+    expect(cards(wrapper)).toHaveLength(80);
+  });
+
+  it("shows no heading with a single group, without labels or without groups", () => {
+    expect(headings(mountOverview({ items: grouped(3, 0), groupLabels: labels }))).toEqual([]);
+    expect(headings(mountOverview({ items: grouped(3, 2) }))).toEqual([]);
+    const plain = mountOverview({ items: plants(3), groupLabels: labels });
+    expect(headings(plain)).toEqual([]);
+    expect(plain.findAllComponents(ItemsGrid)).toHaveLength(1);
+  });
+
+  it("counts what a search shows", async () => {
+    const wrapper = mountOverview({ items: grouped(3, 2), groupLabels: labels });
+    await search(wrapper, "Plant 000");
+    expect(headings(wrapper)).toEqual(["Needs water 3", "All good 2"]);
+    await search(wrapper, "Plant 0004");
+    expect(headings(wrapper)).toEqual([]);
+    expect(cards(wrapper)).toHaveLength(1);
+  });
+});
+
 describe("ItemsOverview window", () => {
   it("mounts the first 40 of 1,000 cards and 40 more per infinite scroll event", async () => {
     const wrapper = mountOverview({ items: plants(1000) });

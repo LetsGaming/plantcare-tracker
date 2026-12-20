@@ -175,6 +175,60 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("PlantOverview thirst", () => {
+  const watered = (daysAgo: number) =>
+    apiWateringSummary({ last_watered_at: Date.now() - daysAgo * DAY, avg_interval_days: 7 });
+
+  it("counts due, overdue and never-watered plants and groups the cards", async () => {
+    const { wrapper, vm } = await mountPage({
+      mine: () =>
+        page([
+          item(1, { watering: watered(1) }),
+          item(2, { watering: watered(40) }),
+          item(3),
+          item(4, { watering: watered(8) }),
+        ]),
+    });
+    await vm.fetchItems();
+    await flushPromises();
+
+    expect(vm.thirstyCount).toBe(3);
+    expect(wrapper.find(".round-button").attributes("fill")).toBe("solid");
+    expect(shown(wrapper).map((card) => card.group)).toEqual([
+      "rest",
+      "attention",
+      "attention",
+      "attention",
+    ]);
+    expect(wrapper.findAll(".group-title")).toHaveLength(2);
+  });
+
+  it("keeps the round button quiet and the list plain when nothing needs water", async () => {
+    const { wrapper, vm } = await mountPage({
+      mine: () => page([item(1, { watering: watered(1) }), item(2, { watering: watered(2) })]),
+    });
+    await vm.fetchItems();
+    await flushPromises();
+
+    expect(vm.thirstyCount).toBe(0);
+    expect(wrapper.find(".round-button").attributes("fill")).toBe("outline");
+    expect(wrapper.findAll(".group-title")).toHaveLength(0);
+  });
+
+  it("does not group the public segment", async () => {
+    const { wrapper, vm } = await mountPage({
+      mine: () => page([item(1, { is_public: true }), item(2, { watering: watered(1) })]),
+      public: () => page([item(1, { is_public: true, watering: null }), foreign(9)]),
+    });
+    await vm.fetchItems();
+    vm.handleSegmentChange("public");
+    await flushPromises();
+
+    expect(list(wrapper).props("groupLabels")).toBeNull();
+    expect(wrapper.findAll(".group-title")).toHaveLength(0);
+  });
+});
+
 describe("PlantOverview entry", () => {
   it("makes no watering history request and shows the status from the summaries", async () => {
     const now = Date.now();

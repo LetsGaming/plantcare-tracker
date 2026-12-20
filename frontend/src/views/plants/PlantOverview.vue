@@ -25,6 +25,7 @@
       :server-search="isPublic"
       :total="listTotal"
       :list-key="showPublic"
+      :group-labels="groupLabels"
       @item-click="navigateToPlant"
       @refresh-items="refreshItems"
       @retry="refreshItems"
@@ -33,9 +34,22 @@
       @query-change="changeQuery"
     >
       <template #filters>
-        <ion-button v-if="showRoundButton" class="round-button" color="primary" @click="openRound">
+        <ion-button
+          v-if="showRoundButton"
+          class="round-button"
+          color="primary"
+          :fill="thirstyCount ? 'solid' : 'outline'"
+          :aria-label="
+            thirstyCount ? t('plants.water_round_aria', { count: thirstyCount }) : undefined
+          "
+          @click="openRound"
+        >
           <ion-icon slot="start" :icon="icons.water" aria-hidden="true" />
-          {{ t("plants.water_round") }}
+          {{
+            thirstyCount
+              ? t("plants.water_round_count", { count: thirstyCount })
+              : t("plants.water_round")
+          }}
         </ion-button>
       </template>
     </items-overview>
@@ -118,6 +132,9 @@ const ownedOf = (list: readonly PlantView[]): ReadonlyMap<number, WateringSummar
   return owned;
 };
 
+const THIRSTY_GROUP = "attention";
+const FINE_GROUP = "rest";
+
 export default defineComponent({
   name: "PlantOverview",
   components: {
@@ -169,6 +186,20 @@ export default defineComponent({
       lastItems.set(this.$, items);
       return items;
     },
+    /** Own plants that are due, overdue or never watered: the ones the watering round pre-ticks. */
+    thirstyCount(): number {
+      if (this.isPublic) return 0;
+      let count = 0;
+      for (const item of this.overviewItems) if (item.group === THIRSTY_GROUP) count++;
+      return count;
+    },
+    groupLabels(): Readonly<Record<string, string>> | null {
+      if (this.isPublic) return null;
+      return {
+        [THIRSTY_GROUP]: this.t("plantlist.group_attention"),
+        [FINE_GROUP]: this.t("plantlist.group_ok"),
+      };
+    },
   },
 
   methods: {
@@ -212,6 +243,7 @@ export default defineComponent({
         item.statusTone = status.tone;
         item.statusLabel = status.tone === "ok" ? undefined : this.t(`plantlist.${status.tone}`);
         item.sortRank = status.rank;
+        item.group = status.tone === "ok" ? FINE_GROUP : THIRSTY_GROUP;
       }
       itemCache.set(plant, { stamp, watering, item: Object.freeze(item) });
       return item;

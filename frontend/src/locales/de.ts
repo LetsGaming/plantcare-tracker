@@ -200,6 +200,8 @@ export default {
 
   "plants.title": "Pflanzen",
   "plants.water_round": "Gießrunde",
+  "plants.water_round_count": "Gießrunde · {count}",
+  "plants.water_round_aria": "Gießrunde, braucht Wasser: {count}",
 
   "plants.updated": "{type} Pflanzen aktualisiert.",
 
@@ -1244,6 +1246,8 @@ export default {
   "plantlist.due": "Zum Gießen",
 
   "plantlist.overdue": "Überfällig",
+  "plantlist.group_attention": "Braucht Wasser",
+  "plantlist.group_ok": "Versorgt",
 
   "chrome.section_navigation": "Navigation",
 
