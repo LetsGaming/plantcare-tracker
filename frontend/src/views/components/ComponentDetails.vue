@@ -40,9 +40,13 @@
                     name: 'substrate-details',
                     params: { id: substrate.id, public: substrate.isPublic ? '1' : '0' },
                   }"
-                  :aria-label="t('compdetail.open_substrate', { name: substrate.name })"
+                  :aria-label="substrateLinkLabel(substrate)"
                 >
-                  {{ substrate.name }}
+                  <span class="substrate-name">{{ substrate.name }}</span>
+                  <span v-if="!substrate.isPublic" class="private-chip">
+                    <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+                    {{ t("subdetail.private") }}
+                  </span>
                 </router-link>
               </li>
             </ul>
@@ -92,7 +96,8 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import { IonPage, IonContent } from "@ionic/vue";
+import { IonPage, IonContent, IonIcon } from "@ionic/vue";
+import { lockClosedOutline } from "ionicons/icons";
 import DetailsHeader from "@/components/details/DetailsHeader.vue";
 import DetailHero from "@/components/ui/DetailHero.vue";
 import PullRefresher from "@/components/ui/PullRefresher.vue";
@@ -113,6 +118,7 @@ export default defineComponent({
   components: {
     IonPage,
     IonContent,
+    IonIcon,
     DetailsHeader,
     DetailHero,
     PullRefresher,
@@ -120,6 +126,9 @@ export default defineComponent({
     ComponentEditingModal,
   },
   props: { id: { type: String, required: true } },
+  setup() {
+    return { lockClosedOutline };
+  },
   data() {
     return {
       showEditingModal: false,
@@ -171,6 +180,10 @@ export default defineComponent({
     ...mapActions(useSubstratesStore, { loadUsedIn: "loadUsedByComponent" }),
     t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars, key);
+    },
+    substrateLinkLabel(substrate: UsedInSubstrate): string {
+      const label = this.t("compdetail.open_substrate", { name: substrate.name });
+      return substrate.isPublic ? label : `${label} (${this.t("subdetail.private")})`;
     },
     async reload(forceUpdate = false) {
       if (!this.component) this.phase = "loading";
@@ -284,6 +297,8 @@ export default defineComponent({
 .substrate-link {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-4);
   background: var(--surface-raised);
@@ -293,6 +308,25 @@ export default defineComponent({
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.private-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  font-weight: 650;
+}
+
+.private-chip ion-icon {
+  width: 16px;
+  height: 16px;
 }
 
 @container (min-width: 640px) {
