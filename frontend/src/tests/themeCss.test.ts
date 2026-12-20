@@ -52,8 +52,15 @@ describe("theme css", () => {
   });
 
   it("does not use the clipped negative outline offset on focus rules", () => {
-    expect(focusRules.length).toBeGreaterThan(0);
-    for (const r of focusRules) expect(r.body).not.toContain("outline-offset: -3px");
+    const controls = focusRules.filter((r) => !r.selectors.includes("ion-item.ion-focused"));
+    expect(controls.length).toBeGreaterThan(0);
+    for (const r of controls) expect(r.body).not.toContain("outline-offset: -3px");
+  });
+
+  it("draws the focus ring of a list row inside the row", () => {
+    const row = focusRules.find((r) => r.selectors.includes("ion-item.ion-focused"));
+    expect(row?.body).toContain("outline: 3px solid var(--focus-ring)");
+    expect(row?.body).toContain("outline-offset: -3px");
   });
 
   it("sets idle segment and tab colors to the nav token", () => {

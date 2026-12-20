@@ -117,6 +117,8 @@ export interface PagedState<T extends object> {
   status: ResourceStatus;
   loadingMore: boolean;
   fetchedAt: number | null;
+  /** The last full or first-page load failed while older items stay on screen. */
+  refreshFailed: boolean;
   /** Bumped by every first-page load and reset; a response from an older sequence is dropped. */
   requestSeq: number;
   /** The last committed first page of the default query (what "firstPage" persistence writes). */
@@ -132,6 +134,7 @@ export const pagedState = <T extends object>(defaultSort: string | null = null):
   status: "idle",
   loadingMore: false,
   fetchedAt: null,
+  refreshFailed: false,
   requestSeq: 0,
   firstPage: null,
 });
@@ -205,6 +208,7 @@ const commitFirstPage = <T extends object>(target: PagedState<T>, page: FetchedP
   target.total = page.total ?? null;
   target.fetchedAt = fetchedAt;
   target.status = "ready";
+  target.refreshFailed = false;
   if (isDefaultQuery(target)) {
     target.firstPage = Object.freeze({
       items: target.items,
@@ -243,12 +247,14 @@ const runFirst = async <T extends object>(
     if (isNotModified(page)) {
       target.fetchedAt = Date.now();
       target.status = "ready";
+      target.refreshFailed = false;
       return;
     }
     commitFirstPage(target, page);
   } catch (error) {
     if (!stillCurrent()) return settleDropped(target, seq);
     target.status = target.items.length > 0 ? "ready" : "error";
+    target.refreshFailed = target.items.length > 0;
     throw error;
   }
 };
@@ -346,8 +352,10 @@ export const loadAll = <T extends object>(
         throw new Error(UNCONDITIONAL_NOT_MODIFIED);
       });
       if (!collected) {
-        if (unchanged) target.status = "ready";
-        else settleDropped(target, seq);
+        if (unchanged) {
+          target.status = "ready";
+          target.refreshFailed = false;
+        } else settleDropped(target, seq);
         return;
       }
 
@@ -360,6 +368,7 @@ export const loadAll = <T extends object>(
     } catch (error) {
       if (!stillCurrent()) return settleDropped(target, seq);
       target.status = target.items.length > 0 ? "ready" : "error";
+      target.refreshFailed = target.items.length > 0;
       throw error;
     } finally {
       if (running.all?.seq === seq) running.all = undefined;
@@ -419,6 +428,7 @@ export const reset = <T extends object>(target: PagedState<T>): void => {
   target.status = "idle";
   target.loadingMore = false;
   target.fetchedAt = null;
+  target.refreshFailed = false;
   target.firstPage = null;
   inflight.delete(toRaw(target));
 };

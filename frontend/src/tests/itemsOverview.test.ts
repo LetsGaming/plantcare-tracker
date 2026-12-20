@@ -60,6 +60,13 @@ const stubs = {
   IonSearchbar: IonSearchbarStub,
   IconButton: true,
   StateBlock: StateBlockStub,
+  RefreshErrorBanner: defineComponent({
+    name: "RefreshErrorBanner",
+    emits: ["retry"],
+    render() {
+      return h("div", { class: "refresh-banner" });
+    },
+  }),
   ProgressiveImage: true,
 };
 
@@ -112,6 +119,27 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("ItemsOverview stale data", () => {
+  it("shows the refresh banner above items when a refresh failed and forwards retry", async () => {
+    const wrapper = mountOverview({ items: plants(3), refreshFailed: true });
+    const banner = wrapper.findComponent({ name: "RefreshErrorBanner" });
+    expect(banner.exists()).toBe(true);
+    banner.vm.$emit("retry");
+    expect(wrapper.emitted("retry")).toHaveLength(1);
+  });
+
+  it("shows no refresh banner without items or without a failure", () => {
+    expect(mountOverview({ items: [], refreshFailed: true }).find(".refresh-banner").exists()).toBe(
+      false,
+    );
+    expect(
+      mountOverview({ items: plants(3) })
+        .find(".refresh-banner")
+        .exists(),
+    ).toBe(false);
+  });
 });
 
 describe("ItemsOverview window", () => {

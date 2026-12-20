@@ -79,6 +79,12 @@ ion-fab-button.ion-focused {
   outline-offset: 2px;
 }
 
+/* Rows fill their list edge to edge, so an outer ring would be cut off: the ring sits inside. */
+ion-item.ion-focused {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
 ion-searchbar.searchbar-has-focus,
 ion-searchbar:focus-within {
   outline: 3px solid var(--focus-ring);
@@ -169,7 +175,7 @@ ion-tab-button {
 
 ion-tab-button ion-label {
   max-width: 100%;
-  font-size: clamp(0.5625rem, 2.6vw, var(--text-xs));
+  font-size: clamp(0.6875rem, 3vw, var(--text-xs));
   letter-spacing: -0.01em;
   line-height: 1.2;
   text-align: center;

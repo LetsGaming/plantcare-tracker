@@ -194,6 +194,23 @@ describe("loadFirst and loadMore", () => {
     );
     expect(store.public.items).toHaveLength(2);
     expect(store.public.status).toBe("ready");
+    expect(store.public.refreshFailed).toBe(true);
+  });
+
+  it("clears the failed-refresh flag once a first page loads again", async () => {
+    const store = useDemoStore();
+    const source = pagedSource(new Map([[null, page(items(1, 2), null)]]));
+    await store.first(source);
+    await expect(store.first(vi.fn().mockRejectedValue(new Error("offline")))).rejects.toThrow();
+    await store.first(source);
+    expect(store.public.refreshFailed).toBe(false);
+  });
+
+  it("does not flag a failed refresh when no items are on screen", async () => {
+    const store = useDemoStore();
+    await expect(store.first(vi.fn().mockRejectedValue(new Error("offline")))).rejects.toThrow();
+    expect(store.public.status).toBe("error");
+    expect(store.public.refreshFailed).toBe(false);
   });
 
   it("keeps the data on a not-modified answer", async () => {

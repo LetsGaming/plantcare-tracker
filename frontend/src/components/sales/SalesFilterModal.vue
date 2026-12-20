@@ -198,6 +198,7 @@ export default defineComponent({
 <style scoped>
 .filter-column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: 560px;
   margin: 0 auto;
@@ -206,11 +207,19 @@ export default defineComponent({
 
 .filter-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+}
+
+.filter-card ion-segment-button {
+  min-width: 0;
+  flex: 1 1 0;
+  --padding-start: var(--space-1);
+  --padding-end: var(--space-1);
 }
 
 .filter-heading {
@@ -221,7 +230,7 @@ export default defineComponent({
 
 .price-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
 }
 

@@ -166,6 +166,9 @@ export default {
   "profile.username.label": "Username:",
 
   "profile.role.label": "Role:",
+  "profile.role.admin": "Admin",
+  "profile.role.user": "User",
+  "profile.role.guest": "Guest",
 
   "profile.edit": "Edit",
 
@@ -772,6 +775,7 @@ export default {
   "a11y.refresh": "Refresh",
 
   "a11y.scroll_top": "Back to top",
+  "a11y.skip_to_content": "Skip to content",
 
   "a11y.logout": "Log out",
 
@@ -1283,7 +1287,7 @@ export default {
 
   "sales3.was": "Previously {price}",
 
-  "sales3.history_hint": "Pull the list down twice to build the price history.",
+  "sales3.history_hint": "Not enough prices for a history yet. It builds up with the next updates.",
   "sales.sort.label": "Sort by",
   "sales.sort.new": "New first",
   "sales.sort.discount": "Biggest discount",

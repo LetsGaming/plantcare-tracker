@@ -14,6 +14,7 @@
       :active="pageActive"
       :is-loading="isLoadingList"
       :has-error="hasError"
+      :refresh-failed="refreshFailed"
       :empty-title="t('state.empty_components_title')"
       :empty-message="emptyMessage"
       :empty-action-label="emptyActionLabel"
@@ -101,7 +102,11 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useSessionStore, ["isAdmin"]),
-    ...mapState(useComponentsStore, { components: "items", status: "status" }),
+    ...mapState(useComponentsStore, {
+      components: "items",
+      status: "status",
+      refreshFailed: "refreshFailed",
+    }),
     isLoadingList(): boolean {
       return this.status === "loading" || this.status === "idle";
     },
