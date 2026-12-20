@@ -3,6 +3,27 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.3.1] - 2026-12-20
+
+Frontend only. No migration and no upgrade steps.
+
+### Fixed
+
+- The Sales filter sheet fits on a phone screen. Before, the checkboxes and the upper price field were cut off.
+- When refreshing a list fails, a notice stays above the list until a refresh works. Before, only a short message appeared.
+- Opening a bookmark or a pasted link while the app shows a detail page no longer freezes the app.
+- The side menu shows a clear focus ring for keyboard users.
+- The profile shows the role in the chosen language.
+- The page for an unknown address has a heading for screen readers.
+- Long labels and headings wrap at sensible places.
+
+### Changed
+
+- Keyboard users can skip the menu with "Skip to content".
+- Labels in the tab bar are at least 11 px.
+- In the list of substrates that use a component, your private copy of a public substrate is marked "Private".
+- The price history of a sale explains that it builds up over the next updates.
+
 ## [3.3.0] - 2026-12-09
 
 ### Before you upgrade
