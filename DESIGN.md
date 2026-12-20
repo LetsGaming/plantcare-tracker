@@ -288,7 +288,7 @@ Everything moves on `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-out`), 0.2s to 0.6
 Moss-black ground (`moss-black`) with raised surfaces one step lighter and sunken wells one step darker. Accents lighten to pastel equivalents (mint, apricot, aqua) with near-black contrast text; washes become deep tints. Switched solely by the `ion-palette-dark` class on `html` (stored choice, else the system setting, applied before mount; `color-scheme` and `theme-color` updated with it). The token block is `:root.ion-palette-dark` and no stylesheet uses a `prefers-color-scheme` rule.
 
 ### Accessibility floor
-Body text and role colors meet WCAG AA in both themes; 44px minimum touch targets; 3px visible focus ring on every interactive element; icon-only actions require a label; images carry alt text; status never relies on color alone; reduced motion honored; text wraps rather than truncating names (cards clamp to two lines by design).
+Body text and role colors meet WCAG AA in both themes; 44px minimum touch targets; 3px visible focus ring on every interactive element; icon-only actions require a label; images carry alt text; status never relies on color alone; reduced motion honored; text wraps rather than truncating names (cards clamp to two lines by design). A skip link, shown on keyboard focus, jumps past the menu and the page header to the content. List rows draw their focus ring inside the row. A failed refresh over items already on screen shows the refresh banner above the list.
 
 ## Do's and Don'ts
 

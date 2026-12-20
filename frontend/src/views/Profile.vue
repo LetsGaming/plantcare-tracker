@@ -98,7 +98,12 @@ export default defineComponent({
       return !this.isGuest;
     },
     role(): string {
-      return Utils.capitalizeFirstLetter(this.sessionRole || "") as string;
+      const role = this.sessionRole || "";
+      return localizationService.t(
+        `profile.role.${role}`,
+        undefined,
+        Utils.capitalizeFirstLetter(role) as string,
+      );
     },
     profileFormFields(): FormField[] {
       return [

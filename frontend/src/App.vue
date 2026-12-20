@@ -1,5 +1,8 @@
 <template>
   <ion-app>
+    <button v-if="showShell" type="button" class="skip-link" @click="skipToContent">
+      {{ t("a11y.skip_to_content") }}
+    </button>
     <offline-banner />
     <ion-split-pane
       content-id="main"
@@ -42,6 +45,21 @@ export default defineComponent({
       return this.$route?.meta?.requiresAuth === true;
     },
   },
+  methods: {
+    t(key: string) {
+      return localizationService.t(key, undefined, key);
+    },
+    /** Moves focus past the menu and the page header to the content of the page on screen. */
+    skipToContent() {
+      const pages = document.querySelectorAll<HTMLElement>(
+        "#main .ion-page:not(.ion-page-hidden) ion-content",
+      );
+      const content = pages[pages.length - 1];
+      if (!content) return;
+      content.setAttribute("tabindex", "-1");
+      content.focus();
+    },
+  },
   created() {
     useLayoutStore().ensureLoaded().catch(console.error);
     useSnapSettingsStore().ensureLoaded().catch(console.error);
@@ -54,6 +72,26 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font: inherit;
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
 ion-split-pane {
   --side-width: var(--menu-width);
   --side-min-width: var(--menu-width);

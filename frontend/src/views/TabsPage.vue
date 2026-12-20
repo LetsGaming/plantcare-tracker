@@ -138,6 +138,7 @@ ion-badge {
 }
 
 .sales-badge {
+  font-size: 0.6875rem;
   --background: var(--new);
   --color: var(--new-ink);
 }

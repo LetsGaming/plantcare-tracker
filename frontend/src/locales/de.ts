@@ -166,6 +166,9 @@ export default {
   "profile.username.label": "Benutzername:",
 
   "profile.role.label": "Rolle:",
+  "profile.role.admin": "Administrator",
+  "profile.role.user": "Nutzer",
+  "profile.role.guest": "Gast",
 
   "profile.edit": "Bearbeiten",
 
@@ -291,7 +294,7 @@ export default {
 
   "components.add.title": "Komponente hinzufügen",
 
-  "components.add.form_title": "Komponenteninformationen",
+  "components.add.form_title": "Komponenten\u00ADinformationen",
 
   "components.add.submit": "Komponente hinzufügen",
 
@@ -775,6 +778,7 @@ export default {
   "a11y.refresh": "Aktualisieren",
 
   "a11y.scroll_top": "Nach oben",
+  "a11y.skip_to_content": "Zum Inhalt springen",
 
   "a11y.logout": "Abmelden",
 
@@ -1292,7 +1296,8 @@ export default {
 
   "sales3.was": "Vorher {price}",
 
-  "sales3.history_hint": "Zieh die Liste zweimal nach unten, um den Preisverlauf aufzubauen.",
+  "sales3.history_hint":
+    "Noch zu wenige Preise für einen Verlauf. Er baut sich mit den nächsten Aktualisierungen auf.",
   "sales.sort.label": "Sortieren",
   "sales.sort.new": "Neue zuerst",
   "sales.sort.discount": "Größter Rabatt",

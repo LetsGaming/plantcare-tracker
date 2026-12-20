@@ -2,7 +2,9 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-        <ion-title>{{ t("pageNotFound.title") }}</ion-title>
+        <ion-title>
+          <h1 class="toolbar-title">{{ t("pageNotFound.title") }}</h1>
+        </ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content>
@@ -43,3 +45,11 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped>
+.toolbar-title {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+</style>

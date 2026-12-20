@@ -410,6 +410,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+ion-toggle.ion-text-wrap::part(label) {
+  white-space: normal;
+}
+
 ion-menu {
   --width: var(--menu-width);
   --max-width: 88vw;
