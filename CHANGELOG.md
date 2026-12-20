@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.4.0] - 2026-12-21
+
+Frontend only. No migration and no upgrade steps.
+
+### Added
+
+- The "Watering round" button in your plant list shows how many plants need water. It turns quiet when none does.
+- Your plant list has two headed groups with their counts: plants that need water (due, overdue or never watered) and plants that are fine. With only one of the two, the list looks as before.
+
 ## [3.3.1] - 2026-12-20
 
 Frontend only. No migration and no upgrade steps.
