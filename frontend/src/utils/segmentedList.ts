@@ -78,6 +78,9 @@ export const segmentedList = <T extends object>(config: SegmentedListConfig<T>) 
       hasError(): boolean {
         return this.activeList.status === "error";
       },
+      refreshFailed(): boolean {
+        return this.activeList.refreshFailed;
+      },
       hasMore(): boolean {
         return this.isPublic && this.publicList.nextCursor !== null;
       },

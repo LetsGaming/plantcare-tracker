@@ -43,6 +43,12 @@
         />
       </div>
 
+      <refresh-error-banner
+        v-if="refreshFailed && sourceItems.length"
+        :busy="isRefreshing || isLoading"
+        @retry="$emit('retry')"
+      />
+
       <slot name="filters" />
 
       <div v-if="sourceItems.length" class="count-row">
@@ -121,6 +127,7 @@ import localizationService from "@/services/general/LocalizationService";
 import IconButton from "@/components/ui/IconButton.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import ItemsGrid from "@/components/overview/ItemsGrid.vue";
+import RefreshErrorBanner from "@/components/admin/RefreshErrorBanner.vue";
 import type { OverviewItem } from "@/components/overview/OverviewCard.vue";
 import type { PlaceholderKind } from "@/components/ui/PlantPlaceholder.vue";
 import { compareText } from "@/utils/intlCache";
@@ -195,6 +202,7 @@ export default defineComponent({
     IconButton,
     StateBlock,
     ItemsGrid,
+    RefreshErrorBanner,
   },
   props: {
     /** View models; frozen objects let unchanged cards skip their re-render. */
@@ -219,6 +227,11 @@ export default defineComponent({
       default: false,
     },
     hasError: {
+      type: Boolean,
+      default: false,
+    },
+    /** A refresh failed while older items stay on screen. */
+    refreshFailed: {
       type: Boolean,
       default: false,
     },

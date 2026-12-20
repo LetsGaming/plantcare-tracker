@@ -15,6 +15,7 @@
       kind="plant"
       :is-loading="isLoadingList"
       :has-error="hasError"
+      :refresh-failed="refreshFailed"
       :empty-title="emptyTitle"
       :empty-message="emptyMessage"
       :empty-action-label="emptyActionLabel"

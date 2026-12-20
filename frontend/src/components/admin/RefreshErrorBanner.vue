@@ -37,8 +37,9 @@ export default defineComponent({
 <style scoped>
 .banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--danger-wash);
@@ -54,13 +55,13 @@ export default defineComponent({
 
 .text {
   margin: 0;
-  flex: 1;
+  flex: 1 1 12rem;
   font-size: var(--text-sm);
 }
 
 .retry {
   flex-shrink: 0;
   min-height: var(--tap-min);
-  margin: 0;
+  margin: 0 0 0 auto;
 }
 </style>
