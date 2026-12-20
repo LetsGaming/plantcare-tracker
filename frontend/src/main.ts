@@ -2,6 +2,7 @@ import { devToken } from "./devToken";
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
+import { reloadOnExternalHashChange } from "./utils/externalNavigation";
 import { IonicVue } from "@ionic/vue";
 import { pinia } from "./stores/pinia";
 import { connectSessionToTransport, setLoginRedirect } from "./stores/session";
@@ -83,6 +84,7 @@ async function initializeApp() {
   await Promise.all([router.isReady(), localeReady]);
 
   app.mount("#app");
+  reloadOnExternalHashChange();
   void registerServiceWorker();
 }
 
