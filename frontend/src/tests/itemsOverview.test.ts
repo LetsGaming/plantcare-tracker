@@ -179,6 +179,27 @@ describe("ItemsOverview groups", () => {
     expect(plain.findAllComponents(ItemsGrid)).toHaveLength(1);
   });
 
+  it("leaves the total out while group headings carry the counts", async () => {
+    const wrapper = mountOverview({ items: grouped(3, 2), groupLabels: labels });
+    expect(wrapper.find(".count").exists()).toBe(false);
+    expect(wrapper.find(".count-row").exists()).toBe(false);
+    await search(wrapper, "Plant 000");
+    expect(wrapper.find(".count").exists()).toBe(true);
+  });
+
+  it("shows the total without headings", () => {
+    expect(
+      mountOverview({ items: grouped(3, 0), groupLabels: labels })
+        .find(".count")
+        .exists(),
+    ).toBe(true);
+    expect(
+      mountOverview({ items: plants(3) })
+        .find(".count")
+        .exists(),
+    ).toBe(true);
+  });
+
   it("counts what a search shows", async () => {
     const wrapper = mountOverview({ items: grouped(3, 2), groupLabels: labels });
     await search(wrapper, "Plant 000");
