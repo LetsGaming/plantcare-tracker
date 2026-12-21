@@ -12,7 +12,7 @@
     <ion-fab
       v-if="showScrollTop"
       vertical="bottom"
-      horizontal="start"
+      horizontal="center"
       slot="fixed"
       class="scroll-top-fab"
     >
@@ -507,9 +507,10 @@ ion-content {
   --background: var(--ion-background-color);
 }
 
+/* Centered, the button sits over the gap between the two phone columns and not over a card's
+   text. */
 .scroll-top-fab {
   margin-bottom: var(--space-3);
-  margin-inline-start: var(--space-3);
 }
 
 /* Vertical clipping keeps the shadow bleed of the last card row (ItemsGrid) from adding scroll

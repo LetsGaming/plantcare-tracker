@@ -252,7 +252,7 @@ The plant tag silhouette is asymmetric: 14px on the top-left and bottom-right co
 - **Hover / Focus:** Ionic state layers; keyboard focus draws a 3px teal ring offset 2px on `:focus-visible` and on Ionic's `.ion-focused` controls (buttons, tabs, segments, selects, back and menu buttons, fab buttons), with a 2px page-colored inner shadow on solid buttons so the ring reads on a teal fill.
 
 ### Icon buttons
-Always the `IconButton` component: a clear Ionic button with a required accessible label (also its title), 44px square, 24px outline icon. Icons come from one outline family (`theme/icons.ts`); filled glyphs mark only a selected tab.
+Always the `IconButton` component: a clear Ionic button with a required accessible label (also its title), 44px square, 24px outline icon. Icons come from one outline family (`theme/icons.ts`); filled glyphs mark only a selected tab. The Substrate and Komponenten destinations use two authored glyphs in the same grid and stroke (a pot heaped with mix, three pebbles), because the stock cube and grid said nothing about soil.
 
 ### Plant tag cards (list)
 - **Anatomy:** raised surface, 14px radius, card shadow; 4:3 photo or tinted placeholder; 2px dashed perforation with a centered 12px hole; name in the display face (16px, 650, two lines clamped); species or sub line (13px, soft ink, one line); status row.

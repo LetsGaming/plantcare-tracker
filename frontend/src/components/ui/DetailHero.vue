@@ -100,7 +100,7 @@ export default defineComponent({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-2);
+  column-gap: var(--space-3);
   row-gap: var(--space-1);
   color: var(--ink-soft);
   font-size: var(--text-sm);
@@ -130,17 +130,6 @@ export default defineComponent({
   background: var(--surface-raised);
   color: var(--ink-soft);
   box-shadow: inset 0 0 0 1px var(--control-border);
-}
-
-.meta > :deep(* + *)::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  margin-right: var(--space-2);
-  vertical-align: middle;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 @media (min-width: 900px) {

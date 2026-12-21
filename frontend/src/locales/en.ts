@@ -1426,6 +1426,7 @@ export default {
   "water.load_error":
     "The watering round could not be loaded. Check your connection and try again.",
   "water.override_edit": "Change fertilizer for this plant",
+  "water.override_short": "Fertilizer",
   "water.hidden_ticked": "{hidden} more ticked plants are hidden by your search",
   "water.snap_unreadable": "This photo could not be read. Please try another one.",
   "water.snap_busy": "Recognition is busy. Please try again in a moment.",

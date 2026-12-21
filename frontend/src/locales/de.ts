@@ -1438,6 +1438,7 @@ export default {
   "water.load_error":
     "Die Gießrunde konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "water.override_edit": "Dünger für diese Pflanze ändern",
+  "water.override_short": "Dünger",
   "water.hidden_ticked": "{hidden} weitere angehakte Pflanzen sind durch die Suche ausgeblendet",
   "water.snap_unreadable": "Dieses Foto konnte nicht gelesen werden. Bitte versuche ein anderes.",
   "water.snap_busy": "Die Erkennung ist gerade ausgelastet. Bitte versuche es gleich noch einmal.",
