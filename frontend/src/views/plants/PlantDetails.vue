@@ -87,7 +87,15 @@
         />
 
         <div class="area-substrate">
-          <substrate-container :substrate="fullSubstrate ?? undefined" />
+          <substrate-container
+            v-if="fullSubstrate"
+            :substrate="fullSubstrate"
+            show-name
+            collapsible
+          />
+          <p v-else-if="!substrateRefId" class="no-substrate">
+            {{ t("plantdetail.no_substrate") }}
+          </p>
         </div>
 
         <more-info class="area-guide" :plantName="plant.name" :active="pageActive" />
@@ -407,6 +415,12 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.no-substrate {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-soft);

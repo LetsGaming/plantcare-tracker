@@ -1,6 +1,18 @@
 <template>
   <section v-if="substrate" class="composition" aria-labelledby="composition-heading">
-    <h2 id="composition-heading" class="section-title">{{ t("subdetail.composition") }}</h2>
+    <h2 id="composition-heading" class="section-title">
+      {{ showName ? t("plant.field.substrate") : t("subdetail.composition") }}
+    </h2>
+    <router-link
+      v-if="showName"
+      class="substrate-name"
+      :to="{
+        name: 'substrate-details',
+        params: { id: substrate.id, public: substrate.isPublic ? '1' : '0' },
+      }"
+    >
+      {{ substrate.name }}
+    </router-link>
 
     <div v-if="components.length === 0" class="empty">
       <h3 class="empty-title">{{ t("subdetail.no_components_title") }}</h3>
@@ -8,7 +20,9 @@
     </div>
 
     <div v-else class="composition-grid">
-      <PieChart :data="chartData" :show-legend="false" class="chart composition-pie" />
+      <div class="composition-pie">
+        <PieChart :data="chartData" :show-legend="false" class="chart" />
+      </div>
       <div class="composition-bar" role="img" :aria-label="barLabel">
         <span
           v-for="item in components"
@@ -20,34 +34,52 @@
       </div>
 
       <div class="list-column">
-        <SearchBar
-          v-if="components.length > SEARCH_THRESHOLD"
-          :placeholder="t('component.search.placeholder')"
-          :aria-label="t('subdetail.search_label')"
-          @search="filterComponents"
-        />
-        <ul class="component-list">
-          <li v-for="item in visibleComponents" :key="item.id" class="component-row">
-            <span class="swatch" :class="`swatch-${item.colorIndex}`" aria-hidden="true" />
-            <router-link
-              class="component-link"
-              :to="{
-                name: 'component-details',
-                params: { id: item.id, public: substrate.isPublic ? '1' : '0' },
-              }"
-            >
-              <span class="component-name">{{ item.name }}</span>
-              <span class="component-fineness">{{ finenessLabel(item.fineness) }}</span>
-            </router-link>
-            <span class="component-amount">
-              <span class="amount-parts">{{ partsLabel(item.parts) }}</span>
-              <span class="amount-share">{{ item.percent }}</span>
-            </span>
-          </li>
-        </ul>
-        <p v-if="visibleComponents.length === 0" class="no-matches">
-          {{ t("subdetail.no_matches") }}
-        </p>
+        <template v-if="canCollapse">
+          <p v-if="!expanded" class="summary">{{ summary }}</p>
+          <button
+            type="button"
+            class="toggle"
+            :aria-expanded="expanded"
+            aria-controls="composition-list"
+            @click="expanded = !expanded"
+          >
+            {{
+              expanded
+                ? t("subdetail.hide_components")
+                : t("subdetail.show_components", { count: components.length })
+            }}
+          </button>
+        </template>
+        <div v-show="!canCollapse || expanded" id="composition-list" class="list-body">
+          <SearchBar
+            v-if="components.length > SEARCH_THRESHOLD"
+            :placeholder="t('component.search.placeholder')"
+            :aria-label="t('subdetail.search_label')"
+            @search="filterComponents"
+          />
+          <ul class="component-list">
+            <li v-for="item in visibleComponents" :key="item.id" class="component-row">
+              <span class="swatch" :class="`swatch-${item.colorIndex}`" aria-hidden="true" />
+              <router-link
+                class="component-link"
+                :to="{
+                  name: 'component-details',
+                  params: { id: item.id, public: substrate.isPublic ? '1' : '0' },
+                }"
+              >
+                <span class="component-name">{{ item.name }}</span>
+                <span class="component-fineness">{{ finenessLabel(item.fineness) }}</span>
+              </router-link>
+              <span class="component-amount">
+                <span class="amount-parts">{{ partsLabel(item.parts) }}</span>
+                <span class="amount-share">{{ item.percent }}</span>
+              </span>
+            </li>
+          </ul>
+          <p v-if="visibleComponents.length === 0" class="no-matches">
+            {{ t("subdetail.no_matches") }}
+          </p>
+        </div>
       </div>
     </div>
   </section>
@@ -63,10 +95,14 @@ import { finenessLabel, partsLabel } from "@/utils/enumLabels";
 import { seriesSlots } from "@/utils/seriesColors";
 
 const SEARCH_THRESHOLD = 5;
+/** Below this the list is as short as its summary, so it is never collapsed. */
+const COLLAPSE_THRESHOLD = 3;
+const SUMMARY_NAMES = 2;
 
 interface CompositionRow extends SubstrateComponentView {
   colorIndex: number;
   percent: string;
+  percentShort: string;
   share: number;
 }
 
@@ -80,9 +116,14 @@ export default defineComponent({
     substrate: {
       type: Object as () => SubstrateView,
     },
+    /** Names the substrate and links to it, for a page that is about something else. */
+    showName: { type: Boolean, default: false },
+    /** Starts with the component list folded behind a summary line. */
+    collapsible: { type: Boolean, default: false },
   },
   data() {
     return {
+      expanded: false,
       query: "",
       SEARCH_THRESHOLD,
     };
@@ -104,10 +145,22 @@ export default defineComponent({
         ...component,
         colorIndex: slots[index] + 1,
         share: total > 0 ? (component.parts / total) * 100 : 0,
+        percentShort: formatter.format(total > 0 ? component.parts / total : 0),
         percent: this.t("subdetail.share_value", {
           percent: formatter.format(total > 0 ? component.parts / total : 0),
         }),
       }));
+    },
+    canCollapse(): boolean {
+      return this.collapsible && this.components.length >= COLLAPSE_THRESHOLD;
+    },
+    summary(): string {
+      const named = this.components
+        .slice(0, SUMMARY_NAMES)
+        .map((c) => `${c.name} ${c.percentShort}`);
+      const rest = this.components.length - named.length;
+      if (rest > 0) named.push(this.t("subdetail.summary_more", { count: rest }));
+      return named.join(", ");
     },
     visibleComponents(): CompositionRow[] {
       return Utils.baseSearchFilter(this.query, this.components);
@@ -154,10 +207,40 @@ export default defineComponent({
   align-items: start;
 }
 
-.list-column {
+.list-column,
+.list-body {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.substrate-name {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  margin-top: calc(var(--space-3) * -1);
+  color: var(--ion-color-primary);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.toggle {
+  justify-self: start;
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-color-primary);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
 }
 
 .component-list {
