@@ -5,7 +5,7 @@
     <state-block
       v-if="sortedImages.length === 0"
       kind="empty"
-      class="gallery-empty"
+      compact
       :title="t('plantdetail.no_photos_title')"
       :message="t('plantdetail.no_photos_message')"
       :action-label="showEditButton ? t('plantdetail.upload_first') : ''"
@@ -145,13 +145,5 @@ export default defineComponent({
 .gallery-item {
   flex: 0 0 auto;
   scroll-snap-align: start;
-}
-
-.gallery-empty {
-  margin: 0;
-  max-width: none;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
 }
 </style>

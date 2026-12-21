@@ -264,4 +264,11 @@ export default defineComponent({
 .profile-actions ion-button {
   margin: 0;
 }
+
+@media (min-width: 640px) {
+  .profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
 </style>

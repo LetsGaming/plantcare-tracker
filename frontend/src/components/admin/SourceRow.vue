@@ -244,4 +244,10 @@ export default defineComponent({
   min-height: var(--tap-min);
   margin: 0;
 }
+
+@media (max-width: 479px) {
+  .row {
+    flex-direction: column;
+  }
+}
 </style>

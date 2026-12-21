@@ -1,6 +1,5 @@
 <template>
   <header class="tag">
-    <span class="hole" aria-hidden="true" />
     <div class="tag-text">
       <h1 class="tag-name break-words">{{ name }}</h1>
       <p class="tag-species break-words">{{ species || t("plant.species_unknown") }}</p>
@@ -44,22 +43,11 @@ export default defineComponent({
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-7);
+  padding: var(--space-4);
   border-radius: var(--radius-md) var(--radius-lg) var(--radius-lg) var(--radius-md);
   background: var(--leaf-wash);
   color: var(--ion-text-color);
   box-shadow: var(--shadow-card);
-}
-
-.hole {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ion-background-color);
-  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
 .tag-text {

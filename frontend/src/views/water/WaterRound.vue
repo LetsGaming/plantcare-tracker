@@ -552,7 +552,7 @@ export default defineComponent({
 .round {
   display: flex;
   flex-direction: column;
-  max-width: var(--content-max);
+  max-width: 640px;
   margin: 0 auto;
   padding-bottom: var(--space-4);
 }
@@ -602,7 +602,7 @@ export default defineComponent({
 }
 
 .footer-actions {
-  max-width: var(--content-max);
+  max-width: 640px;
   margin: 0 auto;
   padding: var(--space-2) var(--space-4);
 }

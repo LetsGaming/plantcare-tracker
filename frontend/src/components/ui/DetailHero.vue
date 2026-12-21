@@ -12,7 +12,6 @@
       />
     </div>
     <div class="tag">
-      <span class="hole" aria-hidden="true" />
       <h1 class="title break-words">{{ title }}</h1>
       <div v-if="isPublic !== undefined || $slots.default" class="meta">
         <span
@@ -82,21 +81,10 @@ export default defineComponent({
 .tag {
   position: relative;
   margin: calc(var(--space-5) * -1) var(--space-3) 0;
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-7);
+  padding: var(--space-4);
   background: var(--leaf-wash);
   border-radius: var(--radius-md) var(--radius-lg) var(--radius-lg) var(--radius-md);
   box-shadow: var(--shadow-card);
-}
-
-.hole {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ion-background-color);
-  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
 .title {

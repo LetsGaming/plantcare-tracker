@@ -10,7 +10,7 @@
       <ion-buttons v-if="!isGuest && (showUploadButton || showEditButton)" slot="end">
         <icon-button
           v-if="showUploadButton"
-          :icon="icons.upload"
+          :icon="icons.camera"
           :label="t('a11y.upload_image')"
           @press="handleUpload"
         />
