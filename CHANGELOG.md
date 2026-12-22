@@ -3,6 +3,37 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.5.0] - 2026-12-22
+
+Frontend only. No migration and no upgrade steps.
+
+### Added
+
+- The plant page names the substrate of the plant and links to it. A plant without a substrate says so.
+- On the plant page, the components of the substrate are folded behind one line that names the largest shares. "Show 4 components" opens the full list.
+- In the watering round, the option to change the fertilizer for one plant has a label next to its icon.
+
+### Changed
+
+- German: the "Zutaten" tab is called "Komponenten", like its page and its forms. The substrate list is titled "Substrate".
+- Your plant list leaves out the total count while the two groups show their own counts. The total returns when you search.
+- Sales: the time of the last update sits below the count, "Mark all seen" stays on the same line, and the sort control looks like the other fields.
+- The button that adds a photo shows a camera and is called "Add photo".
+- A plant without photos shows a short note with the upload button, not a second illustration.
+- The tabs for substrates and components have their own icons: a pot filled with mix and three pebbles.
+- The lists show four cards per row on a 1280 px wide screen. Before, they showed three.
+- The watering round is narrower on wide screens, so the options of a plant sit next to its name.
+- The header of a plant, substrate, component or sale no longer has the small hole next to the name. The cards in the lists keep it.
+- A component page shows its fineness in the header.
+- The sign-in page is titled "Sign in".
+- The button that scrolls back to the top sits in the middle of the screen, between the two columns of cards.
+- On a phone, the "Check now" button of a shop in the admin overview sits below the text.
+
+### Fixed
+
+- On a phone, the substrate mix showed a pie chart and a bar at once. A phone now shows the bar, a larger screen shows the pie chart.
+- The "Undo" button in notices is no longer in capitals.
+
 ## [3.4.0] - 2026-12-21
 
 Frontend only. No migration and no upgrade steps.
