@@ -12,7 +12,7 @@
     <ion-fab
       v-if="showScrollTop"
       vertical="bottom"
-      horizontal="start"
+      horizontal="center"
       slot="fixed"
       class="scroll-top-fab"
     >
@@ -51,13 +51,16 @@
 
       <slot name="filters" />
 
-      <div v-if="sourceItems.length" class="count-row">
-        <p class="count" aria-live="polite">
-          {{ itemCount }} {{ t("overview.items") }}
-          <strong v-if="showNewCount" class="count-new">
-            {{ t("sales3.new_total", { count: newInView }) }}
-          </strong>
-        </p>
+      <div v-if="sourceItems.length && (showCount || $slots['count-actions'])" class="count-row">
+        <div class="count-text">
+          <p v-if="showCount" class="count" aria-live="polite">
+            {{ itemCount }} {{ t("overview.items") }}
+            <strong v-if="showNewCount" class="count-new">
+              {{ t("sales3.new_total", { count: newInView }) }}
+            </strong>
+          </p>
+          <slot name="count-note" />
+        </div>
         <slot name="count-actions" :new-in-view="newInView" :visible-count="filteredItems.length" />
       </div>
 
@@ -384,6 +387,11 @@ export default defineComponent({
         this.sourceItems.length > 0 || this.query !== "" || (this.serverSearch && this.isLoading)
       );
     },
+    /** Group headings carry their own counts, so the total would say the same thing twice. */
+    showCount(): boolean {
+      const headed = this.groupRuns?.some((run) => run.label) ?? false;
+      return !headed || this.trimmedQuery !== "";
+    },
     itemCount(): number {
       return this.serverSearch && this.total !== null ? this.total : this.filteredItems.length;
     },
@@ -499,9 +507,10 @@ ion-content {
   --background: var(--ion-background-color);
 }
 
+/* Centered, the button sits over the gap between the two phone columns and not over a card's
+   text. */
 .scroll-top-fab {
   margin-bottom: var(--space-3);
-  margin-inline-start: var(--space-3);
 }
 
 /* Vertical clipping keeps the shadow bleed of the last card row (ItemsGrid) from adding scroll
@@ -557,6 +566,12 @@ ion-content {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.count-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .count {

@@ -114,7 +114,7 @@ components:
     backgroundColor: "{colors.leaf-wash}"
     textColor: "{colors.moss-ink}"
     rounded: "{rounded.lg}"
-    padding: "16px 16px 16px 48px"
+    padding: "16px"
   watering-status-band:
     backgroundColor: "{colors.water-wash}"
     textColor: "{colors.moss-ink}"
@@ -152,7 +152,7 @@ An Ionic Vue app restyled so that watering is the hero and every plant wears a p
 
 Density is moderate: tag cards two per row on a phone, generous 44px touch targets, a single content column capped at 960px on detail screens. Depth is soft and low, as if tags and cards rest on a bench. Ionic components are kept; they are remapped through tokens, never restyled screen by screen.
 
-The build confirms the direction contract with one divergence: the contract names a "punched hole" tag as the motif, and it lands in two forms, a side hole on the detail header tag and a top-center hole with a dashed perforation on list cards.
+The build confirms the direction contract with one divergence: the contract names a "punched hole" tag as the motif, and it lands on list cards only, as a top-center hole with a dashed perforation. The detail header tag has no hole: beside the name it read as an unticked radio button.
 
 **Key Characteristics:**
 - Role colors are semantic: green acts, teal waters, clay flags overdue, brown and violet tell organic from mineral fertilizer (solid versus dashed ring), sun yellow marks new, a danger wash marks errors, a leaf wash marks ok and neutral sunken grey marks offline.
@@ -218,9 +218,11 @@ Headings use `-0.01em` tracking and balanced wrapping; plant names wrap with `ov
 
 Mobile first. Spacing uses a 4/8/12/16/24/32/48 scale (`space-1` to `space-7`); 16px is the page gutter. Detail and form screens use a centered column capped at 960px (`--content-max`); the plants overview caps at 1200px with its grid at 1100px.
 
-- Plants list: two tag cards per row below 640px (12px gap); from 640px an auto-fill grid with 240px minimum columns and 16px gap.
+- Plants list: two tag cards per row below 640px (12px gap); from 640px an auto-fill grid with 200px minimum columns and 16px gap (four columns at 1280px beside the pinned menu).
 - Detail screens (plant): tag header, then the watering status band with Water now above the fold, then the photo. Other details use the hero (photo capped at `min(40vh, 360px)` with the tag overlapping its bottom edge by 24px).
-- Tab bar: bottom tabs (Plants, Substrates, Components ("Zutaten" in German), Sales with a count badge, Debug in development only) below 992px; hidden from 992px. The watering round is not a tab: a leaf-green "Gießrunde" button above the list in the private Plants segment opens it (hidden for guests and in the public segment). The button carries the number of plants that need water (due, overdue or never watered) and turns to the outline style when that number is zero. The private list then shows two headed groups with their counts, "Braucht Wasser" and "Versorgt"; with a single group it shows no heading.
+- Tab bar: bottom tabs (Plants, Substrates, Components ("Komponenten" in German, the same word as the page title and the forms), Sales with a count badge, Debug in development only) below 992px; hidden from 992px. The watering round is not a tab: a leaf-green "Gießrunde" button above the list in the private Plants segment opens it (hidden for guests and in the public segment). The button carries the number of plants that need water (due, overdue or never watered) and turns to the outline style when that number is zero. The private list then shows two headed groups with their counts, "Braucht Wasser" and "Versorgt"; with a single group it shows no heading. While the headings carry the counts, the total count line is left out; it returns during a search.
+- Watering round: its list and footer are capped at 640px, so the row action stays near the plant name on a desktop.
+- Substrate composition: a stacked bar below 576px, a pie chart from 576px, never both. On the plant page the section names the substrate with a link, and the component list is folded behind a one-line summary of the largest shares; on the substrate page the list is open.
 - Side menu: 320px wide overlay (max 88vw) with a raised header toolbar below 992px; from 992px a persistent split pane that also shows the navigation section. Active item sits on leaf wash at weight 600.
 - Safe areas: the tab bar pads by `env(safe-area-inset-bottom)`.
 
@@ -239,7 +241,7 @@ Hybrid: tonal layering first (raised white or dark-green surfaces over a sage gr
 
 Soft and label-like. Radii: 8px (`sm`: image corners, focus ring, skeleton lines), 14px (`md`: buttons, inputs, cards, segments, status band, toasts), 22px (`lg`: tag headers, hero photo, state-block art), 999px for chips and pills.
 
-The plant tag silhouette is asymmetric: 14px on the top-left and bottom-right corners, 22px on the other two. A circular hole (18px on header tags, 12px on list cards) is cut into the tag, drawn as a sunken-surface dot with a 1.5px line inset ring. List cards separate photo from label with a 2px dashed line, like a perforation.
+The plant tag silhouette is asymmetric: 14px on the top-left and bottom-right corners, 22px on the other two. A circular hole (12px) is cut into list cards, drawn as a sunken-surface dot with a 1.5px line inset ring. Detail header tags have no hole. List cards separate photo from label with a 2px dashed line, like a perforation.
 
 ## Components
 
@@ -250,7 +252,7 @@ The plant tag silhouette is asymmetric: 14px on the top-left and bottom-right co
 - **Hover / Focus:** Ionic state layers; keyboard focus draws a 3px teal ring offset 2px on `:focus-visible` and on Ionic's `.ion-focused` controls (buttons, tabs, segments, selects, back and menu buttons, fab buttons), with a 2px page-colored inner shadow on solid buttons so the ring reads on a teal fill.
 
 ### Icon buttons
-Always the `IconButton` component: a clear Ionic button with a required accessible label (also its title), 44px square, 24px outline icon. Icons come from one outline family (`theme/icons.ts`); filled glyphs mark only a selected tab.
+Always the `IconButton` component: a clear Ionic button with a required accessible label (also its title), 44px square, 24px outline icon. Icons come from one outline family (`theme/icons.ts`); filled glyphs mark only a selected tab. The Substrate and Komponenten destinations use two authored glyphs in the same grid and stroke (a pot heaped with mix, three pebbles), because the stock cube and grid said nothing about soil.
 
 ### Plant tag cards (list)
 - **Anatomy:** raised surface, 14px radius, card shadow; 4:3 photo or tinted placeholder; 2px dashed perforation with a centered 12px hole; name in the display face (16px, 650, two lines clamped); species or sub line (13px, soft ink, one line); status row.
@@ -258,7 +260,7 @@ Always the `IconButton` component: a clear Ionic button with a required accessib
 - **States:** on pointer devices hover lifts 3px with the lift shadow; press scales to 0.985; transitions run 0.25s on the ease-out curve.
 
 ### Plant tag header (detail)
-Leaf-wash tag, asymmetric 14/22 corners, 48px left padding to clear the 18px hole, name in the display face (26px, 34px from 900px, where the visibility chip moves to the right column), italic soft species line, and a pill chip for public (water wash) or private (raised with a line ring). `DetailHero` repeats the tag over a rounded photo for substrates, components and sales.
+Leaf-wash tag, asymmetric 14/22 corners, 16px padding, name in the display face (26px, 34px from 900px, where the visibility chip moves to the right column), italic soft species line, and a pill chip for public (water wash) or private (raised with a line ring). `DetailHero` repeats the tag over a rounded photo for substrates, components and sales.
 
 ### Watering status band
 - **Style:** water-wash panel, 14px radius, 16px padding; a visually hidden heading names it for screen readers.
@@ -267,7 +269,7 @@ Leaf-wash tag, asymmetric 14/22 corners, 48px left padding to clear the 18px hol
 - **Confirmation:** on success a teal wash fills the band bottom-up over 650ms while the values settle in over 550ms (`ease-out`); the Water now button disables while pending.
 
 ### State blocks
-One `StateBlock` serves loading, empty, error and not-found, centered at 520px. Loading is a skeleton card grid (4 by default, 160px minimum columns, shimmer on a sunken-to-line gradient, 1.4s). Others show a 148px placeholder illustration (desaturated for error), a 20px title, a soft message and, when a next step exists, one button. The block has `role="status"`; loading sets `aria-busy`.
+One `StateBlock` serves loading, empty, error and not-found, centered at 520px. Loading is a skeleton card grid (4 by default, 160px minimum columns, shimmer on a sunken-to-line gradient, 1.4s). Others show a 148px placeholder illustration (desaturated for error), a 20px title, a soft message and, when a next step exists, one button. The block has `role="status"`; loading sets `aria-busy`. A `compact` variant (no illustration, one row of text and button on a sunken surface) serves an empty section inside a page that has content, such as a plant without photos.
 
 ### Inputs / Fields
 - **Style:** Ionic outline input, 14px radius, 1.5px line border, white fill, soft-ink placeholder at full opacity, 44px minimum height, leaf-green caret.

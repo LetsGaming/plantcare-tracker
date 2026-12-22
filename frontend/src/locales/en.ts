@@ -163,9 +163,9 @@ export default {
 
   "profile.title": "Profile",
 
-  "profile.username.label": "Username:",
+  "profile.username.label": "Username",
 
-  "profile.role.label": "Role:",
+  "profile.role.label": "Role",
   "profile.role.admin": "Admin",
   "profile.role.user": "User",
   "profile.role.guest": "Guest",
@@ -352,7 +352,7 @@ export default {
 
    * ===================================================== */
 
-  "substrate.title": "Substrate",
+  "substrate.title": "Substrates",
 
   "substrate.components": "Components",
 
@@ -792,7 +792,7 @@ export default {
 
   "a11y.delete": "Delete",
 
-  "a11y.upload_image": "Upload image",
+  "a11y.upload_image": "Add photo",
 
   "a11y.close": "Close",
 
@@ -880,7 +880,7 @@ export default {
 
   "admin2.back_label": "Back to plants",
 
-  "sales2.mark_all_seen": "Mark all as seen",
+  "sales2.mark_all_seen": "Mark all seen",
 
   "sales2.checking": "Checking the shops...",
 
@@ -904,6 +904,14 @@ export default {
   "subdetail.loading": "Loading substrate",
 
   "subdetail.composition": "Composition",
+
+  "subdetail.show_components": "Show {count} components",
+
+  "subdetail.hide_components": "Hide components",
+
+  "subdetail.summary_more": "{count} more",
+
+  "plantdetail.no_substrate": "No substrate assigned.",
 
   "subdetail.components_heading": "Components",
 
@@ -1140,7 +1148,7 @@ export default {
 
   "login2.welcome": "Your plants, watered on time.",
 
-  "login2.heading_login": "Welcome back",
+  "login2.heading_login": "Sign in",
 
   "login2.heading_register": "Create your account",
 
@@ -1418,6 +1426,7 @@ export default {
   "water.load_error":
     "The watering round could not be loaded. Check your connection and try again.",
   "water.override_edit": "Change fertilizer for this plant",
+  "water.override_short": "Fertilizer",
   "water.hidden_ticked": "{hidden} more ticked plants are hidden by your search",
   "water.snap_unreadable": "This photo could not be read. Please try another one.",
   "water.snap_busy": "Recognition is busy. Please try again in a moment.",

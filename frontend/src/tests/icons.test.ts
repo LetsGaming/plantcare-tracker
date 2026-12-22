@@ -11,13 +11,8 @@ import {
   closeOutline,
   cloudDoneOutline,
   cloudOfflineOutline,
-  cloudUploadOutline,
   createOutline,
-  cube,
-  cubeOutline,
   filterOutline,
-  grid,
-  gridOutline,
   leaf,
   leafOutline,
   lockClosedOutline,
@@ -53,7 +48,6 @@ describe("icon family", () => {
       filter: filterOutline,
       cloudDone: cloudDoneOutline,
       cloudOffline: cloudOfflineOutline,
-      upload: cloudUploadOutline,
       water: waterOutline,
       lock: lockClosedOutline,
       logout: logOutOutline,
@@ -73,12 +67,23 @@ describe("icon family", () => {
   });
 
   it("pairs each navigation destination with an outline idle and filled selected glyph", () => {
-    expect(navIcons).toEqual({
+    expect(navIcons).toMatchObject({
       plants: { idle: leafOutline, selected: leaf },
-      substrates: { idle: cubeOutline, selected: cube },
-      components: { idle: gridOutline, selected: grid },
       sales: { idle: pricetagOutline, selected: pricetag },
       debug: { idle: bugOutline, selected: bug },
     });
+  });
+
+  it("draws substrates and components as authored glyphs in the ionicons format", () => {
+    for (const tab of ["substrates", "components"] as const) {
+      const { idle, selected } = navIcons[tab];
+      for (const icon of [idle, selected]) {
+        expect(icon.startsWith("data:image/svg+xml;utf8,<svg")).toBe(true);
+        expect(icon).toContain("viewBox='0 0 512 512' class='ionicon'");
+      }
+      expect(idle).toContain("ionicon-stroke-width");
+      expect(selected).not.toContain("ionicon-stroke-width");
+      expect(idle).not.toBe(selected);
+    }
   });
 });

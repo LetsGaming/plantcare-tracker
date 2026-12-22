@@ -23,7 +23,8 @@
         :aria-label="t('water.override_edit')"
         @click="toggleEditor"
       >
-        <ion-icon slot="icon-only" :icon="icons.tune" aria-hidden="true" />
+        <ion-icon slot="start" :icon="icons.tune" aria-hidden="true" />
+        {{ t("water.override_short") }}
       </ion-button>
       <ion-select
         v-if="editorOpen"

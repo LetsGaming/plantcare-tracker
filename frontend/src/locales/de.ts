@@ -135,7 +135,7 @@ export default {
 
   "tabs.substrates": "Substrate",
 
-  "tabs.components": "Zutaten",
+  "tabs.components": "Komponenten",
 
   "tabs.debug": "Debug",
 
@@ -163,9 +163,9 @@ export default {
 
   "profile.title": "Profil",
 
-  "profile.username.label": "Benutzername:",
+  "profile.username.label": "Benutzername",
 
-  "profile.role.label": "Rolle:",
+  "profile.role.label": "Rolle",
   "profile.role.admin": "Administrator",
   "profile.role.user": "Nutzer",
   "profile.role.guest": "Gast",
@@ -352,7 +352,7 @@ export default {
 
    * ===================================================== */
 
-  "substrate.title": "Substrat",
+  "substrate.title": "Substrate",
 
   "substrate.components": "Komponenten",
 
@@ -795,7 +795,7 @@ export default {
 
   "a11y.delete": "Löschen",
 
-  "a11y.upload_image": "Bild hochladen",
+  "a11y.upload_image": "Foto hinzufügen",
 
   "a11y.close": "Schließen",
 
@@ -883,7 +883,7 @@ export default {
 
   "admin2.back_label": "Zurück zu den Pflanzen",
 
-  "sales2.mark_all_seen": "Alle als gesehen markieren",
+  "sales2.mark_all_seen": "Alle gesehen",
 
   "sales2.checking": "Die Shops werden geprüft...",
 
@@ -907,6 +907,14 @@ export default {
   "subdetail.loading": "Substrat wird geladen",
 
   "subdetail.composition": "Zusammensetzung",
+
+  "subdetail.show_components": "{count} Komponenten anzeigen",
+
+  "subdetail.hide_components": "Komponenten ausblenden",
+
+  "subdetail.summary_more": "{count} weitere",
+
+  "plantdetail.no_substrate": "Kein Substrat zugewiesen.",
 
   "subdetail.components_heading": "Bestandteile",
 
@@ -1146,7 +1154,7 @@ export default {
 
   "login2.welcome": "Deine Pflanzen, pünktlich gegossen.",
 
-  "login2.heading_login": "Willkommen zurück",
+  "login2.heading_login": "Anmelden",
 
   "login2.heading_register": "Konto erstellen",
 
@@ -1430,6 +1438,7 @@ export default {
   "water.load_error":
     "Die Gießrunde konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "water.override_edit": "Dünger für diese Pflanze ändern",
+  "water.override_short": "Dünger",
   "water.hidden_ticked": "{hidden} weitere angehakte Pflanzen sind durch die Suche ausgeblendet",
   "water.snap_unreadable": "Dieses Foto konnte nicht gelesen werden. Bitte versuche ein anderes.",
   "water.snap_busy": "Die Erkennung ist gerade ausgelastet. Bitte versuche es gleich noch einmal.",

@@ -53,8 +53,8 @@ describe("searchbar focus", () => {
 });
 
 describe("tab labels", () => {
-  it("uses a short German label for components", () => {
-    expect(de["tabs.components"]).toBe("Zutaten");
+  it("names components the same way in the tab bar and on the page", () => {
+    expect(de["tabs.components"]).toBe(de["components.title"]);
     expect(en["tabs.components"]).toBe("Components");
   });
 
@@ -65,7 +65,7 @@ describe("tab labels", () => {
       "tabs.components",
       "tabs.sales",
     ] as const) {
-      expect(de[key].length).toBeLessThanOrEqual(9);
+      expect(de[key].length).toBeLessThanOrEqual(11);
     }
   });
 });

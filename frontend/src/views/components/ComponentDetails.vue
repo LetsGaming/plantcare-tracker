@@ -15,21 +15,11 @@
           :image-alt="t('compdetail.image_alt', { name: component.name })"
           kind="component"
           :seed="String(component.id)"
-        />
+        >
+          <span>{{ t("compdetail.fineness") }}: {{ finenessLabel(component.fineness) }}</span>
+        </detail-hero>
 
         <div class="detail-body">
-          <section class="facts" aria-labelledby="component-facts">
-            <h2 id="component-facts" class="section-title">
-              {{ t("component.details.title") }}
-            </h2>
-            <dl class="fact-list">
-              <div class="fact">
-                <dt>{{ t("compdetail.fineness") }}</dt>
-                <dd>{{ finenessLabel(component.fineness) }}</dd>
-              </div>
-            </dl>
-          </section>
-
           <section class="used-in" aria-labelledby="component-used-in">
             <h2 id="component-used-in" class="section-title">{{ t("compdetail.used_in") }}</h2>
             <ul v-if="usingSubstrates.length" class="substrate-list">
@@ -263,29 +253,6 @@ export default defineComponent({
   font-size: var(--text-lg);
 }
 
-.fact-list {
-  margin: 0;
-}
-
-.fact {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.fact dt {
-  color: var(--ink-soft);
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: 600;
-}
-
 .substrate-list {
   list-style: none;
   margin: 0;
@@ -327,11 +294,5 @@ export default defineComponent({
 .private-chip ion-icon {
   width: 16px;
   height: 16px;
-}
-
-@container (min-width: 640px) {
-  .detail-body {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 </style>

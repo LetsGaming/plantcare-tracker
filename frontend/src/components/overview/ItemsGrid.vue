@@ -64,7 +64,7 @@ export default defineComponent({
 
 @media (min-width: 640px) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-4);
     width: 100%;
     max-width: 1100px;

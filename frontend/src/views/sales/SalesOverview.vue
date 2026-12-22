@@ -49,6 +49,9 @@
             <ion-badge v-if="filterCount > 0" class="filter-badge">{{ filterCount }}</ion-badge>
           </ion-button>
         </div>
+      </template>
+
+      <template #count-note>
         <p v-if="updatedText" class="shown">{{ updatedText }}</p>
         <p v-if="filterCount > 0 && sales.length" class="shown" aria-live="polite">
           {{ t("sales.filter.shown", { shown: sales.length, total: allCount }) }}
@@ -264,13 +267,20 @@ export default defineComponent({
 .sales-controls {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-2);
 }
 
 .sort-select {
-  flex: 1;
+  --background: transparent;
+  flex: 0 1 260px;
+  min-width: 0;
   min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ion-text-color);
 }
 
 .filter-button {
@@ -284,12 +294,13 @@ export default defineComponent({
 
 .shown {
   margin: 0;
-  padding: 0 var(--space-4) var(--space-2);
   color: var(--ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .mark-all {
+  --padding-start: var(--space-2);
+  --padding-end: var(--space-2);
   margin: 0;
   min-height: var(--tap-min);
 }

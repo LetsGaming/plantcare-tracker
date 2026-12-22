@@ -199,6 +199,11 @@ ion-toast {
   --border-radius: var(--radius-md);
 }
 
+ion-toast::part(button) {
+  text-transform: none;
+  font-weight: 650;
+}
+
 /* Layout helpers */
 .align-middle {
   max-width: var(--content-max);
