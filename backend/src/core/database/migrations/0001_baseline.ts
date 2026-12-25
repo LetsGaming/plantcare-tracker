@@ -1,7 +1,4 @@
-/**
- * Baseline schema. Every statement is idempotent so the migration can be
- * recorded on databases that were created before migrations existed.
- */
+/** Every statement is idempotent: databases created before migrations existed also record it. */
 
 import { sql, type Kysely } from 'kysely';
 

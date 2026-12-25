@@ -1,9 +1,3 @@
-/**
- * Base class for all domain-specific errors.
- * Each error carries its own HTTP status code so the global
- * error-handler middleware can map them without any if/switch logic.
- */
-
 export class AppError extends Error {
   public readonly statusCode: number;
   public readonly isOperational: boolean;

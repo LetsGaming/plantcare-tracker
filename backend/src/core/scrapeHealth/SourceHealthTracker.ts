@@ -1,7 +1,4 @@
-/**
- * Turns scrape outcomes into persisted per-source health. Persistence
- * problems are logged and swallowed: reporting must never break a scrape.
- */
+/** Persistence problems are logged and swallowed: reporting must never break a scrape. */
 
 import type {
   HealthKind,
@@ -53,10 +50,6 @@ export class SourceHealthTracker implements SourceHealthReporter {
     }
   }
 
-  /**
-   * Stored rows plus an "unknown" placeholder for registered sources that
-   * have not been scraped since the table was created.
-   */
   list(registered: RegisteredSource[]): SourceHealth[] {
     const rows = new Map(this.repo.findAll().map((r) => [r.source_key, r]));
     const placeholders = registered

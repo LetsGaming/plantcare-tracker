@@ -1,10 +1,3 @@
-/**
- * Authentication hooks: bearer-token and ticket authentication, role
- * guards and the guest read-only rule. Tokens and sessions live in
- * core/auth. Hooks throw AppErrors, which the central error handler turns
- * into the standard error envelope.
- */
-
 import type { FastifyRequest } from 'fastify';
 import { requestContext } from '../logging/logger';
 import { UnauthorizedError, ForbiddenError } from '../errors';
@@ -37,12 +30,6 @@ export const authenticateToken: Hook = async (request) => {
   if (context) context.viewerId = session.id;
 };
 
-/**
- * Optional variant of authenticateToken: attaches request.user when a valid
- * token is present but never blocks the request. Used for endpoints
- * where public data must be visible unauthenticated while private data
- * is included for logged-in users (GET /plants, GET /plants/:id).
- */
 export const optionalAuthenticateToken: Hook = async (request) => {
   try {
     await authenticateToken(request);
@@ -53,17 +40,10 @@ export const optionalAuthenticateToken: Hook = async (request) => {
   }
 };
 
-//
-// EventSource cannot send an Authorization header, so SSE endpoints
-// authenticate via a one-time ticket (POST /auth/ticket → ?ticket=…).
+// EventSource cannot send an Authorization header, so SSE uses a one-time ticket in the query.
 
 export interface SseAuthOptions {
-  /**
-   * When true, re-loads username and role from the users table after
-   * validating the ticket. When false, request.user carries only the id
-   * (username empty, role "user"), which is sufficient for endpoints
-   * that only need to know the request is authenticated.
-   */
+  /** Without this, request.user carries only the id (empty username, role "user"). */
   loadUserFromDb?: boolean;
 }
 
@@ -82,8 +62,7 @@ export const makeAuthenticateSSE =
       return;
     }
 
-    // Imported lazily so unit tests can exercise the no-DB path
-    // without the db module (and its native binding) ever loading.
+    // Lazy import: unit tests run this path without loading the native db binding.
     const { getKysely } = await import('../database/db');
     const user = await getKysely()
       .selectFrom('users')
@@ -96,7 +75,6 @@ export const makeAuthenticateSSE =
     request.user = { id: user.id, username: user.username, role: user.role ?? '' };
   };
 
-/** The signed-in viewer of a request, or null for an anonymous one. */
 export const viewerOf = (request: FastifyRequest): Viewer | null =>
   request.user ? { id: request.user.id, isGuest: isGuestRole(request.user.role) } : null;
 
@@ -108,7 +86,6 @@ export const isAdmin: Hook = async (request) => {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-/** Endpoints a guest session may call with an unsafe method. */
 const GUEST_WRITE_ALLOWLIST = new Set([
   '/auth/register',
   '/auth/login',
@@ -118,11 +95,7 @@ const GUEST_WRITE_ALLOWLIST = new Set([
   '/auth/ticket',
 ]);
 
-/**
- * Default-deny read-only rule for guests. Registered once for the whole API
- * prefix, it refuses every unsafe request that carries a live guest session,
- * so a route added later cannot forget the check.
- */
+/** Default deny: registered once for the whole API prefix, so a new route cannot forget the check. */
 export const makeGuestReadOnly =
   (basePath: string): Hook =>
   async (request) => {

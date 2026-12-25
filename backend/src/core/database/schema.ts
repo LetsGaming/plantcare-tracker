@@ -1,7 +1,4 @@
-/**
- * Table types for Kysely, mirroring the DDL in migrations/. Columns with a
- * database default are `Generated` so inserts may omit them.
- */
+/** Mirrors the DDL in migrations/. Columns with a database default are `Generated`. */
 
 import type { Generated } from 'kysely';
 

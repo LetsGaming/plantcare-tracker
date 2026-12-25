@@ -1,19 +1,8 @@
-/**
- * Typed Server-Sent-Events stream manager.
- *
- * Originally lived in modules/sales/presentation and was imported
- * across module boundaries by moreInfo — a layering violation (one
- * module's presentation layer depending on another's). SSE is a
- * cross-cutting transport concern, so it now lives in core alongside
- * the shared endpoint lifecycle in sseEndpoint.ts.
- */
-
 import type { OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import { SSE } from '../config';
 
 const openStreams = new Set<SseManager>();
 
-/** Ends every open stream with a final `done` event; used before the server stops. */
 export const closeAllStreams = async (message?: Record<string, unknown>): Promise<void> => {
   await Promise.allSettled([...openStreams].map((stream) => stream.end(message)));
 };
@@ -28,7 +17,6 @@ export class SseManager {
 
   constructor(
     private readonly res: ServerResponse,
-    /** Headers already decided by the framework (CORS, request id). */
     inheritedHeaders: OutgoingHttpHeaders = {},
     maxChunkSize: number = SSE.MAX_CHUNK_BYTES,
   ) {
@@ -49,10 +37,6 @@ export class SseManager {
     openStreams.add(this);
   }
 
-  /**
-   * Sends only the items whose id has not been sent on this stream yet.
-   * Large batches are split so no single frame exceeds maxChunkSize.
-   */
   async sendUnique<T>(items: T[], idKey: keyof T): Promise<void> {
     const unique = items.filter((item) => {
       const id = String(item[idKey]);
@@ -73,11 +57,6 @@ export class SseManager {
     await this.emit(JSON.stringify(data));
   }
 
-  /**
-   * Emits the terminal `done` event and closes the stream.
-   * Defaults to `{ total }` (used by sales); callers may pass their own
-   * final payload (moreInfo sends `{ status: "completed" }`).
-   */
   async end(finalMessage?: Record<string, unknown>): Promise<void> {
     const stats = finalMessage ?? { total: this.totalSent };
     clearInterval(this.heartbeat);
@@ -91,10 +70,6 @@ export class SseManager {
     });
   }
 
-  /**
-   * Emits a named `error` event and closes the stream. Safe to call
-   * after a partial write; no-ops if the stream is already ended.
-   */
   fail(message: string): void {
     clearInterval(this.heartbeat);
     openStreams.delete(this);
@@ -103,21 +78,16 @@ export class SseManager {
     this.res.end();
   }
 
-  /** Stops the heartbeat without writing — used when the client disconnects. */
   dispose(): void {
     clearInterval(this.heartbeat);
     this.untrack();
   }
 
-  /** Leaves the open stream registry without stopping the heartbeat. */
   untrack(): void {
     openStreams.delete(this);
   }
 
-  /**
-   * Each item is serialized once; a frame's JSON array (brackets and commas
-   * included) stays within maxChunkSize unless a single item exceeds it.
-   */
+  /** A frame stays within maxChunkSize unless a single item exceeds it. */
   private async chunkAndSend<T>(dataArray: T[]): Promise<void> {
     let batch: string[] = [];
     let batchBytes = 0;
@@ -141,7 +111,7 @@ export class SseManager {
     }
   }
 
-  /** Resolves on `drain` or `close`: a disconnected client never drains. */
+  /** Also resolve on `close`: a disconnected client never drains. */
   private emit(json: string): Promise<void> {
     const { res } = this;
     if (res.destroyed || res.writableEnded) return Promise.resolve();

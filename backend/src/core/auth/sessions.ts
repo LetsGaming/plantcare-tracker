@@ -1,9 +1,6 @@
 /**
- * Session store backed by the sessions table, and the in-memory one-time
- * SSE ticket store. A session is identified by a random `sid` embedded in
- * both tokens of a login, so ending a session ends exactly that login's
- * tokens. The store is synchronous: it runs prepared better-sqlite3
- * statements on the shared connection. Times are epoch milliseconds.
+ * Both tokens of a login carry one random `sid`, so ending a session revokes exactly that login.
+ * Times are epoch milliseconds.
  */
 
 import crypto from 'crypto';
@@ -12,7 +9,6 @@ import { AUTH, getConfig } from '../config';
 import { getSqlite } from '../database/db';
 
 export interface SessionPolicy {
-  /** Oldest sessions beyond this count are ended. */
   maxSessions: number;
   ttlMs: number;
 }
@@ -30,7 +26,6 @@ export const GUEST_SESSION_POLICY: SessionPolicy = {
   ttlMs: AUTH.GUEST_REFRESH_COOKIE_MAX_AGE_MS,
 };
 
-/** Upper bound of expired rows removed by one `create`; the sweep removes the rest. */
 const PRUNE_BATCH = 200;
 
 interface SessionStatements {
@@ -53,8 +48,7 @@ const prepare = (db: SqliteDatabase): SessionStatements => ({
        SELECT rowid FROM sessions WHERE expires_at <= ? LIMIT ?
      )`,
   ),
-  // Reads only the (user_id, created_at) index. Rows that expired but were not
-  // pruned yet still count toward the cap; they are the oldest, so they go first.
+  // Expired rows that are not pruned yet count toward the cap. They are the oldest and go first.
   evictOldest: db.prepare<[number, number]>(
     `DELETE FROM sessions WHERE rowid IN (
        SELECT rowid FROM sessions WHERE user_id = ?
@@ -87,7 +81,6 @@ const statements = (): SessionStatements => {
 };
 
 export const sessionStore = {
-  /** Registers a new session and returns its id. */
   create(userId: number, policy: SessionPolicy = USER_SESSION_POLICY): string {
     const s = statements();
     const now = Date.now();
@@ -111,15 +104,11 @@ export const sessionStore = {
   },
 };
 
-/** Removes every expired session and returns how many were removed. */
 export const sweepSessions = (): number => statements().sweep.run(Date.now()).changes;
 
 const tickets = new Map<string, { userId: number; expires: number }>();
 
-/**
- * Every ticket lives for the same TTL, so the map's insertion order is also
- * its expiry order and pruning can stop at the first live ticket.
- */
+/** All tickets share one TTL, so insertion order is expiry order: stop at the first live ticket. */
 const pruneExpiredTickets = (now: number): number => {
   let removed = 0;
   for (const [ticket, data] of tickets) {
@@ -138,7 +127,6 @@ export const ticketStore = {
     tickets.set(ticket, { userId, expires: now + AUTH.SSE_TICKET_TTL_MS });
     return ticket;
   },
-  /** Returns the ticket's user id and burns the ticket, or null when unknown or expired. */
   validateAndBurn(ticket: string): number | null {
     const data = tickets.get(ticket);
     if (!data) return null;
@@ -148,7 +136,6 @@ export const ticketStore = {
   },
 };
 
-/** Removes every expired ticket and returns how many were removed. */
 export const sweepTickets = (): number => {
   const now = Date.now();
   let removed = 0;

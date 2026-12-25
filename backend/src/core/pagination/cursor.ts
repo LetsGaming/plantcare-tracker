@@ -1,8 +1,4 @@
-/**
- * Opaque keyset cursors: base64url JSON of the sort key, the sort column
- * value of the last returned row and that row's id. A cursor only resumes
- * the sort it was issued for.
- */
+/** A cursor only resumes the sort it was issued for. */
 
 import { ValidationError } from '../errors';
 import { LIST } from '../config/constants';
@@ -12,18 +8,13 @@ export type CursorValue = string | number;
 export type CursorValueType = 'string' | 'number';
 
 export interface CursorTypes {
-  /** Required type of the sort column value; any when omitted. */
   valueType?: CursorValueType;
-  /** Required type of the id; any when omitted. */
   idType?: CursorValueType;
 }
 
 export interface Cursor {
-  /** Sort key the cursor was issued for. */
   s: string;
-  /** Sort column value of the last returned row. */
   v: CursorValue;
-  /** Id of the last returned row. */
   id: CursorValue;
 }
 

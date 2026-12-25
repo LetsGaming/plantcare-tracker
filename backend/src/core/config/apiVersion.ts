@@ -1,15 +1,4 @@
-/**
- * Single source of truth for the `/api/<version>` URL prefix.
- *
- * Resolution order:
- *   1. API_VERSION_PATH environment variable
- *   2. `versionPath` field in package.json
- *   3. Fallback: "v2"
- *
- * Previously this lookup existed twice — once in server.ts and once in
- * authRoutes.ts (which needed the version to scope the refresh-token
- * cookie path). Both now share this helper so the two can never drift.
- */
+/** The refresh cookie path is scoped to this version, so routes and cookie must share it. */
 
 import fs from 'fs';
 import path from 'path';
@@ -38,7 +27,6 @@ export function getApiVersionPath(): string {
   return cachedVersion;
 }
 
-/** Full URL prefix, e.g. "/api/v2". */
 export function getApiBasePath(): string {
   return `/api/${getApiVersionPath()}`;
 }

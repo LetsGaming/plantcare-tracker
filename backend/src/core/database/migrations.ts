@@ -1,7 +1,4 @@
-/**
- * Migrations are the NNNN_name files of ./migrations, applied in name order. The file
- * name is the history entry, so an applied file is never renamed.
- */
+/** The file name is the history entry, so an applied migration is never renamed. */
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';

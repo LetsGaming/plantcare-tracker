@@ -1,4 +1,4 @@
-/** One embedding vector (Float32 little-endian BLOB) per plant image and model. */
+/** Vectors are Float32 little-endian BLOBs. */
 
 import { sql, type Kysely } from 'kysely';
 

@@ -1,27 +1,3 @@
-/**
- * Single, centralized error-handling middleware.
- *
- * Logging design:
- *  - Operational AppErrors (4xx) → logger.info (401 at debug): expected
- *      domain errors, route context only, no stack. These are the client's
- *      problem.
- *  - Non-operational AppErrors (5xx) → logger.error with the Error object
- *      so format.errors() can extract the full stack into error.log.
- *  - Unknown / programming errors → logger.error with full serialized
- *      context: message, stack, SQLite code/offset, method+path.
- *      Request body values are never logged, only its keys.
- *
- * Client response design:
- *  - default (production, test, unset NODE_ENV): minimal — type, message,
- *      statusCode only. No internals leak.
- *  - NODE_ENV=development: adds detail, sqliteCode, stack for local debugging.
- *
- * Why serializeError() instead of passing the Error directly?
- *   Winston's format.errors() extracts stacks from Errors passed as the
- *   first argument, but better-sqlite3 errors carry extra fields (code,
- *   offset) that need explicit extraction. serializeError() handles both.
- */
-
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { isAppError, ValidationError } from '../errors';
 import { translateError } from '../errors/translateError';
@@ -41,7 +17,6 @@ export const globalErrorHandler = (
   request: FastifyRequest,
   reply: FastifyReply,
 ): void => {
-  // If the response already started, we can't answer — just log and bail
   if (reply.sent) {
     const errData = serializeError(err);
     logger.error('Error after headers already sent', {
@@ -63,15 +38,12 @@ export const globalErrorHandler = (
     };
 
     if (err.isOperational) {
-      // Expected domain errors (4xx) are the client's fault: no stack, and
-      // never above info. Expired tokens (401) are routine, so debug.
+      // 401s are routine (expired tokens), so they log at debug.
       const level = err.statusCode === 401 ? 'debug' : 'info';
       logger.log(level, `[${err.name}] ${err.message}`, logCtx);
     } else {
-      // Non-operational AppErrors (5xx) — full error with stack
       logger.error(`[${err.name}] ${err.message}`, {
         ...logCtx,
-        // Pass stack explicitly so it reaches error.log via serializeError
         ...serializeError(err),
       });
     }
@@ -88,7 +60,6 @@ export const globalErrorHandler = (
       body['error'] = { ...(body['error'] as object), fields: err.fields };
     }
 
-    // Stack only exposed in dev — never leak internals to prod clients
     if (isDev) {
       (body['error'] as Record<string, unknown>)['stack'] = err.stack;
     }
@@ -112,8 +83,6 @@ export const globalErrorHandler = (
       type: 'InternalServerError',
       message: 'An unexpected error occurred',
       statusCode: 500,
-      // In dev, expose internals for faster debugging.
-      // In prod, the client gets nothing actionable — check error.log instead.
       ...(isDev && {
         detail: errData['message'],
         sqliteCode: errData['sqliteCode'],

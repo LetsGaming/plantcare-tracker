@@ -1,13 +1,10 @@
 /**
- * Health model for scrape sources. A source is "ok" while its primary
- * extraction strategy works and its data is sound, "degraded" while a fallback
- * carries it or the data has field-level problems, and "failing" when no
- * strategy produced usable data.
+ * "ok": the primary strategy works and the data is sound. "degraded": a fallback carries the
+ * source or fields have problems. "failing": no strategy produced usable data.
  */
 
 export type StrategyName = 'shopifyJson' | 'jsonLd' | 'selector' | 'heuristic';
 
-/** What a source reports as its working strategy; JSON API lookups are not extraction strategies. */
 export type ReportedStrategy = StrategyName | 'api';
 
 export type HealthStatus = 'ok' | 'degraded' | 'failing' | 'unknown';
@@ -17,7 +14,6 @@ export type HealthKind = 'sales' | 'search';
 export type SourceIssueCode =
   'images_missing' | 'images_unreachable' | 'old_price_missing' | 'names_missing';
 
-/** A field-level problem found in an otherwise accepted scrape result. */
 export interface SourceIssue {
   code: SourceIssueCode;
   affected: number;
@@ -35,7 +31,7 @@ export interface SourceHealth {
   last_success_at: string | null;
   last_failure_at: string | null;
   last_error: string | null;
-  /** Problems of the latest run only; empty again once the source recovers. */
+  /** Latest run only. */
   issues: SourceIssue[];
   updated_at: string;
 }
@@ -44,9 +40,7 @@ export interface ScrapeOutcome {
   key: string;
   seller: string;
   kind: HealthKind;
-  /** Strategy that produced the accepted result, null when none did. */
   strategy: ReportedStrategy | null;
-  /** True when the accepted strategy is not the source's primary one. */
   usedFallback: boolean;
   itemCount: number;
   error?: string | null;
@@ -58,7 +52,6 @@ export const statusFromOutcome = (outcome: ScrapeOutcome): HealthStatus => {
   return outcome.usedFallback || outcome.issues.length > 0 ? 'degraded' : 'ok';
 };
 
-/** Port the scrapers use to report results; keeps them free of persistence. */
 export interface SourceHealthReporter {
   record(outcome: ScrapeOutcome): void;
 }

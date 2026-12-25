@@ -1,17 +1,4 @@
-/**
- * SQLite connection and Kysely instance.
- *
- *  - WAL mode lets reads proceed while a write is in progress.
- *  - synchronous NORMAL is safe with WAL and faster than FULL.
- *  - foreign_keys must be enabled per connection.
- *  - One connection per process: better-sqlite3 is synchronous, so a pool
- *    would only add overhead.
- *
- * `initDatabase()` applies pending migrations and must complete before the
- * app serves requests. Repositories use `getKysely()`; the raw handle
- * (`getSqlite()`) is for health checks and the synchronous source-health
- * store.
- */
+/** One connection per process: better-sqlite3 is synchronous, so a pool would only add overhead. */
 
 import BetterSqlite3 from 'better-sqlite3';
 import type { Database as SqliteDatabase } from 'better-sqlite3';
@@ -50,10 +37,8 @@ const openSqlite = (): SqliteDatabase => {
   return db;
 };
 
-/** The raw better-sqlite3 connection, opened on first use. */
 export const getSqlite = (): SqliteDatabase => (sqlite ??= openSqlite());
 
-/** The typed query builder over the shared connection. */
 export const getKysely = (): Kysely<Database> => {
   if (!kysely) {
     const { dialect, statements: cache } = createCachedSqliteDialect(getSqlite());
@@ -63,7 +48,6 @@ export const getKysely = (): Kysely<Database> => {
   return kysely;
 };
 
-/** Drops every cached prepared statement so the next queries prepare afresh. */
 export const clearStatementCache = (): void => statements?.clear();
 
 const fileHasData = (file: string): boolean => {
@@ -74,10 +58,7 @@ const fileHasData = (file: string): boolean => {
   }
 };
 
-/**
- * Writes a consistent copy of the database next to `dbFile` before pending
- * migrations change stored data. A failure is logged and never blocks startup.
- */
+/** A failed snapshot is logged and never blocks startup. */
 const snapshotBeforeMigrating = async (
   db: Kysely<Database>,
   migrator: Migrator,
@@ -102,11 +83,6 @@ const snapshotBeforeMigrating = async (
   }
 };
 
-/**
- * Applies every pending migration to the given database. Throws when one fails.
- * With `dbFile`, an existing non-empty database file is copied first when
- * migrations are pending.
- */
 export const applyMigrations = async (db: Kysely<Database>, dbFile?: string): Promise<string[]> => {
   const migrator = new Migrator({ db, provider: migrationProvider });
   if (dbFile && dbFile !== IN_MEMORY && fileHasData(dbFile)) {
@@ -123,7 +99,6 @@ export const applyMigrations = async (db: Kysely<Database>, dbFile?: string): Pr
   return (results ?? []).filter((r) => r.status === 'Success').map((r) => r.migrationName);
 };
 
-/** Brings the process database up to date; must finish before requests are served. */
 export const initDatabase = async (): Promise<void> => {
   for (const name of await applyMigrations(getKysely(), getConfig().dbPath)) {
     logger.info(`Applied migration ${name}`);
@@ -133,7 +108,6 @@ export const initDatabase = async (): Promise<void> => {
   db.pragma('optimize = 0x10002');
 };
 
-/** Closes the connection; call during shutdown so the WAL is checkpointed. */
 export const closeDb = async (): Promise<void> => {
   if (!sqlite) return;
   if (sqlite.open) {

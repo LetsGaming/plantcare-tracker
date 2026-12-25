@@ -1,7 +1,3 @@
-/**
- * Shared pure utility functions used across modules.
- */
-
 export const formatToDBDate = (dateInput: string | number | Date): string => {
   const date = new Date(dateInput);
   const pad = (n: number) => String(n).padStart(2, '0');

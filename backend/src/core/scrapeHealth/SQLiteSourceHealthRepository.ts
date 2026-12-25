@@ -1,7 +1,4 @@
-/**
- * The health tracker is synchronous by design (it records from inside
- * scraper callbacks), so this store uses the raw better-sqlite3 handle.
- */
+/** Uses the raw handle: the tracker records synchronously from inside scraper callbacks. */
 
 import { getSqlite } from '../database/db';
 import type { SourceHealth, SourceHealthRepository, SourceIssue } from './SourceHealth';

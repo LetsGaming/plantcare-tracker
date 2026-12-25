@@ -6,10 +6,6 @@ interface CrossOwnerUse {
   name: string;
 }
 
-/**
- * Gives every user who has plants on another user's substrate a private copy of
- * that substrate and repoints those plants to the copy.
- */
 export const up = async (db: Kysely<unknown>): Promise<void> => {
   await db.transaction().execute(async (trx) => {
     await sql

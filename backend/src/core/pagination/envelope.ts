@@ -1,7 +1,3 @@
-/**
- * Response shape and cache policy shared by list endpoints.
- */
-
 import type { FastifyReply } from 'fastify';
 import type { Page } from './keyset';
 
@@ -13,7 +9,7 @@ export interface ListEnvelope<T> {
   };
 }
 
-/** `total` belongs on the first page only; pass undefined for later pages. */
+/** `total` belongs on the first page only. */
 export const toEnvelope = <T>(page: Page<T>, total?: number): ListEnvelope<T> => ({
   data: {
     items: page.items,
@@ -22,6 +18,6 @@ export const toEnvelope = <T>(page: Page<T>, total?: number): ListEnvelope<T> =>
   },
 });
 
-/** User-specific data the client may keep but must revalidate (ETag) before reuse. */
+/** User-specific data: the client may keep it but must revalidate (ETag) before reuse. */
 export const privateRevalidate = (reply: FastifyReply): FastifyReply =>
   reply.header('Cache-Control', 'private, no-cache');

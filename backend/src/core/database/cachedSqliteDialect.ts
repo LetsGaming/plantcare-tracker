@@ -7,11 +7,7 @@ export const STATEMENT_CACHE_CAPACITY = 200;
 const UNCACHED_SQL =
   /^\s*(?:create|alter|drop|pragma|vacuum|reindex|analyze|attach|detach|begin|commit|end|rollback|savepoint|release)\b/i;
 
-/**
- * Wraps a better-sqlite3 handle so repeated SQL text reuses one prepared statement
- * (bounded LRU, keyed by SQL text). Schema changes are safe: better-sqlite3 re-prepares
- * a stale statement itself.
- */
+/** better-sqlite3 re-prepares stale statements, so the cache survives schema changes. */
 export class CachedSqliteDatabase implements SqliteDatabase {
   private readonly statements = new Map<string, SqliteStatement>();
 
@@ -52,7 +48,7 @@ export class CachedSqliteDatabase implements SqliteDatabase {
     this.db.close();
   }
 
-  // A statement cannot run again while one of its iterators is open, so streams get a private statement.
+  // A statement cannot run again while one of its iterators is open, so streams get a private one.
   private wrap(sql: string, stmt: BetterSqlite3.Statement): SqliteStatement {
     return {
       reader: stmt.reader,

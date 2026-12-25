@@ -1,19 +1,9 @@
-/**
- * Concrete implementation of CacheService backed by node-cache.
- * This is the V2 equivalent of the ad-hoc `new NodeCache()` calls
- * scattered across V1 controllers — now a single, injectable service.
- */
-
 import NodeCache from 'node-cache';
 import type { CacheService } from './CacheService';
 
 export class NodeCacheAdapter implements CacheService {
   private readonly cache: NodeCache;
 
-  /**
-   * @param defaultTtlSeconds  Default TTL in seconds (default: 24 hours)
-   * @param checkPeriodSeconds How often to purge expired keys (default: 1 hour)
-   */
   constructor(defaultTtlSeconds = 86_400, checkPeriodSeconds = 3_600) {
     this.cache = new NodeCache({
       stdTTL: defaultTtlSeconds,

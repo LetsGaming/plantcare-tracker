@@ -1,7 +1,4 @@
-/**
- * Limits for requests to third-party hosts (shops, link searches). A hostile
- * or broken host must not cause unbounded downloads or a redirect to another scheme.
- */
+/** A hostile or broken third-party host must not cause unbounded downloads or a scheme switch. */
 
 import type { AxiosRequestConfig } from 'axios';
 

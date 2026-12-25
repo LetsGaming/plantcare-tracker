@@ -15,11 +15,7 @@ export interface MaintenanceJob {
   run: () => unknown | Promise<unknown>;
 }
 
-/**
- * Runs housekeeping jobs on unref'd timers so they never keep the process
- * alive. A job that is still running is not started again, and a failing job
- * is logged without affecting the others.
- */
+/** Timers are unref'd so they never keep the process alive. Jobs never overlap themselves. */
 export class MaintenanceScheduler {
   private timers: NodeJS.Timeout[] = [];
   private readonly running = new Map<string, Promise<void>>();
@@ -35,7 +31,6 @@ export class MaintenanceScheduler {
     }
   }
 
-  /** Stops scheduling and waits for running jobs, at most `timeoutMs`. */
   async stop(timeoutMs = STOP_TIMEOUT_MS): Promise<void> {
     for (const timer of this.timers) clearInterval(timer);
     this.timers = [];

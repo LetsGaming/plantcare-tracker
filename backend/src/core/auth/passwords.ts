@@ -1,9 +1,4 @@
-/**
- * Password hashing with scrypt on the libuv thread pool, so a login never
- * blocks the event loop. Hashes are stored as `scrypt$N$r$p$<salt>$<hash>`
- * (base64). bcrypt is only used to verify legacy `$2*` hashes, which callers
- * replace with a scrypt hash after a successful login.
- */
+/** bcrypt only verifies legacy `$2*` hashes; callers rehash with scrypt after a successful login. */
 
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
@@ -33,7 +28,6 @@ const MAX_MEMORY_BYTES = 64 * 1024 * 1024;
 
 export interface PasswordCheck {
   ok: boolean;
-  /** True when the stored hash is legacy bcrypt or uses other scrypt parameters than `hashPassword`. */
   needsRehash: boolean;
 }
 

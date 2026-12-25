@@ -1,8 +1,4 @@
-/**
- * Images carry no foreign key to their entity, so rows (and files) of deleted
- * plants, substrates and components were never removed. This deletes the rows
- * that point at nothing, along with their files on a best-effort basis.
- */
+/** Images have no foreign key to their entity, so orphaned rows and files can exist. */
 
 import fs from 'fs/promises';
 import path from 'path';

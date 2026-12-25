@@ -1,9 +1,6 @@
 /**
- * HMAC-signed upload urls. Images load through <img>, which cannot send a
- * bearer token, so a private image url carries the viewer it was issued to
- * and an expiry. The signature covers the path, the expiry and the viewer.
- * Expiry is quantized to the UTC day so the same url is emitted all day and
- * browser and service worker caches stay warm.
+ * <img> cannot send a bearer token, so a private image url carries its viewer and an expiry, both
+ * signed. The expiry is quantized to the UTC day to keep urls stable for browser caches.
  */
 
 import { createHmac, timingSafeEqual } from 'crypto';
@@ -30,11 +27,9 @@ const computeSignature = (pathname: string, exp: number, viewerId: number): Buff
     .update(signaturePayload(pathname, exp, viewerId))
     .digest();
 
-/** End of the next UTC day, in unix seconds. */
 export const quantizedExpiry = (nowMs: number = Date.now()): number =>
   (Math.floor(nowMs / 1000 / DAY_SECONDS) + 2) * DAY_SECONDS;
 
-/** Query string (without "?") that authorizes `viewerId` to read `pathname`. */
 export const signUploadPath = (
   pathname: string,
   viewerId: number,
@@ -54,7 +49,6 @@ export interface UploadSignatureParams {
 const POSITIVE_INTEGER = /^[1-9]\d{0,15}$/;
 const HEX_SIGNATURE = /^[0-9a-f]{64}$/;
 
-/** The viewer id the signature was issued to, or null when invalid or expired. */
 export const verifyUploadSignature = (
   pathname: string,
   params: UploadSignatureParams,

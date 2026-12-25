@@ -1,7 +1,6 @@
 /**
- * Graceful shutdown flow with injectable dependencies. Event streams end
- * first, because app.close() waits for open connections. Docker sends SIGKILL
- * after `stop_grace_period` (30 s), so the force-exit timer fires earlier.
+ * Event streams end first, because app.close() waits for open connections. Docker sends SIGKILL
+ * after `stop_grace_period` (30 s), so the force-exit timer must fire earlier.
  */
 
 export const FORCE_EXIT_MS = 25_000;

@@ -1,21 +1,3 @@
-/**
- * Structured Winston logger with AsyncLocalStorage-based request-ID
- * correlation. Every log line automatically includes the requestId of
- * the currently active HTTP request — no manual passing required.
- *
- * Log level strategy:
- *  - dev:  'debug' — log everything; maximum visibility for debugging.
- *  - prod: 'warn'  — only warnings and errors; keeps log files lean and
- *                    makes real problems immediately obvious.
- *
- * Console transport strategy:
- *  - dev:  verbose, human-readable, colourised, includes stack traces
- *          and request bodies so issues are easy to trace in the terminal.
- *  - prod: compact single-line JSON per entry — no stack traces, no bodies,
- *          easy to grep/pipe and safe to ingest into log aggregators.
- *          Always active so PM2 / systemd / Docker capture it via stdout.
- */
-
 import path from 'path';
 import fs from 'fs';
 import { createLogger, format, transports, Logger } from 'winston';
@@ -27,9 +9,7 @@ export interface RequestContext {
   requestId: string;
   method?: string;
   path?: string;
-  /** protocol://host of the current request. */
   origin?: string;
-  /** Id of the authenticated user; set by the auth hook. */
   viewerId?: number;
 }
 
@@ -56,7 +36,6 @@ const fileTransports = (): transports.FileTransportInstance[] =>
         }),
         new transports.File({
           filename: path.join(logDir, 'combined.log'),
-          // persist info+ events so operational logs are always available on disk
           level: 'info',
           maxsize: LOG_FILE_MAX_BYTES,
           maxFiles: LOG_FILE_MAX_COUNT,
@@ -71,8 +50,8 @@ const injectRequestId = format((info) => {
   return info;
 });
 
-// Errors passed as `err` or `error` meta would serialize to `{}` in JSON.
-// Runs after splat, which copies the original meta over the info object.
+// Errors in `err` or `error` meta would serialize to `{}`. Must run after splat, which copies the
+// original meta over the info object.
 const serializeErrorMeta = format((info) => {
   for (const key of ['err', 'error']) {
     if (info[key] instanceof Error) info[key] = serializeError(info[key]);
@@ -104,7 +83,6 @@ const devConsoleFormat = format.printf(
 
     let line = `${timestamp} | [${level}]${rid}${modLabel}${route}${sqlite}: ${message}`;
 
-    // Stack on its own indented lines — easier to read than embedded in JSON
     if (stack && typeof stack === 'string') {
       const frames = stack
         .split('\n')
@@ -114,14 +92,12 @@ const devConsoleFormat = format.printf(
       line += `\n${frames}`;
     }
 
-    // Remaining metadata, excluding fields already rendered above
     const skip = new Set(['splat']);
     const remaining = Object.entries(meta).filter(([k]) => !skip.has(k));
     if (remaining.length > 0) {
       line += `\n  ${JSON.stringify(Object.fromEntries(remaining), null, 2).replace(/\n/g, '\n  ')}`;
     }
 
-    // Request body — only present in dev (errorHandler guards the field)
     if (body !== undefined) {
       line += `\n  body: ${JSON.stringify(body)}`;
     }
@@ -130,9 +106,7 @@ const devConsoleFormat = format.printf(
   },
 );
 
-// One compact JSON line per entry — easy to grep, pipe into jq, or ingest
-// into a log aggregator. Intentionally omits stack traces and request bodies:
-// stacks belong in error.log only, bodies must never leave the server.
+// No request bodies or stacks on stdout: bodies must never leave the server.
 
 const prodConsoleFormat = format.printf(
   ({
@@ -162,7 +136,6 @@ const prodConsoleFormat = format.printf(
 const isDev = !isProductionEnv();
 
 export const logger: Logger = createLogger({
-  // Always log at 'info' or above; control verbosity per-transport below.
   level: isDev ? 'debug' : 'info',
   format: format.combine(
     injectRequestId(),
@@ -174,11 +147,6 @@ export const logger: Logger = createLogger({
   ),
   transports: [
     ...fileTransports(),
-    // Console transport is always active so PM2 / systemd / Docker can
-    // capture logs via stdout regardless of environment.
-    // In production, only surface warn+ to stdout to keep it lean while
-    // the combined.log file captures all info-level events. Without files
-    // (LOG_TO_STDOUT) stdout carries info too.
     new transports.Console({
       level: isDev ? 'debug' : logToStdout ? 'info' : 'warn',
       format: isDev
@@ -197,8 +165,4 @@ export const logger: Logger = createLogger({
   ],
 });
 
-/**
- * Returns a child logger that automatically tags every line with the
- * module name, e.g. `createModuleLogger('SalesController')`.
- */
 export const createModuleLogger = (moduleName: string) => logger.child({ module: moduleName });

@@ -1,8 +1,4 @@
-/**
- * Stores image URLs without their origin ("/uploads/plant/a.webp") so the host
- * can change without rewriting rows; responses add the origin on read.
- * Windows separators written by older releases are normalised on the way.
- */
+/** Older rows may hold absolute URLs and Windows separators. */
 
 import { sql, type Kysely } from 'kysely';
 

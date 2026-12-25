@@ -1,9 +1,4 @@
-/**
- * The only module that reads process.env. `loadConfig` turns the raw
- * environment into a typed, validated object; `getConfig` memoizes it for
- * the process. Call `getConfig()` once at startup so missing required
- * variables fail the boot with a clear message.
- */
+/** The only module that reads process.env. */
 
 import path from 'path';
 
@@ -21,7 +16,6 @@ export interface AppConfig {
   isDevelopment: boolean;
   port: number;
   allowedOrigins: string[];
-  /** Explicit API version path segment; null defers to package.json. */
   apiVersionPath: string | null;
   dbPath: string;
   uploadsDir: string;
@@ -30,26 +24,21 @@ export interface AppConfig {
   jwt: JwtSettings;
   openAiApiKey: string | null;
   recognitionModelPath: string | null;
-  /** Run the scraping browser without a window. Always true in production. */
   headlessBrowser: boolean;
   /** Number of reverse proxies in front of the server whose X-Forwarded-For is trusted. */
   trustProxyHops: number;
   sales: SalesSettings;
-  /** Generate missing image variants in the background after the server listens. */
   imageBackfillOnStart: boolean;
   /** Decoder pixel limit for uploaded images (width x height). */
   uploadMaxPixels: number;
-  /** Log to stdout only, without rotating files in ./logs. */
   logToStdout: boolean;
   /** For hosts with little RAM: no plant recognition model and no sales source that needs a browser. */
   lowMemory: boolean;
 }
 
 export interface SalesSettings {
-  /** Refresh sale sources on a timer instead of only on demand. */
   refreshEnabled: boolean;
   refreshIntervalMin: number;
-  /** Delay after listen before stale sources are refreshed. */
   refreshWarmDelayMs: number;
   /** Days an inactive sale item is kept before it is pruned. */
   retentionDays: number;
@@ -57,7 +46,6 @@ export interface SalesSettings {
   pricePointsMax: number;
 }
 
-/** Cheap check that does not require the rest of the configuration to be valid. */
 export const isProductionEnv = (env: NodeJS.ProcessEnv = process.env): boolean =>
   env.NODE_ENV === 'production';
 
@@ -75,7 +63,6 @@ const DURATION_UNIT_MS: Record<string, number> = {
   y: 31_557_600_000,
 };
 
-/** Parses the short jsonwebtoken duration forms ("15m", "7d"); a bare number is milliseconds. */
 const parseDurationMs = (key: string, raw: string): number => {
   const match = /^(\d+)\s*(ms|s|m|h|d|w|y)?$/i.exec(raw.trim());
   const ms = match
@@ -143,7 +130,7 @@ const readBool = (env: NodeJS.ProcessEnv, key: string, fallback: boolean): boole
   throw new Error(`Environment variable ${key} must be true, false, 1 or 0, got "${env[key]}".`);
 };
 
-/** Cheap check for the logger, which loads before the rest of the configuration is valid. */
+/** The logger loads before the rest of the configuration is validated. */
 export const isLogToStdoutEnv = (env: NodeJS.ProcessEnv = process.env): boolean => {
   try {
     return readBool(env, 'LOG_TO_STDOUT', false);

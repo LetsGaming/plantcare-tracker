@@ -1,12 +1,4 @@
-/**
- * Gives every request an id and keeps it, with the request's origin, in
- * AsyncLocalStorage so the logger can include it automatically and image
- * urls can be built from the origin the client used.
- *
- * The id is returned in the `X-Request-Id` response header so clients and
- * monitoring tools can correlate requests end to end. A caller-supplied id
- * is honored only when it is short and made of safe characters.
- */
+/** A caller-supplied id is honored only when it is short and made of safe characters. */
 
 import { randomUUID } from 'crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';

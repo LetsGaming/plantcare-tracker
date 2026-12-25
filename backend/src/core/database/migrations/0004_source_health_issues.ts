@@ -1,7 +1,4 @@
-/**
- * Field-level problems found in the latest scrape of a source, stored as a
- * JSON array of { code, affected, total }.
- */
+/** JSON array of { code, affected, total }. */
 
 import { sql, type Kysely } from 'kysely';
 
