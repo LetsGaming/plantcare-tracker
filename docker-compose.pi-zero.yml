@@ -1,0 +1,19 @@
+# Limits for a host with 512 MB RAM, such as a Raspberry Pi Zero 2 W. Use it on top of the
+# main file. Build the images on another machine: the build needs more memory than this.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.pi-zero.yml up -d
+#
+# LOW_MEMORY turns plant recognition off and leaves out the sale sources that need Chromium.
+services:
+  backend:
+    environment:
+      LOW_MEMORY: "true"
+      NODE_OPTIONS: --max-old-space-size=128
+      UV_THREADPOOL_SIZE: "2"
+    shm_size: 64m
+    mem_limit: 240m
+    memswap_limit: 240m
+
+  frontend:
+    mem_limit: 48m
+    memswap_limit: 48m
