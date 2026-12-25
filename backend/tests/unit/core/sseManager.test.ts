@@ -8,6 +8,7 @@ import {
   createSseEndpoint,
   openStreamCount,
 } from '../../../src/core/sse';
+import { asType } from '../../helpers/fakes';
 
 class FakeResponse extends EventEmitter {
   writableEnded = false;
@@ -23,7 +24,7 @@ class FakeResponse extends EventEmitter {
   }
 }
 
-const asResponse = (res: FakeResponse) => res as unknown as ServerResponse;
+const asResponse = (res: FakeResponse) => asType<ServerResponse>(res);
 
 describe('SseManager backpressure', () => {
   beforeEach(() => {
@@ -81,11 +82,11 @@ describe('SseManager backpressure', () => {
 
   it('lets the endpoint reach dispose and clear the heartbeat after a disconnect under backpressure', async () => {
     const res = new FakeResponse();
-    const reply = {
+    const reply = asType<FastifyReply>({
       getHeaders: () => ({}),
       hijack: vi.fn(),
       raw: res,
-    } as unknown as FastifyReply;
+    });
     const finished = vi.fn();
     const disposeSpy = vi.spyOn(SseManager.prototype, 'dispose');
     const handler = createSseEndpoint({
@@ -180,11 +181,11 @@ describe('open stream registry', () => {
   it('removes the stream of a disconnected client through the endpoint', async () => {
     const res = new FakeResponse();
     res.write = vi.fn(() => true);
-    const reply = {
+    const reply = asType<FastifyReply>({
       getHeaders: () => ({}),
       hijack: vi.fn(),
       raw: res,
-    } as unknown as FastifyReply;
+    });
     let release!: () => void;
     const handler = createSseEndpoint({
       name: 'test',

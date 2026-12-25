@@ -24,6 +24,7 @@ import type { SalesRepository } from '../../../src/modules/sales/domain/SalesRep
 import { SALES_CURSOR_TYPES, SALES_SORT } from '../../../src/modules/sales/domain/SalesRepository';
 import { decodeCursor, encodeCursor } from '../../../src/core/pagination';
 import { SseManager } from '../../../src/core/sse';
+import { asType, fakeOf } from '../../helpers/fakes';
 
 const SCRAPED_AT = 1_700_000_000_000;
 
@@ -131,7 +132,7 @@ describe('Sale.fromRaw', () => {
   it('uses "Unnamed Product" when the scraped name is not a string', () => {
     const sale = Sale.fromRaw(
       {
-        name: 42 as unknown as string,
+        name: asType<string>(42),
         link: 'https://x.com/p',
         img: null,
         oldPrice: null,
@@ -361,7 +362,7 @@ const pagedRepo = (rows: SaleRow[]) => {
           : null,
     };
   });
-  return { repo: { pageActive } as unknown as SalesRepository, pageActive };
+  return { repo: fakeOf<SalesRepository>({ pageActive }), pageActive };
 };
 
 describe('replayActiveSales', () => {
@@ -432,7 +433,7 @@ describe('SseManager.sendUnique', () => {
       once: vi.fn(),
       end: vi.fn(),
     };
-    return { res: res as unknown as ServerResponse, frames };
+    return { res: asType<ServerResponse>(res), frames };
   };
   const payloads = (frames: string[]) =>
     frames.filter((f) => f.startsWith('data: ')).map((f) => f.slice('data: '.length, -2));

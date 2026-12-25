@@ -33,6 +33,7 @@ import type {
   ScraperConfig,
   StrategyContext,
 } from '../../../src/modules/sales/infrastructure/scrapers/types';
+import { scraperConfig } from '../../helpers/fakes';
 
 const fixture = (name: string): string =>
   fs.readFileSync(path.resolve(__dirname, '../../fixtures/scrapers', name), 'utf-8');
@@ -228,9 +229,7 @@ describe('SelectorStrategy', () => {
   });
 
   it('extracts PLNTS cards with the production selectors and unwraps proxied images', async () => {
-    const config = (
-      new PlntsScraper(new NodeCacheAdapter()) as unknown as { config: ScraperConfig }
-    ).config;
+    const config = scraperConfig(new PlntsScraper(new NodeCacheAdapter()));
 
     const items = await strategy.extract(
       ctxFor(fixture('plnts-cards.html'), {
@@ -407,8 +406,7 @@ describe.each([
     ],
   },
 ])('$name', (shop) => {
-  const config = (new shop.Scraper(new NodeCacheAdapter()) as unknown as { config: ScraperConfig })
-    .config;
+  const config = scraperConfig(new shop.Scraper(new NodeCacheAdapter()));
 
   it('reads the feed of its collection and keeps only plants', async () => {
     vi.mocked(fetchJson).mockResolvedValue(JSON.parse(fixture(shop.feedFixture)));
@@ -443,9 +441,7 @@ describe.each([
 });
 
 describe('MgPlantsScraper', () => {
-  const config = (
-    new MgPlantsScraper(new NodeCacheAdapter()) as unknown as { config: ScraperConfig }
-  ).config;
+  const config = scraperConfig(new MgPlantsScraper(new NodeCacheAdapter()));
 
   it('reads the whole catalogue feed and drops soil and bundles', async () => {
     vi.mocked(fetchJson).mockResolvedValue(JSON.parse(fixture('mgplants-products.json')));

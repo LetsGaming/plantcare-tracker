@@ -7,7 +7,8 @@ vi.mock('sharp', async (importOriginal) => {
   const actual = await importOriginal<typeof import('sharp')>();
   const wrapped = (...args: unknown[]) => {
     factory.calls.push(args);
-    return (actual as unknown as { default: (...a: unknown[]) => unknown }).default(...args);
+    const original = Reflect.get(actual, 'default') as (...a: unknown[]) => unknown;
+    return original(...args);
   };
   return { ...actual, default: wrapped };
 });

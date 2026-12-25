@@ -7,15 +7,18 @@ import {
   setRefreshCookie,
 } from '../../../src/modules/auth/presentation/refreshCookie';
 import { AUTH, getApiBasePath } from '../../../src/core/config';
+import { asType } from '../../helpers/fakes';
 
 const makeReply = () =>
-  ({ setCookie: vi.fn(), clearCookie: vi.fn() }) as unknown as FastifyReply & {
-    setCookie: ReturnType<typeof vi.fn>;
-    clearCookie: ReturnType<typeof vi.fn>;
-  };
+  asType<
+    FastifyReply & {
+      setCookie: ReturnType<typeof vi.fn>;
+      clearCookie: ReturnType<typeof vi.fn>;
+    }
+  >({ setCookie: vi.fn(), clearCookie: vi.fn() });
 
 const makeRequest = (overrides: Partial<FastifyRequest> = {}) =>
-  ({ protocol: 'http', headers: {}, cookies: {}, ...overrides }) as unknown as FastifyRequest;
+  asType<FastifyRequest>({ protocol: 'http', headers: {}, cookies: {}, ...overrides });
 
 describe('refresh cookie', () => {
   it('is scoped to the auth module under the API base path', () => {

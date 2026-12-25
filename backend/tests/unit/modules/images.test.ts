@@ -43,6 +43,7 @@ import {
   MAX_UPLOAD_BYTES,
   translateUploadError,
 } from '../../../src/modules/images/presentation/uploadErrors';
+import { fakeOf } from '../../helpers/fakes';
 
 // ── Test fixtures ─────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ const makeAllowAll = () => {
   const assertCanView = vi.fn().mockResolvedValue(undefined);
   const assertCanModify = vi.fn().mockResolvedValue(undefined);
   return {
-    policy: { assertCanView, assertCanModify } as unknown as ImageAccessPolicy,
+    policy: fakeOf<ImageAccessPolicy>({ assertCanView, assertCanModify }),
     assertCanView,
     assertCanModify,
   };

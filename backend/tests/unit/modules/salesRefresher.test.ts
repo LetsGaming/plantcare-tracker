@@ -15,6 +15,7 @@ import type {
   SnapshotResult,
 } from '../../../src/modules/sales/domain/SalesRepository';
 import type { FetchOptions, SalesSource } from '../../../src/modules/sales/domain/SalesSource';
+import { asType, fakeOf } from '../../helpers/fakes';
 
 const MINUTE = 60 * 1000;
 const INTERVAL = 120 * MINUTE;
@@ -95,7 +96,7 @@ const fakeRepository = (initial: SalesSourceState[] = []) => {
     history: vi.fn(),
     summary: vi.fn(),
   };
-  return { fns, states, active, stored, repo: fns as unknown as SalesRepository };
+  return { fns, states, active, stored, repo: fakeOf<SalesRepository>(fns) };
 };
 
 const state = (key: string, nextDueAt: number | null): SalesSourceState => ({
@@ -252,7 +253,7 @@ describe('SalesRefresher runs', () => {
   });
 
   it('turns an item that cannot be read into a failed run instead of a thrown error', async () => {
-    const source = fakeSource('a', [[item(1), null as unknown as RawSaleItem]]);
+    const source = fakeSource('a', [[item(1), asType<RawSaleItem>(null)]]);
     const { fns, states, repo } = fakeRepository([recentSuccess('a')]);
     refresher = new SalesRefresher([source], repo, options());
 

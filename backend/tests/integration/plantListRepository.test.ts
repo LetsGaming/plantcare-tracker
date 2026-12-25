@@ -541,10 +541,10 @@ describe('trimmed detail and update reads', () => {
       const statement = original(source);
       for (const method of ['all', 'get', 'run'] as const) {
         const call = statement[method].bind(statement) as (...args: unknown[]) => unknown;
-        (statement as unknown as Record<string, unknown>)[method] = (...args: unknown[]) => {
+        Reflect.set(statement, method, (...args: unknown[]) => {
           captured.push({ sql: source, params: args.flat() });
           return call(...args);
-        };
+        });
       }
       return statement;
     };

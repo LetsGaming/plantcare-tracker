@@ -26,6 +26,7 @@ import {
   closeBrowser,
   fetchDocument,
 } from '../../../src/modules/sales/infrastructure/HttpFetcher';
+import { fakeOf } from '../../helpers/fakes';
 
 const fakeBrowser = () => {
   const page = {
@@ -46,7 +47,7 @@ const fakeBrowser = () => {
 
 describe('recognition readiness', () => {
   const log = { warn: vi.fn(), info: vi.fn() };
-  const embedder = { modelId: 'fake' } as unknown as Embedder;
+  const embedder = fakeOf<Embedder>({ modelId: 'fake' });
 
   it('is not ready until the loader resolves, then exposes the embedder', async () => {
     let finish!: (e: Embedder | null) => void;

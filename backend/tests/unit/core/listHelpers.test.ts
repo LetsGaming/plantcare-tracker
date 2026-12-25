@@ -2,9 +2,10 @@ import type { FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { CREATED_OR_NAME_SORTS, emptyPage } from '../../../src/core/pagination';
 import { viewerOf } from '../../../src/core/middleware';
+import { fakeOf } from '../../helpers/fakes';
 
 const requestOf = (user?: { id: number; role: string }) =>
-  ({ user: user && { ...user, username: 'u' } }) as unknown as FastifyRequest;
+  fakeOf<FastifyRequest>({ user: user && { ...user, username: 'u' } });
 
 describe('emptyPage', () => {
   it('reports a zero total on the first page', () => {

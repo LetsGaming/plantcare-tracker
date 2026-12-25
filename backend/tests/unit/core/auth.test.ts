@@ -32,6 +32,7 @@ const jwtConfig = {
   JWT_REFRESH_SECRET: getConfig().jwt.refreshSecret,
 };
 import { UnauthorizedError, ForbiddenError } from '../../../src/core/errors';
+import { asType } from '../../helpers/fakes';
 
 const user: TokenIdentity = { id: 1, username: 'testuser', role: 'user' };
 const guest: TokenIdentity = { id: 2, username: 'guest', role: 'guest' };
@@ -59,7 +60,7 @@ afterEach(() => {
 });
 
 const mockReq = (overrides: Record<string, unknown> = {}): FastifyRequest =>
-  ({ headers: {}, method: 'GET', url: '/plants', ...overrides }) as unknown as FastifyRequest;
+  asType<FastifyRequest>({ headers: {}, method: 'GET', url: '/plants', ...overrides });
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 

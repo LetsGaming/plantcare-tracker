@@ -59,7 +59,7 @@ const recordStatements = async (run: () => Promise<unknown>): Promise<Recorded[]
         return typeof value === 'function' ? value.bind(target) : value;
       },
     });
-  }) as unknown as typeof sqlite.prepare);
+  }) as typeof sqlite.prepare);
   try {
     await run();
   } finally {

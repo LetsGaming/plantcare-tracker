@@ -9,13 +9,14 @@ vi.mock('openai', () => ({
 
 import { OpenAIPlantClient } from '../../../src/modules/moreInfo/infrastructure/OpenAIClient';
 import type { CacheService } from '../../../src/core/cache/CacheService';
+import { asType } from '../../helpers/fakes';
 
 const makeCache = (): CacheService => {
   const store = new Map<string, unknown>();
-  return {
+  return asType<CacheService>({
     get: (k: string) => store.get(k),
     set: (k: string, v: unknown) => void store.set(k, v),
-  } as unknown as CacheService;
+  });
 };
 
 const streamOf = (...parts: string[]) =>

@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { ImageCleanupService } from '../../../src/modules/images/application/ImageCleanupService';
 import { LocalImageStorage } from '../../../src/modules/images/infrastructure/LocalImageStorage';
 import type { ImageRepository, ImageStorage } from '../../../src/modules/images/domain/Image';
+import { fakeOf } from '../../helpers/fakes';
 
 const image = (id: number) => ({
   id,
@@ -19,8 +20,8 @@ const image = (id: number) => ({
 });
 
 const makeDeps = () => {
-  const repo = { deleteByEntity: vi.fn() } as unknown as ImageRepository;
-  const storage = { remove: vi.fn().mockResolvedValue(undefined) } as unknown as ImageStorage;
+  const repo = fakeOf<ImageRepository>({ deleteByEntity: vi.fn() });
+  const storage = fakeOf<ImageStorage>({ remove: vi.fn().mockResolvedValue(undefined) });
   return { repo, storage };
 };
 

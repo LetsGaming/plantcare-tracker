@@ -4,6 +4,7 @@ import { recognitionRoutes } from '../../../src/modules/recognition';
 import type { RecognitionContext } from '../../../src/modules/recognition';
 import { registerRateLimit } from '../../../src/core/middleware';
 import { recognitionLogger } from '../../../src/modules/recognition/infrastructure/recognitionLogger';
+import { asType } from '../../helpers/fakes';
 
 describe('recognitionRoutes startup backfill', () => {
   it('swallows and logs a failing backfill', async () => {
@@ -12,12 +13,12 @@ describe('recognitionRoutes startup backfill', () => {
     await registerRateLimit(app);
     const backfill = vi.fn().mockRejectedValue(new Error('db closed'));
     const stop = vi.fn();
-    const ctx = {
+    const ctx = asType<RecognitionContext>({
       embedder: null,
       embeddings: {},
       embedImages: { backfill, stop, stats: () => ({ queued: 0, pending: 0, deferred: 0 }) },
       onImageStored: () => undefined,
-    } as unknown as RecognitionContext;
+    });
     await app.register(recognitionRoutes(ctx), { prefix: '/r' });
     await app.ready();
     await new Promise((r) => setTimeout(r, 20));

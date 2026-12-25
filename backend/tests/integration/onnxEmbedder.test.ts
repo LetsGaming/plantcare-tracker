@@ -8,6 +8,7 @@ import {
   loadOnnxEmbedder,
   toTensorData,
 } from '../../src/modules/recognition/infrastructure/OnnxEmbedder';
+import { asType } from '../helpers/fakes';
 
 const modelPath = process.env.RECOGNITION_MODEL_PATH ?? 'models/dinov2-small-q8.onnx';
 const dot = (a: Float32Array, b: Float32Array) => a.reduce((s, x, i) => s + x * b[i], 0);
@@ -44,7 +45,7 @@ describe('loadOnnxEmbedder without a model', () => {
   });
 });
 
-const fakeSession = (run: () => Promise<unknown>) => ({ run }) as unknown as Ort.InferenceSession;
+const fakeSession = (run: () => Promise<unknown>) => asType<Ort.InferenceSession>({ run });
 class FakeTensor {
   constructor(
     readonly type: string,
@@ -92,7 +93,7 @@ describe('OnnxEmbedder queue', () => {
         if (fail) throw new Error('inference failed');
         return hidden();
       }),
-      FakeTensor as unknown as typeof Ort.Tensor,
+      asType<typeof Ort.Tensor>(FakeTensor),
     );
     const image = await rgb();
     const accepted = Array.from({ length: 8 }, () => embedder.embed(image));

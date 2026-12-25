@@ -30,6 +30,7 @@ import type { ScrapeOutcome } from '../../../src/core/scrapeHealth';
 import { NodeCacheAdapter } from '../../../src/core/cache';
 import { SalesRefresher } from '../../../src/modules/sales/application/SalesRefresher';
 import type { SalesRepository } from '../../../src/modules/sales/domain/SalesRepository';
+import { fakeOf } from '../../helpers/fakes';
 
 const fixture = (name: string): string =>
   fs.readFileSync(path.resolve(__dirname, '../../fixtures/scrapers', name), 'utf-8');
@@ -297,13 +298,13 @@ describe('BaseScraper with SalesRefresher', () => {
       .mockResolvedValue(null);
     const { scraper } = setup({ maxPages: 2 });
     const applySourceSnapshot = vi.fn();
-    const repo = {
+    const repo = fakeOf<SalesRepository>({
       applySourceSnapshot,
       deactivateSource: vi.fn(),
       pruneRetention: vi.fn(async () => ({ items: 0, pricePoints: 0 })),
       getSourceState: vi.fn(async () => null),
       setSourceState: vi.fn(async () => undefined),
-    } as unknown as SalesRepository;
+    });
     const refresher = new SalesRefresher([scraper], repo, {
       intervalMs: 60_000,
       warmDelayMs: 60_000,

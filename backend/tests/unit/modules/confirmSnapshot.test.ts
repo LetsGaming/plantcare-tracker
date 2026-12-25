@@ -10,6 +10,7 @@ import type {
 } from '../../../src/modules/recognition/domain/Recognition';
 import type { ImageRepository, ImageVariantMeta } from '../../../src/modules/images/domain/Image';
 import type { wateringUseCases } from '../../../src/modules/watering/application/WateringUseCases';
+import { asType, fakeOf } from '../../helpers/fakes';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -45,7 +46,7 @@ const setup = async (opts: Opts = {}) => {
   const rows = new Map<number, string>();
   const metas: Array<ImageVariantMeta | undefined> = [];
   let nextId = 1;
-  const images = {
+  const images = fakeOf<ImageRepository>({
     countByEntity: async () => opts.existingImages ?? 0,
     create: async (_t: string, _e: number, url: string, _d?: number, meta?: ImageVariantMeta) => {
       if (opts.createImage) return opts.createImage();
@@ -56,15 +57,15 @@ const setup = async (opts: Opts = {}) => {
     delete: async (id: number) => {
       rows.delete(id);
     },
-  } as unknown as ImageRepository;
-  const embeddings = {
+  });
+  const embeddings = fakeOf<EmbeddingRepository>({
     save: async () => {
       if (opts.saveEmbedding) await opts.saveEmbedding();
     },
-  } as unknown as EmbeddingRepository;
-  const watering = (async () => ({ record: { id: 7 } })) as unknown as ReturnType<
-    typeof wateringUseCases
-  >['create'];
+  });
+  const watering = asType<ReturnType<typeof wateringUseCases>['create']>(async () => ({
+    record: { id: 7 },
+  }));
   const log = { warn: vi.fn(), info: vi.fn() };
   const useCase = new ConfirmSnapshotUseCase(
     watering,

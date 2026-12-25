@@ -231,7 +231,7 @@ describe('applySourceSnapshot', () => {
     const spy = vi.spyOn(sqlite, 'prepare').mockImplementation(((source: string) => {
       statements++;
       return prepare(source);
-    }) as unknown as typeof sqlite.prepare);
+    }) as typeof sqlite.prepare);
 
     let result: Awaited<ReturnType<typeof repo.applySourceSnapshot>> | undefined;
     const started = performance.now();
@@ -468,7 +468,7 @@ describe('pageActive', () => {
           return typeof value === 'function' ? value.bind(target) : value;
         },
       });
-    }) as unknown as typeof sqlite.prepare);
+    }) as typeof sqlite.prepare);
 
     try {
       const first = await repo.pageActive({ limit: 50, cursor: null });
