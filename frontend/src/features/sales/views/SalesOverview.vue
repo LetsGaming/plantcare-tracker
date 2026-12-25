@@ -94,21 +94,21 @@ import {
 
 import OverviewHeader from "@/components/overview/OverviewHeader.vue";
 import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import SalesFilterModal from "@/components/sales/SalesFilterModal.vue";
+import SalesFilterModal from "@/features/sales/components/SalesFilterModal.vue";
 import { icons } from "@/theme/icons";
 import {
   SALES_SORTS,
   activeFilterCount,
   type SalesQuery,
   type SalesSort,
-} from "@/utils/salesQuery";
+} from "@/features/sales/utils/salesQuery";
 import localizationService from "@/services/general/LocalizationService";
-import { discountPercent, formatDiscount, formatPrice } from "@/utils/formatPrice";
+import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
 import { dateTimeFormat } from "@/utils/intlCache";
 import { isActive, pageActive } from "@/utils/pageActive";
 
 import { mapActions, mapState } from "pinia";
-import { useSalesStore } from "@/stores/sales";
+import { useSalesStore } from "@/features/sales/stores/sales";
 
 type CardText = Pick<OverviewItem, "priceText" | "oldPriceText" | "discountText">;
 

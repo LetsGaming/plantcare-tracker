@@ -8,7 +8,7 @@ vi.mock("@/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import PriceHistoryChart from "@/components/sales/PriceHistoryChart.vue";
+import PriceHistoryChart from "@/features/sales/components/PriceHistoryChart.vue";
 
 const LineChartStub = defineComponent({
   name: "LineChart",

@@ -219,7 +219,7 @@ import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useSessionStore } from "@/stores/session";
 import { useLayoutStore } from "@/stores/layout";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
-import { useSalesStore } from "@/stores/sales";
+import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/stores/adminHealth";
 import { isDevelopment } from "@/utils/devMode";
 import { confirmLogout } from "@/utils/confirmLogout";

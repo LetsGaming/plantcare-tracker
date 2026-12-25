@@ -25,8 +25,8 @@ const SubstrateDetails = () => import("@/features/substrates/views/SubstrateDeta
 const ComponentOverview = () => import("@/features/components/views/ComponentOverview.vue");
 const ComponentDetails = () => import("@/features/components/views/ComponentDetails.vue");
 
-const SalesOverview = () => import("@/views/sales/SalesOverview.vue");
-const SalesDetails = () => import("@/views/sales/SalesDetails.vue");
+const SalesOverview = () => import("@/features/sales/views/SalesOverview.vue");
+const SalesDetails = () => import("@/features/sales/views/SalesDetails.vue");
 
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const ScraperHealth = () => import("@/views/admin/ScraperHealth.vue");

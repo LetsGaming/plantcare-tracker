@@ -162,7 +162,7 @@ describe("chart series tokens", () => {
   }
 
   it("line chart keeps its own tokens", () => {
-    expect(vue("charts/LineChart.vue")).toContain("--chart-line-color");
+    expect(vue("features/sales/components/LineChart.vue")).toContain("--chart-line-color");
   });
 
   it("substrate bar and pie are mutually exclusive by viewport", () => {
@@ -179,7 +179,9 @@ describe("chart series tokens", () => {
 
 describe("sales saving", () => {
   it("is not clay", () => {
-    expect(rule(vue("views/sales/SalesDetails.vue"), ".saving")).not.toContain("secondary");
+    expect(rule(vue("features/sales/views/SalesDetails.vue"), ".saving")).not.toContain(
+      "secondary",
+    );
   });
 });
 

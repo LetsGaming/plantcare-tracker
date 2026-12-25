@@ -51,10 +51,14 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
 import storageService from "@/services/general/StorageService";
 import { epoch } from "@/stores/resource";
-import { NEW_WINDOW_DAYS, SUMMARY_MIN_INTERVAL_MS, useSalesStore } from "@/stores/sales";
-import SaleMapper from "@/mapping/SaleMapping";
+import {
+  NEW_WINDOW_DAYS,
+  SUMMARY_MIN_INTERVAL_MS,
+  useSalesStore,
+} from "@/features/sales/stores/sales";
+import SaleMapper from "@/features/sales/mapping/SaleMapping";
 import TabsPage from "@/views/TabsPage.vue";
-import SalesDetails from "@/views/sales/SalesDetails.vue";
+import SalesDetails from "@/features/sales/views/SalesDetails.vue";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 9, 12, 12, 0, 0);

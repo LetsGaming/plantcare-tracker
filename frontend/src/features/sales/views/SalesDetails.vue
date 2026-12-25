@@ -102,12 +102,12 @@ import DetailsHeader from "@/components/details/DetailsHeader.vue";
 import DetailHero from "@/components/ui/DetailHero.vue";
 import PullRefresher from "@/components/ui/PullRefresher.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
-import PriceHistoryChart from "@/components/sales/PriceHistoryChart.vue";
+import PriceHistoryChart from "@/features/sales/components/PriceHistoryChart.vue";
 import { mapActions, mapState } from "pinia";
-import { useSalesStore } from "@/stores/sales";
+import { useSalesStore } from "@/features/sales/stores/sales";
 import localizationService from "@/services/general/LocalizationService";
 import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
-import { formatPrice } from "@/utils/formatPrice";
+import { formatPrice } from "@/features/sales/utils/formatPrice";
 import { numberFormat } from "@/utils/intlCache";
 
 export default defineComponent({

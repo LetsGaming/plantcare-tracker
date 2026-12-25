@@ -1,4 +1,4 @@
-import { discountPercent } from "@/utils/formatPrice";
+import { discountPercent } from "@/features/sales/utils/formatPrice";
 import { compareText } from "@/utils/intlCache";
 
 export const SALES_SORTS = ["new", "discount", "priceAsc", "priceDesc", "name"] as const;

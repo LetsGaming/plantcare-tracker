@@ -14,10 +14,10 @@ import WateringRecordModal from "@/features/watering/components/WateringRecordMo
 import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
 import ImageModal from "@/features/plants/components/ImageModal.vue";
 import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
-import SalesFilterModal from "@/components/sales/SalesFilterModal.vue";
+import SalesFilterModal from "@/features/sales/components/SalesFilterModal.vue";
 import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
 import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
-import { defaultSalesQuery } from "@/utils/salesQuery";
+import { defaultSalesQuery } from "@/features/sales/utils/salesQuery";
 
 const IonModalStub = defineComponent({
   inheritAttrs: true,

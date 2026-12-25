@@ -23,9 +23,9 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
 import ToastService from "@/services/general/ToastService";
 import { describeOutcome, useAdminHealthStore } from "@/stores/adminHealth";
-import SaleMapper from "@/mapping/SaleMapping";
+import SaleMapper from "@/features/sales/mapping/SaleMapping";
 import { countByStatus, failureCause, statusRank, statusTone } from "@/utils/sourceStatus";
-import { discountPercent, formatDiscount, formatPrice } from "@/utils/formatPrice";
+import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
 import "@/stores/pinia";
 

@@ -7,7 +7,7 @@ import {
   pluralRules,
   relativeTimeFormat,
 } from "@/utils/intlCache";
-import { formatDiscount, formatPrice } from "@/utils/formatPrice";
+import { formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
 import { formatDisplayDate, formatLongDate } from "@/utils/localDate";
 import { formatNumber, partsLabel } from "@/utils/enumLabels";
 import { relativeDaysText } from "@/utils/wateringStats";

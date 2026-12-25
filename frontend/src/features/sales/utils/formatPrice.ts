@@ -1,5 +1,5 @@
 import localizationService from "@/services/general/LocalizationService";
-import { numberFormat } from "./intlCache";
+import { numberFormat } from "@/utils/intlCache";
 
 const CURRENCY = "EUR";
 

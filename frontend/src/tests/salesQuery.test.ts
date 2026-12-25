@@ -15,12 +15,16 @@ vi.mock("@/services/general/LocalizationService", async () => {
   };
 });
 
-import { activeFilterCount, applySalesQuery, defaultSalesQuery } from "@/utils/salesQuery";
-import SaleMapper from "@/mapping/SaleMapping";
+import {
+  activeFilterCount,
+  applySalesQuery,
+  defaultSalesQuery,
+} from "@/features/sales/utils/salesQuery";
+import SaleMapper from "@/features/sales/mapping/SaleMapping";
 import { filterOverviewItems, type OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import SalesOverview from "@/views/sales/SalesOverview.vue";
+import SalesOverview from "@/features/sales/views/SalesOverview.vue";
 import localizationService from "@/services/general/LocalizationService";
-import { formatPrice } from "@/utils/formatPrice";
+import { formatPrice } from "@/features/sales/utils/formatPrice";
 import { apiSale } from "./helpers";
 
 const sale = (id: string, over: Partial<Sale> = {}): Sale => ({

@@ -34,7 +34,7 @@ import { formatDisplayDate } from "@/utils/localDate";
 export default defineComponent({
   name: "PriceHistoryChart",
   components: {
-    LineChart: defineAsyncComponent(() => import("@/components/charts/LineChart.vue")),
+    LineChart: defineAsyncComponent(() => import("@/features/sales/components/LineChart.vue")),
   },
   props: {
     history: {
