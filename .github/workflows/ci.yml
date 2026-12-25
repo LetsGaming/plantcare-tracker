@@ -1,4 +1,4 @@
-# PlantCare CI — typechecks, tests, and the frontend production build
+# PlantCare CI: typechecks, tests, and the frontend production build
 # for every push and pull request.
 #
 # Both packages use pnpm. The exact pnpm version comes from the

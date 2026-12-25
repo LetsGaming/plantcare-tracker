@@ -34,7 +34,7 @@ export class OpenAIPlantClient implements PlantGuideStreamer {
     apiKey: string | null = getConfig().openAiApiKey,
   ) {
     this.client = apiKey ? new OpenAI({ apiKey }) : null;
-    if (!this.client) log.warn('OPENAI_API_KEY not set — AI responses disabled');
+    if (!this.client) log.warn('OPENAI_API_KEY not set: AI responses disabled');
   }
 
   async streamPlantCare(

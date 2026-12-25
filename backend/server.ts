@@ -79,7 +79,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 process.on('uncaughtException', (err) => {
-  logger.error('Uncaught exception — shutting down', { err });
+  logger.error('Uncaught exception, shutting down', { err });
   process.exit(1);
 });
 

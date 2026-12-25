@@ -8,14 +8,14 @@ Every expected error extends `AppError`, which carries its own HTTP status code:
 
 ```
 AppError
-├── ValidationError    400  — invalid request data (+ optional field map)
-├── UnauthorizedError  401  — missing or invalid token
-├── ForbiddenError     403  — valid token, insufficient permissions
-├── NotFoundError      404  — resource does not exist
-├── ConflictError      409  — duplicate resource (e.g. username taken)
-├── PayloadTooLargeError 413 — request body over the limit
-├── TooManyRequestsError 429 — rate limit exceeded
-└── InternalError      500  — unexpected server error (non-operational)
+├── ValidationError    400  invalid request data (+ optional field map)
+├── UnauthorizedError  401  missing or invalid token
+├── ForbiddenError     403  valid token, insufficient permissions
+├── NotFoundError      404  resource does not exist
+├── ConflictError      409  duplicate resource (e.g. username taken)
+├── PayloadTooLargeError 413  request body over the limit
+├── TooManyRequestsError 429  rate limit exceeded
+└── InternalError      500  unexpected server error (non-operational)
 ```
 
 All classes live in `src/core/errors/AppError.ts` and are re-exported from `src/core/errors/index.ts`.
@@ -33,7 +33,7 @@ getPlant: async (req) => {
 
 ## Validation: parseOrThrow
 
-Use cases never call `schema.parse` directly. `parseOrThrow(schema, input, message)` (`core/validation`) runs the zod schema and converts failures into a `ValidationError` whose `fields` map carries one message per invalid field — the same shape on every endpoint:
+Use cases never call `schema.parse` directly. `parseOrThrow(schema, input, message)` (`core/validation`) runs the zod schema and converts failures into a `ValidationError` whose `fields` map carries one message per invalid field, with the same shape on every endpoint:
 
 ```typescript
 const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
@@ -42,7 +42,7 @@ const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
 
 ## Throwing Errors
 
-Throw typed errors from anywhere — use cases, repositories, middleware — and they will be caught and serialized automatically:
+Throw typed errors from anywhere (use cases, repositories, middleware) and they will be caught and serialized automatically:
 
 ```typescript
 import { NotFoundError, ValidationError, ConflictError } from '../../../core/errors';
@@ -116,7 +116,7 @@ export class PaymentRequiredError extends AppError {
 
 2. Export it from `src/core/errors/index.ts`.
 
-3. Throw it from any use case or middleware — the global handler picks it up automatically.
+3. Throw it from any use case or middleware. The global handler picks it up automatically.
 
 ## Type Guard
 
@@ -131,7 +131,7 @@ try {
   if (isAppError(err)) {
     // err.statusCode, err.message, err.isOperational are all typed
   } else {
-    // unknown error — log and re-throw or wrap in InternalError
+    // unknown error: log and re-throw or wrap in InternalError
   }
 }
 ```

@@ -13,7 +13,7 @@ export default defineConfig({
     environment: 'node',
 
     // Environment variables required for auth/JWT operations in tests.
-    // These are test-only secrets — never use these values in production.
+    // These are test-only secrets. Never use these values in production.
     env: {
       JWT_SECRET: 'test-jwt-secret-do-not-use-in-production',
       JWT_REFRESH_SECRET: 'test-jwt-refresh-secret-do-not-use-in-production',
@@ -22,7 +22,7 @@ export default defineConfig({
     // Global test helpers (describe, it, expect) available without import
     globals: true,
 
-    // Path aliases — must mirror tsconfig.v2.json paths
+    // Path aliases: must mirror tsconfig.v2.json paths
     alias: {
       '@core': path.resolve(__dirname, 'src/core'),
       '@modules': path.resolve(__dirname, 'src/modules'),
@@ -51,7 +51,7 @@ export default defineConfig({
     // Test file patterns
     include: ['tests/**/*.test.ts'],
 
-    // Timeout per test (ms) — generous for bcrypt operations
+    // Timeout per test (ms), generous for bcrypt operations
     testTimeout: 10_000,
 
     // beforeAll builds the whole app, whose module graph takes 3-4 s to import

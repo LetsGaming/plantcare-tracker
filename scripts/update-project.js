@@ -155,7 +155,7 @@ function getInstallStrategies(manager) {
       return [
         // audit fix only makes sense after a successful install (lockfile exists).
         // We provide both variants so audit fix uses the same peer resolution that
-        // the install step required — mismatching them is what causes CI drift.
+        // the install step required: mismatching them is what causes CI drift.
         { name: "Default Install", cmd: "npm install", strictPeer: true },
         {
           name: "Legacy Peer Install",
@@ -251,7 +251,7 @@ async function updateProject(fullPath) {
       throw new Error("NCU failed.");
     }
 
-    // 2. Install — try manager-specific strategies in order, stop at first clean success.
+    // 2. Install: try manager-specific strategies in order, stop at first clean success.
     //    Track the strictPeer value of the winning strategy for use in step 3.
     let installSuccess = false;
     let winnerStrictPeer = true;
@@ -265,7 +265,7 @@ async function updateProject(fullPath) {
           winnerStrictPeer = strategy.strictPeer;
           if (transitive > 0) {
             log.warn(
-              `${transitive} transitive vulnerabilit${transitive === 1 ? "y" : "ies"} found in sub-dependencies — these require upstream fixes and won't block the update.`,
+              `${transitive} transitive vulnerabilit${transitive === 1 ? "y" : "ies"} found in sub-dependencies. These require upstream fixes and won't block the update.`,
             );
           } else {
             log.success("Installation clean.");
@@ -286,7 +286,7 @@ async function updateProject(fullPath) {
       );
     }
 
-    // 3. Lockfile reconciliation — prevents the "package.json and package-lock.json
+    // 3. Lockfile reconciliation: prevents the "package.json and package-lock.json
     //    are out of sync" error in CI.
     //
     //    WHY THIS HAPPENS: `npm audit fix` rewrites package.json to bump vulnerable
@@ -297,7 +297,7 @@ async function updateProject(fullPath) {
     //
     //    FIX: Run one final install with the same peer-dep strictness as the strategy
     //    that succeeded. This regenerates the lockfile from the current package.json
-    //    in a single, consistent pass — the file CI will actually validate against.
+    //    in a single, consistent pass: the file CI will actually validate against.
     log.info("Reconciling lockfile with package.json for CI compatibility...");
     const syncCmd = buildSyncCmd(manager, winnerStrictPeer);
     if (!runSync(syncCmd, fullPath)) {

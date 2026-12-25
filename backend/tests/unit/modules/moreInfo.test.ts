@@ -1,8 +1,6 @@
 /**
- * tests/unit/modules/moreInfo.test.ts
- *
  * Tests for the moreInfo application layer: pre-stream query parsing
- * (parsePlantInfoQuery) and the StreamPlantInfo orchestration — link
+ * (parsePlantInfoQuery) and the StreamPlantInfo orchestration: link
  * searchers and AI guide in parallel, typed events, abort handling,
  * and isolation of failing searchers.
  */
@@ -110,7 +108,7 @@ describe('StreamPlantInfoUseCase', () => {
     expect(onEvent).not.toHaveBeenCalled();
   });
 
-  it('isolates a rejecting searcher — the guide still streams', async () => {
+  it('isolates a rejecting searcher while the guide still streams', async () => {
     const streamer = makeStreamer(['ok']);
     const searchers = [
       vi.fn().mockRejectedValue(new Error('scraper down')),

@@ -74,4 +74,4 @@ backend/
 
 ---
 
-**Next:** [Architecture](./architecture.md) — how the layers fit together and why
+**Next:** [Architecture](./architecture.md): how the layers fit together and why
