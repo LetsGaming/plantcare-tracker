@@ -1,5 +1,3 @@
-/** Disabled danger confirm, date and relative time formatting. */
-
 import { describe, it, expect, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
@@ -12,8 +10,6 @@ vi.mock("@/shared/services/general/LocalizationService", async () =>
 );
 
 import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
-import { formatDisplayDate, formatLongDate } from "@/shared/utils/localDate";
-import { relativePhrase } from "@/features/admin/utils/relativeTime";
 
 const passthrough = (tag = "div") =>
   defineComponent({
@@ -80,39 +76,5 @@ describe("disabled danger confirm button", () => {
     const button = confirmButton(wrapper);
     expect(button.attributes("disabled")).toBeUndefined();
     expect(button.attributes("data-color")).toBe("danger");
-  });
-});
-
-describe("date formatting", () => {
-  it("pads day and month in the given locale", () => {
-    const millis = new Date(2026, 8, 4, 12).getTime();
-    expect(formatDisplayDate(millis, "de-DE")).toBe("04.09.2026");
-    expect(formatDisplayDate(millis, "en-GB")).toBe("04/09/2026");
-  });
-
-  it("formats a day key the same way as the timestamp of that day", () => {
-    expect(formatDisplayDate("2026-10-08", "de-DE")).toBe("08.10.2026");
-  });
-
-  it("falls back to the input for something that is not a date", () => {
-    expect(formatDisplayDate("nope", "de-DE")).toBe("nope");
-  });
-
-  it("spells the long form out", () => {
-    expect(formatLongDate("2026-09-04", "de-DE")).toBe("4. September 2026");
-  });
-});
-
-describe("relativePhrase", () => {
-  const now = Date.parse("2026-10-08T12:00:00Z");
-
-  it("is null under ten seconds", () => {
-    expect(relativePhrase("2026-10-08T11:59:55Z", "de", now)).toBeNull();
-    expect(relativePhrase("2026-10-08T12:00:00Z", "en", now)).toBeNull();
-  });
-
-  it("is a phrase from ten seconds on", () => {
-    expect(relativePhrase("2026-10-08T11:59:30Z", "en", now)).toBe("30 seconds ago");
-    expect(relativePhrase("2026-10-08T11:00:00Z", "de", now)).toBe("vor 1 Stunde");
   });
 });

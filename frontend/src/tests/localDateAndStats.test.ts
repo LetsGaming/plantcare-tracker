@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   calendarDaysBetween,
   dayKeyToMillis,
+  formatDisplayDate,
+  formatLongDate,
   parseDayKey,
   toDayKey,
 } from "@/shared/utils/localDate";
@@ -64,5 +66,25 @@ describe("watering stats", () => {
     expect(relativeDaysText(3, "en")).toBe("3 days ago");
     expect(relativeDaysText(3, "de")).toBe("vor 3 Tagen");
     expect(relativeDaysText(0, "en")).toBe("today");
+  });
+});
+
+describe("date formatting", () => {
+  it("pads day and month in the given locale", () => {
+    const millis = new Date(2026, 8, 4, 12).getTime();
+    expect(formatDisplayDate(millis, "de-DE")).toBe("04.09.2026");
+    expect(formatDisplayDate(millis, "en-GB")).toBe("04/09/2026");
+  });
+
+  it("formats a day key the same way as the timestamp of that day", () => {
+    expect(formatDisplayDate("2026-10-08", "de-DE")).toBe("08.10.2026");
+  });
+
+  it("falls back to the input for something that is not a date", () => {
+    expect(formatDisplayDate("nope", "de-DE")).toBe("nope");
+  });
+
+  it("spells the long form out", () => {
+    expect(formatLongDate("2026-09-04", "de-DE")).toBe("4. September 2026");
   });
 });

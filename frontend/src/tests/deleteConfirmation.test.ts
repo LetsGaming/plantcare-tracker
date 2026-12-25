@@ -1,5 +1,3 @@
-/** Tests for the shared dialog and field pieces: mount-while-open, presentConfirm, delete wording. */
-
 import { describe, it, expect, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
