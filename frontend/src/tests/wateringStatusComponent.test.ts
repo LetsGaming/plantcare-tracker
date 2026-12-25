@@ -16,6 +16,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 import WateringStatus from "@/features/watering/components/WateringStatus.vue";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { usePlantsStore } from "@/features/plants/stores/plants";
+import { vmOf } from "@/tests/helpers";
 
 const DAY = 86_400_000;
 
@@ -56,12 +57,12 @@ describe("WateringStatus watering moment", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     vi.mocked(store.addRecord).mockRejectedValueOnce(new Error("offline"));
-    await (wrapper.vm as unknown as { waterNow(): Promise<void> }).waterNow();
+    await vmOf<{ waterNow(): Promise<void> }>(wrapper).waterNow();
     await flushPromises();
     expect(wrapper.classes()).not.toContain("just-watered");
 
     vi.mocked(store.addRecord).mockResolvedValueOnce({ id: 5 } as WateringEntry);
-    await (wrapper.vm as unknown as { waterNow(): Promise<void> }).waterNow();
+    await vmOf<{ waterNow(): Promise<void> }>(wrapper).waterNow();
     await flushPromises();
     expect(wrapper.classes()).toContain("just-watered");
     wrapper.unmount();
@@ -72,7 +73,7 @@ describe("WateringStatus watering moment", () => {
     const { wrapper, store } = mountStatus();
     await flushPromises();
     vi.mocked(store.addRecord).mockResolvedValueOnce({ id: 6 } as WateringEntry);
-    await (wrapper.vm as unknown as { waterNow(): Promise<void> }).waterNow();
+    await vmOf<{ waterNow(): Promise<void> }>(wrapper).waterNow();
     await flushPromises();
     expect(wrapper.classes()).not.toContain("just-watered");
     wrapper.unmount();

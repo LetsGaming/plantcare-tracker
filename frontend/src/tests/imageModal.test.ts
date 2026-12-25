@@ -8,6 +8,7 @@ vi.mock("@/shared/services/general/LocalizationService", async () =>
 
 import ImageModal from "@/features/plants/components/ImageModal.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
+import { vmOf } from "@/tests/helpers";
 
 const IonModalStub = defineComponent({
   inheritAttrs: true,
@@ -25,9 +26,9 @@ const mountModal = (props: Record<string, unknown> = {}) =>
 
 type Mounted = ReturnType<typeof mountModal>;
 
-const scale = (wrapper: Mounted) => (wrapper.vm as unknown as { zoomScale: number }).zoomScale;
+const scale = (wrapper: Mounted) => vmOf<{ zoomScale: number }>(wrapper).zoomScale;
 const offsets = (wrapper: Mounted) => {
-  const vm = wrapper.vm as unknown as { offsetX: number; offsetY: number };
+  const vm = vmOf<{ offsetX: number; offsetY: number }>(wrapper);
   return [vm.offsetX, vm.offsetY];
 };
 const button = (wrapper: Mounted, label: string) => {

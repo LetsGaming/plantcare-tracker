@@ -7,7 +7,7 @@
 //   component_id, component_name, fineness_id, component_fineness,
 //   image_url (string|null), images[]
 //
-// Note: component_description was a V1 artifact — it does not exist in V2.
+// Note: component_description does not exist in V2.
 //       The fineness name (component_fineness) is used as the description.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -15,7 +15,7 @@
 interface Component {
   id: number;
   name: string;
-  /** Fineness level ID — references fineness_levels table */
+  /** Fineness level ID; references fineness_levels table */
   finenessId: number;
   /** Human-readable fineness label, e.g. "Fine", "Coarse" */
   fineness: string;
@@ -32,7 +32,7 @@ interface SubstrateComponent extends Omit<Component, "finenessId"> {
 
 /** Payload for creating a new component (admin only) */
 interface AddComponent extends Omit<Component, "id" | "fineness"> {
-  /** Fineness level ID — references fineness_levels table */
+  /** Fineness level ID; references fineness_levels table */
   image?: File;
 }
 
@@ -47,7 +47,7 @@ interface EditComponent {
 
 /**
  * A component reference embedded inside a substrate response.
- * V2 SubstrateData.components — no separate `component_description` field.
+ * V2 SubstrateData.components: there is no separate `component_description` field.
  */
 interface APISubstrateComponent {
   component_id: number;

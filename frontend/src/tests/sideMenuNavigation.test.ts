@@ -6,6 +6,7 @@ vi.mock("@ionic/vue", async () => {
 });
 
 import SideMenu from "@/components/SideMenu.vue";
+import { optionsOf } from "@/tests/helpers";
 
 type NavigateContext = {
   navManager: { handleNavigate: ReturnType<typeof vi.fn> } | null;
@@ -13,11 +14,9 @@ type NavigateContext = {
 };
 
 const navigate = (ctx: NavigateContext, to: unknown) =>
-  (
-    SideMenu as unknown as {
-      methods: { navigate: (this: NavigateContext, to: unknown) => Promise<void> };
-    }
-  ).methods.navigate.call(ctx, to);
+  optionsOf<{
+    methods: { navigate: (this: NavigateContext, to: unknown) => Promise<void> };
+  }>(SideMenu).methods.navigate.call(ctx, to);
 
 describe("side menu navigation", () => {
   it("pushes with direction none through the Ionic navigation manager", async () => {
@@ -37,7 +36,7 @@ describe("side menu navigation", () => {
   });
 
   it("injects the navigation manager the tab bar uses", () => {
-    const inject = (SideMenu as unknown as { inject: Record<string, { from: string }> }).inject;
+    const inject = optionsOf<{ inject: Record<string, { from: string }> }>(SideMenu).inject;
     expect(inject.navManager.from).toBe("navManager");
   });
 });

@@ -8,6 +8,7 @@ import {
   placeholderClass,
   placeholderSpec,
 } from "@/shared/components/ui/placeholderArt";
+import { vmOf } from "@/tests/helpers";
 
 const image: ImageView = Object.freeze({
   id: 1,
@@ -66,7 +67,7 @@ describe("ProgressiveImage markup", () => {
 
   it("reserves the aspect ratio of the image and falls back to 4 / 3", () => {
     const ratio = (wrapper: ReturnType<typeof mountImage>) =>
-      (wrapper.vm as unknown as { aspectRatio: string }).aspectRatio;
+      vmOf<{ aspectRatio: string }>(wrapper).aspectRatio;
     expect(ratio(mountImage())).toBe("1024 / 768");
     expect(ratio(mountImage({ image: null, src: "https://shop.test/a.jpg" }))).toBe("4 / 3");
     expect(ratio(mountImage({ image: { ...image, width: null, height: null } }))).toBe("4 / 3");

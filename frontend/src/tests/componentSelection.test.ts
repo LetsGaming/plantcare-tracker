@@ -97,7 +97,7 @@ const mountPicker = (
       mixins: [
         {
           updated() {
-            const name = (this as unknown as { $options: { name?: string } }).$options.name;
+            const name = (this as { $options: { name?: string } }).$options.name;
             if (name === "ComponentPartRow") updates.push(name);
           },
         },

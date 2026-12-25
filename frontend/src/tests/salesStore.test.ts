@@ -1,3 +1,5 @@
+type TabsOptions = { mounted(this: { isAdmin: boolean }): Promise<void> };
+
 /**
  * Tests for the sales store on the server model: the SSE replay, the
  * watermark and seen ids, the badge summary, freshness and persistence.
@@ -10,6 +12,7 @@ import {
   createInstalledPinia,
   memoryStore,
   resetStore,
+  optionsOf,
 } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
@@ -641,7 +644,7 @@ describe("persistence", () => {
     api.get.mockResolvedValue(summaryDto({ total: 5, new_since: 3 }));
     const store = await newStore();
 
-    await (TabsPage as any).mounted.call({ isAdmin: false });
+    await optionsOf<TabsOptions>(TabsPage).mounted.call({ isAdmin: false });
     await vi.waitFor(() => expect(store.newCount).toBe(3));
     await vi.waitFor(() =>
       expect(api.get).toHaveBeenCalledWith(expect.stringContaining("/sales/summary")),
@@ -656,7 +659,7 @@ describe("persistence", () => {
     const idle: Array<() => void> = [];
     vi.stubGlobal("requestIdleCallback", (run: () => void) => idle.push(run));
     const store = await newStore();
-    await (TabsPage as any).mounted.call({ isAdmin: false });
+    await optionsOf<TabsOptions>(TabsPage).mounted.call({ isAdmin: false });
     await vi.waitFor(() => expect(idle).toHaveLength(1));
     expect(api.get).not.toHaveBeenCalled();
 
@@ -673,7 +676,7 @@ describe("persistence", () => {
     vi.spyOn(store, "$hydrate").mockRejectedValueOnce(failure);
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await (TabsPage as any).mounted.call({ isAdmin: false });
+    await optionsOf<TabsOptions>(TabsPage).mounted.call({ isAdmin: false });
     await vi.waitFor(() => expect(logged).toHaveBeenCalledWith(expect.any(String), failure));
     logged.mockRestore();
   });
@@ -684,7 +687,7 @@ describe("persistence", () => {
     stored("sales_summary", { total: 1, newCount: 1, refreshedAt: NOW });
     stored("sales_seen", { watermark: NOW - 7 * DAY, ids: [] });
     const store = await newStore();
-    await (TabsPage as any).mounted.call({ isAdmin: false });
+    await optionsOf<TabsOptions>(TabsPage).mounted.call({ isAdmin: false });
     await Promise.all([store.restore(), store.restore()]);
     await store.loadSummary();
     await store.loadSummary();
@@ -763,7 +766,14 @@ describe("query", () => {
 
 describe("sales details", () => {
   type Page = Record<string, any>;
-  const options = SalesDetails as any;
+  type Hook = (this: object) => unknown;
+  const options = optionsOf<{
+    data(): object;
+    methods: object;
+    ionViewWillEnter: Hook;
+    ionViewDidEnter: Hook;
+    ionViewWillLeave: Hook;
+  }>(SalesDetails);
 
   const detailDto = (id: string): APISaleDetail => ({
     ...apiSale(id),

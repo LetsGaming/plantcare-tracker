@@ -43,7 +43,8 @@ const photo = (overrides: Partial<Image> = {}): Image => ({
 const entityType = { name: "plant", id: 1 } as unknown as EntityType;
 
 const form = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent(FormStub);
-const draft = (wrapper: ReturnType<typeof mount>) => form(wrapper).props("formData") as any;
+const draft = (wrapper: ReturnType<typeof mount>) =>
+  form(wrapper).props("formData") as { date?: number; file?: File };
 
 const mountEditing = (props: Record<string, unknown> = {}) =>
   mount(ImageEditingModal, {

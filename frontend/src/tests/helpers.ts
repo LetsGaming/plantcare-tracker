@@ -180,6 +180,28 @@ export const fakeJwt = (payload: Record<string, unknown>): string => {
   return `${encode({ alg: "HS256", typ: "JWT" })}.${encode(payload)}.signature`;
 };
 
+/** The component instance behind a wrapper, seen as the members a test uses. */
+export const vmOf = <T>(wrapper: { vm: unknown }): T => wrapper.vm as T;
+
+/** The members the overview tests reach on a list page. */
+export interface OverviewPageVm {
+  fetchItems(): Promise<void>;
+  handleSegmentChange(segment: string): void;
+  onIonViewDidLeave: (() => void)[];
+  onIonViewWillEnter: (() => void)[];
+  pageActive: boolean;
+  showPublic: string;
+  showRoundButton: boolean;
+  thirstyCount: number;
+  dayTick: number;
+}
+
+/** A component's options object, to call one method, computed or hook on a plain context. */
+export const optionsOf = <T>(component: unknown): T => component as T;
+
+/** A store whose getters a testing pinia test replaces with fixed values. */
+export const overridable = (store: object) => store as Record<string, unknown>;
+
 export const resetStore = () => {
   memoryStore.clear();
 };

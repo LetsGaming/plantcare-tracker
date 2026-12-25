@@ -14,6 +14,14 @@ import OverviewCard from "@/shared/components/overview/OverviewCard.vue";
 import ItemsGrid from "@/shared/components/overview/ItemsGrid.vue";
 import SearchBar, { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
 import { isActive, pageActive } from "@/shared/utils/pageActive";
+import { vmOf, type OverviewPageVm } from "@/tests/helpers";
+
+interface OverviewVm {
+  tick: number;
+  handleScroll(event: { detail: { scrollTop: number } }): void;
+  manualRefresh(): void;
+  clearSearch(): void;
+}
 
 const passthrough = (tag = "div") =>
   defineComponent({
@@ -85,9 +93,9 @@ const plants = (count: number): OverviewItem[] =>
 
 const handlers = { onItemClick: vi.fn(), onRefreshItems: vi.fn(async () => {}) };
 
-const mountOverview = (props: Record<string, unknown>) =>
+const mountOverview = (props: Record<string, unknown> & { items: readonly object[] }) =>
   mount(ItemsOverview, {
-    props: { ...handlers, ...props } as any,
+    props: { ...handlers, ...props } as InstanceType<typeof ItemsOverview>["$props"],
     global: { stubs, mixins: [countUpdates] },
   });
 
@@ -328,7 +336,7 @@ describe("ItemsOverview render isolation", () => {
     const wrapper = mount(Page, { global: { stubs, mixins: [countUpdates] } });
     updates = {};
 
-    (wrapper.vm as any).tick++;
+    vmOf<OverviewVm>(wrapper).tick++;
     await nextTick();
 
     expect(wrapper.find("span").text()).toBe("1");
@@ -341,11 +349,11 @@ describe("ItemsOverview render isolation", () => {
     const wrapper = mountOverview({ items: plants(50) });
     updates = {};
 
-    (wrapper.vm as any).handleScroll({ detail: { scrollTop: 500 } });
+    vmOf<OverviewVm>(wrapper).handleScroll({ detail: { scrollTop: 500 } });
     await nextTick();
     expect(wrapper.find(".scroll-top-fab").exists()).toBe(true);
 
-    (wrapper.vm as any).manualRefresh();
+    vmOf<OverviewVm>(wrapper).manualRefresh();
     await nextTick();
 
     expect(updates.ItemsGrid).toBeUndefined();
@@ -510,7 +518,7 @@ describe("SearchBar", () => {
   it("emits a cleared query at once and drops the pending one", async () => {
     const wrapper = mount(SearchBar, { global: { stubs } });
     await wrapper.find("input").setValue("aloe");
-    (wrapper.vm as any).clearSearch();
+    vmOf<OverviewVm>(wrapper).clearSearch();
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     expect(wrapper.emitted("search")).toEqual([[""]]);
   });
@@ -525,7 +533,7 @@ describe("pageActive mixin", () => {
       },
     });
     const wrapper = mount(Page);
-    const vm = wrapper.vm as any;
+    const vm = vmOf<OverviewPageVm>(wrapper);
     expect(vm.pageActive).toBe(true);
     expect(isActive(vm)).toBe(true);
 

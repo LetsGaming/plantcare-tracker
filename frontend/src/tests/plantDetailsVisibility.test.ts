@@ -2,6 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { shallowMount, flushPromises } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
+interface DetailsVm {
+  canEdit: boolean;
+  pageActive: boolean;
+}
+
 const session = vi.hoisted(() => ({ role: "user", userId: 1 }));
 
 vi.mock("@/features/account/stores/session", () => ({
@@ -33,6 +38,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 
 import PlantDetails from "@/features/plants/views/PlantDetails.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
+import { vmOf } from "@/tests/helpers";
 
 const mountDetails = (plantOwnerId: number) => {
   const pinia = createTestingPinia({ createSpy: vi.fn });
@@ -46,7 +52,12 @@ const mountDetails = (plantOwnerId: number) => {
       speciesName: null,
       cover: null,
       images: [],
-    } as unknown as PlantView,
+      createdAt: 0,
+      substrate: null,
+      imageCount: 0,
+      watering: null,
+      searchText: "monty",
+    } as PlantView,
   ];
   return shallowMount(PlantDetails, {
     props: { id: "5" },
@@ -66,7 +77,7 @@ describe("PlantDetails watering visibility", () => {
     expect(wrapper.findComponent({ name: "WateringStatus" }).exists()).toBe(true);
     expect(wrapper.findComponent({ name: "WateringRecords" }).exists()).toBe(true);
     expect(wrapper.find(".history-private").exists()).toBe(false);
-    expect((wrapper.vm as any).canEdit).toBe(true);
+    expect(vmOf<DetailsVm>(wrapper).canEdit).toBe(true);
   });
 
   it("replaces them with a private note on another user's public plant", async () => {
@@ -75,7 +86,7 @@ describe("PlantDetails watering visibility", () => {
     expect(wrapper.findComponent({ name: "WateringStatus" }).exists()).toBe(false);
     expect(wrapper.findComponent({ name: "WateringRecords" }).exists()).toBe(false);
     expect(wrapper.find(".history-private").text()).toContain("plantdetail.history_private");
-    expect((wrapper.vm as any).canEdit).toBe(false);
+    expect(vmOf<DetailsVm>(wrapper).canEdit).toBe(false);
   });
 
   it("tells the care guide when the page is hidden", async () => {
@@ -83,7 +94,7 @@ describe("PlantDetails watering visibility", () => {
     await flushPromises();
     const guide = () => wrapper.findComponent({ name: "MoreInfo" });
     expect(guide().props("active")).toBe(true);
-    (wrapper.vm as any).pageActive = false;
+    vmOf<DetailsVm>(wrapper).pageActive = false;
     await flushPromises();
     expect(guide().props("active")).toBe(false);
   });
@@ -96,6 +107,6 @@ describe("PlantDetails watering visibility", () => {
     expect(wrapper.findComponent({ name: "WateringStatus" }).exists()).toBe(false);
     expect(wrapper.findComponent({ name: "WateringRecords" }).exists()).toBe(false);
     expect(wrapper.find(".history-private").text()).toContain("plantdetail.history_private");
-    expect((wrapper.vm as any).canEdit).toBe(false);
+    expect(vmOf<DetailsVm>(wrapper).canEdit).toBe(false);
   });
 });

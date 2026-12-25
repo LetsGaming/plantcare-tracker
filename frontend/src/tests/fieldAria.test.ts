@@ -29,6 +29,7 @@ import Login from "@/features/account/views/Login.vue";
 import WaterRound from "@/features/watering/views/WaterRound.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
+import { overridable } from "@/tests/helpers";
 
 describe("syncNativeInvalid", () => {
   it("sets aria-invalid on the native input when invalid", async () => {
@@ -56,7 +57,7 @@ describe("syncNativeInvalid", () => {
 describe("labelledField", () => {
   const Host = defineComponent({ mixins: [labelledField], render: () => h("div") });
   const bound = (props: Record<string, unknown>) =>
-    mount(Host, { props: { field: { label: "l" }, ...props } }).vm as any;
+    mount(Host, { props: { field: { label: "l" }, ...props } }).vm;
 
   it("points aria-describedby at the message only when there is one", () => {
     expect(bound({}).describedBy).toBeUndefined();
@@ -187,7 +188,7 @@ describe("Login", () => {
 describe("WaterRound round fertilizer segment", () => {
   it("is named by its visible label", async () => {
     const pinia = createTestingPinia({ createSpy: vi.fn });
-    const plants = usePlantsStore(pinia) as unknown as Record<string, unknown>;
+    const plants = overridable(usePlantsStore(pinia));
     plants.personalPlants = [
       {
         id: 1,

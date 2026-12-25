@@ -3,6 +3,13 @@ import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 
+interface ReminderOptions {
+  methods: Record<
+    "openReminders" | "openDateSettings" | "onRemindersDismiss",
+    (this: object) => unknown
+  >;
+}
+
 const menuClose = vi.hoisted(() => vi.fn(async () => true));
 
 vi.mock("@ionic/vue", async (importOriginal) => {
@@ -14,6 +21,7 @@ import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
 import SideMenu from "@/components/SideMenu.vue";
 import en from "@/locales/en";
 import de from "@/locales/de";
+import { optionsOf } from "@/tests/helpers";
 
 const passthrough = (tag = "div") =>
   defineComponent({
@@ -146,14 +154,14 @@ describe("side menu reminders and logout", () => {
 
   it("opens the reminders modal after closing the menu", async () => {
     const ctx = { showReminders: false };
-    await (SideMenu as any).methods.openReminders.call(ctx);
+    await optionsOf<ReminderOptions>(SideMenu).methods.openReminders.call(ctx);
     expect(menuClose).toHaveBeenCalled();
     expect(ctx.showReminders).toBe(true);
   });
 
   it("swaps the reminders modal for the settings modal", () => {
     const ctx = { showReminders: true, showDateSettings: false };
-    (SideMenu as any).methods.openDateSettings.call(ctx);
+    optionsOf<ReminderOptions>(SideMenu).methods.openDateSettings.call(ctx);
     expect(ctx.showReminders).toBe(false);
     expect(ctx.showDateSettings).toBe(true);
   });
@@ -161,7 +169,7 @@ describe("side menu reminders and logout", () => {
   it("closes the reminders state and releases the mount on dismiss", () => {
     const releaseReminders = vi.fn();
     const ctx = { showReminders: true, releaseReminders };
-    (SideMenu as any).methods.onRemindersDismiss.call(ctx);
+    optionsOf<ReminderOptions>(SideMenu).methods.onRemindersDismiss.call(ctx);
     expect(ctx.showReminders).toBe(false);
     expect(releaseReminders).toHaveBeenCalledTimes(1);
   });

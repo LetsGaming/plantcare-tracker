@@ -13,6 +13,8 @@ import {
   envelope,
   fakeJwt,
   resetStore,
+  vmOf,
+  type OverviewPageVm,
 } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
@@ -82,17 +84,17 @@ const mountPage = async () => {
     return page(url.searchParams.get("scope") === "mine" ? [item(1)] : [item(2, { user_id: 7 })]);
   }) as never);
   const wrapper = mount(SubstrateOverview, { global: { plugins: [pinia], stubs } });
-  return { wrapper, store: useSubstratesStore(pinia), vm: wrapper.vm as any };
+  return { wrapper, store: useSubstratesStore(pinia), vm: vmOf<OverviewPageVm>(wrapper) };
 };
 
 const header = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent(OverviewHeader);
 const list = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent(ItemsOverview);
 
-const leave = (vm: any) => vm.onIonViewDidLeave.forEach((hook: () => void) => hook());
-const enter = (vm: any) => vm.onIonViewWillEnter.forEach((hook: () => void) => hook());
+const leave = (vm: OverviewPageVm) => vm.onIonViewDidLeave.forEach((hook: () => void) => hook());
+const enter = (vm: OverviewPageVm) => vm.onIonViewWillEnter.forEach((hook: () => void) => hook());
 
 beforeEach(() => {
-  (localizationService as any).locale.value = "en";
+  (localizationService.locale as { value: string }).value = "en";
   resetStore();
   vi.mocked(ApiUtils.get).mockReset();
 });
@@ -114,7 +116,7 @@ describe("SubstrateOverview segments", () => {
     await wrapper.setProps({});
     expect(header(wrapper).props("segments")).toBe(before);
 
-    (localizationService as any).locale.value = "de";
+    (localizationService.locale as { value: string }).value = "de";
     await nextTick();
     const after = header(wrapper).props("segments") as { label: string }[];
     expect(after).not.toBe(before);

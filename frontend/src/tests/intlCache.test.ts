@@ -43,7 +43,7 @@ describe("intlCache", () => {
     ) {
       spy();
       return new Original(...args);
-    } as unknown as typeof Intl.NumberFormat);
+    } as typeof Intl.NumberFormat);
     for (let i = 0; i < 1000; i++) {
       numberFormat("de-CH", { style: "currency", currency: "CHF" }).format(i);
     }

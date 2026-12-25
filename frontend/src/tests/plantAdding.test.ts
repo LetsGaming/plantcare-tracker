@@ -1,3 +1,21 @@
+interface AddingVm {
+  plantFormFields: FormField[];
+  plant: { substrateId: number | null };
+  openNewSubstrate(): void;
+  t(key: string): string;
+}
+
+interface EditingVm {
+  formFields: FormField[];
+  editPlantData: object;
+}
+
+interface OverviewVm {
+  overviewItems: { description?: string }[];
+  handleSegmentChange(segment: string): void;
+  addPlant(plant: object): Promise<void>;
+}
+
 /**
  * Adding a plant needs only a name: species and substrate are optional, the
  * substrate picker offers an explicit "not set" choice and a way to create a
@@ -41,6 +59,7 @@ import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { plantFields } from "@/features/plants/utils/plantFields";
+import { vmOf } from "@/tests/helpers";
 
 const fieldFor = (fields: FormField[], key: string) => fields.find((f) => f.modelKey === key)!;
 
@@ -56,7 +75,7 @@ describe("PlantAddingModal", () => {
 
   it("requires only the name", () => {
     const { wrapper } = mountModal();
-    const fields = (wrapper.vm as any).plantFormFields as FormField[];
+    const fields = vmOf<AddingVm>(wrapper).plantFormFields;
     expect(fieldFor(fields, "name").required).toBe(true);
     expect(fieldFor(fields, "species").required).toBeFalsy();
     expect(fieldFor(fields, "substrateId").required).toBeFalsy();
@@ -64,8 +83,8 @@ describe("PlantAddingModal", () => {
 
   it("starts without a substrate and uses the searchable picker", () => {
     const { wrapper } = mountModal();
-    expect((wrapper.vm as any).plant.substrateId).toBeNull();
-    const picker = fieldFor((wrapper.vm as any).plantFormFields, "substrateId");
+    expect(vmOf<AddingVm>(wrapper).plant.substrateId).toBeNull();
+    const picker = fieldFor(vmOf<AddingVm>(wrapper).plantFormFields, "substrateId");
     expect(picker.type).toBe("substrate-picker");
     expect("options" in picker).toBe(false);
   });
@@ -74,7 +93,7 @@ describe("PlantAddingModal", () => {
     const wrapper = mount(FormComponent, {
       props: {
         item: { name: "Erste Pflanze", species: "", substrateId: null },
-        formFields: (shallowMount(PlantAddingModal, { props: { isOpen: true } }).vm as any)
+        formFields: vmOf<AddingVm>(shallowMount(PlantAddingModal, { props: { isOpen: true } }))
           .plantFormFields,
         onSubmitClick: vi.fn(),
       },
@@ -86,15 +105,15 @@ describe("PlantAddingModal", () => {
 
   it("closes and opens the substrates tab to create a substrate", () => {
     const { wrapper, push } = mountModal();
-    (wrapper.vm as any).openNewSubstrate();
+    vmOf<AddingVm>(wrapper).openNewSubstrate();
     expect(wrapper.emitted("close")).toHaveLength(1);
     expect(push).toHaveBeenCalledWith("/tabs/substrates");
   });
 
   it("labels the new substrate button and the none option in German", () => {
     const { wrapper } = mountModal();
-    expect((wrapper.vm as any).t("plant.add.new_substrate")).toBe("Neues Substrat anlegen");
-    expect((wrapper.vm as any).t("plant.field.substrate_none")).toBe("Nicht festgelegt");
+    expect(vmOf<AddingVm>(wrapper).t("plant.add.new_substrate")).toBe("Neues Substrat anlegen");
+    expect(vmOf<AddingVm>(wrapper).t("plant.field.substrate_none")).toBe("Nicht festgelegt");
   });
 });
 
@@ -142,18 +161,21 @@ describe("PlantEditingModal", () => {
     isPublic: false,
     substrate: null,
     searchText: "monty",
-  } as unknown as PlantView;
+  } as PlantView;
 
   it("lets species and substrate be cleared", () => {
     const wrapper = shallowMount(PlantEditingModal, {
       props: { isOpen: true, plant },
     });
-    const fields = (wrapper.vm as any).formFields as FormField[];
+    const fields = vmOf<EditingVm>(wrapper).formFields;
     expect(fieldFor(fields, "species").required).toBeFalsy();
     const picker = fieldFor(fields, "substrateId");
     expect(picker.required).toBeFalsy();
     expect(picker.type).toBe("substrate-picker");
-    expect((wrapper.vm as any).editPlantData).toMatchObject({ species: "", substrateId: null });
+    expect(vmOf<EditingVm>(wrapper).editPlantData).toMatchObject({
+      species: "",
+      substrateId: null,
+    });
   });
 });
 
@@ -181,14 +203,16 @@ describe("species fallback", () => {
     const plants = [
       { id: 1, userId: 1, name: "Bare", speciesName: null, isPublic: true },
       { id: 2, userId: 1, name: "Named", speciesName: "Ficus", isPublic: true },
-    ] as unknown as PlantView[];
+    ] as PlantView[];
     store.mine.items = plants;
     store.public.items = plants;
     await flushPromises();
     const descriptions = () =>
-      (wrapper.vm as any).overviewItems.map((item: { description?: string }) => item.description);
+      vmOf<OverviewVm>(wrapper).overviewItems.map(
+        (item: { description?: string }) => item.description,
+      );
     expect(descriptions()).toEqual(["Unbekannte Art", "Ficus"]);
-    (wrapper.vm as any).handleSegmentChange("public");
+    vmOf<OverviewVm>(wrapper).handleSegmentChange("public");
     await flushPromises();
     expect(descriptions()).toEqual(["Unbekannte Art", "Ficus"]);
     wrapper.unmount();
@@ -201,7 +225,7 @@ describe("PlantOverview.addPlant", () => {
     const wrapper = shallowMount(PlantOverview, { global: { plugins: [pinia] } });
     const store = usePlantsStore(pinia);
     vi.mocked(store.addPlant).mockResolvedValue({ id: 9, name: "Solo" } as PlantView);
-    await (wrapper.vm as any).addPlant({ name: "Solo", substrateId: null });
+    await vmOf<OverviewVm>(wrapper).addPlant({ name: "Solo", substrateId: null });
     expect(store.addPlant).toHaveBeenCalledWith({ name: "Solo", substrateId: null });
     expect(ToastService.showError).not.toHaveBeenCalled();
     wrapper.unmount();
@@ -211,7 +235,7 @@ describe("PlantOverview.addPlant", () => {
     const pinia = createTestingPinia({ createSpy: vi.fn });
     const wrapper = shallowMount(PlantOverview, { global: { plugins: [pinia] } });
     const store = usePlantsStore(pinia);
-    await (wrapper.vm as any).addPlant({ name: "  ", substrateId: null });
+    await vmOf<OverviewVm>(wrapper).addPlant({ name: "  ", substrateId: null });
     expect(store.addPlant).not.toHaveBeenCalled();
     expect(ToastService.showError).toHaveBeenCalled();
     wrapper.unmount();

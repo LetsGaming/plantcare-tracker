@@ -38,7 +38,7 @@ import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSessionStore } from "@/features/account/stores/session";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
-import { apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
+import { apiPlantListItem, apiWateringSummary, overridable, vmOf } from "@/tests/helpers";
 import type { RoundRow } from "@/features/watering/utils/waterRound";
 
 const DAY = 86_400_000;
@@ -84,7 +84,6 @@ const mountRound = ({
   const plants = usePlantsStore(pinia);
   const watering = useWateringStore(pinia);
   const session = useSessionStore(pinia);
-  const overridable = (store: object) => store as unknown as Record<string, unknown>;
   overridable(plants).personalPlants = plantList;
   watering.fertilizerTypes = [{ id: 4, name: "Bloom" } as FertilizerType];
   overridable(session).isGuest = guest;
@@ -98,15 +97,15 @@ const mountRound = ({
       stubs: roundParts,
     },
   });
-  return { wrapper, watering, plants, session, vm: wrapper.vm as unknown as Vm };
+  return { wrapper, watering, plants, session, vm: vmOf<Vm>(wrapper) };
 };
 
 type Wrapper = ReturnType<typeof mountRound>["wrapper"];
 const listProps = (wrapper: Wrapper) => wrapper.findComponent(RoundList).props();
 const checkedNames = (wrapper: Wrapper) => {
-  const { rows, checkedIds } = listProps(wrapper) as unknown as {
-    rows: RoundRow[];
-    checkedIds: Set<number>;
+  const { rows, checkedIds } = listProps(wrapper) as {
+    rows: readonly RoundRow[];
+    checkedIds: ReadonlySet<number>;
   };
   return rows.filter((row) => checkedIds.has(row.plantId)).map((row) => row.name);
 };
@@ -165,7 +164,7 @@ describe("WaterRound", () => {
     const { wrapper, plants } = mountRound();
     await flushPromises();
     wrapper.findComponent(RoundList).vm.$emit("toggle", 2);
-    (plants as unknown as Record<string, unknown>).personalPlants = [
+    overridable(plants).personalPlants = [
       plant(1, "Fine"),
       plant(2, "Thirsty", 20),
       plant(3, "Parched", 0),

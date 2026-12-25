@@ -34,7 +34,14 @@ import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import ToastService from "@/shared/services/general/ToastService";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
-import { apiImageDto, apiPlantDetail, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
+import {
+  apiImageDto,
+  apiPlantDetail,
+  apiPlantListItem,
+  apiWateringSummary,
+  overridable,
+  vmOf,
+} from "@/tests/helpers";
 
 const DAY = 86_400_000;
 const plant = (
@@ -88,7 +95,6 @@ const mountRound = async ({
   const pinia = createTestingPinia({ createSpy: vi.fn });
   const plants = usePlantsStore(pinia);
   const watering = useWateringStore(pinia);
-  const overridable = (store: object) => store as unknown as Record<string, unknown>;
   overridable(plants).personalPlants = defaultPlants(cover);
   watering.fertilizerTypes = [{ id: 4, name: "Bloom" } as FertilizerType];
   overridable(useSessionStore(pinia)).isGuest = guest;
@@ -101,7 +107,7 @@ const mountRound = async ({
     },
   });
   await flushPromises();
-  return { wrapper, plants, watering, vm: wrapper.vm as unknown as Vm };
+  return { wrapper, plants, watering, vm: vmOf<Vm>(wrapper) };
 };
 
 const sheetProps = (wrapper: ReturnType<typeof shallowMount>) =>
@@ -307,10 +313,7 @@ describe("WaterRound snap flow", () => {
         images: [apiImageDto({ id: 1 }), apiImageDto({ id: 2 }), apiImageDto({ id: 3 })],
       }),
     );
-    (plants as unknown as Record<string, unknown>).personalPlants = [
-      detail,
-      ...defaultPlants().slice(1),
-    ];
+    overridable(plants).personalPlants = [detail, ...defaultPlants().slice(1)];
     await vm.onPhoto(photo());
     await vm.onPick(1);
     expect(sheetProps(wrapper).loggedImage?.id).toBe(3);
@@ -593,8 +596,7 @@ describe("PlantPickerModal", () => {
 
   const mountPicker = (count = 100) => {
     const pinia = createTestingPinia({ createSpy: vi.fn });
-    (usePlantsStore(pinia) as unknown as Record<string, unknown>).personalPlants =
-      manyPlants(count);
+    overridable(usePlantsStore(pinia)).personalPlants = manyPlants(count);
     return shallowMount(PlantPickerModal, {
       props: { isOpen: true },
       global: { plugins: [pinia], renderStubDefaultSlot: true },

@@ -77,7 +77,7 @@ describe("convertDate", () => {
   });
 
   it("returns original value for NaN", () => {
-    const result = Utils.convertDate(NaN as unknown as number);
+    const result = Utils.convertDate(NaN as number);
     expect(result).toBe("NaN");
   });
 });

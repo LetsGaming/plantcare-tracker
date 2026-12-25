@@ -57,9 +57,7 @@ describe("theme mirror", () => {
 
   beforeEach(() => {
     localStorage.clear();
-    window.matchMedia = vi
-      .fn()
-      .mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as typeof window.matchMedia;
   });
 
   it("is written when the theme changes", async () => {

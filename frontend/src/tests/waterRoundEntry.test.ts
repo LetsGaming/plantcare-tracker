@@ -5,6 +5,12 @@ import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import de from "@/locales/de";
 import en from "@/locales/en";
 import { tabDestinations } from "@/router/navigation";
+import { optionsOf } from "@/tests/helpers";
+
+interface PlantOverviewOptions {
+  computed: { showRoundButton(this: object): boolean };
+  methods: { openRound(this: object): void };
+}
 
 const source = (path: string): string =>
   readFileSync(resolve(__dirname, "..", path), "utf8").replaceAll("\r\n", "\n");
@@ -14,7 +20,7 @@ const showRoundButton = (state: {
   isGuest: boolean;
   personalPlants: unknown[];
 }) =>
-  (PlantOverview as any).computed.showRoundButton.call({
+  optionsOf<PlantOverviewOptions>(PlantOverview).computed.showRoundButton.call({
     isPublic: state.isPublic,
     isGuest: state.isGuest,
     mineList: { items: state.personalPlants },
@@ -39,7 +45,7 @@ describe("watering round entry on the plant overview", () => {
 
   it("opens the round route", () => {
     const push = vi.fn();
-    (PlantOverview as any).methods.openRound.call({ $router: { push } });
+    optionsOf<PlantOverviewOptions>(PlantOverview).methods.openRound.call({ $router: { push } });
     expect(push).toHaveBeenCalledWith("/tabs/plants/water");
   });
 

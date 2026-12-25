@@ -8,7 +8,7 @@
 //   - POST /auth/refresh-token  → { accessToken: string }
 //   - POST /auth/register       → { id, username }
 //   - POST /auth/ticket         → { ticket: string }
-//   - PATCH /auth/me            → data: null (invalidates all sessions — re-login required)
+//   - PATCH /auth/me            → data: null (invalidates all sessions; log in again)
 //   - DELETE /auth/me           → 204 No Content
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -18,7 +18,7 @@ interface LoginData {
   password: string;
 }
 
-/** Registration request payload — same fields as login */
+/** Registration request payload, with the same fields as login */
 type RegisterData = LoginData;
 
 /** Response body for POST /auth/login and POST /auth/login/guest */
@@ -37,7 +37,7 @@ interface EditProfile {
 /** Roles supported by V2: "guest" is read-only, "admin" has full access */
 type UserRole = "admin" | "user" | "guest";
 
-/** Decoded JWT payload — claims embedded in the access token */
+/** Decoded JWT payload: the claims embedded in the access token */
 interface AuthToken {
   id: number;
   username: string;

@@ -1,3 +1,9 @@
+interface DetailVm {
+  reload(): Promise<void>;
+  showEditingModal: boolean;
+  showEditModal: boolean;
+}
+
 /**
  * Deleting a component or a substrate from its detail page: the success path
  * (store removal, toast, navigation, modal closing) and the failure path,
@@ -13,6 +19,7 @@ import {
   createInstalledPinia,
   resetStore,
   toast,
+  vmOf,
 } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
@@ -86,9 +93,9 @@ const mountDetails = async (
       stubs: { ...baseStubs, [modal]: modalStub(modal) },
     },
   });
-  await (wrapper.vm as any).reload();
+  await vmOf<DetailVm>(wrapper).reload();
   await flushPromises();
-  return { wrapper, pinia, vm: wrapper.vm as any };
+  return { wrapper, pinia, vm: vmOf<DetailVm>(wrapper) };
 };
 
 beforeEach(() => {

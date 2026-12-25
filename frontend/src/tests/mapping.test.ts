@@ -3,7 +3,7 @@
  *
  * Unit tests for all V2 API mapper classes.
  *
- * Mappers are pure functions — they receive raw V2 API shapes and return
+ * Mappers are pure functions: they receive raw V2 API shapes and return
  * typed frontend models. These tests verify the full transformation for
  * every mapper including null-safety, optional fields, and derived values.
  *

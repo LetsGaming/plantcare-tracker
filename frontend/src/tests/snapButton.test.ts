@@ -6,6 +6,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 }));
 
 import SnapButton from "@/features/watering/components/SnapButton.vue";
+import { vmOf } from "@/tests/helpers";
 
 const pick = async (file: File) => {
   const wrapper = shallowMount(SnapButton);
@@ -65,7 +66,7 @@ describe("SnapButton presentation", () => {
     });
     const el = wrapper.find(".snap-trigger").element as HTMLElement;
     el.tabIndex = 0;
-    (wrapper.vm as unknown as { focusButton(): void }).focusButton();
+    vmOf<{ focusButton(): void }>(wrapper).focusButton();
     expect(document.activeElement).toBe(el);
     wrapper.unmount();
   });

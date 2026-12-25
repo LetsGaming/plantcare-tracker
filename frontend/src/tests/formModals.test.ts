@@ -25,6 +25,7 @@ import ComponentEditingModal from "@/features/components/components/ComponentEdi
 import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import { componentFields } from "@/features/components/utils/componentFields";
 import { useComponentsStore } from "@/features/components/stores/components";
+import { vmOf } from "@/tests/helpers";
 
 const passthrough = (tag = "div") =>
   defineComponent({
@@ -172,7 +173,7 @@ describe("UploadField", () => {
     const input = wrapper.find("input[type=file]");
     Object.defineProperty(input.element, "files", { value: [original], configurable: true });
     await input.trigger("change");
-    (wrapper.vm as unknown as { clearFile: () => void }).clearFile();
+    vmOf<{ clearFile: () => void }>(wrapper).clearFile();
     finish(original);
     await flushPromises();
     expect(wrapper.emitted("update:modelValue")!.at(-1)).toEqual([undefined]);
@@ -234,7 +235,7 @@ describe("ComponentSelection", () => {
   const components = [
     { id: 1, name: "Perlite", fineness: "coarse" },
     { id: 2, name: "Peat", fineness: "fine" },
-  ] as unknown as SubstrateComponent[];
+  ] as SubstrateComponent[];
 
   it("never coerces a missing amount: it shows an error for a selected component", async () => {
     const wrapper = mount(ComponentSelection, {
@@ -283,7 +284,7 @@ describe("componentFields", () => {
 });
 
 describe("ComponentEditingModal", () => {
-  const component = { id: 4, name: "Perlite", finenessId: 1 } as unknown as ComponentView;
+  const component = { id: 4, name: "Perlite", finenessId: 1 } as ComponentView;
 
   const consequenceFor = (usageCount: number | null) => {
     const pinia = createTestingPinia({ createSpy: vi.fn });
@@ -343,7 +344,7 @@ describe("SubstrateFormModal", () => {
       },
     });
     expect(useComponentsStore().ensureLoaded).toHaveBeenCalledTimes(1);
-    const vm = wrapper.vm as unknown as { toggleComponent(id: number): void; submit(): void };
+    const vm = vmOf<{ toggleComponent(id: number): void; submit(): void }>(wrapper);
     vm.toggleComponent(2);
     vm.submit();
 
@@ -371,7 +372,7 @@ describe("SubstrateFormModal", () => {
       },
     });
     const components = useComponentsStore();
-    (wrapper.vm as unknown as { goToComponents(): void }).goToComponents();
+    vmOf<{ goToComponents(): void }>(wrapper).goToComponents();
     await wrapper.vm.$nextTick();
     const loading = () => wrapper.findComponent(ComponentSelection).props("loading");
 

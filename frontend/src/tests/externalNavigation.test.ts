@@ -5,7 +5,7 @@ describe("reloadOnExternalHashChange", () => {
   it("reloads when a popstate carries no router state", () => {
     const target = new EventTarget();
     const reload = vi.fn();
-    reloadOnExternalHashChange(target as unknown as Window, reload);
+    reloadOnExternalHashChange(target as Window, reload);
     target.dispatchEvent(new PopStateEvent("popstate", { state: null }));
     expect(reload).toHaveBeenCalledTimes(1);
   });
@@ -13,7 +13,7 @@ describe("reloadOnExternalHashChange", () => {
   it("leaves router navigations alone", () => {
     const target = new EventTarget();
     const reload = vi.fn();
-    reloadOnExternalHashChange(target as unknown as Window, reload);
+    reloadOnExternalHashChange(target as Window, reload);
     target.dispatchEvent(new PopStateEvent("popstate", { state: { position: 3 } }));
     expect(reload).not.toHaveBeenCalled();
   });

@@ -15,7 +15,7 @@
 
 /**
  * Lightweight substrate reference embedded in plant responses.
- * V2 returns only { substrate_id, substrate_name } — not the full Substrate.
+ * V2 returns only { substrate_id, substrate_name }, not the full Substrate.
  */
 interface PlantSubstrateRef {
   id: number;

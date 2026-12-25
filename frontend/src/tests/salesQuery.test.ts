@@ -28,7 +28,11 @@ import {
 import SalesOverview from "@/features/sales/views/SalesOverview.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { formatPrice } from "@/features/sales/utils/formatPrice";
-import { apiSale } from "./helpers";
+import { apiSale, optionsOf } from "./helpers";
+
+interface SalesOverviewOptions {
+  computed: { mappedSales(this: object): OverviewItem[] };
+}
 
 const sale = (id: string, over: Partial<Sale> = {}): Sale => ({
   id,
@@ -150,10 +154,10 @@ describe("sales search", () => {
 
   /** The cards SalesOverview hands to ItemsOverview, searched the way ItemsOverview searches. */
   const search = (query: string): OverviewItem[] => {
-    const cards = (SalesOverview as any).computed.mappedSales.call({
+    const cards = optionsOf<SalesOverviewOptions>(SalesOverview).computed.mappedSales.call({
       sales: [mapped],
       isNew: () => false,
-    }) as OverviewItem[];
+    });
     return [...filterOverviewItems(cards, query.trim().toLowerCase())];
   };
 
@@ -179,8 +183,8 @@ describe("sales search", () => {
 
   it("formats the card prices again after a locale switch", async () => {
     const page = reactive({ sales: [mapped], isNew: () => false });
-    const cards = computed(
-      () => (SalesOverview as any).computed.mappedSales.call(page) as OverviewItem[],
+    const cards = computed(() =>
+      optionsOf<SalesOverviewOptions>(SalesOverview).computed.mappedSales.call(page),
     );
     const english = cards.value[0].priceText;
     expect(english).toBe(formatPrice(89, "en"));

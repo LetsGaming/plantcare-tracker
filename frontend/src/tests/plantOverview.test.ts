@@ -17,6 +17,8 @@ import {
   envelope,
   fakeJwt,
   resetStore,
+  vmOf,
+  type OverviewPageVm,
 } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
@@ -152,15 +154,15 @@ const mountPage = async (
   route(routes);
   const wrapper = mount(PlantOverview, { global: { plugins: [pinia], stubs } });
   mounted.push(wrapper);
-  return { wrapper, store: usePlantsStore(pinia), vm: wrapper.vm as any };
+  return { wrapper, store: usePlantsStore(pinia), vm: vmOf<OverviewPageVm>(wrapper) };
 };
 
 const list = (wrapper: VueWrapper<any>) => wrapper.findComponent(ItemsOverview);
 const shown = (wrapper: VueWrapper<any>) => list(wrapper).props("items") as readonly OverviewItem[];
 const cards = (wrapper: VueWrapper<any>) => wrapper.findAllComponents(OverviewCard);
 
-const leave = (vm: any) => vm.onIonViewDidLeave.forEach((hook: () => void) => hook());
-const enter = (vm: any) => vm.onIonViewWillEnter.forEach((hook: () => void) => hook());
+const leave = (vm: OverviewPageVm) => vm.onIonViewDidLeave.forEach((hook: () => void) => hook());
+const enter = (vm: OverviewPageVm) => vm.onIonViewWillEnter.forEach((hook: () => void) => hook());
 
 const fakeClock = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
 

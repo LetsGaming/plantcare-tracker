@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { createInstalledPinia, resetStore } from "./helpers";
+import { createInstalledPinia, resetStore, vmOf } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
@@ -113,7 +113,7 @@ describe.each([
     const wrapper = await mountPage(view);
     expect(stateKinds(wrapper)).toEqual(["error"]);
 
-    await (wrapper.vm as any).load();
+    await vmOf<{ load(): Promise<void> }>(wrapper).load();
     await flushPromises();
 
     expect(stateKinds(wrapper)).toEqual([]);
@@ -126,7 +126,7 @@ describe.each([
     expect(wrapper.findComponent({ name: "RefreshErrorBanner" }).exists()).toBe(false);
 
     vi.mocked(ApiUtils.get).mockRejectedValue(new Error("down"));
-    await (wrapper.vm as any).load();
+    await vmOf<{ load(): Promise<void> }>(wrapper).load();
     await flushPromises();
 
     expect(wrapper.findComponent({ name: "RefreshErrorBanner" }).exists()).toBe(true);

@@ -10,6 +10,7 @@ vi.mock("@/shared/services/general/LocalizationService", async () =>
 import { dayTick, msUntilNextMidnight } from "@/shared/utils/dayTick";
 import Calendar from "@/features/watering/components/Calendar.vue";
 import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
+import { vmOf } from "@/tests/helpers";
 
 const Probe = defineComponent({
   mixins: [dayTick],
@@ -42,7 +43,7 @@ describe("dayTick mixin", () => {
     expect(wrapper.text()).toBe("2026-05-01");
     await vi.advanceTimersByTimeAsync(61_000);
     expect(wrapper.text()).toBe("2026-05-02");
-    expect((wrapper.vm as unknown as { dayTick: number }).dayTick).toBe(1);
+    expect(vmOf<{ dayTick: number }>(wrapper).dayTick).toBe(1);
     wrapper.unmount();
   });
 
@@ -68,7 +69,7 @@ describe("dayTick mixin", () => {
 
   it("clears the timer and the listener on unmount", async () => {
     const wrapper = mount(Probe);
-    const vm = wrapper.vm as unknown as { dayTick: number };
+    const vm = vmOf<{ dayTick: number }>(wrapper);
     wrapper.unmount();
     await vi.advanceTimersByTimeAsync(120_000);
     setVisibility("visible");
@@ -81,7 +82,7 @@ describe("dayTick mixin", () => {
       props: { markerMode: "watering", dates: [] },
       global: { plugins: [createTestingPinia({ createSpy: vi.fn })] },
     });
-    const vm = wrapper.vm as unknown as { todayKey: string };
+    const vm = vmOf<{ todayKey: string }>(wrapper);
     expect(vm.todayKey).toBe("2026-05-01");
     await vi.advanceTimersByTimeAsync(61_000);
     expect(vm.todayKey).toBe("2026-05-02");
@@ -93,7 +94,7 @@ describe("dayTick mixin", () => {
       props: { isOpen: false, mode: "add", fertilizerOptions: [] },
       global: { plugins: [createTestingPinia({ createSpy: vi.fn })] },
     });
-    const vm = wrapper.vm as unknown as { todayKey: string };
+    const vm = vmOf<{ todayKey: string }>(wrapper);
     expect(vm.todayKey).toBe("2026-05-01");
     await vi.advanceTimersByTimeAsync(61_000);
     expect(vm.todayKey).toBe("2026-05-02");

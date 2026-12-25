@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import { vmOf } from "@/tests/helpers";
 
 const Probe = defineComponent({
   props: { isOpen: Boolean },
@@ -28,7 +29,7 @@ describe("useMountWhileOpen", () => {
   it("unmounts after dismissal once the parent closed it, in either order", async () => {
     vi.useFakeTimers();
     const wrapper = mount(Probe, { props: { isOpen: true } });
-    const release = (wrapper.vm as unknown as { release: () => void }).release;
+    const release = vmOf<{ release: () => void }>(wrapper).release;
 
     await wrapper.setProps({ isOpen: false });
     expect(wrapper.classes()).toContain("on");

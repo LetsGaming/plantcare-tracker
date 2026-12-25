@@ -13,7 +13,7 @@
 
 /** Payload for creating a watering record */
 interface AddWateringRecord {
-  /** Optional — server defaults to now() */
+  /** Optional; the server defaults to now() */
   date?: number;
   usedFertilizer: boolean;
   fertilizerTypeId?: number | null;

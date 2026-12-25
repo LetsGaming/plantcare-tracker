@@ -134,7 +134,7 @@ function mockResponse(status: number, body: any) {
     ok: status >= 200 && status < 300,
     status,
     text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)),
-  } as unknown as Response;
+  } as Response;
 }
 
 describe("handleResponse (via ApiUtils.get)", () => {
@@ -143,13 +143,13 @@ describe("handleResponse (via ApiUtils.get)", () => {
   });
 
   it("returns data from success envelope", async () => {
-    (globalThis.fetch as any).mockResolvedValue(mockResponse(200, { data: { plant_id: 1 } }));
+    vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse(200, { data: { plant_id: 1 } }));
     const result = await ApiUtils.get("/test");
     expect(result).toEqual({ plant_id: 1 });
   });
 
   it("throws ApiError for V2 error envelope", async () => {
-    (globalThis.fetch as any).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse(404, {
         error: { type: "NotFoundError", message: "Plant not found", statusCode: 404 },
       }),
@@ -158,7 +158,7 @@ describe("handleResponse (via ApiUtils.get)", () => {
   });
 
   it("throws ApiError with correct status and fields for 400 ValidationError", async () => {
-    (globalThis.fetch as any).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse(400, {
         error: {
           type: "ValidationError",
@@ -181,50 +181,50 @@ describe("handleResponse (via ApiUtils.get)", () => {
   });
 
   it("throws ApiError for V1 legacy string error envelope", async () => {
-    (globalThis.fetch as any).mockResolvedValue(mockResponse(400, { error: "Bad request" }));
+    vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse(400, { error: "Bad request" }));
     await expect(ApiUtils.get("/test")).rejects.toThrow("Bad request");
   });
 
   it("throws ApiError using top-level message as fallback", async () => {
-    (globalThis.fetch as any).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse(500, { message: "Internal Server Error" }),
     );
     await expect(ApiUtils.get("/test")).rejects.toThrow("Internal Server Error");
   });
 
   it("throws ApiError with status fallback when no message field exists", async () => {
-    (globalThis.fetch as any).mockResolvedValue(mockResponse(503, {}));
+    vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse(503, {}));
     await expect(ApiUtils.get("/test")).rejects.toThrow("Error: 503");
   });
 
   it("returns null data for 200 with null data field", async () => {
-    (globalThis.fetch as any).mockResolvedValue(mockResponse(200, { data: null }));
+    vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse(200, { data: null }));
     const result = await ApiUtils.get("/test");
     expect(result).toBeNull();
   });
 
   it("returns empty array for 200 with [] data field", async () => {
-    (globalThis.fetch as any).mockResolvedValue(mockResponse(200, { data: [] }));
+    vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse(200, { data: [] }));
     const result = await ApiUtils.get("/test");
     expect(result).toEqual([]);
   });
 
   it("returns null for 204 No Content", async () => {
-    (globalThis.fetch as any).mockResolvedValue({
+    vi.mocked(globalThis.fetch).mockResolvedValue({
       ok: true,
       status: 204,
       text: () => Promise.resolve(""),
-    });
+    } as Response);
     const result = await ApiUtils.get("/test");
     expect(result).toBeNull();
   });
 
   it("throws ApiError with raw text when JSON parsing fails", async () => {
-    (globalThis.fetch as any).mockResolvedValue({
+    vi.mocked(globalThis.fetch).mockResolvedValue({
       ok: false,
       status: 500,
       text: () => Promise.resolve("not json"),
-    });
+    } as Response);
     await expect(ApiUtils.get("/test")).rejects.toThrow("not json");
   });
 });
@@ -268,7 +268,7 @@ describe("auth retry gate", () => {
 
   it("does not enter the refresh cycle for a 401 without a stored token", async () => {
     // Anything that 401s while the user is not signed in (e.g. a request
-    // fired on the login screen) must fail plainly — the refresh/teardown
+    // fired on the login screen) must fail plainly: the refresh/teardown
     // cycle used to clear a token a parallel login had just stored.
     vi.mocked(TokenUtils.getTokenSync).mockReturnValue(null);
     const fetchMock = vi.fn().mockResolvedValue(
@@ -287,7 +287,7 @@ describe("auth retry gate", () => {
 
   it("refreshes and retries a 401 when a token was stored", async () => {
     vi.mocked(TokenUtils.getTokenSync).mockReturnValue("stored-jwt");
-    vi.mocked(bridge.refresh).mockResolvedValue("new-jwt" as any);
+    vi.mocked(bridge.refresh).mockResolvedValue("new-jwt");
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(401, { error: { message: "expired" } }))

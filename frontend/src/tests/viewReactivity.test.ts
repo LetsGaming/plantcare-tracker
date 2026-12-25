@@ -1,3 +1,26 @@
+interface RecordsVm {
+  records: WateringEntry[];
+  fertilizerOptions: { label: string; value: number }[];
+  mappedRecords: CalendarDates[];
+  showModal: boolean;
+  isSaving: boolean;
+  showPopover: boolean;
+  modalMode: string;
+  modalDay: string;
+  selectedDate: string | null;
+  selectedRecord: WateringEntry | null;
+  openAdd(): void;
+  submitDraft(draft: { date: number }): Promise<void>;
+  onDateChange(day: string): void;
+}
+
+interface OverviewVm {
+  overviewItems: { id: number }[];
+  handleSegmentChange(segment: string): void;
+  openAddModal(): void;
+  addPlant(plant: object): Promise<void>;
+}
+
 /**
  * src/tests/viewReactivity.test.ts
  *
@@ -6,7 +29,7 @@
  * service getters on every event (no mutation calls, no refetch loops),
  * and detach the listener on unmount.
  *
- * All services are mocked — nothing here touches the network or Ionic
+ * All services are mocked: nothing here touches the network or Ionic
  * storage.
  */
 
@@ -37,6 +60,7 @@ import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import en from "@/locales/en";
 import de from "@/locales/de";
+import { vmOf } from "@/tests/helpers";
 
 const record = (id: number, millis: number) => ({
   id,
@@ -71,14 +95,14 @@ describe("WateringRecords: store-driven records", () => {
 
     expect(store.ensureRecords).toHaveBeenCalledWith(1);
     expect(store.ensureFertilizerTypes).toHaveBeenCalled();
-    expect((wrapper.vm as any).records).toHaveLength(1);
+    expect(vmOf<RecordsVm>(wrapper).records).toHaveLength(1);
 
     // an optimistic paint elsewhere shows up without any event
     store.byPlantId = {
       1: history([...records1(store), record(-5, Date.now())]) as never,
     };
     await flushPromises();
-    expect((wrapper.vm as any).records).toHaveLength(2);
+    expect(vmOf<RecordsVm>(wrapper).records).toHaveLength(2);
     expect(store.addRecord).not.toHaveBeenCalled();
     expect(store.editRecord).not.toHaveBeenCalled();
     expect(store.deleteRecord).not.toHaveBeenCalled();
@@ -89,9 +113,9 @@ describe("WateringRecords: store-driven records", () => {
     const { wrapper, store } = mountRecords([record(1, Date.now() - 2 * 86_400_000)]);
     store.fertilizerTypes = [{ id: 2, name: "synthetic" }] as FertilizerType[];
     await flushPromises();
-    expect((wrapper.vm as any).fertilizerOptions.map((o: { value: number }) => o.value)).toEqual([
-      -1, 2,
-    ]);
+    expect(
+      vmOf<RecordsVm>(wrapper).fertilizerOptions.map((o: { value: number }) => o.value),
+    ).toEqual([-1, 2]);
     wrapper.unmount();
   });
 
@@ -106,12 +130,12 @@ describe("WateringRecords: store-driven records", () => {
       }) as never,
     );
 
-    (wrapper.vm as any).openAdd();
-    const pending = (wrapper.vm as any).submitDraft({ date: 1_700_000_000_000 });
+    vmOf<RecordsVm>(wrapper).openAdd();
+    const pending = vmOf<RecordsVm>(wrapper).submitDraft({ date: 1_700_000_000_000 });
     await flushPromises();
 
-    expect((wrapper.vm as any).showModal).toBe(true);
-    expect((wrapper.vm as any).isSaving).toBe(true);
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(true);
+    expect(vmOf<RecordsVm>(wrapper).isSaving).toBe(true);
     expect(store.addRecord).toHaveBeenCalledWith(1, {
       date: 1_700_000_000_000,
       usedFertilizer: false,
@@ -120,8 +144,8 @@ describe("WateringRecords: store-driven records", () => {
 
     resolveAdd(record(15, Date.now()));
     await pending;
-    expect((wrapper.vm as any).showModal).toBe(false);
-    expect((wrapper.vm as any).isSaving).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).isSaving).toBe(false);
     wrapper.unmount();
   });
 
@@ -131,11 +155,11 @@ describe("WateringRecords: store-driven records", () => {
     vi.mocked(store.addRecord).mockRejectedValue(new Error("offline"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    (wrapper.vm as any).openAdd();
-    await (wrapper.vm as any).submitDraft({ date: 1_700_000_000_000 });
+    vmOf<RecordsVm>(wrapper).openAdd();
+    await vmOf<RecordsVm>(wrapper).submitDraft({ date: 1_700_000_000_000 });
 
-    expect((wrapper.vm as any).showModal).toBe(true);
-    expect((wrapper.vm as any).isSaving).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(true);
+    expect(vmOf<RecordsVm>(wrapper).isSaving).toBe(false);
     wrapper.unmount();
   });
 
@@ -156,7 +180,7 @@ describe("WateringRecords: store-driven records", () => {
     ];
     await flushPromises();
     expect(
-      (wrapper.vm as any).mappedRecords.map((d: CalendarDates) => [d.date, d.category.name]),
+      vmOf<RecordsVm>(wrapper).mappedRecords.map((d: CalendarDates) => [d.date, d.category.name]),
     ).toEqual([
       ["2026-05-03", "watering.category.no_fertilizer"],
       ["2026-05-04", "watering.category.organic"],
@@ -176,13 +200,13 @@ describe("WateringRecords: one tap on a calendar day", () => {
     const { wrapper } = mountRecords([record(1, recordDay)]);
     await flushPromises();
 
-    (wrapper.vm as any).onDateChange("2026-05-10");
+    vmOf<RecordsVm>(wrapper).onDateChange("2026-05-10");
 
-    expect((wrapper.vm as any).showModal).toBe(true);
-    expect((wrapper.vm as any).modalMode).toBe("add");
-    expect((wrapper.vm as any).modalDay).toBe("2026-05-10");
-    expect((wrapper.vm as any).showPopover).toBe(false);
-    expect((wrapper.vm as any).selectedDate).toBe("2026-05-10");
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(true);
+    expect(vmOf<RecordsVm>(wrapper).modalMode).toBe("add");
+    expect(vmOf<RecordsVm>(wrapper).modalDay).toBe("2026-05-10");
+    expect(vmOf<RecordsVm>(wrapper).showPopover).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).selectedDate).toBe("2026-05-10");
     wrapper.unmount();
   });
 
@@ -190,11 +214,11 @@ describe("WateringRecords: one tap on a calendar day", () => {
     const { wrapper } = mountRecords([record(1, recordDay)]);
     await flushPromises();
 
-    (wrapper.vm as any).onDateChange("2026-05-03");
+    vmOf<RecordsVm>(wrapper).onDateChange("2026-05-03");
 
-    expect((wrapper.vm as any).showPopover).toBe(true);
-    expect((wrapper.vm as any).selectedRecord?.id).toBe(1);
-    expect((wrapper.vm as any).showModal).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).showPopover).toBe(true);
+    expect(vmOf<RecordsVm>(wrapper).selectedRecord?.id).toBe(1);
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(false);
     wrapper.unmount();
   });
 
@@ -202,10 +226,10 @@ describe("WateringRecords: one tap on a calendar day", () => {
     const { wrapper } = mountRecords([record(1, recordDay)], { showAddButton: false });
     await flushPromises();
 
-    (wrapper.vm as any).onDateChange("2026-05-10");
+    vmOf<RecordsVm>(wrapper).onDateChange("2026-05-10");
 
-    expect((wrapper.vm as any).showModal).toBe(false);
-    expect((wrapper.vm as any).showPopover).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).showModal).toBe(false);
+    expect(vmOf<RecordsVm>(wrapper).showPopover).toBe(false);
     wrapper.unmount();
   });
 
@@ -231,9 +255,9 @@ const mountOverview = (renderStubDefaultSlot = false) => {
 };
 
 const plant = (id: number, userId: number, isPublic: boolean) =>
-  ({ id, userId, name: `plant ${id}`, isPublic, speciesName: null }) as unknown as PlantView;
+  ({ id, userId, name: `plant ${id}`, isPublic, speciesName: null }) as PlantView;
 const shownIds = (wrapper: { vm: unknown }) =>
-  (wrapper.vm as any).overviewItems.map((item: { id: number }) => item.id);
+  vmOf<OverviewVm>(wrapper).overviewItems.map((item: { id: number }) => item.id);
 
 describe("PlantOverview: store-driven lists", () => {
   it("shows the active segment's plants and repaints when the store changes", async () => {
@@ -251,7 +275,7 @@ describe("PlantOverview: store-driven lists", () => {
     await flushPromises();
     expect(shownIds(wrapper)).toEqual([1, 2, -100]);
 
-    (wrapper.vm as any).handleSegmentChange("public");
+    vmOf<OverviewVm>(wrapper).handleSegmentChange("public");
     await flushPromises();
     expect(shownIds(wrapper)).toEqual([2, 3]);
     wrapper.unmount();
@@ -265,7 +289,7 @@ describe("PlantOverview: store-driven lists", () => {
     expect(first).toHaveLength(2);
 
     store.mine.items = [plant(1, 1, false)];
-    (wrapper.vm as any).handleSegmentChange("public");
+    vmOf<OverviewVm>(wrapper).handleSegmentChange("public");
     await flushPromises();
 
     expect(header().props("segments")).toBe(first);
@@ -279,7 +303,7 @@ describe("PlantOverview: store-driven lists", () => {
     const list = () => wrapper.findComponent({ name: "ItemsOverview" });
     const before = { ...list().props() };
 
-    (wrapper.vm as any).openAddModal();
+    vmOf<OverviewVm>(wrapper).openAddModal();
     await flushPromises();
 
     for (const [key, value] of Object.entries(list().props())) {
@@ -294,7 +318,7 @@ describe("PlantOverview: store-driven lists", () => {
     vi.mocked(store.addPlant).mockResolvedValue({ id: 7, name: "Monstera" } as PlantView);
 
     const image = new File(["x"], "img.jpg", { type: "image/jpeg" });
-    await (wrapper.vm as any).addPlant({
+    await vmOf<OverviewVm>(wrapper).addPlant({
       name: "Monstera",
       species: "Monstera deliciosa",
       substrateId: 1,
