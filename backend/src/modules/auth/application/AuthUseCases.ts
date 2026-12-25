@@ -86,101 +86,10 @@ const DeleteOwnAccountSchema = z.object({ currentPassword: currentPasswordRule }
 
 // ── Use Cases ─────────────────────────────────────────────────────────────────
 
-export class RegisterUseCase {
-  constructor(private readonly repo: UserRepository) {}
-
-  async execute(input: unknown): Promise<{ id: number; username: string }> {
-    const { username, password } = parseOrThrow(
-      RegisterSchema,
-      input,
-      'Username and password are required',
-    );
-
-    const existing = await this.repo.findByUsername(username);
-    if (existing) throw new ConflictError('Username already exists');
-
-    return this.repo.create(username, await hashPassword(password));
-  }
-}
-
 let dummyHashPromise: Promise<string> | undefined;
 /** Verified when the user is unknown so response time does not reveal which usernames exist. */
 const dummyHash = (): Promise<string> =>
   (dummyHashPromise ??= hashPassword(crypto.randomBytes(16).toString('hex')));
-
-export class LoginUseCase {
-  constructor(private readonly repo: UserRepository) {}
-
-  async execute(input: unknown): Promise<{ accessToken: string; refreshToken: string }> {
-    const { username, password } = parseOrThrow(
-      LoginSchema,
-      input,
-      'Username and password are required',
-    );
-
-    const user = await this.repo.findByUsername(username);
-    const check = await verifyPassword(password, user?.password ?? (await dummyHash()));
-    if (!user || !check.ok) throw new UnauthorizedError('Invalid credentials');
-    if (check.needsRehash && Buffer.byteLength(password, 'utf8') <= BCRYPT_INPUT_MAX_BYTES) {
-      await this.upgradeHash(user.id, user.password, password);
-    }
-
-    return issueSession({ id: user.id, username: user.username, role: user.role });
-  }
-
-  /**
-   * Best effort: a failed upgrade keeps the old hash, which still verifies, and a
-   * concurrent password change makes the compare-and-swap a no-op.
-   */
-  private async upgradeHash(userId: number, oldHash: string, password: string): Promise<void> {
-    try {
-      await this.repo.updatePasswordHash(userId, oldHash, await hashPassword(password));
-    } catch (err: unknown) {
-      log.warn(`Could not upgrade the password hash of user ${userId}`, { err });
-    }
-  }
-}
-
-export class GuestLoginUseCase {
-  constructor(private readonly repo: UserRepository) {}
-
-  async execute(): Promise<{ accessToken: string; refreshToken: string }> {
-    const guest = await this.repo.findByUsername('guest');
-    if (!guest) throw new NotFoundError('Guest user');
-
-    return issueSession({ id: guest.id, username: guest.username, role: guest.role });
-  }
-}
-
-export class RefreshTokenUseCase {
-  execute(refreshToken: string | undefined): string {
-    if (!refreshToken) throw new UnauthorizedError('Refresh token required');
-
-    const claims = verifyRefreshToken(refreshToken);
-    if (!claims || !sessionStore.has(claims.id, claims.sid)) {
-      throw new UnauthorizedError('Invalid refresh token');
-    }
-
-    return signAccessToken(
-      { id: claims.id, username: claims.username, role: claims.role },
-      claims.sid,
-    );
-  }
-}
-
-export class LogoutUseCase {
-  execute(refreshToken: string | undefined): void {
-    if (!refreshToken) return;
-    const claims = verifyRefreshToken(refreshToken, { ignoreExpiration: true });
-    if (claims) sessionStore.end(claims.id, claims.sid);
-  }
-}
-
-export class RequestTicketUseCase {
-  execute(userId: number): string {
-    return ticketStore.create(userId);
-  }
-}
 
 /** A wrong value is a 400, never a 401: clients treat a 401 as an expired token and sign out. */
 const assertCurrentPassword = async (
@@ -198,27 +107,33 @@ const assertCurrentPassword = async (
   }
 };
 
-export class UpdateProfileUseCase {
-  constructor(private readonly repo: UserRepository) {}
+type Tokens = { accessToken: string; refreshToken: string };
 
-  /** Changes the caller's own account; the current password must match first. */
-  async executeSelf(userId: number, input: unknown): Promise<void> {
-    const { currentPassword, ...fields } = parseOrThrow(
-      UpdateOwnProfileSchema,
-      input,
-      'Current password and at least one field are required',
-    );
-    await assertCurrentPassword(this.repo, userId, currentPassword);
-    await this.apply(userId, fields);
-  }
+export const authUseCases = ({
+  users,
+  accounts,
+  files,
+}: {
+  users: UserRepository;
+  accounts: AccountDeleter;
+  files: ImageFileRemover;
+}) => {
+  /**
+   * Best effort: a failed upgrade keeps the old hash, which still verifies, and a
+   * concurrent password change makes the compare-and-swap a no-op.
+   */
+  const upgradeHash = async (userId: number, oldHash: string, password: string): Promise<void> => {
+    try {
+      await users.updatePasswordHash(userId, oldHash, await hashPassword(password));
+    } catch (err: unknown) {
+      log.warn(`Could not upgrade the password hash of user ${userId}`, { err });
+    }
+  };
 
-  /** Changes any account without a password check. Only for admin routes. */
-  async execute(userId: number, input: unknown): Promise<void> {
-    const fields = parseOrThrow(UpdateProfileSchema, input, 'No fields provided');
-    await this.apply(userId, fields);
-  }
-
-  private async apply(userId: number, fields: z.infer<typeof UpdateProfileSchema>): Promise<void> {
+  const applyProfile = async (
+    userId: number,
+    fields: z.infer<typeof UpdateProfileSchema>,
+  ): Promise<void> => {
     const updateFields: Record<string, unknown> = { ...fields };
 
     if (fields.password) {
@@ -233,39 +148,111 @@ export class UpdateProfileUseCase {
     }
 
     if (fields.username !== undefined) {
-      const taken = await this.repo.findByUsername(fields.username);
+      const taken = await users.findByUsername(fields.username);
       if (taken && taken.id !== userId) throw new ConflictError('Username already exists');
     }
 
-    const updated = await this.repo.update(userId, updateFields);
+    const updated = await users.update(userId, updateFields);
     if (!updated) throw new NotFoundError('User');
 
-    // Credentials changed — every existing session must re-authenticate.
+    // Credentials changed, so every existing session must re-authenticate.
     sessionStore.deleteAll(userId);
-  }
-}
+  };
 
-export class DeleteProfileUseCase {
-  constructor(
-    private readonly repo: AccountDeleter,
-    private readonly files: ImageFileRemover,
-    private readonly users: Pick<UserRepository, 'findById'>,
-  ) {}
-
-  async executeSelf(userId: number, input: unknown): Promise<void> {
-    const { currentPassword } = parseOrThrow(
-      DeleteOwnAccountSchema,
-      input ?? {},
-      'Current password is required',
-    );
-    await assertCurrentPassword(this.users, userId, currentPassword);
-    await this.execute(userId);
-  }
-
-  async execute(userId: number): Promise<void> {
-    const removed = await this.repo.deleteAccount(userId);
+  const deleteProfile = async (userId: number): Promise<void> => {
+    const removed = await accounts.deleteAccount(userId);
     if (!removed) throw new NotFoundError('User');
     sessionStore.deleteAll(userId);
-    await this.files.removeFiles(removed);
-  }
-}
+    await files.removeFiles(removed);
+  };
+
+  return {
+    register: async (input: unknown): Promise<{ id: number; username: string }> => {
+      const { username, password } = parseOrThrow(
+        RegisterSchema,
+        input,
+        'Username and password are required',
+      );
+
+      const existing = await users.findByUsername(username);
+      if (existing) throw new ConflictError('Username already exists');
+
+      return users.create(username, await hashPassword(password));
+    },
+
+    login: async (input: unknown): Promise<Tokens> => {
+      const { username, password } = parseOrThrow(
+        LoginSchema,
+        input,
+        'Username and password are required',
+      );
+
+      const user = await users.findByUsername(username);
+      const check = await verifyPassword(password, user?.password ?? (await dummyHash()));
+      if (!user || !check.ok) throw new UnauthorizedError('Invalid credentials');
+      if (check.needsRehash && Buffer.byteLength(password, 'utf8') <= BCRYPT_INPUT_MAX_BYTES) {
+        await upgradeHash(user.id, user.password, password);
+      }
+
+      return issueSession({ id: user.id, username: user.username, role: user.role });
+    },
+
+    guestLogin: async (): Promise<Tokens> => {
+      const guest = await users.findByUsername('guest');
+      if (!guest) throw new NotFoundError('Guest user');
+
+      return issueSession({ id: guest.id, username: guest.username, role: guest.role });
+    },
+
+    refresh: (refreshToken: string | undefined): string => {
+      if (!refreshToken) throw new UnauthorizedError('Refresh token required');
+
+      const claims = verifyRefreshToken(refreshToken);
+      if (!claims || !sessionStore.has(claims.id, claims.sid)) {
+        throw new UnauthorizedError('Invalid refresh token');
+      }
+
+      return signAccessToken(
+        { id: claims.id, username: claims.username, role: claims.role },
+        claims.sid,
+      );
+    },
+
+    logout: (refreshToken: string | undefined): void => {
+      if (!refreshToken) return;
+      const claims = verifyRefreshToken(refreshToken, { ignoreExpiration: true });
+      if (claims) sessionStore.end(claims.id, claims.sid);
+    },
+
+    requestTicket: (userId: number): string => ticketStore.create(userId),
+
+    /** Changes the caller's own account; the current password must match first. */
+    updateOwnProfile: async (userId: number, input: unknown): Promise<void> => {
+      const { currentPassword, ...fields } = parseOrThrow(
+        UpdateOwnProfileSchema,
+        input,
+        'Current password and at least one field are required',
+      );
+      await assertCurrentPassword(users, userId, currentPassword);
+      await applyProfile(userId, fields);
+    },
+
+    /** Changes any account without a password check. Only for admin routes. */
+    updateProfile: async (userId: number, input: unknown): Promise<void> => {
+      const fields = parseOrThrow(UpdateProfileSchema, input, 'No fields provided');
+      await applyProfile(userId, fields);
+    },
+
+    deleteOwnProfile: async (userId: number, input: unknown): Promise<void> => {
+      const { currentPassword } = parseOrThrow(
+        DeleteOwnAccountSchema,
+        input ?? {},
+        'Current password is required',
+      );
+      await assertCurrentPassword(users, userId, currentPassword);
+      await deleteProfile(userId);
+    },
+
+    deleteProfile,
+  };
+};

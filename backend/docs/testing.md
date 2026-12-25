@@ -153,7 +153,7 @@ Coverage reports are written to `./coverage/` in `text`, `lcov`, and `html` form
 ```typescript
 // tests/unit/modules/myModule.test.ts
 import { describe, it, expect, vi } from 'vitest';
-import { MyUseCase } from '../../../src/modules/myModule/application/MyUseCases';
+import { myUseCases } from '../../../src/modules/myModule/application/MyUseCases';
 import { NotFoundError, ValidationError } from '../../../src/core/errors';
 
 // Create a minimal mock repo: only mock what the use case calls
@@ -162,23 +162,23 @@ const makeMockRepo = () => ({
   create: vi.fn().mockResolvedValue(1),
 });
 
-describe('MyUseCase', () => {
+describe('myUseCases', () => {
   it('returns data for a valid id', async () => {
     const repo = makeMockRepo();
     repo.findById.mockResolvedValue({ id: 1, name: 'Test' });
 
-    const result = await new MyUseCase(repo).execute(1);
+    const result = await myUseCases(repo).get(1);
     expect(result.name).toBe('Test');
   });
 
   it('throws NotFoundError for unknown id', async () => {
     const repo = makeMockRepo();
-    await expect(new MyUseCase(repo).execute(999)).rejects.toThrow(NotFoundError);
+    await expect(myUseCases(repo).get(999)).rejects.toThrow(NotFoundError);
   });
 
   it('throws ValidationError for invalid input', async () => {
     const repo = makeMockRepo();
-    await expect(new MyUseCase(repo).execute({ name: '' })).rejects.toThrow(ValidationError);
+    await expect(myUseCases(repo).create({ name: '' })).rejects.toThrow(ValidationError);
   });
 });
 ```

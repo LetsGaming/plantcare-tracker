@@ -104,7 +104,7 @@ Sessions are rows of the `sessions` table (`sid`, `user_id`, `expires_at`, `crea
 - **Max sessions per user:** 3. When exceeded, the oldest session (by `created_at`, then rowid) is evicted. The guest account uses a larger limit (1000) and a 1 h lifetime.
 - **Persistence:** sessions survive a server restart. The upgrade that introduced the table ended every earlier login once: tokens from before it carry no `sid` and answer `401`.
 - **Cleanup:** expired rows are pruned on create (up to 200 per call) and swept periodically by the maintenance scheduler.
-- **Invalidation:** `POST /logout` ends the session named by the refresh token, including its access token. `UpdateProfileUseCase` removes **all** sessions for the user after a password change.
+- **Invalidation:** `POST /logout` ends the session named by the refresh token, including its access token. The profile update in `AuthUseCases.ts` removes **all** sessions for the user after a password change.
 - **SSE tickets** (60 s, single use) stay in process memory; a restart only invalidates tickets that are seconds old.
 
 > A multi-instance deployment would still need a shared store for tickets; the `sessionStore` / `ticketStore` interfaces in `core/auth/sessions.ts` are the only place to change.

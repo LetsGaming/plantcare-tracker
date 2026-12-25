@@ -20,16 +20,7 @@ import { SQLiteUserRepository } from '../infrastructure/SQLiteUserRepository';
 import { ValidationError } from '../../../core/errors';
 import { createImageCleanup } from '../../images';
 import { clearRefreshCookies, readRefreshToken, setRefreshCookie } from './refreshCookie';
-import {
-  RegisterUseCase,
-  LoginUseCase,
-  GuestLoginUseCase,
-  RefreshTokenUseCase,
-  LogoutUseCase,
-  RequestTicketUseCase,
-  UpdateProfileUseCase,
-  DeleteProfileUseCase,
-} from '../application/AuthUseCases';
+import { authUseCases } from '../application/AuthUseCases';
 import {
   authenticateToken,
   isAdmin,
@@ -37,25 +28,13 @@ import {
   numericParam,
   perUserKey,
 } from '../../../core/middleware';
-import {
-  AUTH,
-  AUTH_RATE_LIMIT,
-  USER_RATE_LIMIT,
-  HTTP_STATUS,
-  getConfig,
-} from '../../../core/config';
+import { AUTH, AUTH_RATE_LIMIT, USER_RATE_LIMIT, getConfig } from '../../../core/config';
+import { created, data, noContent } from '../../../core/http/reply';
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   const repo = new SQLiteUserRepository();
 
-  const register = new RegisterUseCase(repo);
-  const login = new LoginUseCase(repo);
-  const guestLogin = new GuestLoginUseCase(repo);
-  const refresh = new RefreshTokenUseCase();
-  const logout = new LogoutUseCase();
-  const requestTicket = new RequestTicketUseCase();
-  const updateProfile = new UpdateProfileUseCase(repo);
-  const deleteProfile = new DeleteProfileUseCase(repo, createImageCleanup(), repo);
+  const auth = authUseCases({ users: repo, accounts: repo, files: createImageCleanup() });
 
   const ipLimiter = createLimiter(app, {
     windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
@@ -93,56 +72,56 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.post('/register', { preHandler: [ipLimiter, accountLimiter] }, async (request, reply) => {
-    const user = await register.execute(request.body);
-    return reply.code(HTTP_STATUS.CREATED).header('Location', '/auth/me').send({ data: user });
+    const user = await auth.register(request.body);
+    return created(reply, user, '/auth/me');
   });
 
   app.post(
     '/login',
     { preHandler: [ipLimiter, accountLimiter, accountAnyIpLimiter] },
     async (request, reply) => {
-      const { accessToken, refreshToken } = await login.execute(request.body);
+      const { accessToken, refreshToken } = await auth.login(request.body);
       setRefreshCookie(request, reply, refreshToken, getConfig().jwt.refreshTtlMs);
-      return { data: { accessToken } };
+      return data({ accessToken });
     },
   );
 
   app.post('/login/guest', { preHandler: [ipLimiter] }, async (request, reply) => {
-    const { accessToken, refreshToken } = await guestLogin.execute();
+    const { accessToken, refreshToken } = await auth.guestLogin();
     setRefreshCookie(request, reply, refreshToken, AUTH.GUEST_REFRESH_COOKIE_MAX_AGE_MS);
-    return { data: { accessToken } };
+    return data({ accessToken });
   });
 
   app.post('/refresh-token', async (request) => {
-    const accessToken = refresh.execute(readRefreshToken(request));
-    return { data: { accessToken } };
+    const accessToken = auth.refresh(readRefreshToken(request));
+    return data({ accessToken });
   });
 
   app.post(
     '/ticket',
     { onRequest: authenticateToken, preHandler: [ticketLimiter] },
     async (request) => {
-      const ticket = requestTicket.execute(request.user!.id);
-      return { data: { ticket } };
+      const ticket = auth.requestTicket(request.user!.id);
+      return data({ ticket });
     },
   );
 
   app.post('/logout', async (request, reply) => {
     // The cookie is scoped to /auth, so it arrives here and the session
     // can actually be invalidated server-side.
-    logout.execute(readRefreshToken(request));
+    auth.logout(readRefreshToken(request));
     clearRefreshCookies(request, reply);
-    return reply.code(HTTP_STATUS.NO_CONTENT).send();
+    return noContent(reply);
   });
 
   app.patch(
     '/me',
     { onRequest: authenticateToken, preHandler: [credentialLimiter] },
     async (request) => {
-      await updateProfile.executeSelf(request.user!.id, request.body);
+      await auth.updateOwnProfile(request.user!.id, request.body);
       // Sessions are invalidated after a profile change; data: null signals
       // "log out cleanly".
-      return { data: null };
+      return data(null);
     },
   );
 
@@ -151,16 +130,16 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     if (targetId === request.user!.id) {
       throw new ValidationError('Change your own account through /auth/me');
     }
-    await updateProfile.execute(targetId, request.body);
-    return { data: null };
+    await auth.updateProfile(targetId, request.body);
+    return data(null);
   });
 
   app.delete(
     '/me',
     { onRequest: authenticateToken, preHandler: [credentialLimiter] },
     async (request, reply) => {
-      await deleteProfile.executeSelf(request.user!.id, request.body);
-      return reply.code(HTTP_STATUS.NO_CONTENT).send();
+      await auth.deleteOwnProfile(request.user!.id, request.body);
+      return noContent(reply);
     },
   );
 };

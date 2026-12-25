@@ -65,12 +65,12 @@ const manifest: ModuleManifest = { prefix: '/plants', plugin: () => plantsRoutes
 // plantsRoutes.ts: composition root of the module
 export const plantsRoutes: FastifyPluginAsync = async (app) => {
   const repo = new SQLitePlantRepository();     // concrete infra (uses db singleton)
-  const ctrl = createPlantsController(repo);    // use cases injected with the port
+  const ctrl = createPlantsController(repo);    // passes the port to plantUseCases
   // ...
 };
 ```
 
-Use cases receive **repository interfaces**, never concrete classes. This makes them fully testable without a database:
+Each module has one factory (`plantUseCases`, `wateringUseCases`, ...) that returns its use cases as named functions. They receive **repository interfaces**, never concrete classes. This makes them fully testable without a database:
 
 ```typescript
 // In tests: swap the real repo for a mock
@@ -79,7 +79,7 @@ const repo: PlantRepository = {
   create: vi.fn().mockResolvedValue(42),
   // ...
 };
-const useCase = new CreatePlantUseCase(repo);
+const plants = plantUseCases(repo, images);
 ```
 
 Create and update use cases return the **full, freshly-read resource** (create → read-back), so controllers contain no orchestration, they parse HTTP inputs, call one use case, and shape the response.

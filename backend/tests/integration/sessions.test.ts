@@ -26,6 +26,11 @@ const load = async (): Promise<void> => {
   await db.initDatabase();
 };
 
+const authFor = (files: Parameters<AuthUseCasesModule['authUseCases']>[0]['files']) => {
+  const repo = new users.SQLiteUserRepository();
+  return useCases.authUseCases({ users: repo, accounts: repo, files });
+};
+
 let userSeq = 0;
 const createUser = (password = 'x'): { id: number; username: string } => {
   const username = `session-user-${++userSeq}`;
@@ -155,11 +160,7 @@ describe('persistent session store', () => {
     sessions.sessionStore.create(id);
     sessions.sessionStore.create(id);
     const remover = { removeFiles: vi.fn().mockResolvedValue(undefined) };
-    await new useCases.DeleteProfileUseCase(
-      new users.SQLiteUserRepository(),
-      remover,
-      new users.SQLiteUserRepository(),
-    ).execute(id);
+    await authFor(remover).deleteProfile(id);
     expect(storedRows(id)).toBe(0);
   });
 
@@ -174,15 +175,15 @@ describe('persistent session store', () => {
 describe('password upgrade on login', () => {
   it('replaces a legacy bcrypt hash with scrypt and keeps the login working', async () => {
     const { id, username } = createUser(await bcrypt.hash('legacy-password', 4));
-    const login = new useCases.LoginUseCase(new users.SQLiteUserRepository());
+    const auth = authFor({ removeFiles: async () => {} });
 
-    await login.execute({ username, password: 'legacy-password' });
+    await auth.login({ username, password: 'legacy-password' });
     const upgraded = storedPassword(id);
     expect(upgraded).toMatch(/^scrypt\$16384\$8\$1\$/);
 
-    await login.execute({ username, password: 'legacy-password' });
+    await auth.login({ username, password: 'legacy-password' });
     expect(storedPassword(id)).toBe(upgraded);
-    await expect(login.execute({ username, password: 'wrong-password' })).rejects.toThrow(
+    await expect(auth.login({ username, password: 'wrong-password' })).rejects.toThrow(
       'Invalid credentials',
     );
   });
