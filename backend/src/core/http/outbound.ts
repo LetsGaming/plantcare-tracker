@@ -1,6 +1,4 @@
 /**
- * core/http/outbound.ts
- *
  * Limits for requests to third-party hosts (shops, link searches). A hostile
  * or broken host must not cause unbounded downloads or a redirect to another scheme.
  */

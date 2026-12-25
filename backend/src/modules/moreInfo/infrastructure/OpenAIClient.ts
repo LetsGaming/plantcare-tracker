@@ -1,6 +1,4 @@
 /**
- * modules/moreInfo/infrastructure/OpenAIClient.ts
- *
  * OpenAI implementation of the PlantGuideStreamer port.
  * Streams plant care information chunk by chunk; completed guides are
  * cached (raw Markdown) via the shared CacheService interface, with

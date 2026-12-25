@@ -1,6 +1,4 @@
 /**
- * core/cache/NodeCacheAdapter.ts
- *
  * Concrete implementation of CacheService backed by node-cache.
  * This is the V2 equivalent of the ad-hoc `new NodeCache()` calls
  * scattered across V1 controllers — now a single, injectable service.

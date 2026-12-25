@@ -1,5 +1,4 @@
 /**
- * src/core/utils/time.ts
  * Epoch normalisation shared by the modules that accept client or EXIF timestamps.
  */
 

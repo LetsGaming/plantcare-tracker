@@ -1,6 +1,4 @@
 /**
- * modules/sales/presentation/sourceHealthController.ts
- *
  * Admin-facing view of scrape source health and an on-demand re-check.
  */
 

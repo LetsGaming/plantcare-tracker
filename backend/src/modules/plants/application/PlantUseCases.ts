@@ -1,6 +1,4 @@
 /**
- * modules/plants/application/PlantUseCases.ts
- *
  * All plant use cases in one file (small enough to not split). Create and update return the
  * full, freshly-read Plant so that the controller has nothing to orchestrate.
  */

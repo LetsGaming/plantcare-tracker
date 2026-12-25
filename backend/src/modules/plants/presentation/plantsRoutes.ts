@@ -1,6 +1,4 @@
 /**
- * modules/plants/presentation/plantsRoutes.ts
- *
  * Composition root for the plants module: constructs the repository,
  * injects it into the controller, and attaches auth hooks.
  */

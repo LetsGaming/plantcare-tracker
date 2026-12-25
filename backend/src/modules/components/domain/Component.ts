@@ -1,7 +1,3 @@
-/**
- * modules/components/domain/Component.ts
- */
-
 import type { Page } from '../../../core/pagination';
 import type { ImageDTO } from '../../images/domain/imageDto';
 

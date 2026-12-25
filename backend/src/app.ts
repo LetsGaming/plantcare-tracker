@@ -1,6 +1,4 @@
 /**
- * src/app.ts
- *
  * Builds the Fastify application: plugins, hooks, routes, health probes and
  * the error pipeline. It performs no I/O at import time and does not listen;
  * server.ts owns process concerns (env loading, database open, listen,

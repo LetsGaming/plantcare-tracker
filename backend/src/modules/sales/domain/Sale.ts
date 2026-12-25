@@ -1,6 +1,4 @@
 /**
- * modules/sales/domain/Sale.ts
- *
  * The Sale entity. Pure TypeScript — zero framework dependencies.
  * Business invariants (valid link, valid price) are enforced here.
  */

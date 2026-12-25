@@ -1,6 +1,4 @@
 /**
- * core/auth/sessions.ts
- *
  * Session store backed by the sessions table, and the in-memory one-time
  * SSE ticket store. A session is identified by a random `sid` embedded in
  * both tokens of a login, so ending a session ends exactly that login's

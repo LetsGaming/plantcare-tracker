@@ -1,6 +1,4 @@
 /**
- * core/middleware/requestId.ts
- *
  * Gives every request an id and keeps it, with the request's origin, in
  * AsyncLocalStorage so the logger can include it automatically and image
  * urls can be built from the origin the client used.

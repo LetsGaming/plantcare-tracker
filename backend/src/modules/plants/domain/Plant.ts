@@ -1,6 +1,4 @@
 /**
- * modules/plants/domain/Plant.ts
- *
  * The Plant entity and PlantRepository interface.
  *
  * Plant is a proper entity. PlantRepository is a pure interface: the

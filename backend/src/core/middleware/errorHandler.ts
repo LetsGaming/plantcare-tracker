@@ -1,6 +1,4 @@
 /**
- * core/middleware/errorHandler.ts
- *
  * Single, centralized error-handling middleware.
  *
  * Logging design:

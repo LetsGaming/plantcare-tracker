@@ -1,6 +1,4 @@
 /**
- * modules/images/presentation/uploadRoutes.ts
- *
  * GET /uploads/:type/:file. Streams a stored image after the access rule in
  * UploadAccess. The directory comes from the entity type whitelist and the
  * file from path.basename, so user input never reaches another path.

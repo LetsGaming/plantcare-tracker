@@ -1,6 +1,4 @@
 /**
- * src/tools/importMysqlDump.ts
- *
  * One-off import of a legacy MySQL dump into a fresh SQLite database.
  * The dump is first loaded into a scratch SQLite file after a regex
  * translation of the MySQL dialect, then copied table by table into a

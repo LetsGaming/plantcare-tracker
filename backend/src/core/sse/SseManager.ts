@@ -1,6 +1,4 @@
 /**
- * core/sse/SseManager.ts
- *
  * Typed Server-Sent-Events stream manager.
  *
  * Originally lived in modules/sales/presentation and was imported

@@ -1,6 +1,4 @@
 /**
- * modules/sales/domain/SalesRepository.ts
- *
  * Persistence port for scraped sales, their price history and the refresh
  * state of each source. All times are epoch milliseconds.
  */

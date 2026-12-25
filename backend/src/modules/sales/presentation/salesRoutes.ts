@@ -1,6 +1,4 @@
 /**
- * modules/sales/presentation/salesRoutes.ts
- *
  * Wires dependencies and registers routes.
  * This is the composition root for the Sales module.
  */

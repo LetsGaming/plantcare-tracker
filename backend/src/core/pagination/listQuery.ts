@@ -1,6 +1,4 @@
 /**
- * core/pagination/listQuery.ts
- *
  * Parses the shared list query string (`limit`, `cursor`, `q`, `sort`,
  * `scope`). Out-of-range limits above the maximum are clamped; everything
  * else that is malformed is a ValidationError.

@@ -1,6 +1,4 @@
 /**
- * modules/sales/infrastructure/HttpFetcher.ts
- *
  * Wraps Axios and Playwright into a single injectable fetching service.
  * V1 had this logic spread across scrapeUtils.js and directly called from
  * controllers. Now it's a proper infrastructure service with typed interface.

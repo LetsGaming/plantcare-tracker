@@ -1,6 +1,4 @@
 /**
- * core/validation/index.ts
- *
  * Shared bridge between zod and the AppError hierarchy.
  *
  * Every use case used to repeat the same four lines: safeParse, check

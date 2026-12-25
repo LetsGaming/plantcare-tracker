@@ -1,5 +1,4 @@
 /**
- * src/core/utils/index.ts
  * Shared pure utility functions used across modules.
  */
 

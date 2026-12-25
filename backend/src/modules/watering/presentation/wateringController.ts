@@ -1,6 +1,4 @@
 /**
- * modules/watering/presentation/wateringController.ts
- *
  * Thin controller: parse request → call use case → send response. Deletes answer 200 with
  * the summaries of the affected plants.
  */

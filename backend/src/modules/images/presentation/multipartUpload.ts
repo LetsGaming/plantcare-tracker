@@ -1,6 +1,4 @@
 /**
- * modules/images/presentation/multipartUpload.ts
- *
  * Reads the image and text fields of a multipart request that
  * @fastify/multipart has already attached to the body.
  */

@@ -1,6 +1,4 @@
 /**
- * core/config/constants.ts
- *
  * Cross-cutting configuration values that were previously inlined as
  * magic numbers and strings across the codebase. Module-specific
  * constants (image processing sizes, AI cache keys, etc.) live inside

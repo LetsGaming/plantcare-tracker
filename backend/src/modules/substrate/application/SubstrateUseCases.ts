@@ -1,6 +1,4 @@
 /**
- * modules/substrate/application/SubstrateUseCases.ts
- *
  * Use cases for substrates and their component composition.
  */
 

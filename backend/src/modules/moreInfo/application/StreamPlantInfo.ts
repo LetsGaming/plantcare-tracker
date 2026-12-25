@@ -1,6 +1,4 @@
 /**
- * modules/moreInfo/application/StreamPlantInfo.ts
- *
  * The orchestration use case for the plant-information stream — the
  * one the route file's header used to claim existed. It owns:
  *

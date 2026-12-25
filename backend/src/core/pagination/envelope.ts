@@ -1,6 +1,4 @@
 /**
- * core/pagination/envelope.ts
- *
  * Response shape and cache policy shared by list endpoints.
  */
 

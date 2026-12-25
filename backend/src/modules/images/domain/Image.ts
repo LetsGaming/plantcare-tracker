@@ -1,6 +1,4 @@
 /**
- * modules/images/domain/Image.ts
- *
  * Domain model and ports for the images module.
  *
  * This module previously had no domain or application layer at all —

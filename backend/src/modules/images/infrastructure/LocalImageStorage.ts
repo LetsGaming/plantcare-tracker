@@ -1,6 +1,4 @@
 /**
- * modules/images/infrastructure/LocalImageStorage.ts
- *
  * Local-disk implementation of the ImageStorage port.
  *
  * Everything filesystem/Sharp/EXIF related that used to sit at the top

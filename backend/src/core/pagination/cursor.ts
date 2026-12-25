@@ -1,6 +1,4 @@
 /**
- * core/pagination/cursor.ts
- *
  * Opaque keyset cursors: base64url JSON of the sort key, the sort column
  * value of the last returned row and that row's id. A cursor only resumes
  * the sort it was issued for.

@@ -1,6 +1,4 @@
 /**
- * modules/components/presentation/componentController.ts
- *
  * Thin controller: parse request → call use case → send response.
  */
 

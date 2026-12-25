@@ -1,6 +1,4 @@
 /**
- * core/scrapeHealth/SourceHealth.ts
- *
  * Health model for scrape sources. A source is "ok" while its primary
  * extraction strategy works and its data is sound, "degraded" while a fallback
  * carries it or the data has field-level problems, and "failing" when no

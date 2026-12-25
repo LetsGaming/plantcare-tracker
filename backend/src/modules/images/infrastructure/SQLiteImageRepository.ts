@@ -1,6 +1,4 @@
 /**
- * modules/images/infrastructure/SQLiteImageRepository.ts
- *
  * SQLite implementation of the ImageRepository port.
  * Single table `images`: id, image_url, entity_type, entity_id, upload_date,
  * plus the variant metadata (width, height, placeholder, variants).

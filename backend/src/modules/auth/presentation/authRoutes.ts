@@ -1,6 +1,4 @@
 /**
- * modules/auth/presentation/authRoutes.ts
- *
  * Composition root for the auth module.
  *
  * REST compliance:

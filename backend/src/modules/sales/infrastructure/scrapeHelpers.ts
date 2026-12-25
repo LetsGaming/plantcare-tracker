@@ -1,6 +1,4 @@
 /**
- * modules/sales/infrastructure/scrapeHelpers.ts
- *
  * Utility functions used across scrapers.
  * Ported from V1 scrapeUtils.js with corrected behaviour.
  */

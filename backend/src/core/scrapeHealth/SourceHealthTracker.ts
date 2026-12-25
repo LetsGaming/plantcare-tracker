@@ -1,6 +1,4 @@
 /**
- * core/scrapeHealth/SourceHealthTracker.ts
- *
  * Turns scrape outcomes into persisted per-source health. Persistence
  * problems are logged and swallowed: reporting must never break a scrape.
  */

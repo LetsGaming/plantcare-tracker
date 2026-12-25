@@ -1,7 +1,3 @@
-/**
- * modules/auth/domain/User.ts
- */
-
 export interface UserData {
   id: number;
   username: string;

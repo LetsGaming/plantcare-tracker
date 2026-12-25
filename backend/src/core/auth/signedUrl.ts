@@ -1,6 +1,4 @@
 /**
- * core/auth/signedUrl.ts
- *
  * HMAC-signed upload urls. Images load through <img>, which cannot send a
  * bearer token, so a private image url carries the viewer it was issued to
  * and an expiry. The signature covers the path, the expiry and the viewer.

@@ -1,6 +1,4 @@
 /**
- * modules/sales/domain/SalesSource.ts
- *
  * The core interface that every scraper must implement.
  * The application layer (SalesRefresher) only knows about this
  * interface; it is agnostic of Axios, Playwright, or HTML parsing.

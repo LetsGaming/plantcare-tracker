@@ -1,6 +1,4 @@
 /**
- * src/core/middleware/auth.ts
- *
  * Authentication hooks: bearer-token and ticket authentication, role
  * guards and the guest read-only rule. Tokens and sessions live in
  * core/auth. Hooks throw AppErrors, which the central error handler turns

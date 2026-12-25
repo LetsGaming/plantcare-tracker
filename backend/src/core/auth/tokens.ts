@@ -1,6 +1,4 @@
 /**
- * core/auth/tokens.ts
- *
  * JWT signing and verification. Both token types carry the session id of
  * the login that issued them; callers decide whether the session must
  * still be alive.

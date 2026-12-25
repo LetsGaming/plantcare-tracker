@@ -1,6 +1,4 @@
 /**
- * src/core/database/db.ts
- *
  * SQLite connection and Kysely instance.
  *
  *  - WAL mode lets reads proceed while a write is in progress.

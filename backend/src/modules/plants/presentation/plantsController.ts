@@ -1,6 +1,4 @@
 /**
- * modules/plants/presentation/plantsController.ts
- *
  * Thin controller: parses HTTP request → calls use case → sends response.
  */
 

@@ -1,6 +1,4 @@
 /**
- * modules/images/infrastructure/SQLiteStoredImageIndex.ts
- *
  * Finds the image row behind a stored upload path. Rows hold origin-free
  * paths; rows from before relative storage may hold an absolute url, which
  * the suffix match still finds.

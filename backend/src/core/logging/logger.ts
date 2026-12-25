@@ -1,6 +1,4 @@
 /**
- * core/logging/logger.ts
- *
  * Structured Winston logger with AsyncLocalStorage-based request-ID
  * correlation. Every log line automatically includes the requestId of
  * the currently active HTTP request — no manual passing required.

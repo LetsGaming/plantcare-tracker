@@ -1,6 +1,4 @@
 /**
- * modules/substrate/presentation/substrateController.ts
- *
  * Thin controller: parse request → call use case → send response.
  */
 

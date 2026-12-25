@@ -1,6 +1,4 @@
 /**
- * modules/moreInfo/presentation/moreInfoRoutes.ts
- *
  * Composition root for the plant-information SSE endpoint. The route
  * is thin wiring only: SSE-ticket auth, the shared stream lifecycle
  * from core/sse, and the StreamPlantInfo use case doing the work.

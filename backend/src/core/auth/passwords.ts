@@ -1,6 +1,4 @@
 /**
- * core/auth/passwords.ts
- *
  * Password hashing with scrypt on the libuv thread pool, so a login never
  * blocks the event loop. Hashes are stored as `scrypt$N$r$p$<salt>$<hash>`
  * (base64). bcrypt is only used to verify legacy `$2*` hashes, which callers

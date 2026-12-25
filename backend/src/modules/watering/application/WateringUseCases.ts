@@ -1,6 +1,4 @@
 /**
- * modules/watering/application/WateringUseCases.ts
- *
  * Use cases for watering records and fertilizer types. Writes answer with
  * what changed (the records plus the watering summaries of the affected
  * plants) so clients never re-read histories after a write.

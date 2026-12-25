@@ -1,7 +1,3 @@
-/**
- * modules/substrate/domain/Substrate.ts
- */
-
 import type { ImageDTO } from '../../images/domain/imageDto';
 import type { Cursor } from '../../../core/pagination';
 

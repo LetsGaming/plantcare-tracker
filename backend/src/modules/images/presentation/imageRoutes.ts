@@ -1,6 +1,4 @@
 /**
- * modules/images/presentation/imageRoutes.ts
- *
  * Composition root for the images module.
  *
  * @fastify/multipart stays at the HTTP edge; Sharp/EXIF processing lives in

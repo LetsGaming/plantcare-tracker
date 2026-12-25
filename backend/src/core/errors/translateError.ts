@@ -1,6 +1,4 @@
 /**
- * core/errors/translateError.ts
- *
  * Maps well-known third-party failures (body parser, SQLite constraint
  * violations) to AppErrors so they reach clients as 4xx instead of 500.
  */

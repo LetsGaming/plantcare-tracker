@@ -1,6 +1,4 @@
 /**
- * modules/moreInfo/domain/PlantInfo.ts
- *
  * Domain model and ports for the plant-information stream.
  *
  * The module previously had no domain layer; the route talked to the

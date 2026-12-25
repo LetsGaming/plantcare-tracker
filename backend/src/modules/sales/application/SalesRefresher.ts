@@ -1,6 +1,4 @@
 /**
- * modules/sales/application/SalesRefresher.ts
- *
  * Scrapes every sales source in the background and writes each complete run
  * as one snapshot. Requests never scrape: they read what this stored.
  */

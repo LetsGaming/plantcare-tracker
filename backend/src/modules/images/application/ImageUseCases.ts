@@ -1,6 +1,4 @@
 /**
- * modules/images/application/ImageUseCases.ts
- *
  * Use cases for image metadata and file lifecycle.
  *
  * The ImageRepository holds the metadata, the ImageStorage port the files. Ordering

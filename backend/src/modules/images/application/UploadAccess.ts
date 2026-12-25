@@ -1,6 +1,4 @@
 /**
- * modules/images/application/UploadAccess.ts
- *
  * Decides whether a request may read an uploaded file. Public entities
  * (components always, plants and substrates when flagged public) are open.
  * Private ones need a signature issued to their owner. Every other case,

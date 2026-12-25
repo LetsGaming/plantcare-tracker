@@ -1,6 +1,4 @@
 /**
- * modules/images/application/ImageAccessPolicy.ts
- *
  * Who may see and change the images of an entity.
  *
  *  - View: everything public, plus the caller's own private entities.

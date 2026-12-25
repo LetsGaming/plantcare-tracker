@@ -1,6 +1,4 @@
 /**
- * modules/components/presentation/componentRoutes.ts
- *
  * Composition root for the components module. The catalogue is global,
  * so all mutations are admin-only.
  */

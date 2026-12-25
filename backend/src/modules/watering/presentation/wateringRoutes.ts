@@ -1,6 +1,4 @@
 /**
- * modules/watering/presentation/wateringRoutes.ts
- *
  * Composition root for the watering module.
  *
  * Guest read-only access is enforced once for the whole API (guestReadOnly).

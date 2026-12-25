@@ -1,6 +1,4 @@
 /**
- * core/config/env.ts
- *
  * The only module that reads process.env. `loadConfig` turns the raw
  * environment into a typed, validated object; `getConfig` memoizes it for
  * the process. Call `getConfig()` once at startup so missing required

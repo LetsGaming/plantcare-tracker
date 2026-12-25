@@ -1,6 +1,4 @@
 /**
- * modules/sales/infrastructure/publicUrl.ts
- *
  * Guards requests to URLs taken from scraped pages: only plain http(s) on the
  * default port to hosts that resolve exclusively to public addresses.
  */

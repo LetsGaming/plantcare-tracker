@@ -1,6 +1,4 @@
 /**
- * core/config/uploads.ts
- *
  * Single source of truth for where uploaded images live on disk, under
  * which route they are served, and how stored paths become public URLs.
  * The database keeps origin-free paths ("/uploads/plant/a.webp"); the

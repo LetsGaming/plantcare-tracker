@@ -1,6 +1,4 @@
 /**
- * core/scrapeHealth/SQLiteSourceHealthRepository.ts
- *
  * The health tracker is synchronous by design (it records from inside
  * scraper callbacks), so this store uses the raw better-sqlite3 handle.
  */

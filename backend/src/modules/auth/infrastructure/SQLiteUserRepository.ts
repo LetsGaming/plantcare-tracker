@@ -1,7 +1,3 @@
-/**
- * modules/auth/infrastructure/SQLiteUserRepository.ts
- */
-
 import { sql } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import type { UserRepository, UserData } from '../domain/User';

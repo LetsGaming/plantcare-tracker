@@ -1,6 +1,4 @@
 /**
- * modules/sales/presentation/salesController.ts
- *
  * Read side of the sales module. Every handler reads what the background
  * refresher stored; nothing here scrapes.
  */

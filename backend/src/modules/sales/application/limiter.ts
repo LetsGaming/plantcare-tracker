@@ -1,6 +1,4 @@
 /**
- * modules/sales/application/limiter.ts
- *
  * Concurrency limits for outbound scraping: Chromium pages and plain HTTP
  * requests are bounded separately.
  */

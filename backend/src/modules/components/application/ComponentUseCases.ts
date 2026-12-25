@@ -1,6 +1,4 @@
 /**
- * modules/components/application/ComponentUseCases.ts
- *
  * Use cases for the (admin-managed) substrate component catalogue: validation and the
  * create/update read-back.
  */

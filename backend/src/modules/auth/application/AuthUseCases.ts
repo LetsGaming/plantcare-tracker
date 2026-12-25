@@ -1,6 +1,4 @@
 /**
- * modules/auth/application/AuthUseCases.ts
- *
  * Use cases for registration, login (user + guest), token refresh,
  * logout, SSE tickets, and profile management. Validation goes through
  * the shared parseOrThrow helper.

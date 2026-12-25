@@ -1,6 +1,4 @@
 /**
- * modules/substrate/presentation/substrateRoutes.ts
- *
  * Composition root for the substrate module.
  *
  * Guest read-only access is enforced once for the whole API (guestReadOnly).

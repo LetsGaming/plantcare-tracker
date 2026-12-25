@@ -1,6 +1,4 @@
 /**
- * core/middleware/rateLimit.ts
- *
  * Fixed-window rate limits as hooks. Several limiters can guard one route,
  * each with its own bucket. Rejections are thrown as TooManyRequestsError so
  * clients get the standard error envelope (429). Use the limiters in

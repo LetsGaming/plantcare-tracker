@@ -1,6 +1,4 @@
 /**
- * modules/images/presentation/uploadErrors.ts
- *
  * Upload size cap and translation of multipart parser errors.
  *
  * Kept separate from imageRoutes so it can be unit-tested without

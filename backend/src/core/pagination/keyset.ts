@@ -1,6 +1,4 @@
 /**
- * core/pagination/keyset.ts
- *
  * Keyset (seek) pagination over any Kysely select. Rows are ordered by
  * (column, id) in one direction and the next page starts strictly after the
  * cursor row, so inserts and deletes between pages never duplicate or skip

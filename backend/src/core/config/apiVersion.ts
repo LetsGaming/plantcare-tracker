@@ -1,6 +1,4 @@
 /**
- * core/config/apiVersion.ts
- *
  * Single source of truth for the `/api/<version>` URL prefix.
  *
  * Resolution order:

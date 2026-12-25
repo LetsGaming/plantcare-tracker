@@ -1,6 +1,4 @@
 /**
- * modules/sales/infrastructure/SQLiteSalesRepository.ts
- *
  * Sales items, price points and per-source refresh state in SQLite.
  * `active = 1` is written as a literal so the planner can use the partial
  * index idx_sales_active_first_seen (and `active = 0` idx_sales_inactive_seen).

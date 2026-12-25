@@ -1,6 +1,4 @@
 /**
- * modules/sales/infrastructure/scrapers/fieldChecks.ts
- *
  * Detects field-level problems in a scrape result the strategies accepted,
  * such as images that are missing or whose URLs do not load.
  */

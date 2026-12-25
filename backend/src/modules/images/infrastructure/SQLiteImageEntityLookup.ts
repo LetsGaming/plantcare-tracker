@@ -1,6 +1,4 @@
 /**
- * modules/images/infrastructure/SQLiteImageEntityLookup.ts
- *
  * Resolves the owner and visibility of the entity an image belongs to.
  * Reads the tables of other modules directly because images are keyed
  * by (entity_type, entity_id) and carry no foreign key.

@@ -1,6 +1,4 @@
 /**
- * modules/plants/domain/SpeciesResolver.ts
- *
  * Maps a free-text species name to a catalogue entry, reusing an existing
  * entry when the name matches it exactly (ignoring case) or is within a
  * small edit distance after normalisation, so typos and punctuation

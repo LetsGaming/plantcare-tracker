@@ -1,6 +1,4 @@
 /**
- * core/sse/sseEndpoint.ts
- *
  * Shared lifecycle for every SSE endpoint.
  *
  * Before this helper, salesController.ts and moreInfoRoutes.ts each

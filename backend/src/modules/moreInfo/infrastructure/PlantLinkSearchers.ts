@@ -1,6 +1,4 @@
 /**
- * modules/moreInfo/infrastructure/PlantLinkSearchers.ts
- *
  * Ported from V1's plantSources.js + searchFactory.js.
  * Each searcher fetches and scores links for a given plant name.
  */

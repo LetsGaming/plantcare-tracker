@@ -1,7 +1,3 @@
-/**
- * modules/watering/domain/WateringRecord.ts
- */
-
 import type { Cursor } from '../../../core/pagination';
 import type { WateringSummary } from './wateringSummary';
 
