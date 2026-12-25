@@ -459,10 +459,11 @@ const scenarios = {
       const rows = `${VISIBLE_PAGE} .round-row`;
       out["round-tap/open"] = await bench.step(
         async () => {
-          await bench.page.evaluate(() => {
+          // A hash change from outside the router reloads the app, so the round is opened by its button.
+          await bench.page.evaluate((selector) => {
             window.__lastMutation = performance.now();
-            window.location.hash = "#/tabs/plants/water";
-          });
+            document.querySelector(selector).click();
+          }, `${VISIBLE_PAGE} .round-button`);
         },
         {
           networkQuietMs: NETWORK_QUIET_MS,
