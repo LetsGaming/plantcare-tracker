@@ -59,6 +59,9 @@ ALLOWED_ORIGINS=https://your-frontend.com
 # Path to the ONNX model for snap to log. Empty or unset disables recognition (the API still starts).
 # `pnpm run model:fetch` downloads the model to ./models/dinov2-small-q8.onnx.
 RECOGNITION_MODEL_PATH=./models/dinov2-small-q8.onnx
+# For hosts with little RAM (default false). true turns plant recognition off, whatever the path
+# above says, and skips the sale sources that need Chromium. Those shops then have no sales.
+LOW_MEMORY=false
 
 # ── API version ────────────────────────────────────────────────────────────────
 # Version segment of the API path (/api/<value>). Unset: `versionPath` from package.json, then v2.

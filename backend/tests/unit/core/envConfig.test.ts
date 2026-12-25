@@ -20,6 +20,18 @@ describe('loadConfig defaults', () => {
     expect(config.uploadMaxPixels).toBe(40_000_000);
   });
 
+  it('keeps the low-memory mode off unless it is set', () => {
+    const config = load({ RECOGNITION_MODEL_PATH: './model.onnx' });
+    expect(config.lowMemory).toBe(false);
+    expect(config.recognitionModelPath).toBe('./model.onnx');
+  });
+
+  it('turns plant recognition off in low-memory mode', () => {
+    const config = load({ LOW_MEMORY: 'true', RECOGNITION_MODEL_PATH: './model.onnx' });
+    expect(config.lowMemory).toBe(true);
+    expect(config.recognitionModelPath).toBeNull();
+  });
+
   it('treats blank values as unset', () => {
     expect(load({ SALES_RETENTION_DAYS: '  ' }).sales.retentionDays).toBe(30);
   });

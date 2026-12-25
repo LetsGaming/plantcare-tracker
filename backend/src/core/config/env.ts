@@ -43,6 +43,8 @@ export interface AppConfig {
   uploadMaxPixels: number;
   /** Log to stdout only, without rotating files in ./logs. */
   logToStdout: boolean;
+  /** For hosts with little RAM: no plant recognition model and no sales source that needs a browser. */
+  lowMemory: boolean;
 }
 
 export interface SalesSettings {
@@ -168,6 +170,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
   }
   const expiration = env.JWT_EXPIRATION?.trim() || '15m';
   const refreshExpiration = env.JWT_REFRESH_EXPIRATION?.trim() || '7d';
+  const lowMemory = readBool(env, 'LOW_MEMORY', false);
   parseDurationMs('JWT_EXPIRATION', expiration);
   const refreshTtlMs = parseDurationMs('JWT_REFRESH_EXPIRATION', refreshExpiration);
   return {
@@ -191,7 +194,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
       refreshTtlMs,
     },
     openAiApiKey: env.OPENAI_API_KEY || null,
-    recognitionModelPath: env.RECOGNITION_MODEL_PATH || null,
+    recognitionModelPath: lowMemory ? null : env.RECOGNITION_MODEL_PATH || null,
     headlessBrowser: env.headless_browser === 'true' || isProduction,
     trustProxyHops: readInt(env, 'TRUST_PROXY_HOPS', 1, 0, 10),
     sales: {
@@ -204,6 +207,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
     imageBackfillOnStart: readBool(env, 'IMAGE_BACKFILL_ON_START', false),
     uploadMaxPixels: readInt(env, 'UPLOAD_MAX_PIXELS', 40_000_000, 1, 400_000_000),
     logToStdout: readBool(env, 'LOG_TO_STDOUT', false),
+    lowMemory,
   };
 };
 

@@ -37,6 +37,10 @@ export interface SalesSource {
   fetchPage(page: number, options?: FetchOptions): Promise<RawSaleItem[]>;
 }
 
+/** A low-memory host cannot run the browser, so it skips the sources that need one. */
+export const sourcesForHost = (sources: SalesSource[], lowMemory: boolean): SalesSource[] =>
+  lowMemory ? sources.filter((source) => !source.useChromium) : sources;
+
 export interface FetchOptions {
   /** Skip the result cache, used by admin re-checks. */
   bypassCache?: boolean;

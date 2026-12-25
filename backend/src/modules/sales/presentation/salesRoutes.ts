@@ -14,14 +14,14 @@ import { SourceHealthTracker, SQLiteSourceHealthRepository } from '../../../core
 import { createAllScrapers } from '../infrastructure/scrapers';
 import { SQLiteSalesRepository } from '../infrastructure/SQLiteSalesRepository';
 import { SalesRefresher } from '../application/SalesRefresher';
-import type { SalesSource } from '../domain/SalesSource';
+import { sourcesForHost, type SalesSource } from '../domain/SalesSource';
 import { createSalesController } from './salesController';
 import { createSourceHealthController } from './sourceHealthController';
 
 const MINUTE_MS = 60 * 1000;
 
 export interface SalesRouterDeps {
-  /** Builds the scrape sources; defaults to the nine shop scrapers. */
+  /** Builds the scrape sources; defaults to the shop scrapers. */
   createSources?: (cache: CacheService, tracker: SourceHealthTracker) => SalesSource[];
   /** False keeps the background refresher from starting when the server listens. */
   autoRefresh?: boolean;
@@ -34,10 +34,13 @@ export interface SalesRouterDeps {
 export const salesRoutes =
   (deps: SalesRouterDeps = {}): FastifyPluginAsync =>
   async (app) => {
-    const config = getConfig().sales;
+    const { sales: config, lowMemory } = getConfig();
     const cache = new NodeCacheAdapter();
     const tracker = new SourceHealthTracker(new SQLiteSourceHealthRepository());
-    const sources = (deps.createSources ?? createAllScrapers)(cache, tracker);
+    const sources = sourcesForHost(
+      (deps.createSources ?? createAllScrapers)(cache, tracker),
+      lowMemory,
+    );
     const repo = new SQLiteSalesRepository();
     const refresher = new SalesRefresher(sources, repo, {
       intervalMs: config.refreshIntervalMin * MINUTE_MS,
