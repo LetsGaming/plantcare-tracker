@@ -1,5 +1,6 @@
 import { toRaw } from "vue";
 import type { PiniaPluginContext, StateTree } from "pinia";
+import { rawSnapshot } from "./rawSnapshot";
 import storageService, { type StorageArea } from "@/shared/services/general/StorageService";
 import TokenUtils from "@/shared/utils/tokenUtils";
 import Utils from "@/shared/utils/utils";
@@ -81,27 +82,6 @@ const listenForUnload = (): void => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushAll();
   });
-};
-
-const isPlainObject = (value: object): boolean => {
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-};
-
-/** A structured-cloneable copy without reactive proxies, at any depth. */
-const rawSnapshot = (value: unknown): unknown => {
-  if (value === null || typeof value !== "object") return value;
-  const raw = toRaw(value);
-  if (Array.isArray(raw)) return raw.map(rawSnapshot);
-  if (import.meta.env.DEV && (raw instanceof Map || raw instanceof Set)) {
-    throw new Error("Persisted state must not contain a Map or Set");
-  }
-  if (!isPlainObject(raw)) return raw;
-  const copy: Record<string, unknown> = {};
-  for (const key of Object.keys(raw)) {
-    copy[key] = rawSnapshot((raw as Record<string, unknown>)[key]);
-  }
-  return copy;
 };
 
 const noPersistence = {

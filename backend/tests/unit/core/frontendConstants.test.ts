@@ -22,16 +22,16 @@ describe('frontend constants mirror the backend limits', () => {
   });
 
   it('default page size', () => {
-    expect(readNumber('shared/stores/paged.ts', 'PAGE_SIZE')).toBe(LIST.DEFAULT_LIMIT);
+    expect(readNumber('shared/stores/pageRequest.ts', 'PAGE_SIZE')).toBe(LIST.DEFAULT_LIMIT);
   });
 
   it('load-all page size is the largest page the backend serves', () => {
-    expect(readNumber('shared/stores/paged.ts', 'LOAD_ALL_PAGE_SIZE')).toBe(LIST.MAX_LIMIT);
+    expect(readNumber('shared/stores/pageRequest.ts', 'LOAD_ALL_PAGE_SIZE')).toBe(LIST.MAX_LIMIT);
   });
 
   it('used-in page size fits the backend page cap', () => {
     expect(
-      readNumber('features/substrates/stores/substrates.ts', 'USED_IN_PAGE_SIZE'),
+      readNumber('features/substrates/stores/usedIn.ts', 'USED_IN_PAGE_SIZE'),
     ).toBeLessThanOrEqual(LIST.MAX_LIMIT);
   });
 

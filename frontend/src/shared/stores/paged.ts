@@ -19,156 +19,30 @@
  *   persist: { entries: [pagedPersistEntry("plants_public", (s) => s.public, "firstPage")] }
  */
 
-import { markRaw, toRaw } from "vue";
-import type { StateTree } from "pinia";
+import { toRaw } from "vue";
 import { commitList } from "./optimistic";
-import type { PersistEntry } from "./persistence";
-import type { ResourceStatus } from "./resource";
-import type { NotModified } from "@/shared/utils/apiUtils";
+import {
+  LOAD_ALL_PAGE_SIZE,
+  PAGE_SIZE,
+  collectPages,
+  isNotModified,
+  type FetchPage,
+  type FetchedPage,
+  type PageQuery,
+} from "./pageRequest";
+import { commitFirstPage, type PagedState } from "./pagedState";
 
-export const PAGE_SIZE = 30;
-export const LOAD_ALL_PAGE_SIZE = 100;
-const LOAD_ALL_MAX_PAGES = 1000;
-
-export interface PageQuery {
-  q: string;
-  /** Sort key the endpoint accepts; null leaves the server default. */
-  sort: string | null;
-}
-
-export interface PageParams extends PageQuery {
-  limit: number;
-  cursor: string | null;
-  /** True only when the caller holds a committed copy of this exact request and may accept a 304. */
-  conditional: boolean;
-}
-
-/** One page with its items already mapped to frozen view models. */
-export interface FetchedPage<T extends object> {
-  items: T[];
-  next_cursor: string | null;
-  total?: number;
-}
-
-/** The `data` of every list endpoint (`ApiUtils` unwraps `{ data }`). */
-export interface ApiPage<D> {
-  items: D[];
-  next_cursor: string | null;
-  total?: number;
-}
-
-/** Maps a raw page's items through a mapper, keeping cursor and total. */
-export const mapPage = <D, T extends object>(
-  page: ApiPage<D>,
-  map: (item: D) => T,
-): FetchedPage<T> => ({
-  items: page.items.map((item) => map(item)),
-  next_cursor: page.next_cursor ?? null,
-  ...(page.total === undefined ? {} : { total: page.total }),
-});
-
-/** Query string for a page request; empty `q` and null `sort` are left out. */
-export const pageSearchParams = (
-  params: PageParams,
-  extra: Record<string, string | number> = {},
-): string => {
-  const search = new URLSearchParams();
-  search.set("limit", String(params.limit));
-  if (params.cursor !== null) search.set("cursor", params.cursor);
-  if (params.q !== "") search.set("q", params.q);
-  if (params.sort !== null) search.set("sort", params.sort);
-  for (const [key, value] of Object.entries(extra)) search.set(key, String(value));
-  return search.toString();
-};
-
-/** A conditional request whose ETag still matched: the data in the state stays. */
-export type PageNotModified = NotModified;
-
-export const isNotModified = (value: unknown): value is PageNotModified =>
-  (value as Partial<PageNotModified> | null)?.notModified === true;
+export * from "./pageRequest";
+export { pagedPersistEntry, pagedState, type PagedState, type PersistedPage } from "./pagedState";
 
 const UNCONDITIONAL_NOT_MODIFIED = "Not Modified answered an unconditional request.";
-const CURSOR_LOOP = "The list endpoint returned a cursor loop.";
-
-export type FetchPage<T extends object> = (
-  params: PageParams,
-) => Promise<FetchedPage<T> | PageNotModified>;
 
 export interface PagedOptions {
   /** False once the session that started the request ended; the result is then dropped. */
   isCurrent?: () => boolean;
 }
 
-export interface PersistedPage<T extends object> {
-  items: T[];
-  nextCursor: string | null;
-  total: number | null;
-  fetchedAt: number;
-}
-
-export interface PagedState<T extends object> {
-  /** Frozen items in a raw array, replaced on every change, never edited in place. */
-  items: T[];
-  nextCursor: string | null;
-  /** Count over the whole query, sent with the first page only. */
-  total: number | null;
-  query: PageQuery;
-  defaultSort: string | null;
-  status: ResourceStatus;
-  loadingMore: boolean;
-  fetchedAt: number | null;
-  /** The last full or first-page load failed while older items stay on screen. */
-  refreshFailed: boolean;
-  /** Bumped by every first-page load and reset; a response from an older sequence is dropped. */
-  requestSeq: number;
-  /** The last committed first page of the default query (what "firstPage" persistence writes). */
-  firstPage: Readonly<PersistedPage<T>> | null;
-}
-
-export const pagedState = <T extends object>(defaultSort: string | null = null): PagedState<T> => ({
-  items: markRaw([]) as T[],
-  nextCursor: null,
-  total: null,
-  query: { q: "", sort: defaultSort },
-  defaultSort,
-  status: "idle",
-  loadingMore: false,
-  fetchedAt: null,
-  refreshFailed: false,
-  requestSeq: 0,
-  firstPage: null,
-});
-
-/**
- * Walks every page of an endpoint. `fetchPage` returns the page, or null to stop
- * (the caller then decides what that means). The first page is returned beside
- * the items for its `total`. A repeated cursor or more than the page cap throws.
- */
-export const collectPages = async <I, P extends { items: I[]; next_cursor: string | null }>(
-  fetchPage: (cursor: string | null) => Promise<P | null>,
-): Promise<{ items: I[]; first: P } | null> => {
-  const items: I[] = [];
-  const seen = new Set<string>();
-  let first: P | null = null;
-  let cursor: string | null = null;
-  do {
-    const page: P | null = await fetchPage(cursor);
-    if (page === null) return null;
-    first ??= page;
-    items.push(...page.items);
-    cursor = page.next_cursor;
-    if (cursor !== null) {
-      if (seen.has(cursor) || seen.size >= LOAD_ALL_MAX_PAGES) throw new Error(CURSOR_LOOP);
-      seen.add(cursor);
-    }
-  } while (cursor !== null);
-  return { items, first: first as P };
-};
-
 const isCurrent = (options?: PagedOptions): boolean => options?.isCurrent?.() ?? true;
-
-const isDefaultQuery = (target: PagedState<object>): boolean =>
-  target.query.q === "" && target.query.sort === target.defaultSort;
 
 const sameQuery = (a: PageQuery, b: PageQuery): boolean => a.q === b.q && a.sort === b.sort;
 
@@ -199,24 +73,6 @@ const settleDropped = <T extends object>(target: PagedState<T>, seq: number): vo
   target.loadingMore = false;
   const running = inflightOf(target);
   if (running.first?.seq === seq) running.first = undefined;
-};
-
-const commitFirstPage = <T extends object>(target: PagedState<T>, page: FetchedPage<T>): void => {
-  const fetchedAt = Date.now();
-  target.items = commitList(page.items.slice());
-  target.nextCursor = page.next_cursor;
-  target.total = page.total ?? null;
-  target.fetchedAt = fetchedAt;
-  target.status = "ready";
-  target.refreshFailed = false;
-  if (isDefaultQuery(target)) {
-    target.firstPage = Object.freeze({
-      items: target.items,
-      nextCursor: target.nextCursor,
-      total: target.total,
-      fetchedAt,
-    });
-  }
 };
 
 const runFirst = async <T extends object>(
@@ -432,57 +288,3 @@ export const reset = <T extends object>(target: PagedState<T>): void => {
   target.firstPage = null;
   inflight.delete(toRaw(target));
 };
-
-const applyPage = <T extends object>(
-  target: PagedState<T>,
-  data: PersistedPage<T>,
-  timestamp: number,
-): void => {
-  if (!Array.isArray(data?.items)) return;
-  if (target.fetchedAt !== null && target.fetchedAt >= timestamp) return;
-  target.items = commitList(data.items);
-  target.nextCursor = data.nextCursor;
-  target.total = data.total;
-  target.query = { q: "", sort: target.defaultSort };
-  target.fetchedAt = timestamp;
-  target.status = "ready";
-  target.firstPage = Object.freeze({ ...data, items: target.items, fetchedAt: timestamp });
-};
-
-/**
- * The persist entry for one paged list. "all" writes the whole list whenever
- * its reference changes; "firstPage" writes only the default query's first page.
- */
-export const pagedPersistEntry = <S extends StateTree, T extends object>(
-  key: string,
-  select: (state: S) => PagedState<T>,
-  mode: "all" | "firstPage",
-  extra: Partial<Pick<PersistEntry<S>, "dirtyOn" | "keepOnClear">> = {},
-): PersistEntry<S> =>
-  mode === "all"
-    ? {
-        ...extra,
-        key,
-        version: (state) => select(state).items,
-        timestamp: (state) => (select(state).status === "ready" ? select(state).fetchedAt : null),
-        pick: (state): PersistedPage<T> => {
-          const target = select(state);
-          return {
-            items: target.items,
-            nextCursor: null,
-            total: target.total,
-            fetchedAt: target.fetchedAt ?? 0,
-          };
-        },
-        apply: (state, data: PersistedPage<T>, timestamp) =>
-          applyPage(select(state), data, timestamp),
-      }
-    : {
-        ...extra,
-        key,
-        version: (state) => select(state).firstPage,
-        timestamp: (state) => select(state).firstPage?.fetchedAt ?? null,
-        pick: (state) => select(state).firstPage,
-        apply: (state, data: PersistedPage<T>, timestamp) =>
-          applyPage(select(state), data, timestamp),
-      };
