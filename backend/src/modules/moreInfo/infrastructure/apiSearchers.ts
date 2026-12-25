@@ -7,10 +7,7 @@ import { LINK_CACHE_TTL_S, findBestMatch, linkCacheKey } from './linkScoring';
 
 const log = createModuleLogger('PlantLinkSearchers');
 
-/**
- * Returns the cached link (an empty string caches "no link") or runs `load`
- * and caches its result. A rejected `load` is not cached.
- */
+/** An empty string caches "no link". A rejected `load` is not cached. */
 const cached = async (
   cache: CacheService,
   key: string,
@@ -28,14 +25,9 @@ interface ApiSearchConfig {
   seller: string;
   cache: CacheService;
   health?: SourceHealthReporter;
-  /** Best link and how many results the API returned. */
   find: (plantName: string) => Promise<{ link: string | null; itemCount: number }>;
 }
 
-/**
- * Wraps a JSON API lookup: results are cached and reported as source health,
- * and a failing request is logged and reported instead of passing as "no link".
- */
 const apiSearcher =
   (config: ApiSearchConfig): PlantLinkSearcher =>
   async (plantName) => {

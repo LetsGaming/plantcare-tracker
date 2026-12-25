@@ -1,9 +1,3 @@
-/**
- * Composition root for the plant-information SSE endpoint. The route
- * is thin wiring only: SSE-ticket auth, the shared stream lifecycle
- * from core/sse, and the StreamPlantInfo use case doing the work.
- */
-
 import type { FastifyPluginAsync } from 'fastify';
 import { NodeCacheAdapter } from '../../../core/cache';
 import { isGuestRole } from '../../../core/auth';
@@ -18,7 +12,6 @@ import { createPlantLinkSearchers } from '../infrastructure/PlantLinkSearchers';
 import { StreamPlantInfoUseCase, parsePlantInfoQuery } from '../application/StreamPlantInfo';
 import type { PlantGuideStreamer, PlantInfoRequest, PlantLinkSearcher } from '../domain/PlantInfo';
 
-/** AI care guides are cached for 12 hours (matches V1). */
 const AI_GUIDE_CACHE_TTL_SECONDS = 43_200;
 
 /** The AI guide costs money per stream, so the shared guest account may not start one. */
@@ -29,9 +22,7 @@ const rejectGuests: Hook = async (request) => {
 };
 
 export interface MoreInfoRouterDeps {
-  /** Replaces the OpenAI care-guide client. */
   guideStreamer?: PlantGuideStreamer;
-  /** Replaces the plant link searchers. */
   linkSearchers?: PlantLinkSearcher[];
 }
 

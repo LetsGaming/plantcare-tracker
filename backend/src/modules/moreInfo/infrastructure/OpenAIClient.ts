@@ -1,10 +1,3 @@
-/**
- * OpenAI implementation of the PlantGuideStreamer port.
- * Streams plant care information chunk by chunk; completed guides are
- * cached (raw Markdown) via the shared CacheService interface, with
- * HTML formatting applied per request on cache reads.
- */
-
 import { OpenAI } from 'openai';
 import type { CacheService } from '../../../core/cache/CacheService';
 import type { PlantGuideStreamer } from '../domain/PlantInfo';
@@ -109,7 +102,7 @@ export class OpenAIPlantClient implements PlantGuideStreamer {
 
       if (buffer.length > 0) await onChunk(buffer);
 
-      // Cache raw markdown — formatting is applied per-request on cache read
+      // Cache raw Markdown: formatting is applied per request on read.
       this.cache.set(cacheKey, fullText);
     } catch (err: unknown) {
       log.error('OpenAI stream failed', { err });

@@ -20,7 +20,6 @@ export interface ShopSearchConfig {
   health?: SourceHealthReporter;
 }
 
-/** Candidate links from the shop's search results page. */
 const htmlSearchLinks = async (config: ShopSearchConfig, plantName: string): Promise<string[]> => {
   const root = parse(await fetchHtml(config.searchUrl(encodeURIComponent(plantName))));
   const hrefs = root
@@ -36,10 +35,7 @@ interface SuggestResponse {
   resources?: { results?: { products?: { handle: string }[] } };
 }
 
-/**
- * Shopify's predictive search endpoint. Returns null when the response does
- * not have the expected shape, which is how a changed storefront shows up.
- */
+/** Null means an unexpected response shape, which is how a changed storefront shows up. */
 const suggestSearchLinks = async (
   config: ShopSearchConfig,
   plantName: string,
@@ -54,10 +50,8 @@ const suggestSearchLinks = async (
 };
 
 /**
- * Tries the structured Shopify search first and the shop's HTML search page
- * second. Outcomes are reported as source health; a plain zero-result query
- * from the HTML page carries no signal (it could be a broken selector or a
- * missing plant) and is not reported.
+ * A zero-result HTML page is not reported to health: a broken selector and a missing plant look
+ * the same.
  */
 export const shopSearcher =
   (config: ShopSearchConfig): PlantLinkSearcher =>

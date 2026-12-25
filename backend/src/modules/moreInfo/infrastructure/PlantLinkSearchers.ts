@@ -1,8 +1,3 @@
-/**
- * Ported from V1's plantSources.js + searchFactory.js.
- * Each searcher fetches and scores links for a given plant name.
- */
-
 import type { CacheService } from '../../../core/cache/CacheService';
 import type { SourceHealthReporter } from '../../../core/scrapeHealth';
 import type { PlantLinkSearcher } from '../domain/PlantInfo';
@@ -11,7 +6,6 @@ import { shopSearcher } from './shopSearcher';
 
 export { LINK_CACHE_TTL_S } from './linkScoring';
 
-/** Concurrent lookups of the same plant share one upstream request. */
 export const singleFlightSearcher = (search: PlantLinkSearcher): PlantLinkSearcher => {
   const inflight = new Map<string, Promise<string | null>>();
   return (plantName) => {
