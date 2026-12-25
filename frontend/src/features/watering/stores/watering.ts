@@ -31,137 +31,32 @@ import { markRaw, toRaw } from "vue";
 import { defineStore } from "pinia";
 import ApiUtils from "@/shared/utils/apiUtils";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
-import { handleRequest, withoutErrorToasts } from "@/shared/utils/requestFeedback";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
-import { isTimeout } from "@/shared/utils/requestErrors";
-import { optimisticWrite } from "@/shared/stores/optimistic";
-import { coalesced, epoch, isStale } from "@/shared/stores/resource";
+import { handleRequest } from "@/shared/utils/requestFeedback";
+import { coalesced, isStale } from "@/shared/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import type { ApiPage } from "@/shared/stores/paged";
+import {
+  BASE_ENDPOINT,
+  RESOURCE_KEY,
+  fetchHistoryPage,
+  inserted,
+  noteWrite,
+  writeCount,
+  type PlantHistory,
+} from "@/features/watering/stores/wateringWindow";
+import {
+  addWateringRecord,
+  deleteWateringRecord,
+  editWateringRecord,
+} from "@/features/watering/stores/wateringRecordWrites";
+import { createWateringBatch, deleteWateringBatch } from "@/features/watering/stores/wateringBatch";
 
-const BASE_ENDPOINT = "/watering";
-const RESOURCE_KEY = "watering.title";
-const BATCH_LIMIT = 200;
-export const HISTORY_PAGE_SIZE = 50;
+export type { PlantHistory };
+
 export const HISTORY_CACHE_SIZE = 20;
 
 const EMPTY_ENTRIES: readonly WateringEntry[] = Object.freeze([]);
 
-const chunked = <T>(items: T[]): T[][] =>
-  Array.from({ length: Math.ceil(items.length / BATCH_LIMIT) }, (_, i) =>
-    items.slice(i * BATCH_LIMIT, (i + 1) * BATCH_LIMIT),
-  );
-
-const toSeconds = (millis: number): number => Math.floor(millis / 1000);
-
-/** The loaded part of one plant's history, newest first. */
-export interface PlantHistory {
-  readonly items: readonly WateringEntry[];
-  /** Cursor of the next older page; null when the whole history is loaded. */
-  readonly nextCursor: string | null;
-  readonly loadedAt: number;
-}
-
-interface WriteBody {
-  date?: number;
-  usedFertilizer?: boolean;
-  fertilizerTypeId?: number | null;
-  tz_offset: number;
-}
-
 const MAX_FIRST_PAGE_RETRIES = 2;
-
-let tempSeq = 0;
-
-/**
- * Counts writes per plant so a first page requested before a write is requested again. Cleared
- * whenever the session changes, which also bounds its size.
- */
-const writeCounts = new Map<number, number>();
-let writeCountsEpoch = epoch.current();
-const currentWriteCounts = (): Map<number, number> => {
-  if (writeCountsEpoch !== epoch.current()) {
-    writeCounts.clear();
-    writeCountsEpoch = epoch.current();
-  }
-  return writeCounts;
-};
-const writeCount = (plantId: number): number => currentWriteCounts().get(plantId) ?? 0;
-const noteWrite = (plantId: number): void => {
-  currentWriteCounts().set(plantId, writeCount(plantId) + 1);
-};
-
-const sortsBefore = (a: WateringEntry, b: WateringEntry): boolean =>
-  a.date !== b.date ? a.date > b.date : a.id > b.id;
-
-/**
- * A new list with the entry in its place. An entry older than everything loaded is left out while
- * older pages remain: it arrives with them. `boundary` is the oldest loaded record before the
- * operation (the stand-in for the paging cursor): an entry that sorts after everything but is not
- * older than it still belongs to the window.
- */
-const inserted = (
-  items: readonly WateringEntry[],
-  entry: WateringEntry,
-  hasOlder: boolean,
-  replacing: ReadonlySet<number>,
-  boundary?: WateringEntry,
-): readonly WateringEntry[] => {
-  const rest = items.filter((item) => item.id !== entry.id && !replacing.has(item.id));
-  const index = rest.findIndex((item) => sortsBefore(entry, item));
-  if (index === -1) {
-    const withinWindow = !hasOlder || (boundary !== undefined && !sortsBefore(boundary, entry));
-    return withinWindow ? markRaw([...rest, entry]) : markRaw(rest);
-  }
-  return markRaw([...rest.slice(0, index), entry, ...rest.slice(index)]);
-};
-
-const entryOf = (
-  id: number,
-  plantId: number,
-  date: number,
-  data: { usedFertilizer?: boolean; fertilizerTypeId?: number | null },
-): WateringEntry =>
-  WateringMapper.mapEntry({
-    id,
-    plant_id: plantId,
-    date,
-    used_fertilizer: data.usedFertilizer ?? false,
-    fertilizer_type_id: data.fertilizerTypeId ?? null,
-  });
-
-interface HistoryPage {
-  items: WateringEntry[];
-  nextCursor: string | null;
-}
-
-const fetchHistoryPage = async (plantId: number, before: string | null): Promise<HistoryPage> => {
-  const params = new URLSearchParams({ limit: String(HISTORY_PAGE_SIZE) });
-  if (before !== null) params.set("before", before);
-  try {
-    const page = await ApiUtils.get<ApiPage<APIWateringItem>>(
-      `${BASE_ENDPOINT}/plant/${plantId}?${params}`,
-    );
-    return { items: WateringMapper.mapEntries(page.items), nextCursor: page.next_cursor };
-  } catch (error) {
-    // An unknown plant id has no history.
-    if (before === null && ApiUtils.isApiError(error) && error.status === 404) {
-      return { items: [], nextCursor: null };
-    }
-    throw error;
-  }
-};
-
-const writeBody = (data: AddWateringRecord | EditWateringRecord): WriteBody => {
-  const body: WriteBody = { tz_offset: tzOffsetMinutes() };
-  if (data.date !== undefined) body.date = toSeconds(data.date);
-  body.usedFertilizer = data.usedFertilizer;
-  body.fertilizerTypeId = data.fertilizerTypeId;
-  return body;
-};
-
-const summaryOf = (plantId: number, summary: APIWateringSummary) =>
-  new Map<number, WateringSummary | null>([[plantId, WateringMapper.mapSummary(summary)]]);
 
 export const useWateringStore = defineStore("watering", {
   state: () => ({
@@ -341,97 +236,22 @@ export const useWateringStore = defineStore("watering", {
     },
 
     /** Adds a record (optimistic); resolves with the server record. */
-    async addRecord(plantId: number, data: AddWateringRecord): Promise<WateringEntry> {
-      const optimistic = entryOf(-++tempSeq, plantId, data.date ?? Date.now(), data);
-      const response = await optimisticWrite({
-        isCurrent: epoch.guard(),
-        paint: () => {
-          noteWrite(plantId);
-          this.applyEntry(plantId, optimistic);
-        },
-        request: () =>
-          handleRequest(
-            ApiUtils.post<WriteBody, APIWateringRecordResponse>(
-              `${BASE_ENDPOINT}/${plantId}`,
-              writeBody(data),
-            ),
-            RESOURCE_KEY,
-            "watering.add",
-          ),
-        commit: (saved) => {
-          this.applyEntry(plantId, WateringMapper.mapEntry(saved.record), [optimistic.id]);
-          usePlantsStore().applySummaries(summaryOf(plantId, saved.summary));
-        },
-        rollback: () => this.dropEntries([optimistic.id]),
-        onIndeterminate: () => this.refetchPlants([plantId]),
-      });
-      return WateringMapper.mapEntry(response.record);
+    addRecord(plantId: number, data: AddWateringRecord): Promise<WateringEntry> {
+      return addWateringRecord(this, plantId, data);
     },
 
     /** Edits a record (optimistic); the previous state returns if the request fails. */
-    async editRecord(
+    editRecord(
       plantId: number,
       recordId: number,
       data: EditWateringRecord,
     ): Promise<WateringEntry> {
-      const { existing, boundary } = this.windowPosition(plantId, recordId);
-      const response = await optimisticWrite({
-        isCurrent: epoch.guard(),
-        paint: () => {
-          noteWrite(plantId);
-          if (existing) {
-            this.applyEntry(
-              plantId,
-              entryOf(recordId, plantId, data.date ?? existing.date, data),
-              [],
-              boundary,
-            );
-          }
-        },
-        request: () =>
-          handleRequest(
-            ApiUtils.patch<WriteBody, APIWateringRecordResponse>(
-              `${BASE_ENDPOINT}/${recordId}`,
-              writeBody(data),
-            ),
-            RESOURCE_KEY,
-            "watering.update",
-          ),
-        commit: (saved) => {
-          this.applyEntry(plantId, WateringMapper.mapEntry(saved.record), [], boundary);
-          usePlantsStore().applySummaries(summaryOf(plantId, saved.summary));
-        },
-        rollback: () => {
-          if (existing) this.applyEntry(plantId, existing, [], boundary);
-        },
-        onIndeterminate: () => this.refetchPlants([plantId]),
-      });
-      return WateringMapper.mapEntry(response.record);
+      return editWateringRecord(this, plantId, recordId, data);
     },
 
     /** Deletes a record (optimistic); it returns to its position if the request fails. */
-    async deleteRecord(plantId: number, recordId: number): Promise<void> {
-      const { existing, boundary } = this.windowPosition(plantId, recordId);
-      await optimisticWrite({
-        isCurrent: epoch.guard(),
-        paint: () => {
-          noteWrite(plantId);
-          this.dropEntries([recordId]);
-        },
-        request: () =>
-          handleRequest(
-            ApiUtils.delete<APIWateringDeleteResponse>(
-              `${BASE_ENDPOINT}/${recordId}?tz_offset=${tzOffsetMinutes()}`,
-            ),
-            RESOURCE_KEY,
-            "watering.delete",
-          ),
-        commit: (response) => usePlantsStore().applySummaries(summaryOf(plantId, response.summary)),
-        rollback: () => {
-          if (existing) this.applyEntry(plantId, existing, [], boundary);
-        },
-        onIndeterminate: () => this.refetchPlants([plantId]),
-      });
+    deleteRecord(plantId: number, recordId: number): Promise<void> {
+      return deleteWateringRecord(this, plantId, recordId);
     },
 
     /** Reloads the histories and the plant summaries after a write whose outcome is unknown. */
@@ -456,45 +276,8 @@ export const useWateringStore = defineStore("watering", {
      * Logs one watering per entry, in requests of at most `BATCH_LIMIT`; resolves with the new
      * record ids. If a request fails, the records created so far are deleted again.
      */
-    async addBatch(entries: WateringBatchEntry[]): Promise<number[]> {
-      const isCurrent = epoch.guard();
-      const ids: number[] = [];
-      try {
-        for (const chunk of chunked(entries)) {
-          const created = await handleRequest(
-            ApiUtils.post<
-              { entries: WateringBatchEntry[]; tz_offset: number },
-              APIWateringBatchResponse
-            >(`${BASE_ENDPOINT}/batch`, { entries: chunk, tz_offset: tzOffsetMinutes() }),
-            RESOURCE_KEY,
-            "watering.add",
-          );
-          ids.push(...created.records.map((record) => record.id));
-          if (!isCurrent()) return ids;
-          for (const record of created.records) {
-            noteWrite(record.plant_id);
-            this.applyEntry(record.plant_id, WateringMapper.mapEntry(record));
-          }
-          usePlantsStore().applySummaries(WateringMapper.mapSummaries(created.summaries));
-        }
-      } catch (error) {
-        if (isCurrent() && isTimeout(error)) {
-          // The timed-out chunk may have been applied, so deleting would guess wrong.
-          try {
-            await this.refetchPlants(entries.map((entry) => entry.plantId));
-          } catch (refetchError) {
-            console.error("Reloading after a timed-out watering batch failed:", refetchError);
-          }
-        } else if (isCurrent()) {
-          try {
-            await withoutErrorToasts(() => this.deleteChunks(ids));
-          } catch (rollbackError) {
-            console.error("Rolling back the watering batch failed:", rollbackError);
-          }
-        }
-        throw error;
-      }
-      return ids;
+    addBatch(entries: WateringBatchEntry[]): Promise<number[]> {
+      return createWateringBatch(this, entries);
     },
 
     /** Deletes records created by `addBatch`. */
@@ -503,21 +286,8 @@ export const useWateringStore = defineStore("watering", {
       await this.deleteChunks(recordIds);
     },
 
-    async deleteChunks(recordIds: number[]): Promise<void> {
-      const isCurrent = epoch.guard();
-      for (const chunk of chunked(recordIds)) {
-        const response = await handleRequest(
-          ApiUtils.post<{ ids: number[]; tz_offset: number }, APIWateringBatchDeleteResponse>(
-            `${BASE_ENDPOINT}/batch/delete`,
-            { ids: chunk, tz_offset: tzOffsetMinutes() },
-          ),
-          RESOURCE_KEY,
-          "watering.delete",
-        );
-        if (!isCurrent()) return;
-        this.dropEntries(chunk);
-        usePlantsStore().applySummaries(WateringMapper.mapSummaries(response.summaries));
-      }
+    deleteChunks(recordIds: number[]): Promise<void> {
+      return deleteWateringBatch(this, recordIds);
     },
   },
 });
