@@ -103,7 +103,9 @@ describe("status line", () => {
 
 describe("error and offline states", () => {
   it("care guide error uses the danger wash", () => {
-    expect(rule(vue("plants/MoreInfo.vue"), ".guide-error")).toContain("var(--danger-wash)");
+    expect(rule(vue("features/plants/components/MoreInfo.vue"), ".guide-error")).toContain(
+      "var(--danger-wash)",
+    );
   });
   it("refresh error banner uses the danger wash", () => {
     expect(rule(vue("admin/RefreshErrorBanner.vue"), ".banner")).toContain("var(--danger-wash)");
@@ -116,7 +118,7 @@ describe("error and offline states", () => {
 });
 
 describe("public chip and care guide headings", () => {
-  for (const file of ["plants/PlantTag.vue", "ui/DetailHero.vue"]) {
+  for (const file of ["features/plants/components/PlantTag.vue", "ui/DetailHero.vue"]) {
     it(`${file} public chip is neutral`, () => {
       const body = rule(vue(file), ".chip-public");
       expect(body).toContain("var(--surface-sunken)");
@@ -126,7 +128,7 @@ describe("public chip and care guide headings", () => {
   }
 
   it("guide headings use ink and the display font", () => {
-    const body = rule(vue("plants/MoreInfo.vue"), ".guide-text .info-header");
+    const body = rule(vue("features/plants/components/MoreInfo.vue"), ".guide-text .info-header");
     expect(body).toContain("var(--ion-text-color)");
     expect(body).toContain("var(--font-display)");
   });

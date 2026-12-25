@@ -7,7 +7,13 @@ const components = import.meta.glob("../**/*.vue", {
 });
 
 const sourcesOutsideStores = import.meta.glob(
-  ["../**/*.{ts,vue}", "!../stores/**", "!../tests/**", "!../**/*.d.ts"],
+  [
+    "../**/*.{ts,vue}",
+    "!../stores/**",
+    "!../features/*/stores/**",
+    "!../tests/**",
+    "!../**/*.d.ts",
+  ],
   { query: "?raw", import: "default", eager: true },
 );
 

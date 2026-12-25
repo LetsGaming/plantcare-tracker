@@ -13,7 +13,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 import RoundList from "@/components/water/RoundList.vue";
 import RoundRow from "@/components/water/RoundRow.vue";
 import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
 import type { RoundRow as RoundRowData } from "@/utils/waterRound";
 

@@ -48,7 +48,7 @@ import { epoch, isStale } from "@/stores/resource";
 import { useWateringStore } from "@/stores/watering";
 import { useSubstratesStore } from "@/stores/substrates";
 import { useSessionStore } from "@/stores/session";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const item = (id: number, overrides: Partial<APIPlantListItem> = {}): APIPlantListItem =>
   apiPlantListItem({

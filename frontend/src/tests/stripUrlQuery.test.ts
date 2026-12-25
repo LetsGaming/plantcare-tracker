@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stripUrlQuery } from "@/utils/stripUrlQuery";
+import { stripUrlQuery } from "@/features/plants/utils/stripUrlQuery";
 
 describe("stripUrlQuery", () => {
   it("drops the query and fragment", () => {

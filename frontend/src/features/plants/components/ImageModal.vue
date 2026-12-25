@@ -67,7 +67,7 @@
 <script lang="ts">
 import { IonModal, IonContent } from "@ionic/vue";
 import { defineComponent, PropType, ref, watch } from "vue";
-import EditingHeader from "../modal/EditingHeader.vue";
+import EditingHeader from "@/features/plants/components/EditingHeader.vue";
 import IconButton from "@/components/ui/IconButton.vue";
 import { icons } from "@/theme/icons";
 import {
@@ -77,7 +77,7 @@ import {
   ZOOM_MIN,
   clampZoom,
   stepZoom,
-} from "@/utils/zoom";
+} from "@/features/plants/utils/zoom";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import localizationService from "@/services/general/LocalizationService";
 

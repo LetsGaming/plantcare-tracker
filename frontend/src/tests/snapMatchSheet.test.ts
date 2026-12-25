@@ -14,7 +14,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 
 import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
 import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
 
 const coverOf = (): ImageView =>

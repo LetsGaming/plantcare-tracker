@@ -6,7 +6,7 @@ vi.mock("@/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import ImageModal from "@/components/images/ImageModal.vue";
+import ImageModal from "@/features/plants/components/ImageModal.vue";
 import IconButton from "@/components/ui/IconButton.vue";
 
 const IonModalStub = defineComponent({

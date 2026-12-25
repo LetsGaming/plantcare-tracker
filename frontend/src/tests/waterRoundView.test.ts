@@ -33,11 +33,11 @@ import RoundList from "@/components/water/RoundList.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import SnapButton from "@/components/water/SnapButton.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/stores/watering";
 import { useSessionStore } from "@/stores/session";
 import { UNDO_TOAST_MS } from "@/utils/undo";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
 import type { RoundRow } from "@/utils/waterRound";
 

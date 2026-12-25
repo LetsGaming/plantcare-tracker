@@ -31,8 +31,8 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key },
 }));
 
-import PlantDetails from "@/views/plants/PlantDetails.vue";
-import { usePlantsStore } from "@/stores/plants";
+import PlantDetails from "@/features/plants/views/PlantDetails.vue";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const mountDetails = (plantOwnerId: number) => {
   const pinia = createTestingPinia({ createSpy: vi.fn });

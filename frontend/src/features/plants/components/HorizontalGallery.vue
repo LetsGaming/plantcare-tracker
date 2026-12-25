@@ -40,7 +40,7 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { mapState } from "pinia";
-import ImageModal from "../images/ImageModal.vue";
+import ImageModal from "@/features/plants/components/ImageModal.vue";
 import GalleryTile from "./GalleryTile.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import { useSessionStore } from "@/stores/session";

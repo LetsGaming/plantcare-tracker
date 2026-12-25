@@ -7,7 +7,7 @@ import {
   type RoundRow,
 } from "@/utils/waterRound";
 import type { WateringTone } from "@/utils/wateringStats";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
 
 const DAY = 86_400_000;

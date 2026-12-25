@@ -36,7 +36,7 @@ import { tzOffsetMinutes } from "@/utils/localDate";
 import { isTimeout } from "@/utils/requestErrors";
 import { optimisticWrite } from "./optimistic";
 import { coalesced, epoch, isStale } from "./resource";
-import { usePlantsStore } from "./plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import type { ApiPage } from "./paged";
 
 const BASE_ENDPOINT = "/watering";

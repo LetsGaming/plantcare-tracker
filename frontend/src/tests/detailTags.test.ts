@@ -6,7 +6,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import PlantTag from "@/components/plants/PlantTag.vue";
+import PlantTag from "@/features/plants/components/PlantTag.vue";
 import DetailHero from "@/components/ui/DetailHero.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 

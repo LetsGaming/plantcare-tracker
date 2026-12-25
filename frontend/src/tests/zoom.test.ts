@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PAN_STEP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, clampZoom, stepZoom } from "@/utils/zoom";
+import {
+  PAN_STEP,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  ZOOM_STEP,
+  clampZoom,
+  stepZoom,
+} from "@/features/plants/utils/zoom";
 
 describe("clampZoom", () => {
   it("raises values below the minimum and lowers values above the maximum", () => {

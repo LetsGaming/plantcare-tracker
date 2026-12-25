@@ -32,8 +32,8 @@ vi.mock("@/services/general/LocalizationService", () => ({
 }));
 
 import WateringRecords from "@/components/plants/watering/WateringRecords.vue";
-import PlantOverview from "@/views/plants/PlantOverview.vue";
-import { usePlantsStore } from "@/stores/plants";
+import PlantOverview from "@/features/plants/views/PlantOverview.vue";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/stores/watering";
 import en from "@/locales/en";
 import de from "@/locales/de";

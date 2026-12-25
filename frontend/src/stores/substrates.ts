@@ -32,7 +32,7 @@ import localizationService from "@/services/general/LocalizationService";
 import { compareText } from "@/utils/intlCache";
 import { handleRequest } from "@/utils/requestFeedback";
 import { useSessionStore } from "./session";
-import { usePlantsStore } from "./plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { epoch, isStale } from "./resource";
 import { commitList, idIndexOf, upsertItem } from "./optimistic";
 import { commitTracked, journaled } from "./journal";

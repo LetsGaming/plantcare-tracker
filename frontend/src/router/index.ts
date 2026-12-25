@@ -14,8 +14,8 @@ const TabsPage = () => import("@/views/TabsPage.vue");
 const Profile = () => import("@/views/Profile.vue");
 const NotFound = () => import("@/views/NotFound.vue");
 
-const PlantOverview = () => import("@/views/plants/PlantOverview.vue");
-const PlantDetails = () => import("@/views/plants/PlantDetails.vue");
+const PlantOverview = () => import("@/features/plants/views/PlantOverview.vue");
+const PlantDetails = () => import("@/features/plants/views/PlantDetails.vue");
 
 const WaterRound = () => import("@/views/water/WaterRound.vue");
 

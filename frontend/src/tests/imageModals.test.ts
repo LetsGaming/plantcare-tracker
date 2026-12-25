@@ -13,7 +13,7 @@ vi.mock("@/services/ImageService", () => ({
 }));
 
 import ImageService from "@/services/ImageService";
-import ImageEditingModal from "@/components/images/ImageEditingModal.vue";
+import ImageEditingModal from "@/features/plants/components/ImageEditingModal.vue";
 import ImageUploadModal from "@/components/images/ImageUploadModal.vue";
 
 const FormStub = defineComponent({

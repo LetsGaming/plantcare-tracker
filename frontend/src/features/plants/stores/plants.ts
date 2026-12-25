@@ -27,15 +27,15 @@
 import { defineStore } from "pinia";
 import { markRaw, toRaw } from "vue";
 import ApiUtils from "@/utils/apiUtils";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import ImageService from "@/services/ImageService";
 import { handleRequest } from "@/utils/requestFeedback";
 import { tzOffsetMinutes } from "@/utils/localDate";
-import { stripUrlQuery } from "@/utils/stripUrlQuery";
-import { useSessionStore } from "./session";
-import { useSubstratesStore } from "./substrates";
-import { useWateringStore } from "./watering";
-import { commitList, idIndexOf, optimisticRemove, optimisticUpsert } from "./optimistic";
+import { stripUrlQuery } from "@/features/plants/utils/stripUrlQuery";
+import { useSessionStore } from "@/stores/session";
+import { useSubstratesStore } from "@/stores/substrates";
+import { useWateringStore } from "@/stores/watering";
+import { commitList, idIndexOf, optimisticRemove, optimisticUpsert } from "@/stores/optimistic";
 import {
   loadAll,
   loadFirst,
@@ -45,8 +45,8 @@ import {
   setQuery,
   type FetchPage,
   type PagedState,
-} from "./paged";
-import { journaled, positionsOf, type ListEdit } from "./journal";
+} from "@/stores/paged";
+import { journaled, positionsOf, type ListEdit } from "@/stores/journal";
 import {
   editMine,
   editPublic,
@@ -59,8 +59,8 @@ import {
   replayPublic,
   syncPublicMembership,
   trackedAccess,
-} from "./scopedLists";
-import { epoch } from "./resource";
+} from "@/stores/scopedLists";
+import { epoch } from "@/stores/resource";
 
 const BASE_ENDPOINT = "/plants";
 const RESOURCE_KEY = "plants.title";

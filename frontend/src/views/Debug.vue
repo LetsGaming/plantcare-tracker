@@ -185,7 +185,7 @@ import {
 
 import ToastService from "@/services/general/ToastService";
 import { useSessionStore } from "@/stores/session";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import StorageService from "@/services/general/StorageService";
 
 export default defineComponent({

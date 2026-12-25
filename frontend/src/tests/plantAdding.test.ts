@@ -34,12 +34,12 @@ vi.mock("@/services/general/LocalizationService", async () => {
 });
 
 import ToastService from "@/services/general/ToastService";
-import PlantAddingModal from "@/components/plants/PlantAddingModal.vue";
-import PlantEditingModal from "@/components/plants/PlantEditingModal.vue";
-import PlantTag from "@/components/plants/PlantTag.vue";
+import PlantAddingModal from "@/features/plants/components/PlantAddingModal.vue";
+import PlantEditingModal from "@/features/plants/components/PlantEditingModal.vue";
+import PlantTag from "@/features/plants/components/PlantTag.vue";
 import FormComponent from "@/components/formcomponent/FormComponent.vue";
-import PlantOverview from "@/views/plants/PlantOverview.vue";
-import { usePlantsStore } from "@/stores/plants";
+import PlantOverview from "@/features/plants/views/PlantOverview.vue";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const fieldFor = (fields: FormField[], key: string) => fields.find((f) => f.modelKey === key)!;
 

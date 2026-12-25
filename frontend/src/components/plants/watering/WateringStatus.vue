@@ -41,7 +41,7 @@ import { mapActions, mapState } from "pinia";
 import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { water } from "ionicons/icons";
 import { useWateringStore } from "@/stores/watering";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { dayTick } from "@/utils/dayTick";

@@ -134,7 +134,7 @@ import { IonPage, IonContent, IonIcon, IonRefresher, IonRefresherContent } from 
 import { defineComponent } from "vue";
 
 import { mapActions, mapState } from "pinia";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSubstratesStore } from "@/stores/substrates";
 import { useSessionStore } from "@/stores/session";
 import { useWateringStore } from "@/stores/watering";
@@ -145,17 +145,17 @@ import { pageActive } from "@/utils/pageActive";
 import { type LoadPhase, phaseFromError } from "@/utils/loadPhase";
 
 import DetailsHeader from "@/components/details/DetailsHeader.vue";
-import DetailsBanner from "@/components/details/DetailsBanner.vue";
-import HorizontalGallery from "@/components/details/HorizontalGallery.vue";
+import DetailsBanner from "@/features/plants/components/DetailsBanner.vue";
+import HorizontalGallery from "@/features/plants/components/HorizontalGallery.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
-import PlantTag from "@/components/plants/PlantTag.vue";
+import PlantTag from "@/features/plants/components/PlantTag.vue";
 import SubstrateContainer from "@/components/substrates/SubstrateContainer.vue";
 import WateringStatus from "@/components/plants/watering/WateringStatus.vue";
 import WateringRecords from "@/components/plants/watering/WateringRecords.vue";
-import MoreInfo from "@/components/plants/MoreInfo.vue";
-import PlantEditingModal from "@/components/plants/PlantEditingModal.vue";
+import MoreInfo from "@/features/plants/components/MoreInfo.vue";
+import PlantEditingModal from "@/features/plants/components/PlantEditingModal.vue";
 import ImageUploadModal from "@/components/images/ImageUploadModal.vue";
-import ImageEditingModal from "@/components/images/ImageEditingModal.vue";
+import ImageEditingModal from "@/features/plants/components/ImageEditingModal.vue";
 
 const NO_IMAGES: readonly ImageView[] = Object.freeze([]);
 

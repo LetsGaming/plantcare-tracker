@@ -39,7 +39,7 @@ export default defineConfigWithVueTs(
     },
   },
   {
-    files: ["src/views/**/*.vue", "src/components/**/*.vue"],
+    files: ["src/{views,components,features,shared}/**/*.vue"],
     rules: {
       "no-restricted-imports": ["error", { patterns: ["@/utils/apiUtils", "@/utils/tokenUtils"] }],
     },

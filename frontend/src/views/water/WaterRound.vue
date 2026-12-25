@@ -162,7 +162,7 @@ import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
 import { nextFieldId } from "@/components/formcomponent/fieldShared";
 import { icons } from "@/theme/icons";
 import { fertilizerKind, fertilizerLabel } from "@/utils/enumLabels";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/stores/session";
 import { useWateringStore } from "@/stores/watering";
 import { useSnapSettingsStore } from "@/stores/snapSettings";

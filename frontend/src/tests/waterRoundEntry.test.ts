@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import PlantOverview from "@/views/plants/PlantOverview.vue";
+import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import de from "@/locales/de";
 import en from "@/locales/en";
 import { navIcons } from "@/theme/icons";

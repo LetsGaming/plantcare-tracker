@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { renderMarkdown } from "@/utils/markdown";
+import { renderMarkdown } from "@/features/plants/utils/markdown";
 
 const parse = renderMarkdown;
 

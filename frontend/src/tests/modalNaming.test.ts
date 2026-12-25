@@ -12,7 +12,7 @@ vi.mock("@/services/general/LocalizationService", async () =>
 import BaseFormModal from "@/components/modal/BaseFormModal.vue";
 import WateringRecordModal from "@/components/plants/watering/WateringRecordModal.vue";
 import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
-import ImageModal from "@/components/images/ImageModal.vue";
+import ImageModal from "@/features/plants/components/ImageModal.vue";
 import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
 import SalesFilterModal from "@/components/sales/SalesFilterModal.vue";
 import CalendarSettingsModal from "@/components/calendar/CalendarSettingsModal.vue";

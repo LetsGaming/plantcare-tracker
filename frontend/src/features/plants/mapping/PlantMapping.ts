@@ -10,8 +10,8 @@
  *
  * The substrate is a lightweight reference; load the full substrate when needed.
  */
-import { toCoverView, toImageViews } from "./ImageMapping";
-import WateringMapper from "./WateringMapping";
+import { toCoverView, toImageViews } from "@/mapping/ImageMapping";
+import WateringMapper from "@/mapping/WateringMapping";
 
 const toPlantView = (plant: APIPlantListItem, images?: readonly APIImageDTO[]): PlantView => {
   const view: PlantView = {

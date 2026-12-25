@@ -34,7 +34,7 @@ import ProgressiveImage from "@/components/ProgressiveImage.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import localizationService from "@/services/general/LocalizationService";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { compareText } from "@/utils/intlCache";
 
 export const PICKER_WINDOW = 40;

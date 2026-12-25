@@ -40,7 +40,7 @@ import storageService from "@/services/general/StorageService";
 import { epoch, isStale } from "@/stores/resource";
 import { useSessionStore } from "@/stores/session";
 import { useSubstratesStore } from "@/stores/substrates";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const item = (id: number, overrides: Partial<APISubstrateListItem> = {}) =>
   apiSubstrateListItem({ id, name: `Mix ${id}`, user_id: 1, is_public: false, ...overrides });

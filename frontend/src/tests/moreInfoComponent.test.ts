@@ -15,9 +15,9 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import MoreInfo from "@/components/plants/MoreInfo.vue";
-import { useMoreInfoStore } from "@/stores/moreInfo";
-import { renderMarkdown } from "@/utils/markdown";
+import MoreInfo from "@/features/plants/components/MoreInfo.vue";
+import { useMoreInfoStore } from "@/features/plants/stores/moreInfo";
+import { renderMarkdown } from "@/features/plants/utils/markdown";
 
 const passthrough = (tag = "div") =>
   defineComponent({

@@ -15,7 +15,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 
 import WateringStatus from "@/components/plants/watering/WateringStatus.vue";
 import { useWateringStore } from "@/stores/watering";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const DAY = 86_400_000;
 

@@ -26,7 +26,7 @@ import { syncNativeInvalid } from "@/components/formcomponent/fieldShared";
 import InputField from "@/components/formcomponent/fields/InputField.vue";
 import Login from "@/views/Login.vue";
 import WaterRound from "@/views/water/WaterRound.vue";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/stores/watering";
 
 describe("syncNativeInvalid", () => {

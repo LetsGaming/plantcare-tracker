@@ -22,8 +22,8 @@ vi.mock("@/services/general/LocalizationService", () => ({
 import SourceRow from "@/components/admin/SourceRow.vue";
 import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
 import OverviewCard from "@/components/overview/OverviewCard.vue";
-import PlantDetails from "@/views/plants/PlantDetails.vue";
-import { usePlantsStore } from "@/stores/plants";
+import PlantDetails from "@/features/plants/views/PlantDetails.vue";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const source = (status: SourceStatus): SourceHealth =>
   ({
@@ -151,7 +151,9 @@ describe("PlantDetails hero and gallery", () => {
       eager: true,
     }) as Record<string, string>;
     expect(Object.keys(sources).length).toBeGreaterThan(20);
-    const key = Object.keys(sources).find((k) => k.endsWith("views/plants/PlantDetails.vue"));
+    const key = Object.keys(sources).find((k) =>
+      k.endsWith("features/plants/views/PlantDetails.vue"),
+    );
     const source = sources[key as string];
     expect(source).toMatch(
       /@media \(max-width: 899px\) \{\s*\.has-gallery \.hero \{\s*display: none;/,

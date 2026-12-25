@@ -46,7 +46,7 @@ vi.mock("@/utils/apiUtils", () => ({
 }));
 
 import ApiUtils from "@/utils/apiUtils";
-import { useMoreInfoStore } from "@/stores/moreInfo";
+import { useMoreInfoStore } from "@/features/plants/stores/moreInfo";
 import { epoch } from "@/stores/resource";
 
 const messages =

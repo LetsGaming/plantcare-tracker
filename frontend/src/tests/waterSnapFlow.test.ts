@@ -27,13 +27,13 @@ import WaterRound from "@/views/water/WaterRound.vue";
 import SnapButton from "@/components/water/SnapButton.vue";
 import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
 import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/stores/watering";
 import { useSessionStore } from "@/stores/session";
 import { useSnapSettingsStore } from "@/stores/snapSettings";
 import ToastService from "@/services/general/ToastService";
 import { UNDO_TOAST_MS } from "@/utils/undo";
-import PlantMapper from "@/mapping/PlantMapping";
+import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantDetail, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
 
 const DAY = 86_400_000;

@@ -70,11 +70,11 @@ import { icons } from "@/theme/icons";
 
 import OverviewHeader from "@/components/overview/OverviewHeader.vue";
 import ItemsOverview from "@/components/overview/ItemsOverview.vue";
-import PlantAddingModal from "@/components/plants/PlantAddingModal.vue";
+import PlantAddingModal from "@/features/plants/components/PlantAddingModal.vue";
 
 import { mapActions, mapState } from "pinia";
 import { segmentedList } from "@/utils/segmentedList";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/stores/session";
 import { dayTick } from "@/utils/dayTick";
 import { isActive, pageActive } from "@/utils/pageActive";

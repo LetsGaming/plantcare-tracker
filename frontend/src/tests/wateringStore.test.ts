@@ -34,7 +34,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
 import { epoch } from "@/stores/resource";
-import { usePlantsStore } from "@/stores/plants";
+import { usePlantsStore } from "@/features/plants/stores/plants";
 import { RequestTimeoutError } from "@/utils/requestErrors";
 import { HISTORY_CACHE_SIZE, useWateringStore } from "@/stores/watering";
 
