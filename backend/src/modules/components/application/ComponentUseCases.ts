@@ -1,9 +1,8 @@
 /**
  * modules/components/application/ComponentUseCases.ts
  *
- * Use cases for the (admin-managed) substrate component catalogue.
- * Validation and the create/update read-back orchestration moved here
- * from the router factory, matching the reference pattern (plants).
+ * Use cases for the (admin-managed) substrate component catalogue: validation and the
+ * create/update read-back.
  */
 
 import { z } from 'zod';
@@ -45,93 +44,61 @@ export interface ComponentListResult {
   total?: number;
 }
 
-export class ListComponentsUseCase {
-  constructor(private readonly repo: ComponentRepository) {}
-
-  async execute(query: ComponentPageQuery, sort: string): Promise<ComponentListResult> {
-    const page = await this.repo.findPage(query, sort);
-    if (query.cursor) return { page };
-    return { page, total: await this.repo.count(query.q) };
-  }
-}
-
 export const FINENESS_LEVELS_TTL_MS = 3_600_000;
 
-/** The levels are seeded lookup data, so they are kept in memory for an hour. */
-export class GetFinenessLevelsUseCase {
-  private cached: { levels: FinenessLevel[]; expiresAt: number } | null = null;
+export const componentUseCases = (
+  repo: ComponentRepository,
+  images: EntityImageCleanup,
+  now: () => number = Date.now,
+) => {
+  let levelCache: { levels: FinenessLevel[]; expiresAt: number } | null = null;
 
-  constructor(
-    private readonly repo: ComponentRepository,
-    private readonly now: () => number = Date.now,
-  ) {}
-
-  async execute(): Promise<FinenessLevel[]> {
-    const now = this.now();
-    if (this.cached && this.cached.expiresAt > now) return this.cached.levels;
-    const levels = await this.repo.findFinenessLevels();
-    this.cached = { levels, expiresAt: now + FINENESS_LEVELS_TTL_MS };
-    return levels;
-  }
-}
-
-export class GetComponentUseCase {
-  constructor(private readonly repo: ComponentRepository) {}
-
-  async execute(id: number): Promise<ComponentDetail> {
-    const component = await this.repo.findById(id);
+  const readBack = async (id: number): Promise<ComponentDetail> => {
+    const component = await repo.findById(id);
     if (!component) throw new NotFoundError('Component');
     return component;
-  }
-}
+  };
 
-export class GetComponentUsageUseCase {
-  constructor(private readonly repo: ComponentRepository) {}
+  return {
+    list: async (query: ComponentPageQuery, sort: string): Promise<ComponentListResult> => {
+      const page = await repo.findPage(query, sort);
+      if (query.cursor) return { page };
+      return { page, total: await repo.count(query.q) };
+    },
 
-  async execute(id: number): Promise<ComponentUsage> {
-    if (!(await this.repo.findById(id))) throw new NotFoundError('Component');
-    return { substrate_count: await this.repo.countSubstratesUsing(id) };
-  }
-}
+    /** The levels are seeded lookup data, so they are kept in memory for an hour. */
+    finenessLevels: async (): Promise<FinenessLevel[]> => {
+      const time = now();
+      if (levelCache && levelCache.expiresAt > time) return levelCache.levels;
+      const levels = await repo.findFinenessLevels();
+      levelCache = { levels, expiresAt: time + FINENESS_LEVELS_TTL_MS };
+      return levels;
+    },
 
-export class CreateComponentUseCase {
-  constructor(private readonly repo: ComponentRepository) {}
+    get: readBack,
 
-  async execute(input: unknown): Promise<ComponentDetail> {
-    const data = parseOrThrow(CreateComponentSchema, input, 'Invalid component data');
+    usage: async (id: number): Promise<ComponentUsage> => {
+      await readBack(id);
+      return { substrate_count: await repo.countSubstratesUsing(id) };
+    },
 
-    const id = await this.repo.create(data.name, data.fineness);
+    create: async (input: unknown): Promise<ComponentDetail> => {
+      const data = parseOrThrow(CreateComponentSchema, input, 'Invalid component data');
+      const id = await repo.create(data.name, data.fineness);
+      const component = await repo.findById(id);
+      if (!component) throw new InternalError('Created component could not be read back');
+      return component;
+    },
 
-    const component = await this.repo.findById(id);
-    if (!component) throw new InternalError('Created component could not be read back');
-    return component;
-  }
-}
+    update: async (id: number, input: unknown): Promise<ComponentDetail> => {
+      const data = parseOrThrow(UpdateComponentSchema, input, 'Invalid component data');
+      if (!(await repo.update(id, data))) throw new NotFoundError('Component');
+      return readBack(id);
+    },
 
-export class UpdateComponentUseCase {
-  constructor(private readonly repo: ComponentRepository) {}
-
-  async execute(id: number, input: unknown): Promise<ComponentDetail> {
-    const data = parseOrThrow(UpdateComponentSchema, input, 'Invalid component data');
-
-    const updated = await this.repo.update(id, data);
-    if (!updated) throw new NotFoundError('Component');
-
-    const component = await this.repo.findById(id);
-    if (!component) throw new NotFoundError('Component');
-    return component;
-  }
-}
-
-export class DeleteComponentUseCase {
-  constructor(
-    private readonly repo: ComponentRepository,
-    private readonly images: EntityImageCleanup,
-  ) {}
-
-  async execute(id: number): Promise<void> {
-    const deleted = await this.repo.delete(id);
-    if (!deleted) throw new NotFoundError('Component');
-    await this.images.removeAll('component', id);
-  }
-}
+    remove: async (id: number): Promise<void> => {
+      if (!(await repo.delete(id))) throw new NotFoundError('Component');
+      await images.removeAll('component', id);
+    },
+  };
+};

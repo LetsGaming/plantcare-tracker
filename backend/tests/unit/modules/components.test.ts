@@ -14,14 +14,9 @@ import type { ComponentRepository } from '../../../src/modules/components/domain
 import { SQLiteComponentRepository } from '../../../src/modules/components/infrastructure/SQLiteComponentRepository';
 import {
   FINENESS_LEVELS_TTL_MS,
-  ListComponentsUseCase,
-  GetFinenessLevelsUseCase,
-  GetComponentUseCase,
-  GetComponentUsageUseCase,
-  CreateComponentUseCase,
-  UpdateComponentUseCase,
-  DeleteComponentUseCase,
+  componentUseCases,
 } from '../../../src/modules/components/application/ComponentUseCases';
+import type { EntityImageCleanup } from '../../../src/modules/images/domain/Image';
 import { NotFoundError, ValidationError, InternalError } from '../../../src/core/errors';
 
 const holder = vi.hoisted(() => ({ db: null as unknown }));
@@ -55,33 +50,39 @@ const makeMockRepo = (): ComponentRepository => ({
 
 const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeof vi.fn>;
 
+const useCases = (
+  repo: ComponentRepository,
+  images: EntityImageCleanup = { removeAll: vi.fn() },
+  now?: () => number,
+) => componentUseCases(repo, images, now);
+
 // ── Read use cases ────────────────────────────────────────────────────────────
 
-describe('ListComponentsUseCase', () => {
+describe('componentUseCases.list', () => {
   it('counts on the first page only', async () => {
     const repo = makeMockRepo();
     asMock(repo.count).mockResolvedValue(42);
-    const useCase = new ListComponentsUseCase(repo);
+    const useCase = useCases(repo).list;
 
-    const first = await useCase.execute({ limit: 30, cursor: null, q: 'per' }, 'name');
+    const first = await useCase({ limit: 30, cursor: null, q: 'per' }, 'name');
     expect(first.total).toBe(42);
     expect(repo.count).toHaveBeenCalledWith('per');
 
     asMock(repo.count).mockClear();
-    const next = await useCase.execute({ limit: 30, cursor: { v: 'a', id: 1 }, q: null }, 'name');
+    const next = await useCase({ limit: 30, cursor: { v: 'a', id: 1 }, q: null }, 'name');
     expect(next.total).toBeUndefined();
     expect(repo.count).not.toHaveBeenCalled();
   });
 });
 
-describe('GetFinenessLevelsUseCase', () => {
+describe('componentUseCases.finenessLevels', () => {
   const levels = [{ fineness_id: 1, fineness_name: 'coarse' }];
 
   it('reads the database once across ten requests', async () => {
     const repo = makeMockRepo();
     asMock(repo.findFinenessLevels).mockResolvedValue(levels);
-    const useCase = new GetFinenessLevelsUseCase(repo);
-    for (let i = 0; i < 10; i += 1) await expect(useCase.execute()).resolves.toEqual(levels);
+    const useCase = useCases(repo).finenessLevels;
+    for (let i = 0; i < 10; i += 1) await expect(useCase()).resolves.toEqual(levels);
     expect(repo.findFinenessLevels).toHaveBeenCalledTimes(1);
   });
 
@@ -89,28 +90,28 @@ describe('GetFinenessLevelsUseCase', () => {
     const repo = makeMockRepo();
     asMock(repo.findFinenessLevels).mockResolvedValue(levels);
     let now = 1_000;
-    const useCase = new GetFinenessLevelsUseCase(repo, () => now);
-    await useCase.execute();
+    const useCase = useCases(repo, undefined, () => now).finenessLevels;
+    await useCase();
     now += FINENESS_LEVELS_TTL_MS - 1;
-    await useCase.execute();
+    await useCase();
     expect(repo.findFinenessLevels).toHaveBeenCalledTimes(1);
     now += 1;
-    await useCase.execute();
+    await useCase();
     expect(repo.findFinenessLevels).toHaveBeenCalledTimes(2);
   });
 });
 
-describe('GetComponentUseCase', () => {
+describe('componentUseCases.get', () => {
   it('throws NotFoundError for a missing component', async () => {
     const repo = makeMockRepo();
-    await expect(new GetComponentUseCase(repo).execute(999)).rejects.toThrow(NotFoundError);
+    await expect(useCases(repo).get(999)).rejects.toThrow(NotFoundError);
   });
 });
 
-describe('GetComponentUsageUseCase', () => {
+describe('componentUseCases.usage', () => {
   it('throws NotFoundError for a missing component without counting', async () => {
     const repo = makeMockRepo();
-    await expect(new GetComponentUsageUseCase(repo).execute(999)).rejects.toThrow(NotFoundError);
+    await expect(useCases(repo).usage(999)).rejects.toThrow(NotFoundError);
     expect(repo.countSubstratesUsing).not.toHaveBeenCalled();
   });
 
@@ -118,19 +119,19 @@ describe('GetComponentUsageUseCase', () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue({ id: 3 });
     asMock(repo.countSubstratesUsing).mockResolvedValue(4);
-    expect(await new GetComponentUsageUseCase(repo).execute(3)).toEqual({ substrate_count: 4 });
+    expect(await useCases(repo).usage(3)).toEqual({ substrate_count: 4 });
     expect(repo.countSubstratesUsing).toHaveBeenCalledWith(3);
   });
 });
 
 // ── CreateComponentUseCase ────────────────────────────────────────────────────
 
-describe('CreateComponentUseCase', () => {
+describe('componentUseCases.create', () => {
   it('creates and returns the full read-back resource, coercing fineness', async () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeComponent());
 
-    const component = await new CreateComponentUseCase(repo).execute({
+    const component = await useCases(repo).create({
       name: 'Perlite',
       fineness: '2', // form-encoded clients send strings
     });
@@ -141,64 +142,56 @@ describe('CreateComponentUseCase', () => {
 
   it('throws ValidationError for a missing name', async () => {
     const repo = makeMockRepo();
-    await expect(new CreateComponentUseCase(repo).execute({ fineness: 1 })).rejects.toThrow(
-      ValidationError,
-    );
+    await expect(useCases(repo).create({ fineness: 1 })).rejects.toThrow(ValidationError);
   });
 
   it('throws InternalError when the created component cannot be read back', async () => {
     const repo = makeMockRepo();
-    await expect(
-      new CreateComponentUseCase(repo).execute({ name: 'x', fineness: 1 }),
-    ).rejects.toThrow(InternalError);
+    await expect(useCases(repo).create({ name: 'x', fineness: 1 })).rejects.toThrow(InternalError);
   });
 });
 
 // ── UpdateComponentUseCase ────────────────────────────────────────────────────
 
-describe('UpdateComponentUseCase', () => {
+describe('componentUseCases.update', () => {
   it('updates and returns the full read-back resource', async () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeComponent({ name: 'Pumice' }));
 
-    const component = await new UpdateComponentUseCase(repo).execute(3, { name: 'Pumice' });
+    const component = await useCases(repo).update(3, { name: 'Pumice' });
     expect(repo.update).toHaveBeenCalledWith(3, { name: 'Pumice', fineness: undefined });
     expect(component.name).toBe('Pumice');
   });
 
   it('throws ValidationError when no fields are provided', async () => {
     const repo = makeMockRepo();
-    await expect(new UpdateComponentUseCase(repo).execute(3, {})).rejects.toThrow(ValidationError);
+    await expect(useCases(repo).update(3, {})).rejects.toThrow(ValidationError);
   });
 
   it('throws NotFoundError when the update matched nothing', async () => {
     const repo = makeMockRepo();
     asMock(repo.update).mockResolvedValue(false);
-    await expect(new UpdateComponentUseCase(repo).execute(999, { name: 'x' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo).update(999, { name: 'x' })).rejects.toThrow(NotFoundError);
   });
 });
 
 // ── DeleteComponentUseCase ────────────────────────────────────────────────────
 
-describe('DeleteComponentUseCase', () => {
+describe('componentUseCases.remove', () => {
   const images = { removeAll: vi.fn().mockResolvedValue(undefined) };
   beforeEach(() => images.removeAll.mockClear());
 
   it('throws NotFoundError when nothing was deleted', async () => {
     const repo = makeMockRepo();
     asMock(repo.delete).mockResolvedValue(false);
-    await expect(new DeleteComponentUseCase(repo, images).execute(999)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo, images).remove(999)).rejects.toThrow(NotFoundError);
     expect(images.removeAll).not.toHaveBeenCalled();
   });
 
   it('removes the images of a deleted component', async () => {
     const repo = makeMockRepo();
     asMock(repo.delete).mockResolvedValue(true);
-    await new DeleteComponentUseCase(repo, images).execute(7);
+    await useCases(repo, images).remove(7);
     expect(images.removeAll).toHaveBeenCalledWith('component', 7);
   });
 });

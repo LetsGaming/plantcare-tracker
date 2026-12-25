@@ -41,6 +41,7 @@ export default tseslint.config(
       'src/modules/manifest.ts',
       'src/modules/*/presentation/**',
       'src/core/middleware/**',
+      'src/core/http/reply.ts',
       'src/core/sse/**',
     ],
     rules: { 'no-restricted-imports': 'off' },
