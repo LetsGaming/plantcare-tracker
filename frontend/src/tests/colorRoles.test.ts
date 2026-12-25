@@ -55,11 +55,11 @@ describe("clay means overdue only", () => {
 });
 
 describe("NEW markers use the new token", () => {
-  const overview = vue("shared/components/overview/ItemsOverview.vue");
+  const countRow = vue("shared/components/overview/OverviewCountRow.vue");
   const card = vue("shared/components/overview/OverviewCard.vue");
   for (const [selector, source] of [
     [".new-pill", card],
-    [".count-new", overview],
+    [".count-new", countRow],
   ]) {
     it(`${selector} uses --new and --new-ink`, () => {
       const body = rule(source, selector);

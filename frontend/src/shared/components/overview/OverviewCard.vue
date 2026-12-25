@@ -51,39 +51,9 @@ import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { icons } from "@/shared/theme/icons";
-import type { WateringTone } from "@/shared/utils/wateringStats";
+import type { OverviewItem } from "@/shared/components/overview/overviewItem";
 
-/** Server image of an item; `url` is the 1024 variant, `srcset` lists the smaller ones. */
-export interface OverviewImage {
-  url: string;
-  srcset?: string | null;
-  width?: number | null;
-  height?: number | null;
-  placeholder?: string | null;
-}
-
-export interface OverviewItem {
-  id: string | number;
-  name: string;
-  imageUrl?: string;
-  /** Preferred over `imageUrl` when present. */
-  image?: OverviewImage | null;
-  description?: string;
-  isNew?: boolean;
-  /** Watering state shown in the tag body; sortRank orders ascending ahead of unranked items. */
-  statusLine?: string;
-  statusTone?: WateringTone;
-  statusLabel?: string;
-  sortRank?: number;
-  /** Key of the headed group the list places this item in; items of one group are adjacent. */
-  group?: string;
-  /** Formatted prices of a sale card, shown between the name and the shop line. */
-  priceText?: string;
-  oldPriceText?: string;
-  discountText?: string;
-  /** Lowercase text the search matches; without it the search matches name and description. */
-  searchText?: string;
-}
+export type { OverviewImage, OverviewItem } from "@/shared/components/overview/overviewItem";
 
 const cardIcons = { discount: icons.discount, alertCircle, water };
 

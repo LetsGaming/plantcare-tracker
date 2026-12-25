@@ -66,7 +66,7 @@ describe("SourceRow re-check", () => {
 const mountOverview = (items: OverviewItem[]) =>
   shallowMount(ItemsOverview, {
     props: { items, onItemClick: vi.fn(), onRefreshItems: vi.fn(async () => {}) },
-    global: { renderStubDefaultSlot: true },
+    global: { renderStubDefaultSlot: true, stubs: { OverviewCountRow: false } },
   });
 
 const mountCard = (item: OverviewItem) => shallowMount(OverviewCard, { props: { item } });
