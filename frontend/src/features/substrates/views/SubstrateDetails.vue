@@ -75,6 +75,10 @@ import DetailHero from "@/shared/components/ui/DetailHero.vue";
 import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
 import DetailStates from "@/shared/components/details/DetailStates.vue";
 import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
+import {
+  haveComponentsChanged,
+  sortedComponents,
+} from "@/features/substrates/utils/substrateChanges";
 import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
 import SubstrateEditingModal from "@/features/substrates/components/SubstrateEditingModal.vue";
@@ -179,7 +183,7 @@ export default defineComponent({
       const { meta, componentIds, parts } = payload;
 
       const metaChanged = this.hasMetaChanged(meta);
-      const componentsChanged = this.haveComponentsChanged(componentIds, parts);
+      const componentsChanged = haveComponentsChanged(this.substrate, componentIds, parts);
 
       if (!metaChanged && !componentsChanged) {
         return ToastService.showWarning({ key: "substrate.no_changes" });
@@ -207,27 +211,6 @@ export default defineComponent({
       );
     },
 
-    /** Check if component list changed */
-    haveComponentsChanged(componentIds: number[], parts: Record<number, number>): boolean {
-      const currentComps = this.sortedComponents(componentIds, parts);
-      const oldComps = this.sortedComponentsFromSubstrate();
-      return JSON.stringify(currentComps) !== JSON.stringify(oldComps);
-    },
-
-    /** Sort and map new components */
-    sortedComponents(componentIds: number[], parts: Record<number, number>) {
-      return componentIds
-        .map((id) => ({ componentId: id, parts: parts[id] }))
-        .sort((a, b) => a.componentId - b.componentId);
-    },
-
-    /** Sort and map existing substrate components */
-    sortedComponentsFromSubstrate() {
-      return (this.substrate?.components ?? [])
-        .map((c) => ({ componentId: c.id, parts: c.parts }))
-        .sort((a, b) => a.componentId - b.componentId);
-    },
-
     /** Perform the actual update */
     async updateSubstrate(
       metaChanged: boolean,
@@ -241,7 +224,7 @@ export default defineComponent({
         body.name = meta.name;
         body.isPublic = meta.isPublic;
       }
-      if (componentsChanged) body.components = this.sortedComponents(componentIds, parts);
+      if (componentsChanged) body.components = sortedComponents(componentIds, parts);
 
       await this.saveSubstrate(this.substrate?.id || -1, body);
 

@@ -28,8 +28,6 @@ import { markRaw } from "vue";
 import ApiUtils from "@/shared/utils/apiUtils";
 import SubstrateMapper from "@/features/substrates/mapping/SubstrateMapping";
 import ImageService from "@/shared/services/ImageService";
-import localizationService from "@/shared/services/general/LocalizationService";
-import { compareText } from "@/shared/utils/intlCache";
 import { handleRequest } from "@/shared/utils/requestFeedback";
 import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
@@ -48,29 +46,23 @@ import {
   type ListScope,
 } from "@/shared/stores/scopedLists";
 import {
-  collectPages,
   invalidateInFlight,
-  pageSearchParams,
   pagedPersistEntry,
   pagedState,
-  type ApiPage,
   type FetchPage,
-  type PageParams,
   type PagedState,
 } from "@/shared/stores/paged";
+import {
+  BASE_ENDPOINT,
+  RESOURCE_KEY,
+  fetchUsedIn,
+  type UsedInSubstrate,
+} from "@/features/substrates/stores/usedIn";
 
-const BASE_ENDPOINT = "/substrates";
-const RESOURCE_KEY = "substrate.title";
 const MINE_KEY = "substrates_mine";
 const PUBLIC_KEY = "substrates_public";
-const USED_IN_PAGE_SIZE = 100;
 
-/** A substrate that uses a component, as the "Used in" list shows it. */
-export interface UsedInSubstrate {
-  readonly id: number;
-  readonly name: string;
-  readonly isPublic: boolean;
-}
+export type { UsedInSubstrate };
 
 /** Body of POST and PATCH; `components` is the complete mix and replaces the stored one. */
 export interface SubstrateWrite {
@@ -86,35 +78,6 @@ const fetchScope = (scope: ListScope): FetchPage<SubstrateView> =>
     map: SubstrateMapper.mapListItem,
     extra: () => ({ scope }),
   });
-
-/** One scope of the substrates visible to the viewer that contain a component, all pages. */
-const fetchUsedInScope = async (
-  componentId: number,
-  scope: ListScope,
-): Promise<UsedInSubstrate[]> => {
-  const collected = await collectPages<APISubstrateListItem, ApiPage<APISubstrateListItem>>(
-    (cursor) => {
-      const params: PageParams = {
-        limit: USED_IN_PAGE_SIZE,
-        cursor,
-        q: "",
-        sort: "name",
-        conditional: false,
-      };
-      return handleRequest(
-        ApiUtils.get<ApiPage<APISubstrateListItem>>(
-          `${BASE_ENDPOINT}?${pageSearchParams(params, { scope, component_id: componentId })}`,
-        ),
-        RESOURCE_KEY,
-      );
-    },
-  );
-  return (collected?.items ?? []).map((item) => ({
-    id: item.id,
-    name: item.name,
-    isPublic: item.is_public,
-  }));
-};
 
 /** The list entry of a detail: the same view without its mix and images. */
 const lightOf = (detail: SubstrateView): SubstrateView => {
@@ -244,23 +207,12 @@ export const useSubstratesStore = defineStore("substrates", {
       this.details = withDetail(this.details, substrate);
     },
 
-    /** Substrates of the viewer (own and public, deduplicated, name order) that contain a component. */
     async loadUsedByComponent(componentId: number): Promise<void> {
       const isCurrent = epoch.guard();
-      const guest = useSessionStore().isGuest;
-      const [mine, shared] = await Promise.all([
-        guest ? Promise.resolve([]) : fetchUsedInScope(componentId, "mine"),
-        fetchUsedInScope(componentId, "public"),
-      ]);
+      const used = await fetchUsedIn(componentId, useSessionStore().isGuest);
       if (!isCurrent()) return;
-      const unique = new Map<number, UsedInSubstrate>();
-      for (const substrate of [...mine, ...shared]) {
-        unique.set(substrate.id, Object.freeze(substrate));
-      }
-      const compare = compareText(localizationService.getLocale());
-      const sorted = [...unique.values()].sort((a, b) => compare(a.name, b.name) || a.id - b.id);
       this.usedByComponent = Object.freeze(
-        markRaw({ ...this.usedByComponent, [componentId]: Object.freeze(sorted) }),
+        markRaw({ ...this.usedByComponent, [componentId]: used }),
       );
     },
 

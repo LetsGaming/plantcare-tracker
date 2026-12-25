@@ -9,21 +9,7 @@
   >
     <ModalHeader :headerTitle="title" @close="requestClose" />
 
-    <div class="steps-bar">
-      <p class="steps-label">{{ t("modal2.step_of", { current: step, total: 2 }) }}</p>
-      <ol class="steps" :aria-label="t('modal2.steps_label')">
-        <li
-          v-for="(name, index) in stepNames"
-          :key="name"
-          class="step"
-          :class="{ done: step > index + 1, current: step === index + 1 }"
-          :aria-current="step === index + 1 ? 'step' : undefined"
-        >
-          <span class="step-bar" aria-hidden="true" />
-          <span class="step-name">{{ name }}</span>
-        </li>
-      </ol>
-    </div>
+    <FormSteps :step="step" />
 
     <IonContent>
       <FormComponent
@@ -52,28 +38,14 @@
       />
     </IonContent>
 
-    <IonFooter v-if="step === 2" class="ion-no-border">
-      <div class="step-footer">
-        <p v-if="!selectionValid" class="selection-hint" role="status">
-          {{ selectionHint }}
-        </p>
-        <div class="action-buttons">
-          <IonButton fill="outline" color="medium" :disabled="isLoading" @click="step = 1">
-            {{ t("action.back") }}
-          </IonButton>
-
-          <IonButton
-            class="save-button"
-            color="primary"
-            :disabled="isLoading || !selectionValid"
-            @click="submit"
-          >
-            <IonSpinner v-if="isLoading" name="crescent" />
-            <span v-else>{{ t("substrate.save") }}</span>
-          </IonButton>
-        </div>
-      </div>
-    </IonFooter>
+    <SelectionFooter
+      v-if="step === 2"
+      :valid="selectionValid"
+      :hint="selectionHint"
+      :is-loading="isLoading"
+      @back="step = 1"
+      @save="submit"
+    />
   </IonModal>
 
   <ConfirmDialog
@@ -92,11 +64,13 @@
 import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent, PropType } from "vue";
 import { mapActions, mapState } from "pinia";
-import { IonModal, IonContent, IonFooter, IonButton, IonSpinner } from "@ionic/vue";
+import { IonModal, IonContent } from "@ionic/vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
 import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
+import FormSteps from "@/features/substrates/components/FormSteps.vue";
+import SelectionFooter from "@/features/substrates/components/SelectionFooter.vue";
 import { useComponentsStore } from "@/features/components/stores/components";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
@@ -118,13 +92,12 @@ export default defineComponent({
   components: {
     IonModal,
     IonContent,
-    IonFooter,
-    IonButton,
-    IonSpinner,
     ModalHeader,
     ConfirmDialog,
     FormComponent,
     ComponentSelection,
+    FormSteps,
+    SelectionFooter,
   },
   props: {
     isOpen: { type: Boolean, required: true },
@@ -192,9 +165,6 @@ export default defineComponent({
         fields.push({ type: "file", modelKey: "image", label: this.t("plant.image.upload") });
       }
       return fields;
-    },
-    stepNames(): string[] {
-      return [this.t("modal2.step_details"), this.t("modal2.step_components")];
     },
     deleteConsequence(): string {
       return this.t("modal2.substrate_delete_consequence");
@@ -317,77 +287,3 @@ export default defineComponent({
   },
 });
 </script>
-
-<style scoped>
-.steps-bar {
-  padding: var(--space-3) var(--space-4) var(--space-2);
-  background: var(--ion-toolbar-background);
-}
-
-.steps-label {
-  margin: 0 0 var(--space-2);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: grid;
-  gap: var(--space-1);
-  color: var(--ink-soft);
-  font-size: var(--text-xs);
-}
-
-.step-bar {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.step.done .step-bar,
-.step.current .step-bar {
-  background: var(--ion-color-primary);
-}
-
-.step.current {
-  color: var(--ion-text-color);
-  font-weight: 700;
-}
-
-.step-footer {
-  display: grid;
-  gap: var(--space-2);
-  max-width: 720px;
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-4);
-  box-sizing: border-box;
-  border-top: 1px solid var(--line);
-  background: var(--ion-toolbar-background);
-}
-
-.selection-hint {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.action-buttons {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.action-buttons ion-button {
-  flex: 1;
-  margin: 0;
-}
-</style>
