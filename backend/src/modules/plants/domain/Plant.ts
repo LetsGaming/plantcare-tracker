@@ -1,11 +1,3 @@
-/**
- * The Plant entity and PlantRepository interface.
- *
- * Plant is a proper entity. PlantRepository is a pure interface: the
- * infrastructure layer (SQLite) implements it without the domain knowing
- * anything about SQL or the database driver.
- */
-
 import type { Cursor } from '../../../core/pagination';
 import type { ImageDTO } from '../../images/domain/imageDto';
 import type { WateringSummary } from '../../watering/domain/wateringSummary';
@@ -18,7 +10,7 @@ export interface SubstrateRef {
   substrate_name: string;
 }
 
-/** One row of the paged list; `created_at` is epoch milliseconds. */
+/** `created_at` is epoch milliseconds. */
 export interface PlantListItem {
   plant_id: number;
   plant_name: string;
@@ -29,7 +21,7 @@ export interface PlantListItem {
   substrate: SubstrateRef | null;
   cover: ImageDTO | null;
   image_count: number;
-  /** Only for the owner's own list and detail; null for public items. */
+  /** Null for public items. */
   watering: WateringSummary | null;
 }
 
@@ -65,7 +57,6 @@ export class Plant {
     this.images = data.images;
   }
 
-  /** Public plants are visible to everyone, private ones only to their owner. */
   isVisibleTo(userId: number | null): boolean {
     return this.isPublic || (userId !== null && this.userId === userId);
   }
@@ -112,7 +103,6 @@ export interface PlantListQuery {
 export interface PlantListPage {
   items: PlantListItem[];
   nextCursor: string | null;
-  /** Set on the first page only (no cursor). */
   total?: number;
 }
 
@@ -122,20 +112,16 @@ export interface PlantOwnership {
 }
 
 export interface PlantRepository {
-  /** The user's own plants with watering summaries; `tz` is minutes east of UTC. */
+  /** `tz` is minutes east of UTC. */
   listMine(userId: number, query: PlantListQuery, tz: number): Promise<PlantListPage>;
-  /** Public plants of every owner; `watering` is always null. */
   listPublic(query: PlantListQuery): Promise<PlantListPage>;
-  /** The watering summary is filled only when `viewerId` owns the plant. */
   findById(id: number, viewerId: number | null, tz: number): Promise<Plant | null>;
-  /** Owner and substrate of a plant without loading the detail; null when it does not exist. */
   findOwnership(id: number): Promise<PlantOwnership | null>;
   /**
-   * Returns the new plant ID. A substrate of another user is replaced by the owner's private
-   * copy in the same transaction; an unusable one throws NotFoundError.
+   * Another user's substrate is replaced by the owner's private copy in the same transaction;
+   * an unusable one throws NotFoundError.
    */
   create(dto: CreatePlantDTO): Promise<number>;
-  /** Resolves `substrateId` like create does. */
   update(id: number, userId: number, dto: UpdatePlantDTO): Promise<boolean>;
   delete(id: number, userId: number): Promise<boolean>;
 }

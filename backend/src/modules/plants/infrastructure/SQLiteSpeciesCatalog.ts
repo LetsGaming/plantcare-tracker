@@ -4,7 +4,6 @@ import type { Database } from '../../../core/database/schema';
 import type { SpeciesCatalog, SpeciesEntry } from '../domain/SpeciesResolver';
 
 export class SQLiteSpeciesCatalog implements SpeciesCatalog {
-  /** Pass a transaction to make catalogue writes part of it. */
   constructor(private readonly db: Kysely<Database> = getKysely()) {}
 
   async all(): Promise<SpeciesEntry[]> {

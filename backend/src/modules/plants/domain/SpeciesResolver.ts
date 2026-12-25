@@ -1,16 +1,10 @@
-/**
- * Maps a free-text species name to a catalogue entry, reusing an existing
- * entry when the name matches it exactly (ignoring case) or is within a
- * small edit distance after normalisation, so typos and punctuation
- * differences do not create duplicate species.
- */
+/** Exact and near matches reuse a species, so typos do not create duplicates. */
 
 export interface SpeciesEntry {
   id: number;
   name: string;
 }
 
-/** Persistence port for the species catalogue. */
 export interface SpeciesCatalog {
   all(): Promise<SpeciesEntry[]>;
   add(name: string): Promise<number>;
@@ -21,15 +15,9 @@ interface IndexedSpecies extends SpeciesEntry {
   normalised: string;
 }
 
-/**
- * Collapse a species name to a canonical form for fuzzy comparison:
- * lower-case, abbreviation dots dropped ("sp." becomes "sp"), whitespace
- * collapsed and trimmed.
- */
 export const normaliseSpecies = (name: string): string =>
   name.toLowerCase().replace(/\.\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Iterative Levenshtein distance, O(m*n) time and O(n) space. */
 export const levenshtein = (a: string, b: string): number => {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -43,11 +31,7 @@ export const levenshtein = (a: string, b: string): number => {
   return prev[b.length];
 };
 
-/**
- * Maximum edit distance allowed for a fuzzy match. It scales with the name
- * length so short names such as "Aloe" need an exact match:
- * 1 to 4 characters: 0, 5 to 8: 1, 9 to 14: 2, 15 and more: 3.
- */
+/** Allowed edit distance grows with length, so short names such as "Aloe" need an exact match. */
 export const fuzzyThreshold = (normalised: string): number => {
   const len = normalised.length;
   if (len <= 4) return 0;
@@ -57,15 +41,10 @@ export const fuzzyThreshold = (normalised: string): number => {
 };
 
 export class SpeciesResolver {
-  /** Null until first use and after an insert, so the next call re-reads the catalogue. */
   private index: IndexedSpecies[] | null = null;
 
   constructor(private readonly catalog: SpeciesCatalog) {}
 
-  /**
-   * Returns the id of the matching species, inserting a new one when no
-   * existing entry is close enough. Blank names resolve to null.
-   */
   async resolve(name: string | null | undefined): Promise<number | null> {
     const trimmed = name?.trim();
     if (!trimmed) return null;

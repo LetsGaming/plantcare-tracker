@@ -41,7 +41,7 @@ export const toSubstrate = (row: PlantBaseRow): SubstrateRef | null =>
     ? { substrate_id: row.substrate_id, substrate_name: row.substrate_name ?? '' }
     : null;
 
-/** Wraps each summary subquery so SQLite evaluates it only for the viewer's own plant. */
+/** SQLite then evaluates the subquery only for the viewer's own plants. */
 export const ownerOnly = (
   columns: SummaryColumns,
   viewerId: number | null,
@@ -59,14 +59,13 @@ export const ownerOnly = (
 export const newestImageId = newestImageIdSql('plant', 'p.id');
 export const imageCount = sql<number>`(SELECT COUNT(*) FROM images i WHERE i.entity_type = 'plant' AND i.entity_id = p.id)`;
 
-/** A plant always uses a substrate of its own owner; a private one is shown only to that owner. */
 export const visibleSubstrate = (viewerId: number | null) =>
   sql<SqlBool>`(s.is_public = 1 OR p.user_id = ${viewerId})`;
 
 export const scopePredicate = (scope: ListScope) =>
   scope.kind === 'mine' ? sql<SqlBool>`p.user_id = ${scope.userId}` : sql<SqlBool>`p.is_public = 1`;
 
-/** Plants with their species, filtered by scope and search. The public predicate is a literal so the partial indexes apply. */
+/** The public predicate is a literal so the partial indexes apply. */
 export const filteredPlants = (scope: ListScope, q: string | null) => {
   let qb = getKysely()
     .selectFrom('plants as p')
@@ -82,7 +81,6 @@ export const filteredPlants = (scope: ListScope, q: string | null) => {
   return qb;
 };
 
-/** The total joins species only when the species name is searched (mine with q). */
 export const countPlants = (scope: ListScope, q: string | null) => {
   const base = getKysely().selectFrom('plants as p');
   if (q && scope.kind === 'mine') {

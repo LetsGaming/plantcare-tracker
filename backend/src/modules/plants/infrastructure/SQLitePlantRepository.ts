@@ -32,7 +32,7 @@ import {
 } from './plantQueries';
 
 export class SQLitePlantRepository implements PlantRepository {
-  /** Builds a resolver on the given executor so a species insert and the plant write share a transaction. */
+  /** Built on the given executor so a species insert and the plant write share a transaction. */
   constructor(private readonly speciesFor: (db: Kysely<Database>) => SpeciesResolver) {}
 
   listMine(userId: number, query: PlantListQuery, tz: number): Promise<PlantListPage> {
@@ -43,7 +43,6 @@ export class SQLitePlantRepository implements PlantRepository {
     return this.list({ kind: 'public' }, query, null);
   }
 
-  /** `tz` is null for scopes without watering summaries. */
   private async list(
     scope: ListScope,
     query: PlantListQuery,
@@ -85,7 +84,7 @@ export class SQLitePlantRepository implements PlantRepository {
       limit: query.limit,
     }).execute();
 
-    // The cursor carries the stored seconds and name, not the DTO values.
+    // The cursor carries the stored values, not the DTO values.
     const page = toPage(rows, {
       limit: query.limit,
       sort: query.sort,

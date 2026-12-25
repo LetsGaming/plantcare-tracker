@@ -1,8 +1,3 @@
-/**
- * All plant use cases in one file (small enough to not split). Create and update return the
- * full, freshly-read Plant so that the controller has nothing to orchestrate.
- */
-
 import { z } from 'zod';
 import type {
   Plant,
@@ -60,7 +55,6 @@ export const plantUseCases = (
   };
 
   return {
-    /** `viewerId` is null for anyone without plants of their own (anonymous and guest sessions). */
     list: async (
       scope: PlantScope,
       query: PlantListQuery,
@@ -82,9 +76,7 @@ export const plantUseCases = (
     create: async (input: unknown, userId: number, tz: number): Promise<Plant> => {
       const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
       const plantId = await repo.create({ ...data, userId });
-      // Read back the full resource so the client receives the same shape a GET would produce.
       const plant = await repo.findById(plantId, userId, tz);
-      // The inserted row has vanished: a data-layer fault, hence 500 rather than 404.
       if (!plant) throw new InternalError('Created plant could not be read back');
       return plant;
     },

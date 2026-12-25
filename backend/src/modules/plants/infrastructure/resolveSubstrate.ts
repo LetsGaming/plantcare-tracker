@@ -7,10 +7,8 @@ import {
 } from '../../substrate/infrastructure/SQLiteSubstrateRepository';
 
 /**
- * The substrate id a plant of `userId` should store for the substrate the user
- * picked. An own substrate keeps its id. A public substrate of someone else
- * resolves to the user's private copy, made on first use. A missing substrate
- * and another user's private one answer the same 404, so ids cannot be probed.
+ * Someone else's public substrate resolves to a private copy. A missing one and a private one
+ * answer the same 404, so ids cannot be probed.
  */
 export const resolveSubstrateFor = async (
   trx: Kysely<Database>,

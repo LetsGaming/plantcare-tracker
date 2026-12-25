@@ -1,7 +1,3 @@
-/**
- * Thin controller: parses HTTP request → calls use case → sends response.
- */
-
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { numericParam, viewerOf } from '../../../core/middleware';
 import {
@@ -18,7 +14,6 @@ import { created, data, noContent } from '../../../core/http/reply';
 
 const PLANT_SCOPES: readonly PlantScope[] = ['mine', 'public'];
 
-/** Query first (GET), then the JSON body the frontend sends on POST/PATCH. */
 const tzOf = (req: FastifyRequest): number => {
   const fromQuery = (req.query as Record<string, unknown> | undefined)?.tz_offset;
   if (fromQuery !== undefined && fromQuery !== '') return parseTzOffset(fromQuery);
@@ -39,7 +34,7 @@ export const createPlantsController = (
 
   return {
     getAllPlants: async (req: FastifyRequest, reply: FastifyReply) => {
-      // Guests own no plants, so their scope=mine is an empty page rather than an error.
+      // Guests own no plants: scope=mine is an empty page, not an error.
       const viewer = viewerOf(req);
       const viewerId = viewer && !viewer.isGuest ? viewer.id : null;
       const { scope, ...query } = parseListQuery<PlantSort, PlantScope>(req.query, {
