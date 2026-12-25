@@ -2,42 +2,21 @@
  * modules/plants/presentation/plantsController.ts
  *
  * Thin controller: parses HTTP request → calls use case → sends response.
- * Express 5 forwards rejected handler promises to the global error handler,
- * so handler bodies contain only the happy path.
- *
- * REST compliance:
- *  - GET    → 200 + resource
- *  - POST   → 201 + created resource + Location header
- *  - PATCH  → 200 + updated resource
- *  - DELETE → 204 No Content
  */
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { numericParam, viewerOf, type Handler } from '../../../core/middleware';
+import { numericParam, viewerOf } from '../../../core/middleware';
 import {
   CREATED_OR_NAME_SORTS,
   parseListQuery,
   privateRevalidate,
   toEnvelope,
-  type ListEnvelope,
 } from '../../../core/pagination';
-import {
-  ListPlantsUseCase,
-  GetPlantUseCase,
-  CreatePlantUseCase,
-  UpdatePlantUseCase,
-  DeletePlantUseCase,
-} from '../application/PlantUseCases';
-import type {
-  PlantData,
-  PlantListItem,
-  PlantRepository,
-  PlantScope,
-  PlantSort,
-} from '../domain/Plant';
+import { plantUseCases } from '../application/PlantUseCases';
+import type { PlantRepository, PlantScope, PlantSort } from '../domain/Plant';
 import { parseTzOffset } from '../../watering/domain/wateringSummary';
 import type { EntityImageCleanup } from '../../images/domain/Image';
-import { HTTP_STATUS } from '../../../core/config';
+import { created, data, noContent } from '../../../core/http/reply';
 
 const PLANT_SCOPES: readonly PlantScope[] = ['mine', 'public'];
 
@@ -53,39 +32,12 @@ const tzOf = (req: FastifyRequest): number => {
   return parseTzOffset(fromBody);
 };
 
-// ── Response payloads (wire contract, see docs/api-reference.md) ─────────────
-
-export type PlantListResponse = ListEnvelope<PlantListItem>;
-export interface PlantResponse {
-  data: PlantData;
-}
-
-/**
- * HTTP handlers exposed by the plants module.
- *
- * Explicitly typed so the declaration emit never has to name
- * transitive express types (ParamsDictionary/ParsedQs) — those are
- * not reachable by name under pnpm's non-hoisted node_modules
- * layout (TS2883).
- */
-export interface PlantsController {
-  getAllPlants: Handler;
-  getPlant: Handler;
-  addPlant: Handler;
-  editPlant: Handler;
-  deletePlant: Handler;
-}
-
 export const createPlantsController = (
   repo: PlantRepository,
   imageCleanup: EntityImageCleanup,
   onPlantDeleted?: (ownerUserId: number) => void,
-): PlantsController => {
-  const list = new ListPlantsUseCase(repo);
-  const getOne = new GetPlantUseCase(repo);
-  const create = new CreatePlantUseCase(repo);
-  const update = new UpdatePlantUseCase(repo);
-  const remove = new DeletePlantUseCase(repo, imageCleanup, onPlantDeleted);
+) => {
+  const plants = plantUseCases(repo, imageCleanup, onPlantDeleted);
 
   return {
     getAllPlants: async (req: FastifyRequest, reply: FastifyReply) => {
@@ -98,37 +50,31 @@ export const createPlantsController = (
         scopes: PLANT_SCOPES,
         defaultScope: viewerId === null ? 'public' : 'mine',
       });
-      const page = await list.execute(scope ?? 'public', query, viewerId, tzOf(req));
+      const page = await plants.list(scope ?? 'public', query, viewerId, tzOf(req));
       privateRevalidate(reply);
-      const body: PlantListResponse = toEnvelope(page, page.total);
-      return body;
+      return toEnvelope(page, page.total);
     },
 
     getPlant: async (req: FastifyRequest, reply: FastifyReply) => {
-      const plant = await getOne.execute(numericParam(req, 'id'), req.user?.id ?? null, tzOf(req));
+      const plant = await plants.get(numericParam(req, 'id'), req.user?.id ?? null, tzOf(req));
       privateRevalidate(reply);
-      const body: PlantResponse = { data: plant.toJSON() };
-      return body;
+      return data(plant.toJSON());
     },
 
     addPlant: async (req: FastifyRequest, reply: FastifyReply) => {
-      const userId = req.user!.id;
-      const plant = await create.execute(req.body, userId, tzOf(req));
-      const body: PlantResponse = { data: plant.toJSON() };
-      return reply.code(HTTP_STATUS.CREATED).header('Location', `/plants/${plant.id}`).send(body);
+      const plant = await plants.create(req.body, req.user!.id, tzOf(req));
+      return created(reply, plant.toJSON(), `/plants/${plant.id}`);
     },
 
     editPlant: async (req: FastifyRequest) => {
-      const userId = req.user!.id;
-      const plant = await update.execute(numericParam(req, 'id'), userId, req.body, tzOf(req));
-      const body: PlantResponse = { data: plant.toJSON() };
-      return body;
+      const id = numericParam(req, 'id');
+      const plant = await plants.update(id, req.user!.id, req.body, tzOf(req));
+      return data(plant.toJSON());
     },
 
     deletePlant: async (req: FastifyRequest, reply: FastifyReply) => {
-      const userId = req.user!.id;
-      await remove.execute(numericParam(req, 'id'), userId);
-      return reply.code(HTTP_STATUS.NO_CONTENT).send();
+      await plants.remove(numericParam(req, 'id'), req.user!.id);
+      return noContent(reply);
     },
   };
 };

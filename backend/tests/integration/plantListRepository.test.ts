@@ -13,10 +13,7 @@ import { decodeCursor, type Cursor } from '../../src/core/pagination';
 import { SQLitePlantRepository } from '../../src/modules/plants/infrastructure/SQLitePlantRepository';
 import { SQLiteSpeciesCatalog } from '../../src/modules/plants/infrastructure/SQLiteSpeciesCatalog';
 import { SpeciesResolver } from '../../src/modules/plants/domain/SpeciesResolver';
-import {
-  ListPlantsUseCase,
-  UpdatePlantUseCase,
-} from '../../src/modules/plants/application/PlantUseCases';
+import { plantUseCases } from '../../src/modules/plants/application/PlantUseCases';
 import type {
   PlantListItem,
   PlantListQuery,
@@ -24,6 +21,7 @@ import type {
 } from '../../src/modules/plants/domain/Plant';
 import { loadSummaries } from '../../src/modules/watering/infrastructure/wateringSummary';
 
+const noImages = { removeAll: async () => {} };
 const plants = new SQLitePlantRepository((db) => new SpeciesResolver(new SQLiteSpeciesCatalog(db)));
 
 const DAY = 86400;
@@ -252,8 +250,8 @@ describe('scopes and search', () => {
   });
 
   it('answers scope mine for a viewer without an account as an empty page', async () => {
-    const useCase = new ListPlantsUseCase(plants);
-    expect(await useCase.execute('mine', query(), null, 0)).toEqual({
+    const useCase = plantUseCases(plants, noImages).list;
+    expect(await useCase('mine', query(), null, 0)).toEqual({
       items: [],
       nextCursor: null,
       total: 0,
@@ -559,7 +557,7 @@ describe('trimmed detail and update reads', () => {
     return captured;
   };
 
-  const update = new UpdatePlantUseCase(plants);
+  const update = plantUseCases(plants, noImages).update;
 
   it('findOwnership returns the owner and substrate, or null', async () => {
     const owner = newUser();
@@ -592,9 +590,9 @@ describe('trimmed detail and update reads', () => {
     const id = addPlant(owner, 'Before');
     water(id, at(5, 1));
 
-    let updated: Awaited<ReturnType<typeof update.execute>> | undefined;
+    let updated: Awaited<ReturnType<typeof update>> | undefined;
     const statements = await captureAll(async () => {
-      updated = await update.execute(id, owner, { name: 'After' }, 0);
+      updated = await update(id, owner, { name: 'After' }, 0);
     });
 
     expect(updated!.name).toBe('After');
@@ -609,7 +607,7 @@ describe('trimmed detail and update reads', () => {
     const other = newUser();
     const id = addPlant(owner, 'Not yours');
     const statements = await captureAll(async () => {
-      await expect(update.execute(id, other, { name: 'x' }, 0)).rejects.toThrow('Plant not found');
+      await expect(update(id, other, { name: 'x' }, 0)).rejects.toThrow('Plant not found');
     });
     expect(statements.some((s) => s.sql.includes('watering_records'))).toBe(false);
   });

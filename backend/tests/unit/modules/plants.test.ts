@@ -11,20 +11,21 @@ import {
   parseTzOffset,
   toWateringSummary,
 } from '../../../src/modules/watering/domain/wateringSummary';
-import {
-  ListPlantsUseCase,
-  GetPlantUseCase,
-  CreatePlantUseCase,
-  UpdatePlantUseCase,
-  DeletePlantUseCase,
-} from '../../../src/modules/plants/application/PlantUseCases';
+import { plantUseCases } from '../../../src/modules/plants/application/PlantUseCases';
 import { createPlantsController } from '../../../src/modules/plants/presentation/plantsController';
 import {
   tzModifier,
   summaryColumns,
   loadSummaries,
 } from '../../../src/modules/watering/infrastructure/wateringSummary';
+import type { EntityImageCleanup } from '../../../src/modules/images/domain/Image';
 import { NotFoundError, ValidationError, InternalError } from '../../../src/core/errors';
+
+const useCases = (
+  repo: PlantRepository,
+  images: EntityImageCleanup = { removeAll: vi.fn() },
+  onDeleted?: (ownerUserId: number) => void,
+) => plantUseCases(repo, images, onDeleted);
 
 // ── Test fixtures ─────────────────────────────────────────────────────────────
 
@@ -87,13 +88,13 @@ describe('Plant entity', () => {
 
 // ── ListPlantsUseCase ─────────────────────────────────────────────────────────
 
-describe('ListPlantsUseCase', () => {
+describe('plantUseCases.list', () => {
   it('lists the viewer own plants for scope mine with the timezone', async () => {
     const repo = makeMockRepo();
     const page = { items: [], nextCursor: 'abc', total: 5 };
     (repo.listMine as ReturnType<typeof vi.fn>).mockResolvedValue(page);
 
-    const result = await new ListPlantsUseCase(repo).execute('mine', query, 2, 120);
+    const result = await useCases(repo).list('mine', query, 2, 120);
     expect(result).toBe(page);
     expect(repo.listMine).toHaveBeenCalledWith(2, query, 120);
     expect(repo.listPublic).not.toHaveBeenCalled();
@@ -101,16 +102,16 @@ describe('ListPlantsUseCase', () => {
 
   it('lists public plants for scope public even for a signed-in viewer', async () => {
     const repo = makeMockRepo();
-    await new ListPlantsUseCase(repo).execute('public', query, 2, 0);
+    await useCases(repo).list('public', query, 2, 0);
     expect(repo.listPublic).toHaveBeenCalledWith(query);
     expect(repo.listMine).not.toHaveBeenCalled();
   });
 
   it('answers scope mine without a viewer with an empty page and no query', async () => {
     const repo = makeMockRepo();
-    const first = await new ListPlantsUseCase(repo).execute('mine', query, null, 0);
+    const first = await useCases(repo).list('mine', query, null, 0);
     expect(first).toEqual({ items: [], nextCursor: null, total: 0 });
-    const later = await new ListPlantsUseCase(repo).execute(
+    const later = await useCases(repo).list(
       'mine',
       { ...query, cursor: { s: 'created', v: 1, id: 1 } },
       null,
@@ -197,20 +198,20 @@ describe('parseTzOffset', () => {
 
 // ── GetPlantUseCase ───────────────────────────────────────────────────────────
 
-describe('GetPlantUseCase', () => {
+describe('plantUseCases.get', () => {
   it('returns plant when found', async () => {
     const plant = new Plant(makePlantData());
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(plant);
 
-    const result = await new GetPlantUseCase(repo).execute(1, null, 0);
+    const result = await useCases(repo).get(1, null, 0);
     expect(result.id).toBe(1);
     expect(repo.findById).toHaveBeenCalledWith(1, null, 0);
   });
 
   it('throws NotFoundError when plant does not exist', async () => {
     const repo = makeMockRepo();
-    await expect(new GetPlantUseCase(repo).execute(999, null, 0)).rejects.toThrow(NotFoundError);
+    await expect(useCases(repo).get(999, null, 0)).rejects.toThrow(NotFoundError);
   });
 
   it('answers a private plant like a missing one for other viewers', async () => {
@@ -218,14 +219,14 @@ describe('GetPlantUseCase', () => {
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(
       new Plant(makePlantData({ is_public: false })),
     );
-    await expect(new GetPlantUseCase(repo).execute(1, 99, 0)).rejects.toThrow(NotFoundError);
-    await expect(new GetPlantUseCase(repo).execute(1, 2, 0)).resolves.toBeDefined();
+    await expect(useCases(repo).get(1, 99, 0)).rejects.toThrow(NotFoundError);
+    await expect(useCases(repo).get(1, 2, 0)).resolves.toBeDefined();
   });
 });
 
 // ── CreatePlantUseCase ────────────────────────────────────────────────────────
 
-describe('CreatePlantUseCase', () => {
+describe('plantUseCases.create', () => {
   const validInput = {
     name: 'Pothos',
     species: 'Epipremnum aureum',
@@ -239,7 +240,7 @@ describe('CreatePlantUseCase', () => {
     (repo.create as ReturnType<typeof vi.fn>).mockResolvedValue(42);
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(created);
 
-    const plant = await new CreatePlantUseCase(repo).execute(validInput, 2, 60);
+    const plant = await useCases(repo).create(validInput, 2, 60);
     expect(plant.id).toBe(42);
     expect(plant.name).toBe('Pothos');
     expect(repo.create).toHaveBeenCalledWith({ ...validInput, userId: 2 });
@@ -251,36 +252,34 @@ describe('CreatePlantUseCase', () => {
     (repo.create as ReturnType<typeof vi.fn>).mockResolvedValue(42);
     // default findById mock resolves null → read-back fails
 
-    await expect(new CreatePlantUseCase(repo).execute(validInput, 2, 0)).rejects.toThrow(
-      InternalError,
-    );
+    await expect(useCases(repo).create(validInput, 2, 0)).rejects.toThrow(InternalError);
   });
 
   it('throws ValidationError for missing name', async () => {
     const repo = makeMockRepo();
-    await expect(
-      new CreatePlantUseCase(repo).execute({ species: 'x', substrateId: 1 }, 2, 0),
-    ).rejects.toThrow(ValidationError);
+    await expect(useCases(repo).create({ species: 'x', substrateId: 1 }, 2, 0)).rejects.toThrow(
+      ValidationError,
+    );
   });
 
   it('throws ValidationError for a species over 100 characters', async () => {
     const repo = makeMockRepo();
     await expect(
-      new CreatePlantUseCase(repo).execute({ name: 'x', species: 'x'.repeat(101) }, 2, 0),
+      useCases(repo).create({ name: 'x', species: 'x'.repeat(101) }, 2, 0),
     ).rejects.toThrow(ValidationError);
   });
 
   it('throws ValidationError for non-integer substrateId', async () => {
     const repo = makeMockRepo();
     await expect(
-      new CreatePlantUseCase(repo).execute({ name: 'x', species: 'x', substrateId: 1.5 }, 2, 0),
+      useCases(repo).create({ name: 'x', species: 'x', substrateId: 1.5 }, 2, 0),
     ).rejects.toThrow(ValidationError);
   });
 
   it('passes the picked substrate id to the repository, which resolves it', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    await new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: 7 }, 2, 0);
+    await useCases(repo).create({ name: 'x', substrateId: 7 }, 2, 0);
     expect(repo.create).toHaveBeenCalledWith(
       expect.objectContaining({ substrateId: 7, userId: 2 }),
     );
@@ -289,16 +288,16 @@ describe('CreatePlantUseCase', () => {
   it('lets the repository refuse an unusable substrate', async () => {
     const repo = makeMockRepo();
     (repo.create as ReturnType<typeof vi.fn>).mockRejectedValue(new NotFoundError('Substrate'));
-    await expect(
-      new CreatePlantUseCase(repo).execute({ name: 'x', substrateId: 7 }, 2, 0),
-    ).rejects.toThrow('Substrate not found');
+    await expect(useCases(repo).create({ name: 'x', substrateId: 7 }, 2, 0)).rejects.toThrow(
+      'Substrate not found',
+    );
     expect(repo.findById).not.toHaveBeenCalled();
   });
 
   it('defaults isPublic to false', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    await new CreatePlantUseCase(repo).execute({ name: 'x', species: 'x', substrateId: 1 }, 2, 0);
+    await useCases(repo).create({ name: 'x', species: 'x', substrateId: 1 }, 2, 0);
     const callArg = (repo.create as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(callArg.isPublic).toBe(false);
   });
@@ -306,13 +305,13 @@ describe('CreatePlantUseCase', () => {
 
 // ── UpdatePlantUseCase ────────────────────────────────────────────────────────
 
-describe('UpdatePlantUseCase', () => {
+describe('plantUseCases.update', () => {
   it('updates plant and returns the full read-back resource', async () => {
     const repo = makeMockRepo();
     const updatedPlant = new Plant(makePlantData({ plant_name: 'New Name' }));
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(updatedPlant);
 
-    const plant = await new UpdatePlantUseCase(repo).execute(1, 2, { name: 'New Name' }, 0);
+    const plant = await useCases(repo).update(1, 2, { name: 'New Name' }, 0);
     expect(repo.update).toHaveBeenCalledWith(1, 2, { name: 'New Name' });
     expect(plant.name).toBe('New Name');
   });
@@ -320,15 +319,13 @@ describe('UpdatePlantUseCase', () => {
   it('throws NotFoundError when update returns false', async () => {
     const repo = makeMockRepo();
     (repo.update as ReturnType<typeof vi.fn>).mockResolvedValue(false);
-    await expect(new UpdatePlantUseCase(repo).execute(999, 2, { name: 'x' }, 0)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo).update(999, 2, { name: 'x' }, 0)).rejects.toThrow(NotFoundError);
   });
 
   it('lets the repository refuse an unusable substrate', async () => {
     const repo = makeMockRepo();
     (repo.update as ReturnType<typeof vi.fn>).mockRejectedValue(new NotFoundError('Substrate'));
-    await expect(new UpdatePlantUseCase(repo).execute(1, 2, { substrateId: 7 }, 0)).rejects.toThrow(
+    await expect(useCases(repo).update(1, 2, { substrateId: 7 }, 0)).rejects.toThrow(
       'Substrate not found',
     );
     expect(repo.findById).not.toHaveBeenCalled();
@@ -337,24 +334,22 @@ describe('UpdatePlantUseCase', () => {
   it('passes the substrate id through even when the plant keeps it', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    await new UpdatePlantUseCase(repo).execute(1, 2, { name: 'Renamed', substrateId: 1 }, 0);
+    await useCases(repo).update(1, 2, { name: 'Renamed', substrateId: 1 }, 0);
     expect(repo.update).toHaveBeenCalledWith(1, 2, { name: 'Renamed', substrateId: 1 });
   });
 
   it("throws Plant not found for someone else's plant without writing", async () => {
     const repo = makeMockRepo();
-    await expect(
-      new UpdatePlantUseCase(repo).execute(1, 99, { substrateId: 7 }, 0),
-    ).rejects.toThrow('Plant not found');
+    await expect(useCases(repo).update(1, 99, { substrateId: 7 }, 0)).rejects.toThrow(
+      'Plant not found',
+    );
     expect(repo.update).not.toHaveBeenCalled();
   });
 
   it('answers 404 for a missing plant from the light ownership read, without a detail read', async () => {
     const repo = makeMockRepo();
     (repo.findOwnership as ReturnType<typeof vi.fn>).mockResolvedValue(null);
-    await expect(new UpdatePlantUseCase(repo).execute(5, 2, { name: 'x' }, 0)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo).update(5, 2, { name: 'x' }, 0)).rejects.toThrow(NotFoundError);
     expect(repo.findById).not.toHaveBeenCalled();
     expect(repo.update).not.toHaveBeenCalled();
   });
@@ -362,28 +357,26 @@ describe('UpdatePlantUseCase', () => {
   it('reads the detail once, after the write', async () => {
     const repo = makeMockRepo();
     (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(new Plant(makePlantData()));
-    await new UpdatePlantUseCase(repo).execute(1, 2, { name: 'x' }, 0);
+    await useCases(repo).update(1, 2, { name: 'x' }, 0);
     expect(repo.findOwnership).toHaveBeenCalledWith(1);
     expect(repo.findById).toHaveBeenCalledTimes(1);
   });
 
   it('throws ValidationError when no fields provided', async () => {
     const repo = makeMockRepo();
-    await expect(new UpdatePlantUseCase(repo).execute(1, 2, {}, 0)).rejects.toThrow(
-      ValidationError,
-    );
+    await expect(useCases(repo).update(1, 2, {}, 0)).rejects.toThrow(ValidationError);
   });
 });
 
 // ── DeletePlantUseCase ────────────────────────────────────────────────────────
 
-describe('DeletePlantUseCase', () => {
+describe('plantUseCases.remove', () => {
   const images = { removeAll: vi.fn().mockResolvedValue(undefined) };
   beforeEach(() => images.removeAll.mockClear());
 
   it('deletes existing plant and its images', async () => {
     const repo = makeMockRepo();
-    await new DeletePlantUseCase(repo, images).execute(1, 2);
+    await useCases(repo, images).remove(1, 2);
     expect(repo.delete).toHaveBeenCalledWith(1, 2);
     expect(images.removeAll).toHaveBeenCalledWith('plant', 1);
   });
@@ -391,9 +384,7 @@ describe('DeletePlantUseCase', () => {
   it('throws NotFoundError and keeps the images when delete returns false', async () => {
     const repo = makeMockRepo();
     (repo.delete as ReturnType<typeof vi.fn>).mockResolvedValue(false);
-    await expect(new DeletePlantUseCase(repo, images).execute(999, 2)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo, images).remove(999, 2)).rejects.toThrow(NotFoundError);
     expect(images.removeAll).not.toHaveBeenCalled();
   });
 
@@ -404,7 +395,7 @@ describe('DeletePlantUseCase', () => {
       order.push('images');
     });
     const onDeleted = vi.fn(() => order.push('hook'));
-    await new DeletePlantUseCase(repo, images, onDeleted).execute(1, 2);
+    await useCases(repo, images, onDeleted).remove(1, 2);
     expect(onDeleted).toHaveBeenCalledExactlyOnceWith(2);
     expect(order).toEqual(['images', 'hook']);
   });
@@ -413,9 +404,7 @@ describe('DeletePlantUseCase', () => {
     const repo = makeMockRepo();
     (repo.delete as ReturnType<typeof vi.fn>).mockResolvedValue(false);
     const onDeleted = vi.fn();
-    await expect(new DeletePlantUseCase(repo, images, onDeleted).execute(999, 2)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo, images, onDeleted).remove(999, 2)).rejects.toThrow(NotFoundError);
     expect(onDeleted).not.toHaveBeenCalled();
   });
 

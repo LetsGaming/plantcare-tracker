@@ -1,12 +1,8 @@
 /**
  * modules/plants/application/PlantUseCases.ts
  *
- * All plant use cases in one file (small enough to not split).
- * Each use case takes a PlantRepository via constructor injection
- * and throws typed domain errors — never raw strings.
- *
- * Create and update return the full, freshly-read Plant (the detail
- * resource) so that the controller has nothing to orchestrate.
+ * All plant use cases in one file (small enough to not split). Create and update return the
+ * full, freshly-read Plant so that the controller has nothing to orchestrate.
  */
 
 import { z } from 'zod';
@@ -58,84 +54,59 @@ export const UpdatePlantSchema = z
 
 // ── Use Cases ─────────────────────────────────────────────────────────────────
 
-export class ListPlantsUseCase {
-  constructor(private readonly repo: PlantRepository) {}
-
-  /** `viewerId` is null for anyone without plants of their own (anonymous and guest sessions). */
-  async execute(
-    scope: PlantScope,
-    query: PlantListQuery,
-    viewerId: number | null,
-    tz: number,
-  ): Promise<PlantListPage> {
-    if (scope === 'public') return this.repo.listPublic(query);
-    if (viewerId === null) {
-      return emptyPage(query.cursor);
-    }
-    return this.repo.listMine(viewerId, query, tz);
-  }
-}
-
-export class GetPlantUseCase {
-  constructor(private readonly repo: PlantRepository) {}
-
-  async execute(id: number, userId: number | null, tz: number): Promise<Plant> {
-    const plant = await this.repo.findById(id, userId, tz);
-    // A private plant answers exactly like a missing one, so ids cannot be probed.
-    if (!plant || !plant.isVisibleTo(userId)) throw new NotFoundError('Plant');
-    return plant;
-  }
-}
-
-export class CreatePlantUseCase {
-  constructor(private readonly repo: PlantRepository) {}
-
-  async execute(input: unknown, userId: number, tz: number): Promise<Plant> {
-    const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
-
-    const plantId = await this.repo.create({ ...data, userId });
-
-    // Read back the full resource so the client receives the same shape
-    // a GET would produce (joined substrate name, images, timestamps).
-    const plant = await this.repo.findById(plantId, userId, tz);
-    if (!plant) {
-      // The row we just inserted has vanished — a data-layer fault, not
-      // a client error, hence 500 rather than 404.
-      throw new InternalError('Created plant could not be read back');
-    }
-    return plant;
-  }
-}
-
-export class UpdatePlantUseCase {
-  constructor(private readonly repo: PlantRepository) {}
-
-  async execute(id: number, userId: number, input: unknown, tz: number): Promise<Plant> {
-    const data = parseOrThrow(UpdatePlantSchema, input, 'Invalid update data');
-
-    const current = await this.repo.findOwnership(id);
-    if (!current || current.userId !== userId) throw new NotFoundError('Plant');
-
-    const updated = await this.repo.update(id, userId, data);
-    if (!updated) throw new NotFoundError('Plant');
-
-    const plant = await this.repo.findById(id, userId, tz);
+export const plantUseCases = (
+  repo: PlantRepository,
+  images: EntityImageCleanup,
+  onDeleted?: (ownerUserId: number) => void,
+) => {
+  const readBack = async (id: number, userId: number, tz: number): Promise<Plant> => {
+    const plant = await repo.findById(id, userId, tz);
     if (!plant) throw new NotFoundError('Plant');
     return plant;
-  }
-}
+  };
 
-export class DeletePlantUseCase {
-  constructor(
-    private readonly repo: PlantRepository,
-    private readonly images: EntityImageCleanup,
-    private readonly onDeleted?: (ownerUserId: number) => void,
-  ) {}
+  return {
+    /** `viewerId` is null for anyone without plants of their own (anonymous and guest sessions). */
+    list: async (
+      scope: PlantScope,
+      query: PlantListQuery,
+      viewerId: number | null,
+      tz: number,
+    ): Promise<PlantListPage> => {
+      if (scope === 'public') return repo.listPublic(query);
+      if (viewerId === null) return emptyPage(query.cursor);
+      return repo.listMine(viewerId, query, tz);
+    },
 
-  async execute(id: number, userId: number): Promise<void> {
-    const deleted = await this.repo.delete(id, userId);
-    if (!deleted) throw new NotFoundError('Plant');
-    await this.images.removeAll('plant', id);
-    this.onDeleted?.(userId);
-  }
-}
+    get: async (id: number, userId: number | null, tz: number): Promise<Plant> => {
+      const plant = await repo.findById(id, userId, tz);
+      // A private plant answers exactly like a missing one, so ids cannot be probed.
+      if (!plant || !plant.isVisibleTo(userId)) throw new NotFoundError('Plant');
+      return plant;
+    },
+
+    create: async (input: unknown, userId: number, tz: number): Promise<Plant> => {
+      const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
+      const plantId = await repo.create({ ...data, userId });
+      // Read back the full resource so the client receives the same shape a GET would produce.
+      const plant = await repo.findById(plantId, userId, tz);
+      // The inserted row has vanished: a data-layer fault, hence 500 rather than 404.
+      if (!plant) throw new InternalError('Created plant could not be read back');
+      return plant;
+    },
+
+    update: async (id: number, userId: number, input: unknown, tz: number): Promise<Plant> => {
+      const data = parseOrThrow(UpdatePlantSchema, input, 'Invalid update data');
+      const current = await repo.findOwnership(id);
+      if (!current || current.userId !== userId) throw new NotFoundError('Plant');
+      if (!(await repo.update(id, userId, data))) throw new NotFoundError('Plant');
+      return readBack(id, userId, tz);
+    },
+
+    remove: async (id: number, userId: number): Promise<void> => {
+      if (!(await repo.delete(id, userId))) throw new NotFoundError('Plant');
+      await images.removeAll('plant', id);
+      onDeleted?.(userId);
+    },
+  };
+};
