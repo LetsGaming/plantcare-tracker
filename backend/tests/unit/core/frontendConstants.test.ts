@@ -18,28 +18,30 @@ const readNumber = (relativePath: string, name: string): number => {
 
 describe('frontend constants mirror the backend limits', () => {
   it('upload size', () => {
-    expect(readNumber('utils/imageValidation.ts', 'MAX_IMAGE_BYTES')).toBe(MAX_UPLOAD_BYTES);
+    expect(readNumber('shared/utils/imageValidation.ts', 'MAX_IMAGE_BYTES')).toBe(MAX_UPLOAD_BYTES);
   });
 
   it('default page size', () => {
-    expect(readNumber('stores/paged.ts', 'PAGE_SIZE')).toBe(LIST.DEFAULT_LIMIT);
+    expect(readNumber('shared/stores/paged.ts', 'PAGE_SIZE')).toBe(LIST.DEFAULT_LIMIT);
   });
 
   it('load-all page size is the largest page the backend serves', () => {
-    expect(readNumber('stores/paged.ts', 'LOAD_ALL_PAGE_SIZE')).toBe(LIST.MAX_LIMIT);
+    expect(readNumber('shared/stores/paged.ts', 'LOAD_ALL_PAGE_SIZE')).toBe(LIST.MAX_LIMIT);
   });
 
   it('used-in page size fits the backend page cap', () => {
-    expect(readNumber('stores/substrates.ts', 'USED_IN_PAGE_SIZE')).toBeLessThanOrEqual(
-      LIST.MAX_LIMIT,
-    );
+    expect(
+      readNumber('features/substrates/stores/substrates.ts', 'USED_IN_PAGE_SIZE'),
+    ).toBeLessThanOrEqual(LIST.MAX_LIMIT);
   });
 
   it('search term length', () => {
-    expect(readNumber('components/SearchBar.vue', 'SEARCH_MAX_LENGTH')).toBe(LIST.MAX_QUERY_LENGTH);
+    expect(readNumber('shared/components/SearchBar.vue', 'SEARCH_MAX_LENGTH')).toBe(
+      LIST.MAX_QUERY_LENGTH,
+    );
   });
 
   it('name length', () => {
-    expect(readNumber('utils/formLimits.ts', 'NAME_MAX_LENGTH')).toBe(NAME_MAX_LENGTH);
+    expect(readNumber('shared/utils/formLimits.ts', 'NAME_MAX_LENGTH')).toBe(NAME_MAX_LENGTH);
   });
 });
