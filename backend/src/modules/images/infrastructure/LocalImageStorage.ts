@@ -14,15 +14,12 @@
  * semaphore bounds concurrent encodes.
  */
 
-import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs/promises';
 import sharp from 'sharp';
-import ExifParser from 'exif-parser';
 import type { ImageStorage, ProcessedUpload, UploadedFile, EntityType } from '../domain/Image';
 import { ACCEPTED_IMAGE_FORMATS } from '../domain/Image';
 import { ValidationError } from '../../../core/errors';
-import { toEpochMillis } from '../../../core/utils/time';
 import {
   GENERATED_VARIANT_WIDTHS,
   IMAGE_WIDTHS,
@@ -32,6 +29,8 @@ import {
 } from '../../../core/config';
 import { createModuleLogger } from '../../../core/logging';
 import { createSemaphore } from './semaphore';
+import { extractImageDate } from './exifDate';
+import { anonymizeImageName } from './uploadFileName';
 
 const log = createModuleLogger('LocalImageStorage');
 
@@ -45,85 +44,6 @@ const MAX_CONCURRENT_UPLOADS = 2;
 const SOURCE_TIMEOUT_SECONDS = 30;
 /** libvips worker threads per operation. */
 const SHARP_CONCURRENCY = 2;
-/** Filename tokens that leak device or account context and are dropped. */
-const PII_REDLIST = ['admin', 'user', 'owner', 'desktop', 'download', 'iphone', 'android', 'tmp'];
-/** Maximum length of the descriptive part of a generated filename. */
-const FILENAME_BASE_MAX_LENGTH = 25;
-/** EXIF dates before this year are treated as camera-clock garbage. */
-const MIN_PLAUSIBLE_EXIF_YEAR = 1990;
-/** Tolerated clock skew for "date in the future" EXIF values. */
-const FUTURE_SKEW_TOLERANCE_MS = 60_000;
-
-// ── EXIF date extraction ──────────────────────────────────────────────────────
-
-const parseExifDate = (value: unknown): Date | null => {
-  if (!value) return null;
-  let date: Date;
-  if (value instanceof Date) {
-    date = value;
-  } else if (typeof value === 'number') {
-    const ms = toEpochMillis(value);
-    if (ms === null) return null;
-    date = new Date(ms);
-  } else if (typeof value === 'string') {
-    // EXIF uses "YYYY:MM:DD hh:mm:ss" — colons in the date part must
-    // become dashes before Date can parse it.
-    date = new Date(value.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3'));
-  } else {
-    return null;
-  }
-  if (isNaN(date.getTime())) return null;
-  if (
-    date.getFullYear() < MIN_PLAUSIBLE_EXIF_YEAR ||
-    date.getTime() > Date.now() + FUTURE_SKEW_TOLERANCE_MS
-  ) {
-    return null;
-  }
-  return date;
-};
-
-const extractImageDate = (buffer: Buffer): Date => {
-  try {
-    const result = ExifParser.create(buffer).parse();
-    const tags = result?.tags ?? {};
-    for (const key of ['DateTimeOriginal', 'CreateDate', 'ModifyDate', 'GPSDateStamp']) {
-      const parsed = parseExifDate(tags[key as keyof typeof tags]);
-      if (parsed) return parsed;
-    }
-  } catch (err) {
-    log.warn('EXIF extraction failed', { reason: (err as Error).message });
-  }
-  return new Date();
-};
-
-// ── Filename anonymiser ───────────────────────────────────────────────────────
-
-/**
- * Turns an arbitrary client filename into a short, PII-free base name.
- * Context keywords (e.g. the entity type) survive the redlist filter.
- */
-const anonymizeImageName = (fileName: string, contextKeywords: string[] = []): string => {
-  if (!fileName) return 'img.jpg';
-  const lastDot = fileName.lastIndexOf('.');
-  const ext = lastDot !== -1 ? fileName.slice(lastDot).toLowerCase() : '.jpg';
-  const namePart = lastDot !== -1 ? fileName.slice(0, lastDot) : fileName;
-
-  const tokens = namePart
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .replace(/[^a-zA-Z0-9 ]/g, '')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(
-      (t) =>
-        (t.length >= 2 && !PII_REDLIST.includes(t) && !/^\d+$/.test(t)) ||
-        contextKeywords.includes(t),
-    );
-
-  const base = tokens.length > 0 ? tokens.join('-') : 'image';
-  const hash = crypto.randomBytes(6).toString('hex');
-  return `${base.substring(0, FILENAME_BASE_MAX_LENGTH)}-${hash}${ext}`;
-};
 
 const uploadSlots = createSemaphore(MAX_CONCURRENT_UPLOADS);
 
