@@ -1,6 +1,6 @@
 import type { ModuleManifest } from './manifest';
 
-/** Every API module, in registration order. A new module adds one line here. */
+/** Registration order. */
 export const modules: Array<() => Promise<{ default: ModuleManifest }>> = [
   () => import('./auth/module'),
   () => import('./sales/module'),
