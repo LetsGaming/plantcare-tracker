@@ -8,6 +8,8 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 
 import PlantTag from "@/features/plants/components/PlantTag.vue";
 import DetailHero from "@/shared/components/ui/DetailHero.vue";
+import DetailStates from "@/shared/components/details/DetailStates.vue";
+import VisibilityChip from "@/shared/components/ui/VisibilityChip.vue";
 import StateBlock from "@/shared/components/ui/StateBlock.vue";
 
 const IonButtonStub = defineComponent({
@@ -58,5 +60,38 @@ describe("StateBlock compact", () => {
     expect(wrapper.classes()).toContain("state-compact");
     await wrapper.find("button").trigger("click");
     expect(wrapper.emitted("action")).toHaveLength(1);
+  });
+});
+
+describe("VisibilityChip", () => {
+  it("marks public and private with their own class", () => {
+    const chip = (isPublic: boolean) =>
+      mount(VisibilityChip, { props: { isPublic }, global: { stubs: { IonIcon: true } } });
+    expect(chip(true).classes()).toEqual(["chip", "chip-public"]);
+    expect(chip(false).classes()).toEqual(["chip", "chip-private"]);
+  });
+});
+
+describe("DetailStates", () => {
+  const states = (phase: "loading" | "not-found" | "error") =>
+    mount(DetailStates, {
+      props: { phase, kind: "substrate" as const, loadingTitle: "Loading" },
+    });
+
+  it.each([
+    ["loading", "loading"],
+    ["not-found", "not-found"],
+    ["error", "error"],
+  ] as const)("shows the %s state", (phase, kind) => {
+    expect(states(phase).findComponent(StateBlock).props("kind")).toBe(kind);
+  });
+
+  it("asks to go back when not found and to retry after an error", () => {
+    const missing = states("not-found");
+    missing.findComponent(StateBlock).vm.$emit("action");
+    expect(missing.emitted("back")).toHaveLength(1);
+    const failed = states("error");
+    failed.findComponent(StateBlock).vm.$emit("action");
+    expect(failed.emitted("retry")).toHaveLength(1);
   });
 });

@@ -120,17 +120,12 @@ describe("error and offline states", () => {
 });
 
 describe("public chip and care guide headings", () => {
-  for (const file of [
-    "features/plants/components/PlantTag.vue",
-    "shared/components/ui/DetailHero.vue",
-  ]) {
-    it(`${file} public chip is neutral`, () => {
-      const body = rule(vue(file), ".chip-public");
-      expect(body).toContain("var(--surface-sunken)");
-      expect(body).toContain("var(--ink-soft)");
-      expect(body).not.toContain("water-wash");
-    });
-  }
+  it("the visibility chip shows public in a neutral colour", () => {
+    const body = rule(vue("shared/components/ui/VisibilityChip.vue"), ".chip-public");
+    expect(body).toContain("var(--surface-sunken)");
+    expect(body).toContain("var(--ink-soft)");
+    expect(body).not.toContain("water-wash");
+  });
 
   it("guide headings use ink and the display font", () => {
     const body = rule(vue("features/plants/components/MoreInfo.vue"), ".guide-text .info-header");

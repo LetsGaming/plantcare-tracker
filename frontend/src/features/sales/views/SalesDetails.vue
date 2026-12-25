@@ -66,29 +66,13 @@
         </div>
       </div>
 
-      <state-block
-        v-else-if="phase === 'loading'"
-        kind="loading"
-        :title="t('saledetail.loading')"
-        :skeletons="2"
-      />
-      <state-block
-        v-else-if="phase === 'not-found'"
-        kind="not-found"
-        placeholder-kind="sale"
-        :title="t('state.not_found_title')"
-        :message="t('state.not_found_message')"
-        :action-label="t('state.back_to_list')"
-        @action="goToList"
-      />
-      <state-block
+      <detail-states
         v-else
-        kind="error"
-        placeholder-kind="sale"
-        :title="t('state.error_title')"
-        :message="t('state.error_message')"
-        :action-label="t('state.retry')"
-        @action="retry()"
+        :phase="phase"
+        kind="sale"
+        :loading-title="t('saledetail.loading')"
+        @back="goToList"
+        @retry="retry()"
       />
     </ion-content>
   </ion-page>
@@ -101,7 +85,7 @@ import { openOutline } from "ionicons/icons";
 import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
 import DetailHero from "@/shared/components/ui/DetailHero.vue";
 import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
-import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import DetailStates from "@/shared/components/details/DetailStates.vue";
 import PriceHistoryChart from "@/features/sales/components/PriceHistoryChart.vue";
 import { mapActions, mapState } from "pinia";
 import { useSalesStore } from "@/features/sales/stores/sales";
@@ -120,7 +104,7 @@ export default defineComponent({
     DetailsHeader,
     DetailHero,
     PullRefresher,
-    StateBlock,
+    DetailStates,
     PriceHistoryChart,
   },
   props: {

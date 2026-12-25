@@ -14,14 +14,7 @@
     <div class="tag">
       <h1 class="title break-words">{{ title }}</h1>
       <div v-if="isPublic !== undefined || $slots.default" class="meta">
-        <span
-          v-if="isPublic !== undefined"
-          class="chip"
-          :class="isPublic ? 'chip-public' : 'chip-private'"
-        >
-          <ion-icon :icon="isPublic ? earthOutline : lockClosedOutline" aria-hidden="true" />
-          {{ isPublic ? t("plantdetail.public") : t("plantdetail.private") }}
-        </span>
+        <visibility-chip v-if="isPublic !== undefined" :is-public="isPublic" />
         <slot />
       </div>
     </div>
@@ -30,16 +23,15 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import { IonIcon } from "@ionic/vue";
-import { earthOutline, lockClosedOutline } from "ionicons/icons";
 import localizationService from "@/shared/services/general/LocalizationService";
 import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import VisibilityChip from "@/shared/components/ui/VisibilityChip.vue";
 import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 
 /** Detail screen top: photo capped to the viewport, with the name on a tag that wraps long names. */
 export default defineComponent({
   name: "DetailHero",
-  components: { ProgressiveImage, IonIcon },
+  components: { ProgressiveImage, VisibilityChip },
   props: {
     title: { type: String, required: true },
     /** Server image with its variants; takes precedence over `imageUrl`. */
@@ -50,9 +42,6 @@ export default defineComponent({
     /** Item id, so the placeholder drawing matches the one in the list. */
     seed: { type: String, default: "" },
     isPublic: { type: Boolean, default: undefined },
-  },
-  setup() {
-    return { earthOutline, lockClosedOutline };
   },
   methods: {
     t(key: string) {
@@ -104,32 +93,6 @@ export default defineComponent({
   row-gap: var(--space-1);
   color: var(--ink-soft);
   font-size: var(--text-sm);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 650;
-}
-
-.chip ion-icon {
-  width: 16px;
-  height: 16px;
-}
-
-.chip-public {
-  background: var(--surface-sunken);
-  color: var(--ink-soft);
-}
-
-.chip-private {
-  background: var(--surface-raised);
-  color: var(--ink-soft);
-  box-shadow: inset 0 0 0 1px var(--control-border);
 }
 
 @media (min-width: 900px) {

@@ -97,12 +97,13 @@ import IconButton from "@/shared/components/ui/IconButton.vue";
 import StateBlock from "@/shared/components/ui/StateBlock.vue";
 import { mapActions, mapState } from "pinia";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-import localizationService from "@/shared/services/general/LocalizationService";
+import { sourceHealthPage } from "@/features/admin/views/sourceHealthPage";
 
 const KIND_ORDER: SourceKind[] = ["sales", "search"];
 
 export default defineComponent({
   name: "ScraperHealth",
+  mixins: [sourceHealthPage],
   components: {
     IonPage,
     IonContent,
@@ -118,13 +119,11 @@ export default defineComponent({
   },
   data() {
     return {
-      loading: false,
-      failed: false,
       reloadIcon: reloadOutline,
     };
   },
   computed: {
-    ...mapState(useAdminHealthStore, ["sources", "loaded", "checking", "batch", "results", "busy"]),
+    ...mapState(useAdminHealthStore, ["batch"]),
     groups(): { kind: SourceKind; sources: SourceHealth[] }[] {
       return KIND_ORDER.map((kind) => ({
         kind,
@@ -132,41 +131,10 @@ export default defineComponent({
       })).filter((group) => group.sources.length > 0);
     },
   },
-  async mounted() {
-    await this.load();
-  },
   methods: {
     ...mapActions(useAdminHealthStore, {
-      loadHealth: "load",
-      recheckSource: "recheck",
       recheckEverySource: "recheckAll",
     }),
-    t(key: string, vars?: Record<string, string | number>) {
-      return localizationService.t(key, vars, key);
-    },
-    async load(): Promise<void> {
-      this.loading = true;
-      this.failed = false;
-      try {
-        await this.loadHealth();
-      } catch (error) {
-        this.failed = true;
-        console.error("Loading source health failed:", error);
-      } finally {
-        this.loading = false;
-      }
-    },
-    async handleRefresh(event: CustomEvent): Promise<void> {
-      await this.load();
-      (event.target as HTMLIonRefresherElement).complete();
-    },
-    async recheck(source: SourceHealth): Promise<void> {
-      try {
-        await this.recheckSource(source.key);
-      } catch (error) {
-        console.error("Source re-check failed:", error);
-      }
-    },
     async checkAll(): Promise<void> {
       await this.recheckEverySource();
     },
@@ -174,41 +142,15 @@ export default defineComponent({
 });
 </script>
 
+<style scoped src="./adminPage.css"></style>
+
 <style scoped>
-.page {
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: var(--space-4);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.intro {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.group {
-  background: var(--surface-raised);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
 .group-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) 0;
-}
-
-.group-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
 }
 
 .check-all {
@@ -225,11 +167,5 @@ export default defineComponent({
 
 .progress:empty {
   display: none;
-}
-
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 </style>

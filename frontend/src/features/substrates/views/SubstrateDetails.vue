@@ -30,29 +30,13 @@
         </div>
       </div>
 
-      <state-block
-        v-else-if="phase === 'loading'"
-        kind="loading"
-        :title="t('subdetail.loading')"
-        :skeletons="2"
-      />
-      <state-block
-        v-else-if="phase === 'not-found'"
-        kind="not-found"
-        placeholder-kind="substrate"
-        :title="t('state.not_found_title')"
-        :message="t('state.not_found_message')"
-        :action-label="t('state.back_to_list')"
-        @action="goToList"
-      />
-      <state-block
+      <detail-states
         v-else
-        kind="error"
-        placeholder-kind="substrate"
-        :title="t('state.error_title')"
-        :message="t('state.error_message')"
-        :action-label="t('state.retry')"
-        @action="reload"
+        :phase="phase"
+        kind="substrate"
+        :loading-title="t('subdetail.loading')"
+        @back="goToList"
+        @retry="reload"
       />
 
       <ImageUploadModal
@@ -89,7 +73,7 @@ import { dateTimeFormat } from "@/shared/utils/intlCache";
 import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
 import DetailHero from "@/shared/components/ui/DetailHero.vue";
 import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
-import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import DetailStates from "@/shared/components/details/DetailStates.vue";
 import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
@@ -102,7 +86,7 @@ export default defineComponent({
     IonContent,
     DetailsHeader,
     DetailHero,
-    StateBlock,
+    DetailStates,
     PullRefresher,
     SubstrateContainer,
     ImageUploadModal,
