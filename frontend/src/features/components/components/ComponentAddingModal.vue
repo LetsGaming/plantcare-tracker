@@ -13,12 +13,11 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent } from "vue";
 import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
-import { finenessLabel } from "@/shared/utils/enumLabels";
+import { componentFields } from "@/features/components/utils/componentFields";
 
 const blankComponent = (): AddComponent => ({
   name: "",
@@ -49,26 +48,7 @@ export default defineComponent({
     ...mapState(useComponentsStore, ["finenessLevels"]),
     componentFormFields(): FormField[] {
       return [
-        {
-          type: "input",
-          modelKey: "name",
-          label: "component.field.name",
-          required: true,
-          autocapitalize: "words",
-          maxlength: NAME_MAX_LENGTH,
-          enterkeyhint: "next",
-        },
-        {
-          type: "select",
-          modelKey: "finenessId",
-          label: "component.field.fineness",
-          required: true,
-          placeholder: "component.field.fineness_placeholder",
-          options: this.finenessLevels.map((f) => ({
-            value: f.fineness_id,
-            label: finenessLabel(f.fineness_name),
-          })),
-        },
+        ...componentFields("finenessId", this.finenessLevels),
         { type: "file", modelKey: "image", label: "component.image.upload" },
       ];
     },

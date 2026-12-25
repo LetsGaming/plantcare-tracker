@@ -16,10 +16,10 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent, PropType } from "vue";
 import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
+import { plantFields } from "@/features/plants/utils/plantFields";
 
 export default defineComponent({
   name: "PlantEditingModal",
@@ -67,42 +67,7 @@ export default defineComponent({
 
   computed: {
     formFields(): FormField[] {
-      return [
-        {
-          type: "input",
-          modelKey: "name",
-          label: "plant.field.name",
-          required: true,
-          autocapitalize: "words",
-          maxlength: NAME_MAX_LENGTH,
-          enterkeyhint: "next",
-        },
-        {
-          type: "input",
-          modelKey: "species",
-          label: "plant.field.species",
-          autocapitalize: "words",
-          maxlength: NAME_MAX_LENGTH,
-          enterkeyhint: "next",
-        },
-        {
-          type: "substrate-picker",
-          modelKey: "substrateId",
-          label: "plant.field.substrate",
-          placeholder: "plant.field.substrate_placeholder",
-          selectedName: this.plant.substrate?.name,
-        },
-        {
-          type: "radio",
-          modelKey: "isPublic",
-          label: "plant.field.visibility",
-          options: [
-            { value: true, label: "plant.visibility.public" },
-            { value: false, label: "plant.visibility.private" },
-          ],
-          defaultValue: Boolean(this.plant.isPublic),
-        },
-      ];
+      return plantFields(Boolean(this.plant.isPublic), this.plant.substrate?.name);
     },
   },
 

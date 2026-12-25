@@ -23,6 +23,7 @@ import ComponentSelection from "@/features/substrates/components/ComponentSelect
 import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
 import ComponentEditingModal from "@/features/components/components/ComponentEditingModal.vue";
 import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import { componentFields } from "@/features/components/utils/componentFields";
 import { useComponentsStore } from "@/features/components/stores/components";
 
 const passthrough = (tag = "div") =>
@@ -270,6 +271,14 @@ describe("ComponentSelection", () => {
     });
     await wrapper.find("input").setValue("3");
     expect(wrapper.emitted("update-part")![0]).toEqual([1, "3"]);
+  });
+});
+
+describe("componentFields", () => {
+  it("binds the fineness select to the given key and labels every level", () => {
+    const fields = componentFields("fineness", [{ fineness_id: 2, fineness_name: "fine" }]);
+    expect(fields.map((field) => field.modelKey)).toEqual(["name", "fineness"]);
+    expect(fields[1]).toMatchObject({ type: "select", options: [{ value: 2 }] });
   });
 });
 

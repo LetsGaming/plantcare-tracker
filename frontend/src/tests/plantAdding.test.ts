@@ -40,6 +40,7 @@ import PlantTag from "@/features/plants/components/PlantTag.vue";
 import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
+import { plantFields } from "@/features/plants/utils/plantFields";
 
 const fieldFor = (fields: FormField[], key: string) => fields.find((f) => f.modelKey === key)!;
 
@@ -94,6 +95,20 @@ describe("PlantAddingModal", () => {
     const { wrapper } = mountModal();
     expect((wrapper.vm as any).t("plant.add.new_substrate")).toBe("Neues Substrat anlegen");
     expect((wrapper.vm as any).t("plant.field.substrate_none")).toBe("Nicht festgelegt");
+  });
+});
+
+describe("plantFields", () => {
+  it("lists the fields both plant modals share, in form order", () => {
+    const fields = plantFields(true, "Aroid Mix");
+    expect(fields.map((field) => field.modelKey)).toEqual([
+      "name",
+      "species",
+      "substrateId",
+      "isPublic",
+    ]);
+    expect(fieldFor(fields, "substrateId")).toMatchObject({ selectedName: "Aroid Mix" });
+    expect(fieldFor(fields, "isPublic")).toMatchObject({ defaultValue: true });
   });
 });
 
