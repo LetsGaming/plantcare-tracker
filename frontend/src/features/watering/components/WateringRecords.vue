@@ -65,10 +65,10 @@ import WateringRecordModal, {
 import { useSessionStore } from "@/features/account/stores/session";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import { useWateringStore } from "@/features/watering/stores/watering";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import { formatDisplayDate, toDayKey } from "@/utils/localDate";
-import { fertilizerLabel } from "@/utils/enumLabels";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { formatDisplayDate, toDayKey } from "@/shared/utils/localDate";
+import { fertilizerLabel } from "@/shared/utils/enumLabels";
 import { recordCategory } from "@/features/watering/utils/wateringCategories";
 
 const TOAST_MS = 6000;

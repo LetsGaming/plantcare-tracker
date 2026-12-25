@@ -27,9 +27,9 @@
 
 <script lang="ts">
 import { defineAsyncComponent, defineComponent } from "vue";
-import localizationService from "@/services/general/LocalizationService";
-import { dateTimeFormat, numberFormat } from "@/utils/intlCache";
-import { formatDisplayDate } from "@/utils/localDate";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { dateTimeFormat, numberFormat } from "@/shared/utils/intlCache";
+import { formatDisplayDate } from "@/shared/utils/localDate";
 
 export default defineComponent({
   name: "PriceHistoryChart",

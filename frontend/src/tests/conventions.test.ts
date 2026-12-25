@@ -9,7 +9,7 @@ const components = import.meta.glob("../**/*.vue", {
 const sourcesOutsideStores = import.meta.glob(
   [
     "../**/*.{ts,vue}",
-    "!../stores/**",
+    "!../shared/stores/**",
     "!../features/*/stores/**",
     "!../tests/**",
     "!../**/*.d.ts",
@@ -73,7 +73,7 @@ describe("component conventions", () => {
 
   it("keeps views and components off the transport layer", () => {
     const offenders = Object.entries(components)
-      .filter(([, source]) => /@\/utils\/(apiUtils|tokenUtils)/.test(source as string))
+      .filter(([, source]) => /@\/shared\/utils\/(apiUtils|tokenUtils)/.test(source as string))
       .map(([path]) => path);
     expect(offenders).toEqual([]);
   });

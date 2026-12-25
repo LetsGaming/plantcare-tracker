@@ -41,7 +41,7 @@ export default defineConfigWithVueTs(
   {
     files: ["src/{views,components,features,shared}/**/*.vue"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: ["@/utils/apiUtils", "@/utils/tokenUtils"] }],
+      "no-restricted-imports": ["error", { patterns: ["@/shared/utils/apiUtils", "@/shared/utils/tokenUtils"] }],
     },
   },
   prettier,

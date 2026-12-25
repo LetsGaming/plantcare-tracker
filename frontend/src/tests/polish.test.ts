@@ -6,7 +6,7 @@ vi.mock("@/features/account/stores/session", () => ({
   useSessionStore: () => ({ isGuest: false, userId: 1, role: "user" }),
 }));
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: {
     showError: vi.fn(),
     showSuccess: vi.fn(),
@@ -15,13 +15,13 @@ vi.mock("@/services/general/ToastService", () => ({
   },
 }));
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
 import SourceRow from "@/features/admin/components/SourceRow.vue";
-import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import OverviewCard from "@/components/overview/OverviewCard.vue";
+import ItemsOverview, { type OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
+import OverviewCard from "@/shared/components/overview/OverviewCard.vue";
 import PlantDetails from "@/features/plants/views/PlantDetails.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 

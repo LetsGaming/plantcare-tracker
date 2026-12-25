@@ -82,18 +82,18 @@ import { IonPage, IonContent, IonButton, IonSpinner } from "@ionic/vue";
 
 import { mapActions } from "pinia";
 import { useSessionStore } from "@/features/account/stores/session";
-import InputFieldComponent from "@/components/formcomponent/fields/InputField.vue";
-import PasswordFieldComponent from "@/components/formcomponent/fields/PasswordField.vue";
-import PlantPlaceholder from "@/components/ui/PlantPlaceholder.vue";
-import localizationService from "@/services/general/LocalizationService";
-import { describeUserFixableError, fieldErrorsFrom } from "@/utils/apiErrorMessage";
+import InputFieldComponent from "@/shared/components/formcomponent/fields/InputField.vue";
+import PasswordFieldComponent from "@/shared/components/formcomponent/fields/PasswordField.vue";
+import PlantPlaceholder from "@/shared/components/ui/PlantPlaceholder.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { describeUserFixableError, fieldErrorsFrom } from "@/shared/utils/apiErrorMessage";
 import {
   classifyFailure,
   describeRequestFailure,
   withoutErrorToasts,
-} from "@/utils/requestFeedback";
-import { safeRedirectPath } from "@/utils/formState";
-import { focusFieldHost } from "@/components/formcomponent/fieldShared";
+} from "@/shared/utils/requestFeedback";
+import { safeRedirectPath } from "@/shared/utils/formState";
+import { focusFieldHost } from "@/shared/components/formcomponent/fieldShared";
 
 const emptyErrors = () => ({ username: "", password: "", confirmPassword: "" });
 

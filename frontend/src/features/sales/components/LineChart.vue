@@ -19,7 +19,7 @@ import {
   Filler,
 } from "chart.js";
 import type { ChartData, ChartOptions } from "chart.js";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 ChartJS.register(
   Title,

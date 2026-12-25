@@ -42,12 +42,12 @@ import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { water } from "ionicons/icons";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import { dayTick } from "@/utils/dayTick";
-import { calendarDaysBetween } from "@/utils/localDate";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { dayTick } from "@/shared/utils/dayTick";
+import { calendarDaysBetween } from "@/shared/utils/localDate";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
-import { describeInterval, relativeDaysText, wateringStatus } from "@/utils/wateringStats";
+import { describeInterval, relativeDaysText, wateringStatus } from "@/shared/utils/wateringStats";
 
 const SETTLE_MS = 650;
 let statusCount = 0;

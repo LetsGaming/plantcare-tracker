@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
 import PlantTag from "@/features/plants/components/PlantTag.vue";
-import DetailHero from "@/components/ui/DetailHero.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
+import DetailHero from "@/shared/components/ui/DetailHero.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
 
 const IonButtonStub = defineComponent({
   render() {

@@ -25,7 +25,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
 import { IonInfiniteScroll, IonInfiniteScrollContent } from "@ionic/vue";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import RoundRow from "@/features/watering/components/RoundRow.vue";
 import type {
   FertilizerOverrides,

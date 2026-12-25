@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import PlantPlaceholder from "@/components/ui/PlantPlaceholder.vue";
-import { placeholderArt, placeholderClass, placeholderSpec } from "@/components/ui/placeholderArt";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import PlantPlaceholder from "@/shared/components/ui/PlantPlaceholder.vue";
+import {
+  placeholderArt,
+  placeholderClass,
+  placeholderSpec,
+} from "@/shared/components/ui/placeholderArt";
 
 const image: ImageView = Object.freeze({
   id: 1,

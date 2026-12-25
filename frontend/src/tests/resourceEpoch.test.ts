@@ -15,18 +15,20 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import ApiUtils from "@/utils/apiUtils";
-import TokenUtils from "@/utils/tokenUtils";
-import storageService from "@/services/general/StorageService";
-import { coalesced, epoch, requestScope } from "@/stores/resource";
+import ApiUtils from "@/shared/utils/apiUtils";
+import TokenUtils from "@/shared/utils/tokenUtils";
+import storageService from "@/shared/services/general/StorageService";
+import { coalesced, epoch, requestScope } from "@/shared/stores/resource";
 import { useSessionStore } from "@/features/account/stores/session";
 
 const deferred = <T>() => {

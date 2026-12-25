@@ -88,20 +88,20 @@
 import { defineComponent } from "vue";
 import { IonPage, IonContent, IonIcon } from "@ionic/vue";
 import { lockClosedOutline } from "ionicons/icons";
-import DetailsHeader from "@/components/details/DetailsHeader.vue";
-import DetailHero from "@/components/ui/DetailHero.vue";
-import PullRefresher from "@/components/ui/PullRefresher.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
-import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
+import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
+import DetailHero from "@/shared/components/ui/DetailHero.vue";
+import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import ComponentEditingModal from "@/features/components/components/ComponentEditingModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
 import { useSubstratesStore, type UsedInSubstrate } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/features/account/stores/session";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import { finenessLabel } from "@/utils/enumLabels";
-import { withoutErrorToasts } from "@/utils/requestFeedback";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { finenessLabel } from "@/shared/utils/enumLabels";
+import { withoutErrorToasts } from "@/shared/utils/requestFeedback";
 
 export default defineComponent({
   name: "ComponentDetails",

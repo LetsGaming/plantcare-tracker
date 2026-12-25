@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { wateringStatus, NEW_PLANT_RANK } from "@/utils/wateringStats";
+import { wateringStatus, NEW_PLANT_RANK } from "@/shared/utils/wateringStats";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 
 const day = (daysAgo: number): number => new Date(2026, 4, 20 - daysAgo, 12).getTime();

@@ -1,21 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), upload: vi.fn() }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 const feedback = vi.hoisted(() => ({
   handleRequest: vi.fn((request: Promise<unknown>) => request),
   withoutErrorToasts: vi.fn((run: () => Promise<unknown>) => run()),
 }));
-vi.mock("@/utils/requestFeedback", () => feedback);
+vi.mock("@/shared/utils/requestFeedback", () => feedback);
 
 const toast = vi.hoisted(() => ({ showError: vi.fn() }));
-vi.mock("@/services/general/ToastService", () => ({ default: toast }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({ default: toast }));
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key },
 }));
 
 const resize = vi.hoisted(() => ({ downscaleImage: vi.fn(async (file: File) => file) }));
-vi.mock("@/utils/imageResize", () => ({
+vi.mock("@/shared/utils/imageResize", () => ({
   SNAP_MAX_WIDTH: 768,
   downscaleImage: resize.downscaleImage,
 }));

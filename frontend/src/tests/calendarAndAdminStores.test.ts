@@ -6,11 +6,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createInstalledPinia, memoryStore, resetStore } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
@@ -20,12 +22,12 @@ const api = vi.hoisted(() => ({
   isApiError: () => false,
   configureAuth: vi.fn(),
 }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
-import "@/stores/pinia";
+import "@/shared/stores/pinia";
 
 const category = (name: string): Category => ({
   name,

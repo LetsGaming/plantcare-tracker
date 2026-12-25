@@ -15,11 +15,11 @@ vi.mock("@ionic/vue", () => ({
     dismiss: vi.fn(async () => undefined),
   },
 }));
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import ToastService, { toastDurationFor } from "@/services/general/ToastService";
+import ToastService, { toastDurationFor } from "@/shared/services/general/ToastService";
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 

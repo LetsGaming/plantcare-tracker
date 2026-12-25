@@ -1,14 +1,14 @@
 import { defineStore, type Pinia } from "pinia";
-import ApiUtils from "@/utils/apiUtils";
-import TokenUtils, { decodeJwtPayload } from "@/utils/tokenUtils";
-import Utils from "@/utils/utils";
-import storageService from "@/services/general/StorageService";
-import ToastService from "@/services/general/ToastService";
-import { RefreshError } from "@/utils/requestErrors";
-import { handleRequest } from "@/utils/requestFeedback";
+import ApiUtils from "@/shared/utils/apiUtils";
+import TokenUtils, { decodeJwtPayload } from "@/shared/utils/tokenUtils";
+import Utils from "@/shared/utils/utils";
+import storageService from "@/shared/services/general/StorageService";
+import ToastService from "@/shared/services/general/ToastService";
+import { RefreshError } from "@/shared/utils/requestErrors";
+import { handleRequest } from "@/shared/utils/requestFeedback";
 import { clearRuntimeCaches } from "@/pwa";
-import { pinia as appPinia, resetAllStores } from "@/stores/pinia";
-import { epoch, requestScope } from "@/stores/resource";
+import { pinia as appPinia, resetAllStores } from "@/shared/stores/pinia";
+import { epoch, requestScope } from "@/shared/stores/resource";
 
 const ROLE = { admin: "admin", guest: "guest" } as const satisfies Record<string, UserRole>;
 const BASE_ENDPOINT = "/auth";

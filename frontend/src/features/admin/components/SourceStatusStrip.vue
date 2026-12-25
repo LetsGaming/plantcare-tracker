@@ -22,7 +22,7 @@ import {
   warningOutline,
 } from "ionicons/icons";
 
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { countByStatus, statusTone, type StatusTone } from "@/features/admin/utils/sourceStatus";
 
 interface Chip {

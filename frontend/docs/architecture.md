@@ -38,7 +38,7 @@ Visual language, tokens, shared components and screen states are described in th
 | Services | `src/services/**` | Stateless helpers: `ImageService`, `StorageService` (L2 driver), `ToastService`, `LocalizationService` |
 | Mappers | `src/mapping/*.ts` | Transform V2 API responses to frontend types |
 | Types | `src/types/*.d.ts` | TypeScript interfaces for both API and frontend |
-| ApiUtils | `src/utils/apiUtils.ts` | Fetch wrapper, error handling, SSE streams |
+| ApiUtils | `src/shared/utils/apiUtils.ts` | Fetch wrapper, error handling, SSE streams |
 | Utils | `src/utils/*.ts` | Dates, search, config, `requestFeedback` (error toast wrapper), `markdown` (guide renderer) |
 
 Dependencies point downwards only. The transport (`ApiUtils`) never imports a store: the

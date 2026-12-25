@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createInstalledPinia, memoryStore, resetStore } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
 
-import { useLayoutStore } from "@/stores/layout";
+import { useLayoutStore } from "@/shared/stores/layout";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
-import "@/stores/pinia";
+import "@/shared/stores/pinia";
 
 beforeEach(() => {
   resetStore();

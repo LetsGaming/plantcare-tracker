@@ -204,24 +204,24 @@ import {
   IonModal,
   menuController,
 } from "@ionic/vue";
-import { icons, navIcons, type NavDestination } from "@/theme/icons";
+import { icons, navIcons, type NavDestination } from "@/shared/theme/icons";
 
 import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
 import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 
-import { isDarkMode, setDarkMode } from "@/theme/darkMode";
-import localizationService from "@/services/general/LocalizationService";
+import { isDarkMode, setDarkMode } from "@/shared/theme/darkMode";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { mapActions, mapState } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useSessionStore } from "@/features/account/stores/session";
-import { useLayoutStore } from "@/stores/layout";
+import { useLayoutStore } from "@/shared/stores/layout";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-import { isDevelopment } from "@/utils/devMode";
+import { isDevelopment } from "@/shared/utils/devMode";
 import { confirmLogout } from "@/features/account/utils/confirmLogout";
 import { statusIonColor } from "@/features/admin/utils/sourceStatus";
 import type { RouteLocationRaw } from "vue-router";

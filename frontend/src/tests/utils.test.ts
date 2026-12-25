@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { resetOverlayRegistry } from "@/utils/overlayRegistry";
+import { resetOverlayRegistry } from "@/shared/utils/overlayRegistry";
 
 // ── Mock Ionic Vue before importing Utils ──────────────────────────
 vi.mock("@ionic/vue", () => ({
@@ -24,7 +24,7 @@ vi.mock("@ionic/vue", () => ({
 }));
 
 import { modalController } from "@ionic/vue";
-import Utils from "@/utils/utils";
+import Utils from "@/shared/utils/utils";
 
 describe("convertDate", () => {
   // ── VALID INPUTS ─────────────────────────────────────────

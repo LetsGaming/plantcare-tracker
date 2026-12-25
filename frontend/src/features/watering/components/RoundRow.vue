@@ -50,11 +50,11 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
 import { IonButton, IonIcon, IonSelect, IonSelectOption } from "@ionic/vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import { icons } from "@/theme/icons";
-import { fertilizerLabel } from "@/utils/enumLabels";
-import localizationService from "@/services/general/LocalizationService";
-import type { WateringTone } from "@/utils/wateringStats";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import { icons } from "@/shared/theme/icons";
+import { fertilizerLabel } from "@/shared/utils/enumLabels";
+import localizationService from "@/shared/services/general/LocalizationService";
+import type { WateringTone } from "@/shared/utils/wateringStats";
 
 export default defineComponent({
   name: "RoundRow",

@@ -29,8 +29,8 @@
 import { IonPopover, IonContent } from "@ionic/vue";
 import { create } from "ionicons/icons";
 import { defineComponent } from "vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import localizationService from "@/services/general/LocalizationService";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "Popover",

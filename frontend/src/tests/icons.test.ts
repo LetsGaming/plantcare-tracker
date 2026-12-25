@@ -31,7 +31,7 @@ import {
   trendingDownOutline,
   waterOutline,
 } from "ionicons/icons";
-import { icons, navIcons } from "@/theme/icons";
+import { icons, navIcons } from "@/shared/theme/icons";
 
 describe("icon family", () => {
   it("uses outline glyphs for every semantic action", () => {

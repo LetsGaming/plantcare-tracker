@@ -1,12 +1,12 @@
 import { createRouter, createWebHashHistory } from "@ionic/vue-router";
 import { RouteRecordRaw } from "vue-router";
 
-import Utils from "@/utils/utils";
-import { pinia } from "@/stores/pinia";
+import Utils from "@/shared/utils/utils";
+import { pinia } from "@/shared/stores/pinia";
 import { useSessionStore } from "@/features/account/stores/session";
-import ToastService from "@/services/general/ToastService";
+import ToastService from "@/shared/services/general/ToastService";
 import { resolveAccess } from "./guards";
-import { updateDocumentTitle } from "@/utils/pageTitle";
+import { updateDocumentTitle } from "@/shared/utils/pageTitle";
 
 // Dynamic imports for lazy loading
 const Login = () => import("@/features/account/views/Login.vue");

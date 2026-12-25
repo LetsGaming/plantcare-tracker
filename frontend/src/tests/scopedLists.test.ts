@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { collectPages, isNotModified } from "@/stores/paged";
+import { collectPages, isNotModified } from "@/shared/stores/paged";
 
 describe("isNotModified", () => {
   it("recognises the not modified sentinel only", () => {

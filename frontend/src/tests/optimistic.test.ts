@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { RequestTimeoutError } from "@/utils/requestErrors";
+import { RequestTimeoutError } from "@/shared/utils/requestErrors";
 import {
   idIndexOf,
   optimisticRemove,
@@ -9,7 +9,7 @@ import {
   replaceItem,
   upsertItem,
   type ListAccess,
-} from "@/stores/optimistic";
+} from "@/shared/stores/optimistic";
 
 interface Item {
   id: number;

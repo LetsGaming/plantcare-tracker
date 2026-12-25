@@ -6,11 +6,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createInstalledPinia, memoryStore, resetStore, toast } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
@@ -26,7 +28,7 @@ const stream = vi.hoisted(() => ({
   cleanup: vi.fn(),
 }));
 
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: {
     isApiError: () => false,
     configureAuth: vi.fn(),
@@ -45,9 +47,9 @@ vi.mock("@/utils/apiUtils", () => ({
   },
 }));
 
-import ApiUtils from "@/utils/apiUtils";
+import ApiUtils from "@/shared/utils/apiUtils";
 import { useMoreInfoStore } from "@/features/plants/stores/moreInfo";
-import { epoch } from "@/stores/resource";
+import { epoch } from "@/shared/stores/resource";
 
 const messages =
   (...payloads: unknown[]) =>

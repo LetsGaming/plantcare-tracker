@@ -3,7 +3,10 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 
 const config = fs.readFileSync(path.resolve(__dirname, "../../vite.config.ts"), "utf8");
-const scrollbarCss = fs.readFileSync(path.resolve(__dirname, "../theme/scrollbar.css"), "utf8");
+const scrollbarCss = fs.readFileSync(
+  path.resolve(__dirname, "../shared/theme/scrollbar.css"),
+  "utf8",
+);
 
 describe("service worker configuration", () => {
   it("caches same-origin upload variants cache first with a bounded, quota-safe cache", () => {

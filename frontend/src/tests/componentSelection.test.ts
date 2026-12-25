@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive } from "vue";
 import { mount } from "@vue/test-utils";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, string | number>) =>
       vars ? `${key} ${Object.values(vars).join(",")}` : key,
@@ -12,7 +12,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   },
 }));
 
-import { SEARCH_DEBOUNCE_MS } from "@/components/SearchBar.vue";
+import { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 
 const passthrough = (tag = "div") =>

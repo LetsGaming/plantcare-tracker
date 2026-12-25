@@ -183,10 +183,10 @@ import {
   folderOpenOutline,
 } from "ionicons/icons";
 
-import ToastService from "@/services/general/ToastService";
+import ToastService from "@/shared/services/general/ToastService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import StorageService from "@/services/general/StorageService";
+import StorageService from "@/shared/services/general/StorageService";
 
 export default defineComponent({
   name: "DebugView",

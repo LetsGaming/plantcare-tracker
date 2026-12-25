@@ -92,20 +92,20 @@ import {
   IonBadge,
 } from "@ionic/vue";
 
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
-import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
+import ItemsOverview, { type OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
 import SalesFilterModal from "@/features/sales/components/SalesFilterModal.vue";
-import { icons } from "@/theme/icons";
+import { icons } from "@/shared/theme/icons";
 import {
   SALES_SORTS,
   activeFilterCount,
   type SalesQuery,
   type SalesSort,
 } from "@/features/sales/utils/salesQuery";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
-import { dateTimeFormat } from "@/utils/intlCache";
-import { isActive, pageActive } from "@/utils/pageActive";
+import { dateTimeFormat } from "@/shared/utils/intlCache";
+import { isActive, pageActive } from "@/shared/utils/pageActive";
 
 import { mapActions, mapState } from "pinia";
 import { useSalesStore } from "@/features/sales/stores/sales";

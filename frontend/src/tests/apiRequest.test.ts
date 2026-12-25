@@ -7,13 +7,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { jsonResponse } from "./helpers";
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: { showError: vi.fn(), showSuccess: vi.fn() },
 }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (_k: string, _v?: unknown, fallback?: string) => fallback ?? _k },
 }));
-vi.mock("../utils/tokenUtils", () => ({
+vi.mock("../shared/utils/tokenUtils", () => ({
   default: {
     getTokenSync: vi.fn(() => null),
     isLoaded: vi.fn(() => true),
@@ -21,14 +21,16 @@ vi.mock("../utils/tokenUtils", () => ({
     expiresAt: vi.fn(() => null),
   },
 }));
-vi.mock("../utils/utils", () => ({ default: { getApiBaseUrl: () => "http://test/api/v2" } }));
+vi.mock("../shared/utils/utils", () => ({
+  default: { getApiBaseUrl: () => "http://test/api/v2" },
+}));
 
-import ApiUtils from "../utils/apiUtils";
-import { epoch } from "@/stores/resource";
-import TokenUtils from "../utils/tokenUtils";
-import ToastService from "@/services/general/ToastService";
-import { handleRequest } from "@/utils/requestFeedback";
-import { RefreshError, RequestTimeoutError, isTimeout } from "../utils/requestErrors";
+import ApiUtils from "../shared/utils/apiUtils";
+import { epoch } from "@/shared/stores/resource";
+import TokenUtils from "../shared/utils/tokenUtils";
+import ToastService from "@/shared/services/general/ToastService";
+import { handleRequest } from "@/shared/utils/requestFeedback";
+import { RefreshError, RequestTimeoutError, isTimeout } from "../shared/utils/requestErrors";
 
 const bridge = { refresh: vi.fn(), onAuthFailure: vi.fn() };
 

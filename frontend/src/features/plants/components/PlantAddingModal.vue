@@ -26,12 +26,12 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/utils/formLimits";
+import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent } from "vue";
 import { IonButton, IonIcon } from "@ionic/vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import localizationService from "@/services/general/LocalizationService";
-import { icons } from "@/theme/icons";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { icons } from "@/shared/theme/icons";
 
 const blankPlant = (): AddPlant => ({
   name: "",

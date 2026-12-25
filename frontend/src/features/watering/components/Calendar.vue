@@ -77,18 +77,18 @@ import { defineComponent, PropType } from "vue";
 import { chevronBack, chevronForward, settings } from "ionicons/icons";
 import { mapActions, mapState } from "pinia";
 import Popover from "@/features/watering/components/Popover.vue";
-import IconButton from "@/components/ui/IconButton.vue";
+import IconButton from "@/shared/components/ui/IconButton.vue";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import CalendarLegend from "./CalendarLegend.vue";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import {
   DEFAULT_WATERING_TOKENS,
   ResolvedCategoryColors,
   resolveCategoryColors,
 } from "@/features/watering/utils/categoryColors";
-import { dayTick } from "@/utils/dayTick";
+import { dayTick } from "@/shared/utils/dayTick";
 import { readCssColor, watchTheme } from "@/features/watering/utils/themeColors";
-import { formatDisplayDate, parseDayKey, toDayKey } from "@/utils/localDate";
+import { formatDisplayDate, parseDayKey, toDayKey } from "@/shared/utils/localDate";
 import {
   markerKind,
   type MarkerKind,

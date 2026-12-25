@@ -17,11 +17,13 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
@@ -33,11 +35,11 @@ const api = vi.hoisted(() => ({
   isApiError: () => false,
   configureAuth: vi.fn(),
 }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
 import SubstratePickerField, {
   PICKER_WINDOW_STEP,
-} from "@/components/formcomponent/fields/SubstratePickerField.vue";
+} from "@/shared/components/formcomponent/fields/SubstratePickerField.vue";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 

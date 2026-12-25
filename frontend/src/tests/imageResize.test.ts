@@ -1,14 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ upload: vi.fn(async () => ({})), patchFile: vi.fn() }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
-vi.mock("@/utils/requestFeedback", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/requestFeedback", () => ({
   handleRequest: vi.fn((request: Promise<unknown>) => request),
 }));
 
-import { SNAP_MAX_WIDTH, UPLOAD_MAX_WIDTH, downscaleImage, resizeImage } from "@/utils/imageResize";
-import { capturedAtOf, readImageHeader, rememberCapturedAt } from "@/utils/exifDate";
-import ImageService from "@/services/ImageService";
+import {
+  SNAP_MAX_WIDTH,
+  UPLOAD_MAX_WIDTH,
+  downscaleImage,
+  resizeImage,
+} from "@/shared/utils/imageResize";
+import { capturedAtOf, readImageHeader, rememberCapturedAt } from "@/shared/utils/exifDate";
+import ImageService from "@/shared/services/ImageService";
 
 interface JpegSpec {
   little?: boolean;

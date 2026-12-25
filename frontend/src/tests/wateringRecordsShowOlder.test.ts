@@ -2,10 +2,10 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: { showSuccess: vi.fn(), showError: vi.fn(), showToastWithAction: vi.fn() },
 }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 

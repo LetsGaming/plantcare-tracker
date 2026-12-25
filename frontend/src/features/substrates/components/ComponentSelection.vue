@@ -41,10 +41,10 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { IonCheckbox, IonItem } from "@ionic/vue";
-import SearchBar from "@/components/SearchBar.vue";
+import SearchBar from "@/shared/components/SearchBar.vue";
 import ComponentPartRow from "@/features/substrates/components/ComponentPartRow.vue";
 import { parsePart } from "@/features/substrates/utils/substrateParts";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 interface PickableComponent {
   id: number;

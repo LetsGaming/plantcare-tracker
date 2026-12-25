@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ionicConfig, prefersReducedMotion } from "@/utils/motion";
+import { ionicConfig, prefersReducedMotion } from "@/shared/utils/motion";
 
 const original = window.matchMedia;
 

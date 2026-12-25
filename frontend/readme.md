@@ -64,4 +64,4 @@ See [docs/index.md](./docs/index.md): architecture, design system, stores, API r
 ## Contributing
 
 Keep the Options API and the token-only styling rules (no hex colors or inline styles in components), add
-both locale strings for every new text, and keep icons in `src/theme/icons.ts`. Pull requests are welcome.
+both locale strings for every new text, and keep icons in `src/shared/theme/icons.ts`. Pull requests are welcome.

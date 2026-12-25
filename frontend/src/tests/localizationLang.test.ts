@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -24,7 +24,7 @@ describe("document language", () => {
     document.documentElement.lang = "en";
     vi.resetModules();
 
-    const fresh = (await import("@/services/general/LocalizationService")).default;
+    const fresh = (await import("@/shared/services/general/LocalizationService")).default;
     fresh.registerTranslations("de", { "x.y": "z" });
     await fresh.resolveInitialLocale();
 
@@ -38,7 +38,7 @@ describe("document language", () => {
     document.documentElement.lang = "en";
     vi.resetModules();
 
-    const fresh = (await import("@/services/general/LocalizationService")).default;
+    const fresh = (await import("@/shared/services/general/LocalizationService")).default;
     fresh.registerTranslations("de", { "x.y": "z" });
     await fresh.resolveInitialLocale();
 
@@ -51,7 +51,7 @@ describe("document language", () => {
     document.documentElement.lang = "en";
     vi.resetModules();
 
-    const fresh = (await import("@/services/general/LocalizationService")).default;
+    const fresh = (await import("@/shared/services/general/LocalizationService")).default;
     fresh.registerTranslations("en", { "x.y": "z" });
     fresh.registerTranslations("de", { "x.y": "z" });
     await fresh.resolveInitialLocale();

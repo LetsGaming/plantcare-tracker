@@ -17,18 +17,18 @@
 
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
-import ApiUtils from "@/utils/apiUtils";
+import ApiUtils from "@/shared/utils/apiUtils";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
-import { handleRequest } from "@/utils/requestFeedback";
-import { coalesced, epoch, resourceState } from "@/stores/resource";
-import { startStream } from "@/stores/streamRun";
+import { handleRequest } from "@/shared/utils/requestFeedback";
+import { coalesced, epoch, resourceState } from "@/shared/stores/resource";
+import { startStream } from "@/shared/stores/streamRun";
 import {
   applySalesQuery,
   defaultSalesQuery,
   type SalesQuery,
 } from "@/features/sales/utils/salesQuery";
-import { compareText } from "@/utils/intlCache";
-import localizationService from "@/services/general/LocalizationService";
+import { compareText } from "@/shared/utils/intlCache";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 const ENDPOINT = "/sales";
 const RESOURCE_KEY = "sales.title";

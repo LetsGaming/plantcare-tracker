@@ -5,7 +5,7 @@ not restyle Ionic controls on their own.
 
 ## Tokens
 
-`src/theme/variables.css` remaps Ionic's color roles to the botanical palette and defines everything else
+`src/shared/theme/variables.css` remaps Ionic's color roles to the botanical palette and defines everything else
 screens read:
 
 | Group | Tokens |

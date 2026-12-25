@@ -5,16 +5,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { isProxy, reactive } from "vue";
 import { defineStore } from "pinia";
-import storageService from "@/services/general/StorageService";
-import TokenUtils from "@/utils/tokenUtils";
+import storageService from "@/shared/services/general/StorageService";
+import TokenUtils from "@/shared/utils/tokenUtils";
 import { createInstalledPinia, memoryStore, resetStore } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
 
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
-import "@/stores/pinia";
+import "@/shared/stores/pinia";
 
 const useDemoStore = defineStore("demo", {
   state: () => ({ items: [] as unknown[], status: "idle", fetchedAt: null as number | null }),

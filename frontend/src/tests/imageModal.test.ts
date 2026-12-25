@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { shallowMount } from "@vue/test-utils";
 
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
 import ImageModal from "@/features/plants/components/ImageModal.vue";
-import IconButton from "@/components/ui/IconButton.vue";
+import IconButton from "@/shared/components/ui/IconButton.vue";
 
 const IonModalStub = defineComponent({
   inheritAttrs: true,

@@ -8,18 +8,20 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { fakeJwt, jsonResponse, memoryStore, resetStore } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
-vi.mock("@/stores/pinia", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/stores/pinia")>()),
+vi.mock("@/shared/stores/pinia", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/stores/pinia")>()),
   resetAllStores: vi.fn(),
 }));
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: {
     post: vi.fn(),
     patch: vi.fn(),
@@ -30,18 +32,18 @@ vi.mock("@/utils/apiUtils", () => ({
   },
 }));
 
-import ApiUtils from "@/utils/apiUtils";
-import TokenUtils from "@/utils/tokenUtils";
-import storageService from "@/services/general/StorageService";
-import { resetAllStores } from "@/stores/pinia";
-import { epoch } from "@/stores/resource";
-import ToastService from "@/services/general/ToastService";
+import ApiUtils from "@/shared/utils/apiUtils";
+import TokenUtils from "@/shared/utils/tokenUtils";
+import storageService from "@/shared/services/general/StorageService";
+import { resetAllStores } from "@/shared/stores/pinia";
+import { epoch } from "@/shared/stores/resource";
+import ToastService from "@/shared/services/general/ToastService";
 import {
   connectSessionToTransport,
   setLoginRedirect,
   useSessionStore,
 } from "@/features/account/stores/session";
-import type { AuthBridge } from "@/utils/apiUtils";
+import type { AuthBridge } from "@/shared/utils/apiUtils";
 
 const redirect = vi.fn(async () => undefined);
 

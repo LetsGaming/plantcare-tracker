@@ -12,8 +12,10 @@ const dictionary: Record<string, string> = {
   "toast.retry": "Retry",
 };
 
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, string>, fallback?: string) => {
       const text = dictionary[key] ?? fallback ?? key;
@@ -23,13 +25,13 @@ vi.mock("@/services/general/LocalizationService", () => ({
 }));
 
 import { toast } from "./helpers";
-import { ApiError } from "@/utils/apiUtils";
+import { ApiError } from "@/shared/utils/apiUtils";
 import {
   classifyFailure,
   handleRequest,
   showRequestFailure,
   withoutErrorToasts,
-} from "@/utils/requestFeedback";
+} from "@/shared/utils/requestFeedback";
 
 const lastMessage = () => toast.showError.mock.calls.at(-1)![0] as string;
 const swallow = () => undefined;

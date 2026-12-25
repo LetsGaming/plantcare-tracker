@@ -22,9 +22,9 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import type { PlaceholderKind } from "@/components/ui/PlantPlaceholder.vue";
-import localizationService from "@/services/general/LocalizationService";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "DetailsBanner",

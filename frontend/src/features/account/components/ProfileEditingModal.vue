@@ -47,9 +47,9 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { IonButton } from "@ionic/vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import localizationService from "@/services/general/LocalizationService";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "ProfileEditingModal",

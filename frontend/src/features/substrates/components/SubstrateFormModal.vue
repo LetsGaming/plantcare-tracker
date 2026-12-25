@@ -89,18 +89,18 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/utils/formLimits";
+import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent, PropType } from "vue";
 import { mapActions, mapState } from "pinia";
 import { IonModal, IonContent, IonFooter, IonButton, IonSpinner } from "@ionic/vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import FormComponent from "@/components/formcomponent/FormComponent.vue";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 import { useComponentsStore } from "@/features/components/stores/components";
-import localizationService from "@/services/general/LocalizationService";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import { formSnapshot } from "@/utils/formState";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import { formSnapshot } from "@/shared/utils/formState";
 import { parsePart, selectionIsValid } from "@/features/substrates/utils/substrateParts";
 
 interface SubstrateDraft {

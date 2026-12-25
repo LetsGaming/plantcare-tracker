@@ -22,11 +22,11 @@ import { defineComponent } from "vue";
 import { IonApp, IonRouterOutlet, IonSplitPane } from "@ionic/vue";
 import { mapState } from "pinia";
 import SideMenu from "./components/SideMenu.vue";
-import { useLayoutStore } from "./stores/layout";
+import { useLayoutStore } from "@/shared/stores/layout";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
-import OfflineBanner from "./components/ui/OfflineBanner.vue";
-import localizationService from "./services/general/LocalizationService";
-import { updateDocumentTitle } from "./utils/pageTitle";
+import OfflineBanner from "@/shared/components/ui/OfflineBanner.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { updateDocumentTitle } from "@/shared/utils/pageTitle";
 
 export default defineComponent({
   name: "App",

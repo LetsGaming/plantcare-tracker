@@ -36,20 +36,20 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { IonPage } from "@ionic/vue";
-import { icons } from "@/theme/icons";
+import { icons } from "@/shared/theme/icons";
 
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
-import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
+import ItemsOverview, { type OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
 import ComponentAddingModal from "@/features/components/components/ComponentAddingModal.vue";
 
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
 import { useSessionStore } from "@/features/account/stores/session";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import { finenessLabel } from "@/utils/enumLabels";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { finenessLabel } from "@/shared/utils/enumLabels";
 import ComponentMapper from "@/features/components/mapping/ComponentMapping";
-import { pageActive } from "@/utils/pageActive";
+import { pageActive } from "@/shared/utils/pageActive";
 
 const itemCache = new WeakMap<ComponentView, { locale: string; item: OverviewItem }>();
 

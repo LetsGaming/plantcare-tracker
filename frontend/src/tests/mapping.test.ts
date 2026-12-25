@@ -16,7 +16,7 @@ import SubstrateMapper from "@/features/substrates/mapping/SubstrateMapping";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
-import { toImageView, toImageViews } from "@/mapping/ImageMapping";
+import { toImageView, toImageViews } from "@/shared/mapping/ImageMapping";
 import {
   apiComponentListItem,
   apiImageDto,

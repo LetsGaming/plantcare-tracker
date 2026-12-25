@@ -9,15 +9,17 @@ import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 import { toast } from "./helpers";
 
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import FormComponent from "@/components/formcomponent/FormComponent.vue";
-import InputField from "@/components/formcomponent/fields/InputField.vue";
-import RadioField from "@/components/formcomponent/fields/RadioField.vue";
-import SearchBar, { SEARCH_DEBOUNCE_MS } from "@/components/SearchBar.vue";
+import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
+import InputField from "@/shared/components/formcomponent/fields/InputField.vue";
+import RadioField from "@/shared/components/formcomponent/fields/RadioField.vue";
+import SearchBar, { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
 
 const passthrough = (tag = "div") =>
   defineComponent({

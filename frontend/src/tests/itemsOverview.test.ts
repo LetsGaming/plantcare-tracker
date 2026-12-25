@@ -2,18 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
 import ItemsOverview, {
   WINDOW_STEP,
   type OverviewItem,
-} from "@/components/overview/ItemsOverview.vue";
-import OverviewCard from "@/components/overview/OverviewCard.vue";
-import ItemsGrid from "@/components/overview/ItemsGrid.vue";
-import SearchBar, { SEARCH_DEBOUNCE_MS } from "@/components/SearchBar.vue";
-import { isActive, pageActive } from "@/utils/pageActive";
+} from "@/shared/components/overview/ItemsOverview.vue";
+import OverviewCard from "@/shared/components/overview/OverviewCard.vue";
+import ItemsGrid from "@/shared/components/overview/ItemsGrid.vue";
+import SearchBar, { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
+import { isActive, pageActive } from "@/shared/utils/pageActive";
 
 const passthrough = (tag = "div") =>
   defineComponent({

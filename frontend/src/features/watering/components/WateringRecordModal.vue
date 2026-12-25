@@ -43,14 +43,14 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { IonModal, IonContent, IonButton, IonSpinner } from "@ionic/vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import DateField from "@/components/formcomponent/fields/DateField.vue";
-import RadioField from "@/components/formcomponent/fields/RadioField.vue";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import localizationService from "@/services/general/LocalizationService";
-import { dayTick } from "@/utils/dayTick";
-import { dayKeyToMillis, formatLongDate, toDayKey } from "@/utils/localDate";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import DateField from "@/shared/components/formcomponent/fields/DateField.vue";
+import RadioField from "@/shared/components/formcomponent/fields/RadioField.vue";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { dayTick } from "@/shared/utils/dayTick";
+import { dayKeyToMillis, formatLongDate, toDayKey } from "@/shared/utils/localDate";
 
 export interface WateringDraft {
   date: number;

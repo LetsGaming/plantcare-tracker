@@ -6,11 +6,11 @@ import {
   numberFormat,
   pluralRules,
   relativeTimeFormat,
-} from "@/utils/intlCache";
+} from "@/shared/utils/intlCache";
 import { formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
-import { formatDisplayDate, formatLongDate } from "@/utils/localDate";
-import { formatNumber, partsLabel } from "@/utils/enumLabels";
-import { relativeDaysText } from "@/utils/wateringStats";
+import { formatDisplayDate, formatLongDate } from "@/shared/utils/localDate";
+import { formatNumber, partsLabel } from "@/shared/utils/enumLabels";
+import { relativeDaysText } from "@/shared/utils/wateringStats";
 
 const LOCALES = ["de", "en"];
 

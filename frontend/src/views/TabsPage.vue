@@ -42,7 +42,7 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import { isDevelopment } from "@/utils/devMode";
+import { isDevelopment } from "@/shared/utils/devMode";
 import { mapActions, mapState } from "pinia";
 import {
   IonTabBar,
@@ -54,8 +54,8 @@ import {
   IonRouterOutlet,
   IonBadge,
 } from "@ionic/vue";
-import { navIcons, type NavDestination } from "@/theme/icons";
-import localizationService from "@/services/general/LocalizationService";
+import { navIcons, type NavDestination } from "@/shared/theme/icons";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";

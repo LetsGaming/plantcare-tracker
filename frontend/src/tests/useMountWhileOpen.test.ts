@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 
 const Probe = defineComponent({
   props: { isOpen: Boolean },

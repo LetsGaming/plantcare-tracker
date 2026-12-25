@@ -13,13 +13,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Mock all dependencies of apiUtils.ts before importing it ─────────────────
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: { showError: vi.fn(), showSuccess: vi.fn() },
 }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (_k: string, _v?: any, fallback?: string) => fallback ?? _k },
 }));
-vi.mock("../utils/tokenUtils", () => ({
+vi.mock("../shared/utils/tokenUtils", () => ({
   default: {
     getTokenSync: vi.fn(() => null),
     isLoaded: vi.fn(() => true),
@@ -28,11 +28,11 @@ vi.mock("../utils/tokenUtils", () => ({
   },
 }));
 
-vi.mock("../utils/utils", () => ({
+vi.mock("../shared/utils/utils", () => ({
   default: { getApiBaseUrl: vi.fn().mockReturnValue("http://test") },
 }));
 
-import ApiUtils, { ApiError } from "../utils/apiUtils";
+import ApiUtils, { ApiError } from "../shared/utils/apiUtils";
 
 // ── ApiError unit tests ───────────────────────────────────────────────────────
 
@@ -251,7 +251,7 @@ describe("isApiError type guard", () => {
 
 // ── Auth retry gate (performRequest) ─────────────────────────────────────────
 
-import TokenUtils from "../utils/tokenUtils";
+import TokenUtils from "../shared/utils/tokenUtils";
 const bridge = { refresh: vi.fn(), onAuthFailure: vi.fn() };
 
 describe("auth retry gate", () => {

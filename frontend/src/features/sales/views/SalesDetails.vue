@@ -98,17 +98,17 @@
 import { defineComponent } from "vue";
 import { IonPage, IonContent, IonButton, IonIcon } from "@ionic/vue";
 import { openOutline } from "ionicons/icons";
-import DetailsHeader from "@/components/details/DetailsHeader.vue";
-import DetailHero from "@/components/ui/DetailHero.vue";
-import PullRefresher from "@/components/ui/PullRefresher.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
+import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
+import DetailHero from "@/shared/components/ui/DetailHero.vue";
+import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
 import PriceHistoryChart from "@/features/sales/components/PriceHistoryChart.vue";
 import { mapActions, mapState } from "pinia";
 import { useSalesStore } from "@/features/sales/stores/sales";
-import localizationService from "@/services/general/LocalizationService";
-import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import { formatPrice } from "@/features/sales/utils/formatPrice";
-import { numberFormat } from "@/utils/intlCache";
+import { numberFormat } from "@/shared/utils/intlCache";
 
 export default defineComponent({
   name: "SalesDetails",

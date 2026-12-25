@@ -19,13 +19,15 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
 const localeState = vi.hoisted(() => ({ value: "en" }));
 
-vi.mock("@/services/general/LocalizationService", async () => {
+vi.mock("@/shared/services/general/LocalizationService", async () => {
   const base = (await import("./helpers")).localizationModule();
   return {
     default: {
@@ -36,7 +38,7 @@ vi.mock("@/services/general/LocalizationService", async () => {
     },
   };
 });
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -46,20 +48,20 @@ vi.mock("@/utils/apiUtils", () => ({
     configureAuth: vi.fn(),
   },
 }));
-vi.mock("@/utils/wateringStats", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@/utils/wateringStats")>();
+vi.mock("@/shared/utils/wateringStats", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/shared/utils/wateringStats")>();
   return { ...original, wateringStatus: vi.fn(original.wateringStatus) };
 });
 
-import ApiUtils from "@/utils/apiUtils";
-import { wateringStatus } from "@/utils/wateringStats";
-import { epoch } from "@/stores/resource";
+import ApiUtils from "@/shared/utils/apiUtils";
+import { wateringStatus } from "@/shared/utils/wateringStats";
+import { epoch } from "@/shared/stores/resource";
 import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
-import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import OverviewCard from "@/components/overview/OverviewCard.vue";
-import { SEARCH_DEBOUNCE_MS } from "@/components/SearchBar.vue";
+import ItemsOverview, { type OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
+import OverviewCard from "@/shared/components/overview/OverviewCard.vue";
+import { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
 
 const DAY = 24 * 60 * 60 * 1000;
 

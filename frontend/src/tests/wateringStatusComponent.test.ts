@@ -8,8 +8,8 @@ const toast = vi.hoisted(() => ({
   showToastWithAction: vi.fn(),
 }));
 
-vi.mock("@/services/general/ToastService", () => ({ default: toast }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({ default: toast }));
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 

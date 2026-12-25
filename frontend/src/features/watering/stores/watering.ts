@@ -4,7 +4,7 @@
  * Watering history of the plants being looked at, and the global list of
  * fertilizer types.
  *
- * Plant lists carry a watering summary of their own (stores/plants.ts), so the
+ * Plant lists carry a watering summary of their own (features/plants/stores/plants.ts), so the
  * history is only loaded for a plant that is opened: its newest 50 records,
  * then older pages on request. Histories live in an LRU of 20 plants and are
  * not persisted.
@@ -29,15 +29,15 @@
 
 import { markRaw, toRaw } from "vue";
 import { defineStore } from "pinia";
-import ApiUtils from "@/utils/apiUtils";
+import ApiUtils from "@/shared/utils/apiUtils";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
-import { handleRequest, withoutErrorToasts } from "@/utils/requestFeedback";
-import { tzOffsetMinutes } from "@/utils/localDate";
-import { isTimeout } from "@/utils/requestErrors";
-import { optimisticWrite } from "@/stores/optimistic";
-import { coalesced, epoch, isStale } from "@/stores/resource";
+import { handleRequest, withoutErrorToasts } from "@/shared/utils/requestFeedback";
+import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { isTimeout } from "@/shared/utils/requestErrors";
+import { optimisticWrite } from "@/shared/stores/optimistic";
+import { coalesced, epoch, isStale } from "@/shared/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import type { ApiPage } from "@/stores/paged";
+import type { ApiPage } from "@/shared/stores/paged";
 
 const BASE_ENDPOINT = "/watering";
 const RESOURCE_KEY = "watering.title";

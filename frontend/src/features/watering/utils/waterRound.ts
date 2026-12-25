@@ -1,6 +1,6 @@
-import localizationService from "@/services/general/LocalizationService";
-import { compareText } from "@/utils/intlCache";
-import { wateringStatus, type WateringTone } from "@/utils/wateringStats";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { compareText } from "@/shared/utils/intlCache";
+import { wateringStatus, type WateringTone } from "@/shared/utils/wateringStats";
 
 /** What a plant contributes to the round; it changes only when the plant itself changes. */
 export interface RoundRow {

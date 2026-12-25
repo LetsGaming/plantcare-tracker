@@ -17,10 +17,10 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import ImageService from "@/services/ImageService";
-import localizationService from "@/services/general/LocalizationService";
-import { formatDisplayDate } from "@/utils/localDate";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import ImageService from "@/shared/services/ImageService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { formatDisplayDate } from "@/shared/utils/localDate";
 
 export default defineComponent({
   name: "ImageEditingModal",

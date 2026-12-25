@@ -3,12 +3,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
 
-import storageService from "@/services/general/StorageService";
-import { setDarkMode, isDarkMode, applyInitialTheme, THEME_MIRROR_KEY } from "@/theme/darkMode";
+import storageService from "@/shared/services/general/StorageService";
+import {
+  setDarkMode,
+  isDarkMode,
+  applyInitialTheme,
+  THEME_MIRROR_KEY,
+} from "@/shared/theme/darkMode";
 
 const root = document.documentElement;
 
@@ -126,7 +131,7 @@ describe("build config", () => {
 });
 
 describe("source guards", () => {
-  const source = fs.readFileSync(path.resolve(__dirname, "../theme/darkMode.ts"), "utf8");
+  const source = fs.readFileSync(path.resolve(__dirname, "../shared/theme/darkMode.ts"), "utf8");
 
   it("darkMode.ts holds no hex literal", () => {
     expect(source.length).toBeGreaterThan(0);

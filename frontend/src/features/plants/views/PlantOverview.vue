@@ -66,22 +66,22 @@
 <script lang="ts">
 import { defineComponent, toRaw } from "vue";
 import { IonButton, IonIcon, IonPage } from "@ionic/vue";
-import { icons } from "@/theme/icons";
+import { icons } from "@/shared/theme/icons";
 
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
-import ItemsOverview from "@/components/overview/ItemsOverview.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
+import ItemsOverview from "@/shared/components/overview/ItemsOverview.vue";
 import PlantAddingModal from "@/features/plants/components/PlantAddingModal.vue";
 
 import { mapActions, mapState } from "pinia";
-import { segmentedList } from "@/utils/segmentedList";
+import { segmentedList } from "@/shared/utils/segmentedList";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/features/account/stores/session";
-import { dayTick } from "@/utils/dayTick";
-import { isActive, pageActive } from "@/utils/pageActive";
-import { relativeDaysText, wateringStatus } from "@/utils/wateringStats";
-import type { OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
+import { dayTick } from "@/shared/utils/dayTick";
+import { isActive, pageActive } from "@/shared/utils/pageActive";
+import { relativeDaysText, wateringStatus } from "@/shared/utils/wateringStats";
+import type { OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 interface CachedItem {
   stamp: string;

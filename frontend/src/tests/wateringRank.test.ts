@@ -3,7 +3,7 @@ import {
   NEW_PLANT_RANK,
   DEFAULT_WATERING_INTERVAL_DAYS,
   wateringStatus,
-} from "@/utils/wateringStats";
+} from "@/shared/utils/wateringStats";
 
 const DAY = 86400000;
 const now = new Date("2026-06-30T12:00:00").getTime();

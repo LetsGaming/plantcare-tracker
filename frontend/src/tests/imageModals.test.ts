@@ -4,17 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
-vi.mock("@/services/ImageService", () => ({
+vi.mock("@/shared/services/ImageService", () => ({
   default: { editImage: vi.fn(), deleteImage: vi.fn() },
 }));
 
-import ImageService from "@/services/ImageService";
+import ImageService from "@/shared/services/ImageService";
 import ImageEditingModal from "@/features/plants/components/ImageEditingModal.vue";
-import ImageUploadModal from "@/components/images/ImageUploadModal.vue";
+import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
 
 const FormStub = defineComponent({
   name: "BaseFormModal",

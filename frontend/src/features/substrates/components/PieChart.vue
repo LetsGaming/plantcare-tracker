@@ -18,9 +18,9 @@ import { defineComponent, PropType } from "vue";
 import { Pie } from "vue-chartjs";
 import { Chart as ChartJS, Title, Tooltip, ArcElement, TooltipItem } from "chart.js";
 import type { ChartData, ChartOptions } from "chart.js";
-import localizationService from "@/services/general/LocalizationService";
-import { partsLabel } from "@/utils/enumLabels";
-import { numberFormat } from "@/utils/intlCache";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { partsLabel } from "@/shared/utils/enumLabels";
+import { numberFormat } from "@/shared/utils/intlCache";
 import { SERIES_SIZE, seriesSlots } from "@/features/substrates/utils/seriesColors";
 
 interface PieSlice {

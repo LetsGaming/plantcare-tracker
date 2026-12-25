@@ -14,14 +14,18 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
-vi.mock("@/services/ImageService", () => ({ default: { uploadImage: vi.fn(async () => ({})) } }));
+vi.mock("@/shared/services/ImageService", () => ({
+  default: { uploadImage: vi.fn(async () => ({})) },
+}));
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
@@ -31,11 +35,11 @@ const api = vi.hoisted(() => ({
   isApiError: () => false,
   configureAuth: vi.fn(),
 }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
-import ImageService from "@/services/ImageService";
-import storageService from "@/services/general/StorageService";
-import { epoch, isStale } from "@/stores/resource";
+import ImageService from "@/shared/services/ImageService";
+import storageService from "@/shared/services/general/StorageService";
+import { epoch, isStale } from "@/shared/stores/resource";
 import { useComponentsStore } from "@/features/components/stores/components";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 

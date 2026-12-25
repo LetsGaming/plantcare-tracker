@@ -29,13 +29,13 @@
 import { defineComponent } from "vue";
 import { mapState } from "pinia";
 import { IonContent, IonInfiniteScroll, IonInfiniteScrollContent, IonModal } from "@ionic/vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import localizationService from "@/services/general/LocalizationService";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import SearchBar from "@/shared/components/SearchBar.vue";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { compareText } from "@/utils/intlCache";
+import { compareText } from "@/shared/utils/intlCache";
 
 export const PICKER_WINDOW = 40;
 

@@ -3,10 +3,10 @@ import { shallowMount, flushPromises } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 import { defineComponent, nextTick } from "vue";
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: { showSuccess: vi.fn(), showError: vi.fn(), showToastWithAction: vi.fn() },
 }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key} ${JSON.stringify(vars)}` : key,
@@ -21,7 +21,7 @@ const recognition = vi.hoisted(() => ({
 }));
 vi.mock("@/features/watering/services/RecognitionService", () => ({ default: recognition }));
 const images = vi.hoisted(() => ({ deleteImage: vi.fn() }));
-vi.mock("@/services/ImageService", () => ({ default: images }));
+vi.mock("@/shared/services/ImageService", () => ({ default: images }));
 
 import WaterRound from "@/features/watering/views/WaterRound.vue";
 import SnapButton from "@/features/watering/components/SnapButton.vue";
@@ -31,7 +31,7 @@ import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
-import ToastService from "@/services/general/ToastService";
+import ToastService from "@/shared/services/general/ToastService";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantDetail, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 
-vi.mock("@/components/modal/ConfirmDialog.vue", () => ({
+vi.mock("@/shared/components/modal/ConfirmDialog.vue", () => ({
   default: defineComponent({
     props: { isOpen: Boolean, title: { type: String, default: "" } },
     emits: ["confirm", "cancel", "closed"],

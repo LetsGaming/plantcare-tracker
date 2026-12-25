@@ -68,8 +68,8 @@
 import { IonModal, IonContent } from "@ionic/vue";
 import { defineComponent, PropType, ref, watch } from "vue";
 import EditingHeader from "@/features/plants/components/EditingHeader.vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import { icons } from "@/theme/icons";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import { icons } from "@/shared/theme/icons";
 import {
   PAN_LIMIT_PER_LEVEL,
   PAN_STEP,
@@ -78,8 +78,8 @@ import {
   clampZoom,
   stepZoom,
 } from "@/features/plants/utils/zoom";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import localizationService from "@/services/general/LocalizationService";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "ImageModal",

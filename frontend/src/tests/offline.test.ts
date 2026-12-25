@@ -4,12 +4,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import OfflineBanner from "@/components/ui/OfflineBanner.vue";
-import { networkState, setOnline, watchConnectivity } from "@/utils/network";
+import OfflineBanner from "@/shared/components/ui/OfflineBanner.vue";
+import { networkState, setOnline, watchConnectivity } from "@/shared/utils/network";
 import { clearRuntimeCaches } from "@/pwa";
 
 describe("network state", () => {
@@ -133,7 +133,7 @@ describe("OfflineBanner stacking", () => {
       import: "default",
       eager: true,
     }) as Record<string, string>;
-    const source = sources["../components/ui/OfflineBanner.vue"];
+    const source = sources["../shared/components/ui/OfflineBanner.vue"];
     expect(source.length).toBeGreaterThan(0);
     const region = source.match(/\.offline-region\s*\{[^}]*\}/)?.[0] ?? "";
     expect(region).toContain("position: fixed");
@@ -143,7 +143,7 @@ describe("OfflineBanner stacking", () => {
   });
 
   it("offsets the split pane by the published height", () => {
-    const css = readFileSync(resolve(__dirname, "../theme/custom.css"), "utf8");
+    const css = readFileSync(resolve(__dirname, "../shared/theme/custom.css"), "utf8");
     expect(css.length).toBeGreaterThan(0);
     expect(css).toMatch(/ion-split-pane\s*\{[^}]*top:\s*var\(--offline-h,\s*0px\)/);
   });

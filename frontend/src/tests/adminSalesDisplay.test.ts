@@ -5,11 +5,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { apiSale, createInstalledPinia, resetStore } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
@@ -19,9 +21,9 @@ const api = vi.hoisted(() => ({
   isApiError: () => false,
   configureAuth: vi.fn(),
 }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
-import ToastService from "@/services/general/ToastService";
+import ToastService from "@/shared/services/general/ToastService";
 import { describeOutcome, useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
 import {
@@ -32,7 +34,7 @@ import {
 } from "@/features/admin/utils/sourceStatus";
 import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
-import "@/stores/pinia";
+import "@/shared/stores/pinia";
 
 const row = (key: string, status: string, kind = "sales"): APISourceHealth =>
   ({

@@ -22,8 +22,8 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from "@ionic/vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
-import localizationService from "@/services/general/LocalizationService";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "NotFound",

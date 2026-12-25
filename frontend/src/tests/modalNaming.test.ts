@@ -5,11 +5,11 @@ import { defineComponent, h } from "vue";
 import { shallowMount } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
 import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
 import ImageModal from "@/features/plants/components/ImageModal.vue";

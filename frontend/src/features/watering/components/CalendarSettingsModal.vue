@@ -177,11 +177,11 @@ import {
   IonIcon,
 } from "@ionic/vue";
 import { trashOutline, refreshOutline } from "ionicons/icons";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import localizationService from "@/services/general/LocalizationService";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import {
   DEFAULT_WATERING_TOKENS,
@@ -189,7 +189,7 @@ import {
 } from "@/features/watering/utils/categoryColors";
 import { readCssColor } from "@/features/watering/utils/themeColors";
 
-import Utils from "@/utils/utils";
+import Utils from "@/shared/utils/utils";
 
 const copyCategories = (list: readonly Category[]): Category[] =>
   list.map((category) => ({ ...category }));

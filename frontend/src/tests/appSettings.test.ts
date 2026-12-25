@@ -9,7 +9,7 @@ vi.mock("@ionic/vue", () => ({
 
 const load = async () => {
   vi.resetModules();
-  return (await import("@/utils/utils")).default;
+  return (await import("@/shared/utils/utils")).default;
 };
 
 describe("settings from VITE variables", () => {

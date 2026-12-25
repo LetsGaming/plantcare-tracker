@@ -111,9 +111,9 @@ import {
   IonFooter,
   IonToolbar,
 } from "@ionic/vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import localizationService from "@/services/general/LocalizationService";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { DISCOUNT_STEPS, type SalesQuery } from "@/features/sales/utils/salesQuery";
 
 const toText = (value: number | null): string => (value === null ? "" : String(value));

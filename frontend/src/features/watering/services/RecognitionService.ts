@@ -1,9 +1,9 @@
-import ApiUtils from "@/utils/apiUtils";
-import { handleRequest, withoutErrorToasts } from "@/utils/requestFeedback";
-import { asApiError } from "@/utils/apiErrorMessage";
-import { SNAP_MAX_WIDTH, downscaleImage } from "@/utils/imageResize";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
+import ApiUtils from "@/shared/utils/apiUtils";
+import { handleRequest, withoutErrorToasts } from "@/shared/utils/requestFeedback";
+import { asApiError } from "@/shared/utils/apiErrorMessage";
+import { SNAP_MAX_WIDTH, downscaleImage } from "@/shared/utils/imageResize";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 const BASE_ENDPOINT = "/recognition";
 const RESOURCE_KEY = "recognition.title";

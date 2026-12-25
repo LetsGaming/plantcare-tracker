@@ -13,8 +13,8 @@ const session = vi.hoisted(() => ({
 
 vi.mock("@/features/account/stores/session", () => ({ useSessionStore: () => session }));
 import { modalController } from "@ionic/vue";
-import Utils from "@/utils/utils";
-import ToastService from "@/services/general/ToastService";
+import Utils from "@/shared/utils/utils";
+import ToastService from "@/shared/services/general/ToastService";
 import router from "@/router";
 
 beforeEach(async () => {

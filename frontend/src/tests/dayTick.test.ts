@@ -3,11 +3,11 @@ import { defineComponent, h } from "vue";
 import { mount, shallowMount } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import { dayTick, msUntilNextMidnight } from "@/utils/dayTick";
+import { dayTick, msUntilNextMidnight } from "@/shared/utils/dayTick";
 import Calendar from "@/features/watering/components/Calendar.vue";
 import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
 

@@ -20,15 +20,17 @@ import {
   toast,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -38,13 +40,15 @@ vi.mock("@/utils/apiUtils", () => ({
     configureAuth: vi.fn(),
   },
 }));
-vi.mock("@/services/ImageService", () => ({ default: { uploadImage: vi.fn(async () => ({})) } }));
+vi.mock("@/shared/services/ImageService", () => ({
+  default: { uploadImage: vi.fn(async () => ({})) },
+}));
 
 import { isProxy } from "vue";
-import ApiUtils from "@/utils/apiUtils";
-import { RequestTimeoutError } from "@/utils/requestErrors";
-import ImageService from "@/services/ImageService";
-import { epoch, isStale } from "@/stores/resource";
+import ApiUtils from "@/shared/utils/apiUtils";
+import { RequestTimeoutError } from "@/shared/utils/requestErrors";
+import ImageService from "@/shared/services/ImageService";
+import { epoch, isStale } from "@/shared/stores/resource";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/features/account/stores/session";

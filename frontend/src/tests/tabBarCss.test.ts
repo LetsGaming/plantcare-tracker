@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import de from "@/locales/de";
 import en from "@/locales/en";
 
-const css = readFileSync(resolve(__dirname, "../theme/custom.css"), "utf8").replaceAll(
+const css = readFileSync(resolve(__dirname, "../shared/theme/custom.css"), "utf8").replaceAll(
   "\r\n",
   "\n",
 );

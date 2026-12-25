@@ -6,14 +6,14 @@
  */
 
 import { defineStore } from "pinia";
-import ApiUtils from "@/utils/apiUtils";
+import ApiUtils from "@/shared/utils/apiUtils";
 import SourceHealthMapper from "@/features/admin/mapping/SourceHealthMapping";
 import {
   classifyFailure,
   handleRequest,
   showRequestFailure,
   withoutErrorToasts,
-} from "@/utils/requestFeedback";
+} from "@/shared/utils/requestFeedback";
 
 const HEALTH_ENDPOINT = "/sales/health";
 const RESOURCE_NAME = "admin.scrapers.title";

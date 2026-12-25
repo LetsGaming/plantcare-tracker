@@ -13,7 +13,7 @@ vi.mock("@/features/account/stores/session", () => ({
   useSessionStore: () => ({ isGuest: false, userId: 1 }),
 }));
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: {
     showError: vi.fn(),
     showSuccess: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock("@/services/general/ToastService", () => ({
   },
 }));
 
-vi.mock("@/services/general/LocalizationService", async () => {
+vi.mock("@/shared/services/general/LocalizationService", async () => {
   const de = (await import("@/locales/de")).default as Record<string, string>;
   return {
     default: {
@@ -33,11 +33,11 @@ vi.mock("@/services/general/LocalizationService", async () => {
   };
 });
 
-import ToastService from "@/services/general/ToastService";
+import ToastService from "@/shared/services/general/ToastService";
 import PlantAddingModal from "@/features/plants/components/PlantAddingModal.vue";
 import PlantEditingModal from "@/features/plants/components/PlantEditingModal.vue";
 import PlantTag from "@/features/plants/components/PlantTag.vue";
-import FormComponent from "@/components/formcomponent/FormComponent.vue";
+import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 

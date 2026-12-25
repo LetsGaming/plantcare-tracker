@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import de from "@/locales/de";
 import en from "@/locales/en";
-import { navIcons } from "@/theme/icons";
+import { navIcons } from "@/shared/theme/icons";
 
 const source = (path: string): string =>
   readFileSync(resolve(__dirname, "..", path), "utf8").replaceAll("\r\n", "\n");

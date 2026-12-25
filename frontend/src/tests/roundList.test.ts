@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, reactive } from "vue";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key} ${JSON.stringify(vars)}` : key,
@@ -12,7 +12,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 
 import RoundList from "@/features/watering/components/RoundList.vue";
 import RoundRow from "@/features/watering/components/RoundRow.vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
 import type { RoundRow as RoundRowData } from "@/features/watering/utils/waterRound";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { shallowMount } from "@vue/test-utils";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
 
 type CanDismiss = (this: { loading: boolean }, data?: unknown, role?: string) => Promise<boolean>;
 const canDismiss = (ConfirmDialog as unknown as { methods: { canDismiss: CanDismiss } }).methods

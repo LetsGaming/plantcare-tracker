@@ -56,9 +56,9 @@ import { defineComponent, PropType } from "vue";
 import { IonBadge, IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { DateTime } from "luxon";
 
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import type { RecheckResult } from "@/features/admin/stores/adminHealth";
-import { icons } from "@/theme/icons";
+import { icons } from "@/shared/theme/icons";
 import { relativePhrase } from "@/features/admin/utils/relativeTime";
 import { failureCause, statusIonColor } from "@/features/admin/utils/sourceStatus";
 

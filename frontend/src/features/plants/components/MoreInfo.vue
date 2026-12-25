@@ -67,7 +67,7 @@ import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { informationCircleOutline, openOutline } from "ionicons/icons";
 import { mapActions, mapState } from "pinia";
 import { moreInfoKey, useMoreInfoStore } from "@/features/plants/stores/moreInfo";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 type GuideStatus = "idle" | "loading" | "error" | "ready" | "stopped";
 

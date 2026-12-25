@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { contrastRatio } from "@/features/watering/utils/contrast";
 
 const css = fs
-  .readFileSync(path.resolve(__dirname, "../theme/variables.css"), "utf8")
+  .readFileSync(path.resolve(__dirname, "../shared/theme/variables.css"), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "");
 
 const blockBody = (selector: string): string => {

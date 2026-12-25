@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, it, expect } from "vitest";
 
 const read = (file: string): string => {
-  const text = fs.readFileSync(path.resolve(__dirname, "../theme", file), "utf8");
+  const text = fs.readFileSync(path.resolve(__dirname, "../shared/theme", file), "utf8");
   expect(text.length).toBeGreaterThan(0);
   return text.replace(/\/\*[\s\S]*?\*\//g, "");
 };

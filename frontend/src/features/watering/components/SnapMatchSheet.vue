@@ -121,12 +121,12 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
 import { IonButton, IonContent, IonModal, IonSpinner } from "@ionic/vue";
-import localizationService from "@/services/general/LocalizationService";
-import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
-import { nextFieldId } from "@/components/formcomponent/fieldShared";
-import { fertilizerKind, fertilizerLabel } from "@/utils/enumLabels";
-import type { WateringTone } from "@/utils/wateringStats";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
+import { nextFieldId } from "@/shared/components/formcomponent/fieldShared";
+import { fertilizerKind, fertilizerLabel } from "@/shared/utils/enumLabels";
+import type { WateringTone } from "@/shared/utils/wateringStats";
 
 export interface SnapCandidate {
   plantId: number;

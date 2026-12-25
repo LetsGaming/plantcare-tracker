@@ -10,7 +10,7 @@ const dictionary: Record<string, string> = {
   "copy2.parts.other": "{count} Teile",
 };
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     getLocale: () => "de",
     t: (key: string, vars?: Record<string, string>, fallback?: string) => {
@@ -20,7 +20,12 @@ vi.mock("@/services/general/LocalizationService", () => ({
   },
 }));
 
-import { fertilizerLabel, finenessLabel, formatNumber, partsLabel } from "@/utils/enumLabels";
+import {
+  fertilizerLabel,
+  finenessLabel,
+  formatNumber,
+  partsLabel,
+} from "@/shared/utils/enumLabels";
 
 describe("enum labels", () => {
   it("translates fertilizer types", () => {

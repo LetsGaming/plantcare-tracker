@@ -8,14 +8,14 @@ const session = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/account/stores/session", () => ({ useSessionStore: () => session }));
-import Utils from "@/utils/utils";
+import Utils from "@/shared/utils/utils";
 import router from "@/router";
 import de from "@/locales/de";
 import en from "@/locales/en";
-import localizationService from "@/services/general/LocalizationService";
-import { pageTitleFor, updateDocumentTitle } from "@/utils/pageTitle";
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
-import AdminHeader from "@/components/admin/AdminHeader.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { pageTitleFor, updateDocumentTitle } from "@/shared/utils/pageTitle";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
+import AdminHeader from "@/shared/components/AdminHeader.vue";
 
 const passthrough = (tag = "div") =>
   defineComponent({

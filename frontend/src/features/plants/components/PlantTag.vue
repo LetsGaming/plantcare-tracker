@@ -15,7 +15,7 @@
 import { defineComponent, PropType } from "vue";
 import { IonIcon } from "@ionic/vue";
 import { earthOutline, lockClosedOutline } from "ionicons/icons";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 /** The plant's painted tag: name in the display face, species and visibility. */
 export default defineComponent({

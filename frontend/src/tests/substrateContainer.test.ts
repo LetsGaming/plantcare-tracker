@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount, RouterLinkStub } from "@vue/test-utils";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars?.count === undefined ? key : `${key} ${vars.count}`,

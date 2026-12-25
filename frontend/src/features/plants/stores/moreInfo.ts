@@ -14,10 +14,10 @@
 import { toRaw } from "vue";
 import { defineStore } from "pinia";
 import MoreInfoMapper from "@/features/plants/mapping/MoreInfoMapping";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { renderMarkdown } from "@/features/plants/utils/markdown";
-import { coalesced, isStale } from "@/stores/resource";
-import { startStream } from "@/stores/streamRun";
+import { coalesced, isStale } from "@/shared/stores/resource";
+import { startStream } from "@/shared/stores/streamRun";
 
 const BASE_ENDPOINT = "/more-info";
 const MAX_GUIDES = 30;

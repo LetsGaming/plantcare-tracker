@@ -8,8 +8,8 @@ vi.mock("@ionic/vue", () => ({
 }));
 
 import { modalController } from "@ionic/vue";
-import Utils from "@/utils/utils";
-import { openOverlayCount, resetOverlayRegistry } from "@/utils/overlayRegistry";
+import Utils from "@/shared/utils/utils";
+import { openOverlayCount, resetOverlayRegistry } from "@/shared/utils/overlayRegistry";
 
 const present = (): HTMLElement => {
   const host = document.createElement("ion-modal");

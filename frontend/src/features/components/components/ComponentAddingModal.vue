@@ -13,12 +13,12 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/utils/formLimits";
+import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent } from "vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
-import { finenessLabel } from "@/utils/enumLabels";
+import { finenessLabel } from "@/shared/utils/enumLabels";
 
 const blankComponent = (): AddComponent => ({
   name: "",

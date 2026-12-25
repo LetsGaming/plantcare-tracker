@@ -87,11 +87,11 @@
 
 <script lang="ts">
 import { defineAsyncComponent, defineComponent } from "vue";
-import SearchBar from "@/components/SearchBar.vue";
-import localizationService from "@/services/general/LocalizationService";
-import { compareText, numberFormat } from "@/utils/intlCache";
-import Utils from "@/utils/utils";
-import { finenessLabel, partsLabel } from "@/utils/enumLabels";
+import SearchBar from "@/shared/components/SearchBar.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { compareText, numberFormat } from "@/shared/utils/intlCache";
+import Utils from "@/shared/utils/utils";
+import { finenessLabel, partsLabel } from "@/shared/utils/enumLabels";
 import { seriesSlots } from "@/features/substrates/utils/seriesColors";
 
 const SEARCH_THRESHOLD = 5;

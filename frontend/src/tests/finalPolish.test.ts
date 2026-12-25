@@ -4,13 +4,15 @@ import { describe, it, expect, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import { formatDisplayDate, formatLongDate } from "@/utils/localDate";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import { formatDisplayDate, formatLongDate } from "@/shared/utils/localDate";
 import { relativePhrase } from "@/features/admin/utils/relativeTime";
 
 const passthrough = (tag = "div") =>

@@ -46,17 +46,17 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { IonPage } from "@ionic/vue";
-import { icons } from "@/theme/icons";
+import { icons } from "@/shared/theme/icons";
 import { mapActions } from "pinia";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
-import localizationService from "@/services/general/LocalizationService";
-import ToastService from "@/services/general/ToastService";
-import { isActive, pageActive } from "@/utils/pageActive";
-import { segmentedList } from "@/utils/segmentedList";
+import localizationService from "@/shared/services/general/LocalizationService";
+import ToastService from "@/shared/services/general/ToastService";
+import { isActive, pageActive } from "@/shared/utils/pageActive";
+import { segmentedList } from "@/shared/utils/segmentedList";
 
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
-import ItemsOverview from "@/components/overview/ItemsOverview.vue";
-import type { OverviewItem } from "@/components/overview/OverviewCard.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
+import ItemsOverview from "@/shared/components/overview/ItemsOverview.vue";
+import type { OverviewItem } from "@/shared/components/overview/OverviewCard.vue";
 import SubstrateAddingModal from "@/features/substrates/components/SubstrateAddingModal.vue";
 
 const overviewList = segmentedList<SubstrateView>({

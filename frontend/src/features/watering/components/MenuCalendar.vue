@@ -50,15 +50,15 @@
 import { defineComponent } from "vue";
 import Calendar from "@/features/watering/components/Calendar.vue";
 import { IonButton, IonIcon } from "@ionic/vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import { icons } from "@/theme/icons";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import { icons } from "@/shared/theme/icons";
 import { mapActions, mapState } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { contrastTextColor } from "@/features/watering/utils/categoryColors";
-import { formatDisplayDate } from "@/utils/localDate";
+import { formatDisplayDate } from "@/shared/utils/localDate";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 
 const pad = (value: number) => String(value).padStart(2, "0");

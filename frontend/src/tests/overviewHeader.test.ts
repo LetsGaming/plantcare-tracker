@@ -10,7 +10,7 @@ vi.mock("@ionic/vue", async (importOriginal) => {
   return { ...actual, menuController: { close: menuClose } };
 });
 
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
 import SideMenu from "@/components/SideMenu.vue";
 import en from "@/locales/en";
 import de from "@/locales/de";

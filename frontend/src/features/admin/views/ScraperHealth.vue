@@ -89,15 +89,15 @@ import { defineComponent } from "vue";
 import { IonPage, IonContent, IonRefresher, IonRefresherContent, IonButton } from "@ionic/vue";
 import { reloadOutline } from "ionicons/icons";
 
-import AdminHeader from "@/components/admin/AdminHeader.vue";
-import RefreshErrorBanner from "@/components/admin/RefreshErrorBanner.vue";
+import AdminHeader from "@/shared/components/AdminHeader.vue";
+import RefreshErrorBanner from "@/shared/components/RefreshErrorBanner.vue";
 import SourceRow from "@/features/admin/components/SourceRow.vue";
 import SourceStatusStrip from "@/features/admin/components/SourceStatusStrip.vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
 import { mapActions, mapState } from "pinia";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 const KIND_ORDER: SourceKind[] = ["sales", "search"];
 

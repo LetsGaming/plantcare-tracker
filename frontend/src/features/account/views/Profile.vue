@@ -50,14 +50,14 @@
 import { defineComponent } from "vue";
 import { IonPage, IonContent, IonButton, IonCard, IonCardContent } from "@ionic/vue";
 import ProfileEditingModal from "@/features/account/components/ProfileEditingModal.vue";
-import AdminHeader from "@/components/admin/AdminHeader.vue";
+import AdminHeader from "@/shared/components/AdminHeader.vue";
 import { mapActions, mapState } from "pinia";
 import { useSessionStore } from "@/features/account/stores/session";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import Utils from "@/utils/utils";
-import { fieldErrorsFrom } from "@/utils/apiErrorMessage";
-import { showRequestFailure, withoutErrorToasts } from "@/utils/requestFeedback";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import Utils from "@/shared/utils/utils";
+import { fieldErrorsFrom } from "@/shared/utils/apiErrorMessage";
+import { showRequestFailure, withoutErrorToasts } from "@/shared/utils/requestFeedback";
 
 const blankProfile = (username: string): EditProfile => ({
   currentPassword: "",

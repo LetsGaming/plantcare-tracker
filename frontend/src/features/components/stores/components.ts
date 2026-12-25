@@ -26,19 +26,19 @@
 
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
-import ApiUtils from "@/utils/apiUtils";
+import ApiUtils from "@/shared/utils/apiUtils";
 import ComponentMapper from "@/features/components/mapping/ComponentMapping";
-import ImageService from "@/services/ImageService";
-import localizationService from "@/services/general/LocalizationService";
-import { compareText } from "@/utils/intlCache";
-import { finenessLabel } from "@/utils/enumLabels";
-import { handleRequest } from "@/utils/requestFeedback";
-import { coalesced, epoch, isStale } from "@/stores/resource";
-import { idIndexOf, removeItem, upsertItem } from "@/stores/optimistic";
-import { commitTracked } from "@/stores/journal";
-import { ensureList, pagedFetcher, replayOwned } from "@/stores/scopedLists";
+import ImageService from "@/shared/services/ImageService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { compareText } from "@/shared/utils/intlCache";
+import { finenessLabel } from "@/shared/utils/enumLabels";
+import { handleRequest } from "@/shared/utils/requestFeedback";
+import { coalesced, epoch, isStale } from "@/shared/stores/resource";
+import { idIndexOf, removeItem, upsertItem } from "@/shared/stores/optimistic";
+import { commitTracked } from "@/shared/stores/journal";
+import { ensureList, pagedFetcher, replayOwned } from "@/shared/stores/scopedLists";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
-import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "@/stores/paged";
+import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "@/shared/stores/paged";
 
 const ENDPOINT = "/components";
 const RESOURCE_NAME = "components.title";

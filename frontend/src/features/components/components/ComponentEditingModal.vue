@@ -16,13 +16,13 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/utils/formLimits";
+import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent, PropType } from "vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
-import { finenessLabel } from "@/utils/enumLabels";
-import localizationService from "@/services/general/LocalizationService";
+import { finenessLabel } from "@/shared/utils/enumLabels";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "ComponentEditingModal",

@@ -1,5 +1,5 @@
 import { h, render } from "vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
 
 export interface ConfirmRequest {
   title: string;

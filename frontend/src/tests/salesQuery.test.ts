@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { computed, reactive } from "vue";
 
-vi.mock("@/services/general/LocalizationService", async () => {
+vi.mock("@/shared/services/general/LocalizationService", async () => {
   const { ref } = await import("vue");
   const locale = ref("en");
   return {
@@ -21,9 +21,12 @@ import {
   defaultSalesQuery,
 } from "@/features/sales/utils/salesQuery";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
-import { filterOverviewItems, type OverviewItem } from "@/components/overview/ItemsOverview.vue";
+import {
+  filterOverviewItems,
+  type OverviewItem,
+} from "@/shared/components/overview/ItemsOverview.vue";
 import SalesOverview from "@/features/sales/views/SalesOverview.vue";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { formatPrice } from "@/features/sales/utils/formatPrice";
 import { apiSale } from "./helpers";
 

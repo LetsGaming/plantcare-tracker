@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from "vitest";
 import { shallowMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key} ${JSON.stringify(vars)}` : key,
@@ -13,7 +13,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 }));
 
 import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
 

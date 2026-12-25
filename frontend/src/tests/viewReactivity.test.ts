@@ -18,7 +18,7 @@ vi.mock("@/features/account/stores/session", () => ({
   useSessionStore: () => ({ isGuest: false, userId: 1 }),
 }));
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: {
     showError: vi.fn(),
     showSuccess: vi.fn(),
@@ -27,7 +27,7 @@ vi.mock("@/services/general/ToastService", () => ({
   },
 }));
 
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 

@@ -15,11 +15,13 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () => {
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () => {
   const { ref } = await import("vue");
   const locale = ref("en");
   return {
@@ -30,7 +32,7 @@ vi.mock("@/services/general/LocalizationService", async () => {
     },
   };
 });
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -41,13 +43,13 @@ vi.mock("@/utils/apiUtils", () => ({
   },
 }));
 
-import ApiUtils from "@/utils/apiUtils";
-import localizationService from "@/services/general/LocalizationService";
+import ApiUtils from "@/shared/utils/apiUtils";
+import localizationService from "@/shared/services/general/LocalizationService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import SubstrateOverview from "@/features/substrates/views/SubstrateOverview.vue";
-import ItemsOverview from "@/components/overview/ItemsOverview.vue";
-import OverviewHeader from "@/components/overview/OverviewHeader.vue";
+import ItemsOverview from "@/shared/components/overview/ItemsOverview.vue";
+import OverviewHeader from "@/shared/components/overview/OverviewHeader.vue";
 
 const passthrough = (tag = "div") =>
   defineComponent({

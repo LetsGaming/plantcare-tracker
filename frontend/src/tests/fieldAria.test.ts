@@ -5,25 +5,25 @@ import { createTestingPinia } from "@pinia/testing";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-vi.mock("@/services/general/ToastService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({
   default: { showSuccess: vi.fn(), showError: vi.fn(), showToastWithAction: vi.fn() },
 }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key} ${JSON.stringify(vars)}` : key,
     getLocale: () => "en",
   },
 }));
-vi.mock("@/utils/apiUtils", () => ({
+vi.mock("@/shared/utils/apiUtils", () => ({
   default: { get: vi.fn(), post: vi.fn(), isApiError: () => false },
 }));
 vi.mock("@/features/watering/services/RecognitionService", () => ({
   default: { status: vi.fn().mockResolvedValue(true) },
 }));
 
-import { syncNativeInvalid } from "@/components/formcomponent/fieldShared";
-import InputField from "@/components/formcomponent/fields/InputField.vue";
+import { syncNativeInvalid } from "@/shared/components/formcomponent/fieldShared";
+import InputField from "@/shared/components/formcomponent/fields/InputField.vue";
 import Login from "@/features/account/views/Login.vue";
 import WaterRound from "@/features/watering/views/WaterRound.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";

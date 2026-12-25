@@ -13,10 +13,10 @@ const api = vi.hoisted(() => ({
   stream: vi.fn(),
 }));
 
-vi.mock("@/utils/apiUtils", () => ({ default: { stream: api.stream } }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: { stream: api.stream } }));
 
-import { epoch } from "@/stores/resource";
-import { startStream } from "@/stores/streamRun";
+import { epoch } from "@/shared/stores/resource";
+import { startStream } from "@/shared/stores/streamRun";
 
 beforeEach(() => {
   api.handlers = null;

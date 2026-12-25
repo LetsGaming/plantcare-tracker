@@ -28,9 +28,9 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
 import { IonButton, IonIcon } from "@ionic/vue";
-import { icons } from "@/theme/icons";
-import localizationService from "@/services/general/LocalizationService";
-import { checkImageFile } from "@/utils/imageValidation";
+import { icons } from "@/shared/theme/icons";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { checkImageFile } from "@/shared/utils/imageValidation";
 
 export default defineComponent({
   name: "SnapButton",

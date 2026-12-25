@@ -1,5 +1,5 @@
 /**
- * The keyset paging helper (stores/paged.ts) on a throwaway store.
+ * The keyset paging helper (shared/stores/paged.ts) on a throwaway store.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -22,7 +22,7 @@ import {
   type PageParams,
   type PagedOptions,
   type PagedState,
-} from "@/stores/paged";
+} from "@/shared/stores/paged";
 import {
   cancelPendingPersistence,
   createInstalledPinia,
@@ -31,11 +31,11 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
 
-import "@/stores/pinia";
+import "@/shared/stores/pinia";
 
 interface Item {
   id: number;

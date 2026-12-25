@@ -9,8 +9,8 @@ const toast = vi.hoisted(() => ({
   showToastWithAction: vi.fn(),
 }));
 
-vi.mock("@/services/general/ToastService", () => ({ default: toast }));
-vi.mock("@/services/general/LocalizationService", () => ({
+vi.mock("@/shared/services/general/ToastService", () => ({ default: toast }));
+vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key} ${JSON.stringify(vars)}` : key,
@@ -23,16 +23,16 @@ const api = vi.hoisted(() => ({
   post: vi.fn(),
   isApiError: () => false,
 }));
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 vi.mock("@/features/watering/services/RecognitionService", () => ({
   default: { status: vi.fn().mockResolvedValue(true) },
 }));
 
 import WaterRound from "@/features/watering/views/WaterRound.vue";
 import RoundList from "@/features/watering/components/RoundList.vue";
-import SearchBar from "@/components/SearchBar.vue";
+import SearchBar from "@/shared/components/SearchBar.vue";
 import SnapButton from "@/features/watering/components/SnapButton.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSessionStore } from "@/features/account/stores/session";

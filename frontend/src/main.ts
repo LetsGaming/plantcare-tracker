@@ -2,9 +2,9 @@ import { devToken } from "./devToken";
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
-import { reloadOnExternalHashChange } from "./utils/externalNavigation";
+import { reloadOnExternalHashChange } from "@/shared/utils/externalNavigation";
 import { IonicVue } from "@ionic/vue";
-import { pinia } from "./stores/pinia";
+import { pinia } from "@/shared/stores/pinia";
 import { connectSessionToTransport, setLoginRedirect } from "@/features/account/stores/session";
 
 /* Ionic & Theme CSS */
@@ -19,18 +19,18 @@ import "@ionic/vue/css/text-transformation.css";
 import "@ionic/vue/css/flex-utils.css";
 import "@ionic/vue/css/display.css";
 import "@ionic/vue/css/palettes/dark.class.css";
-import "./theme/fonts";
-import "./theme/variables.css";
-import "./theme/custom.css";
-import "./theme/scrollbar.css";
+import "@/shared/theme/fonts";
+import "@/shared/theme/variables.css";
+import "@/shared/theme/custom.css";
+import "@/shared/theme/scrollbar.css";
 
 /* Services */
-import Utils from "./utils/utils";
-import { ionicConfig } from "./utils/motion";
-import TokenUtils from "./utils/tokenUtils";
-import { applyInitialTheme } from "./theme/darkMode";
+import Utils from "@/shared/utils/utils";
+import { ionicConfig } from "@/shared/utils/motion";
+import TokenUtils from "@/shared/utils/tokenUtils";
+import { applyInitialTheme } from "@/shared/theme/darkMode";
 import { registerServiceWorker } from "./pwa";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 /**
  * Auto-register locale loaders from the `src/locales` directory.

@@ -152,27 +152,27 @@ import {
   IonSpinner,
   IonToolbar,
 } from "@ionic/vue";
-import AdminHeader from "@/components/admin/AdminHeader.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
+import AdminHeader from "@/shared/components/AdminHeader.vue";
+import SearchBar from "@/shared/components/SearchBar.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
 import RoundList from "@/features/watering/components/RoundList.vue";
 import SnapButton from "@/features/watering/components/SnapButton.vue";
 import SnapMatchSheet, {
   type SnapCandidate,
 } from "@/features/watering/components/SnapMatchSheet.vue";
 import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
-import { nextFieldId } from "@/components/formcomponent/fieldShared";
-import { icons } from "@/theme/icons";
-import { fertilizerKind, fertilizerLabel } from "@/utils/enumLabels";
+import { nextFieldId } from "@/shared/components/formcomponent/fieldShared";
+import { icons } from "@/shared/theme/icons";
+import { fertilizerKind, fertilizerLabel } from "@/shared/utils/enumLabels";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import RecognitionService from "@/features/watering/services/RecognitionService";
-import ImageService from "@/services/ImageService";
-import ToastService from "@/services/general/ToastService";
+import ImageService from "@/shared/services/ImageService";
+import ToastService from "@/shared/services/general/ToastService";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
-import localizationService from "@/services/general/LocalizationService";
+import localizationService from "@/shared/services/general/LocalizationService";
 import {
   buildBatchEntries,
   buildRoundRows,

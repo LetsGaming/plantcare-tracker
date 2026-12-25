@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ApiError } from "@/utils/apiUtils";
-import { describeUserFixableError } from "@/utils/apiErrorMessage";
+import { ApiError } from "@/shared/utils/apiUtils";
+import { describeUserFixableError } from "@/shared/utils/apiErrorMessage";
 
 describe("describeUserFixableError", () => {
   it("lists per-field problems one per line", () => {

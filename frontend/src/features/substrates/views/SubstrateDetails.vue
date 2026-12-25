@@ -82,17 +82,17 @@ import { IonPage, IonContent } from "@ionic/vue";
 import { mapActions, mapState } from "pinia";
 import { useSubstratesStore, type SubstrateWrite } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/features/account/stores/session";
-import ToastService from "@/services/general/ToastService";
-import localizationService from "@/services/general/LocalizationService";
-import { dateTimeFormat } from "@/utils/intlCache";
+import ToastService from "@/shared/services/general/ToastService";
+import localizationService from "@/shared/services/general/LocalizationService";
+import { dateTimeFormat } from "@/shared/utils/intlCache";
 
-import DetailsHeader from "@/components/details/DetailsHeader.vue";
-import DetailHero from "@/components/ui/DetailHero.vue";
-import PullRefresher from "@/components/ui/PullRefresher.vue";
-import StateBlock from "@/components/ui/StateBlock.vue";
-import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
+import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
+import DetailHero from "@/shared/components/ui/DetailHero.vue";
+import PullRefresher from "@/shared/components/ui/PullRefresher.vue";
+import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
-import ImageUploadModal from "@/components/images/ImageUploadModal.vue";
+import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
 import SubstrateEditingModal from "@/features/substrates/components/SubstrateEditingModal.vue";
 
 export default defineComponent({

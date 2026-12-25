@@ -10,7 +10,7 @@
  * legacy substrate_* field names, images and components.
  */
 import ComponentMapper from "@/features/components/mapping/ComponentMapping";
-import { toCoverView, toImageViews } from "@/mapping/ImageMapping";
+import { toCoverView, toImageViews } from "@/shared/mapping/ImageMapping";
 
 export default class SubstrateMapper {
   static searchTextOf(name: string): string {

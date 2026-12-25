@@ -4,15 +4,17 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 import { fakeJwt } from "./helpers";
 
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
 import Profile from "@/features/account/views/Profile.vue";
 import ProfileEditingModal from "@/features/account/components/ProfileEditingModal.vue";
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import { ApiError } from "@/utils/apiUtils";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import { ApiError } from "@/shared/utils/apiUtils";
 import { useSessionStore } from "@/features/account/stores/session";
 
 const passthrough = (tag = "div") =>

@@ -16,10 +16,10 @@
 </template>
 
 <script lang="ts">
-import { NAME_MAX_LENGTH } from "@/utils/formLimits";
+import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 import { defineComponent, PropType } from "vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import localizationService from "@/services/general/LocalizationService";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "PlantEditingModal",

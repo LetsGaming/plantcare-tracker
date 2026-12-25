@@ -28,9 +28,9 @@ const rule = (source: string, selector: string): string => {
 
 describe("clay means overdue only", () => {
   const allowed = [
-    "theme/custom.css",
-    "theme/variables.css",
-    "components/overview/ItemsOverview.vue",
+    "shared/theme/custom.css",
+    "shared/theme/variables.css",
+    "shared/components/overview/ItemsOverview.vue",
   ];
   const clay = /--ion-color-secondary|color="secondary"|--clay-wash/;
 
@@ -43,20 +43,20 @@ describe("clay means overdue only", () => {
       if (clay.test(source) && !allowed.includes(rel)) offenders.push(rel);
     }
     expect(scanned).toBeGreaterThan(20);
-    for (const css of ["theme/custom.css"]) expect(read(css).length).toBeGreaterThan(0);
+    for (const css of ["shared/theme/custom.css"]) expect(read(css).length).toBeGreaterThan(0);
     expect(offenders).toEqual([]);
   });
 
   it("keeps the overdue chip in custom.css on clay", () => {
-    expect(rule(read("theme/custom.css"), ".tone-chip.tone-overdue")).toContain(
+    expect(rule(read("shared/theme/custom.css"), ".tone-chip.tone-overdue")).toContain(
       "--ion-color-secondary",
     );
   });
 });
 
 describe("NEW markers use the new token", () => {
-  const overview = vue("overview/ItemsOverview.vue");
-  const card = vue("overview/OverviewCard.vue");
+  const overview = vue("shared/components/overview/ItemsOverview.vue");
+  const card = vue("shared/components/overview/OverviewCard.vue");
   for (const [selector, source] of [
     [".new-pill", card],
     [".count-new", overview],
@@ -94,7 +94,7 @@ describe("NEW markers use the new token", () => {
 });
 
 describe("status line", () => {
-  const card = vue("overview/OverviewCard.vue");
+  const card = vue("shared/components/overview/OverviewCard.vue");
   it("overdue uses the overdue ink and due stays tertiary", () => {
     expect(rule(card, ".status-line.tone-overdue")).toContain("var(--overdue-ink)");
     expect(rule(card, ".status-line.tone-due")).toContain("--ion-color-tertiary-shade");
@@ -108,17 +108,22 @@ describe("error and offline states", () => {
     );
   });
   it("refresh error banner uses the danger wash", () => {
-    expect(rule(vue("admin/RefreshErrorBanner.vue"), ".banner")).toContain("var(--danger-wash)");
+    expect(rule(vue("shared/components/RefreshErrorBanner.vue"), ".banner")).toContain(
+      "var(--danger-wash)",
+    );
   });
   it("offline banner uses the offline background and online keeps leaf", () => {
-    const banner = vue("ui/OfflineBanner.vue");
+    const banner = vue("shared/components/ui/OfflineBanner.vue");
     expect(rule(banner, ".offline-banner.is-offline")).toContain("var(--offline-bg)");
     expect(rule(banner, ".offline-banner.is-online")).toContain("var(--leaf-wash)");
   });
 });
 
 describe("public chip and care guide headings", () => {
-  for (const file of ["features/plants/components/PlantTag.vue", "ui/DetailHero.vue"]) {
+  for (const file of [
+    "features/plants/components/PlantTag.vue",
+    "shared/components/ui/DetailHero.vue",
+  ]) {
     it(`${file} public chip is neutral`, () => {
       const body = rule(vue(file), ".chip-public");
       expect(body).toContain("var(--surface-sunken)");
@@ -190,9 +195,9 @@ describe("fertilizer kinds", () => {
     ["organic", "--feed-organic"],
     ["mineral", "--feed-mineral"],
   ])("checks the %s round segment in its feed token", (kind, token) => {
-    expect(rule(read("theme/custom.css"), `ion-segment-button[data-kind="${kind}"]`)).toContain(
-      `--color-checked: var(${token})`,
-    );
+    expect(
+      rule(read("shared/theme/custom.css"), `ion-segment-button[data-kind="${kind}"]`),
+    ).toContain(`--color-checked: var(${token})`);
   });
 
   it("keeps the calendar free of clay", () => {

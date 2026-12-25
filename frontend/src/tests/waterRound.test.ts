@@ -6,7 +6,7 @@ import {
   resolveChecked,
   type RoundRow,
 } from "@/features/watering/utils/waterRound";
-import type { WateringTone } from "@/utils/wateringStats";
+import type { WateringTone } from "@/shared/utils/wateringStats";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
 

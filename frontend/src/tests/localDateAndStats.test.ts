@@ -1,11 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { calendarDaysBetween, dayKeyToMillis, parseDayKey, toDayKey } from "@/utils/localDate";
+import {
+  calendarDaysBetween,
+  dayKeyToMillis,
+  parseDayKey,
+  toDayKey,
+} from "@/shared/utils/localDate";
 import {
   averageIntervalDays,
   describeInterval,
   latestWateringMillis,
   relativeDaysText,
-} from "@/utils/wateringStats";
+} from "@/shared/utils/wateringStats";
 
 const local = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
 

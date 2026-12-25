@@ -6,21 +6,23 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
 const resize = vi.hoisted(() => ({ downscaleImage: vi.fn(async (file: File) => file) }));
-vi.mock("@/utils/imageResize", async (original) => ({
-  ...(await original<typeof import("@/utils/imageResize")>()),
+vi.mock("@/shared/utils/imageResize", async (original) => ({
+  ...(await original<typeof import("@/shared/utils/imageResize")>()),
   downscaleImage: resize.downscaleImage,
 }));
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
-import UploadField from "@/components/formcomponent/fields/UploadField.vue";
+import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import UploadField from "@/shared/components/formcomponent/fields/UploadField.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
 import ComponentEditingModal from "@/features/components/components/ComponentEditingModal.vue";
-import BaseFormModal from "@/components/modal/BaseFormModal.vue";
+import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 import { useComponentsStore } from "@/features/components/stores/components";
 
 const passthrough = (tag = "div") =>

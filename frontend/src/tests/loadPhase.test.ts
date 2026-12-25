@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { phaseFromError } from "@/utils/loadPhase";
+import { phaseFromError } from "@/shared/utils/loadPhase";
 
 describe("phaseFromError", () => {
   it("maps a 404 to not-found", () => {

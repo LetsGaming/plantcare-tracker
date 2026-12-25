@@ -9,7 +9,7 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import ProgressiveImage from "@/components/ProgressiveImage.vue";
+import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 
 /** The tile is 168px wide, 148px from 900px up; the 160 and 480 variants cover both. */
 const TILE_SIZES = "(min-width: 900px) 148px, 168px";

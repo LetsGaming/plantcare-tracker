@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toEpochMillis } from "@/utils/epochUnits";
+import { toEpochMillis } from "@/shared/utils/epochUnits";
 
 describe("toEpochMillis", () => {
   it("scales epoch seconds to milliseconds", () => {

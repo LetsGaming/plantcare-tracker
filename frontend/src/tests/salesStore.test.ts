@@ -12,11 +12,13 @@ import {
   resetStore,
 } from "./helpers";
 
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/services/general/ToastService", async () => (await import("./helpers")).toastModule());
-vi.mock("@/services/general/LocalizationService", async () =>
+vi.mock("@/shared/services/general/ToastService", async () =>
+  (await import("./helpers")).toastModule(),
+);
+vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
@@ -47,10 +49,10 @@ api.stream.mockImplementation(
     return () => {};
   },
 );
-vi.mock("@/utils/apiUtils", () => ({ default: api }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
-import storageService from "@/services/general/StorageService";
-import { epoch } from "@/stores/resource";
+import storageService from "@/shared/services/general/StorageService";
+import { epoch } from "@/shared/stores/resource";
 import {
   NEW_WINDOW_DAYS,
   SUMMARY_MIN_INTERVAL_MS,

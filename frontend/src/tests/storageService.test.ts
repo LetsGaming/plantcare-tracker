@@ -38,7 +38,7 @@ const cache = () => drivers.get("plantcare_cache")!;
 
 const load = async () => {
   vi.resetModules();
-  return (await import("@/services/general/StorageService")).default;
+  return (await import("@/shared/services/general/StorageService")).default;
 };
 
 beforeEach(() => {

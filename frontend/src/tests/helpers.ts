@@ -191,7 +191,7 @@ export const createInstalledPinia = async () => {
   const [{ createApp }, { setActivePinia }, { createAppPinia }] = await Promise.all([
     import("vue"),
     import("pinia"),
-    import("@/stores/pinia"),
+    import("@/shared/stores/pinia"),
   ]);
   const pinia = createAppPinia();
   pinia.use(({ store }) => {

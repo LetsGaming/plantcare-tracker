@@ -8,10 +8,10 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import IconButton from "@/components/ui/IconButton.vue";
-import ModalHeader from "@/components/modal/ModalHeader.vue";
-import { icons } from "@/theme/icons";
-import localizationService from "@/services/general/LocalizationService";
+import IconButton from "@/shared/components/ui/IconButton.vue";
+import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
+import { icons } from "@/shared/theme/icons";
+import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "EditModalHeader",

@@ -28,7 +28,7 @@ describe("reduced motion", () => {
   });
 
   it("no longer zeroes every transition and animation globally", () => {
-    const css = read("theme/custom.css");
+    const css = read("shared/theme/custom.css");
     expect(css.length).toBeGreaterThan(0);
     expect(css).not.toContain("0.01ms");
   });
