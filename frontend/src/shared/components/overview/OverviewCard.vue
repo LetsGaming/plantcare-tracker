@@ -69,12 +69,10 @@ export default defineComponent({
       type: String as PropType<PlaceholderKind>,
       default: "plant",
     },
-    /** `sizes` of the card image. */
     sizes: {
       type: String,
       default: "",
     },
-    /** Above-the-fold card: load its image eagerly. */
     priority: {
       type: Boolean,
       default: false,

@@ -24,7 +24,6 @@ const writeMirror = (dark: boolean): void => {
   }
 };
 
-/** Applies the class and the browser chrome color; the single place dark mode is switched. */
 const apply = (dark: boolean): void => {
   document.documentElement.classList.toggle(DARK_CLASS, dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
@@ -43,10 +42,7 @@ export const setDarkMode = async (dark: boolean): Promise<void> => {
   await storageService.set(STORAGE_KEY, dark);
 };
 
-/**
- * Synchronous: the mirror (or the system setting) decides the first paint, the stored choice is
- * reconciled in the background because storage stays the source of truth.
- */
+/** Synchronous first paint from the mirror; storage stays the source of truth and is reconciled after. */
 export const applyInitialTheme = (): Promise<void> => {
   try {
     apply(readMirror() ?? systemPrefersDark());

@@ -1,10 +1,3 @@
-/**
- * mapping/WateringMapping.ts
- *
- * Maps V2 API watering shapes to frontend models.
- *
- */
-
 export default class WateringMapper {
   static mapEntry(item: APIWateringItem): WateringEntry {
     return Object.freeze({
@@ -28,7 +21,6 @@ export default class WateringMapper {
     });
   }
 
-  /** Summaries keyed by numeric plant id; plants missing from the response stay missing. */
   static mapSummaries(
     summaries: APIWateringSummaries | null | undefined,
   ): Map<number, WateringSummary> {
@@ -39,9 +31,6 @@ export default class WateringMapper {
     return byPlant;
   }
 
-  /**
-   * Maps a V2 fertilizer type to the frontend FertilizerType model.
-   */
   static mapFertilizerType(fertilizer: APIFertilizerType): FertilizerType {
     return {
       id: fertilizer.fertilizer_id,
@@ -49,9 +38,6 @@ export default class WateringMapper {
     };
   }
 
-  /**
-   * Converts a V2 API response (single item or array) to FertilizerType[].
-   */
   static convertToFertilizerTypes(
     response: APIFertilizerType | APIFertilizerType[],
   ): FertilizerType[] {

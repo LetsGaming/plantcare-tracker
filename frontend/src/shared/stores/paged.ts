@@ -1,22 +1,6 @@
 /**
- * stores/paged.ts
- *
- * Keyset-paged list state for Options API stores. A store spreads
- * `pagedState()` into its state (or nests it, e.g. `public: pagedState()`) and
- * calls the helpers from its actions with that state object as the target.
- *
- * Owned data (own plants, own substrates, the component catalogue) is small
- * and searched on the client: load it with `loadAll`. Foreign data (public
- * plants and substrates) is paged on the server: `loadFirst`, `loadMore`, and
- * `setQuery` for search and sort.
- *
- * Persistence: declare one entry with `pagedPersistEntry`. Mode "all" stores
- * the whole list (`version: s => s.items`, the copy-on-write list reference).
- * Mode "firstPage" stores only the first page of the default query
- * (`version: s => s.firstPage`, replaced only when such a page is committed),
- * so searching, sorting or scrolling never rewrites the snapshot.
- *
- *   persist: { entries: [pagedPersistEntry("plants_public", (s) => s.public, "firstPage")] }
+ * Keyset-paged list state. Small owned lists load completely (`loadAll`); public lists page on the
+ * server (`loadFirst`, `loadMore`, `setQuery`). Persist each list with `pagedPersistEntry`.
  */
 
 import { toRaw } from "vue";
@@ -38,7 +22,6 @@ export { pagedPersistEntry, pagedState, type PagedState, type PersistedPage } fr
 const UNCONDITIONAL_NOT_MODIFIED = "Not Modified answered an unconditional request.";
 
 export interface PagedOptions {
-  /** False once the session that started the request ended; the result is then dropped. */
   isCurrent?: () => boolean;
 }
 
@@ -66,7 +49,6 @@ const inflightOf = (target: object): Inflight => {
   return entry;
 };
 
-/** Leaves the loading status of a request the session ended, unless a newer request owns it. */
 const settleDropped = <T extends object>(target: PagedState<T>, seq: number): void => {
   if (target.requestSeq !== seq) return;
   target.status = target.items.length > 0 ? "ready" : "idle";
@@ -115,11 +97,6 @@ const runFirst = async <T extends object>(
   }
 };
 
-/**
- * Loads the first page of the current query, replacing the list. Every call
- * starts a new request sequence, so a response to an earlier call is dropped.
- * The request is conditional only while a first page of this query is committed.
- */
 export const loadFirst = <T extends object>(
   target: PagedState<T>,
   fetchPage: FetchPage<T>,
@@ -131,7 +108,6 @@ export const loadFirst = <T extends object>(
   return promise;
 };
 
-/** Appends the next page; a no-op at the end of the list or while a first page loads. */
 export const loadMore = <T extends object>(
   target: PagedState<T>,
   fetchPage: FetchPage<T>,
@@ -170,10 +146,6 @@ export const loadMore = <T extends object>(
   return promise;
 };
 
-/**
- * Loads every page (100 per request) and commits the whole list once.
- * Concurrent callers share one run. Requests are never conditional.
- */
 export const loadAll = <T extends object>(
   target: PagedState<T>,
   fetchPage: FetchPage<T>,
@@ -234,11 +206,6 @@ export const loadAll = <T extends object>(
   return promise;
 };
 
-/**
- * Switches search or sort: resets paging and loads the first page. Asking for
- * the query that is already loading shares that request; a response to an
- * older query is dropped.
- */
 export const setQuery = <T extends object>(
   target: PagedState<T>,
   query: Partial<PageQuery>,
@@ -262,11 +229,7 @@ export const setQuery = <T extends object>(
   return loadFirst(target, fetchPage, options);
 };
 
-/**
- * Drops every request in flight for this list without touching its items, so a
- * response that was started before a change cannot commit and mark old data fresh.
- * A loading status falls back to what the list holds.
- */
+/** A response started before a change must not commit and mark old data fresh. */
 export const invalidateInFlight = <T extends object>(target: PagedState<T>): void => {
   nextSeq(target);
   target.loadingMore = false;
@@ -274,7 +237,6 @@ export const invalidateInFlight = <T extends object>(target: PagedState<T>): voi
   inflight.delete(toRaw(target));
 };
 
-/** Back to the initial state; responses still in flight are dropped. */
 export const reset = <T extends object>(target: PagedState<T>): void => {
   nextSeq(target);
   target.items = commitList([]);

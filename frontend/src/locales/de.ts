@@ -5,13 +5,6 @@ const parts = import.meta.glob<Record<string, string>>("../features/*/locales/de
 
 const messages: Record<string, string> = Object.assign(
   {
-    /* =====================================================
-
-
-   * Common / Global
-
-
-   * ===================================================== */
     "common.yes": "Ja",
     "common.no": "Nein",
     "common.back": "Zurück",
@@ -20,12 +13,10 @@ const messages: Record<string, string> = Object.assign(
     "search.placeholder": "Suche...",
     "image.alt": "{name} Bild",
 
-    /* Common actions */
     "action.save": "Speichern",
     "action.upload": "Hochladen",
     "action.back": "Zurück",
 
-    /* Form */
     "form.next": "Weiter",
     "form.add": "Hinzufügen",
     "form.edit": "Änderungen speichern",
@@ -33,28 +24,13 @@ const messages: Record<string, string> = Object.assign(
     "form.required_field": "Dieses Feld ist erforderlich.",
     "form.required_fields": "Bitte fülle alle erforderlichen Felder aus.",
 
-    /* Toasts */
     "toast.retry": "Erneut versuchen",
     "toast.dismiss": "Schließen",
 
-    /* =====================================================
-
-
-   * Not Found Page
-
-
-   * ===================================================== */
     "pageNotFound.title": "Seite nicht gefunden",
     "pageNotFound.message": "Entschuldigung, die gesuchte Seite existiert nicht.",
     "pageNotFound.goHome": "Zur Startseite",
 
-    /* =====================================================
-
-
-   * Authentication
-
-
-   * ===================================================== */
     "auth.missing_fields": "Bitte fülle alle Felder aus.",
     "auth.invalid_credentials": "Ungültiger Benutzername oder Passwort",
     "auth.password_mismatch": "Passwörter stimmen nicht überein.",
@@ -63,23 +39,14 @@ const messages: Record<string, string> = Object.assign(
     "auth.session_expired": "Sitzung abgelaufen. Du wurdest abgemeldet.",
     "auth.refresh_failed": "Token-Aktualisierung fehlgeschlagen. Abmeldung...",
 
-    /* =====================================================
-
-
-   * Menu / Navigation
-
-
-   * ===================================================== */
     "menu.title": "Menü",
     "menu.collapse": "Menü einklappen",
     "menu.expand": "Menü ausklappen",
     "menu.profile": "Profil",
     "menu.dark_mode": "Dunkler Modus",
 
-    /* Tabs */
     "tabs.debug": "Debug",
 
-    /* Segments */
     "segment.all": "Alle",
     "segment.public": "Öffentlich",
     "segment.private": "Persönlich",
@@ -87,27 +54,17 @@ const messages: Record<string, string> = Object.assign(
     "pullToRefresh.refreshing": "Aktualisiere...",
     "pullToRefresh.loading": "Lädt...",
 
-    /* Plant fields */
     "plant.field.substrate": "Substrat",
     "plant.field.substrate_none": "Nicht festgelegt",
     "plant.image.upload": "Bild hochladen",
 
-    /* Component editing */
     "components.edit.error": "Fehler beim Bearbeiten der Komponente",
     "components.delete.error": "Fehler beim Löschen der Komponente",
 
-    /* Component fields */
     "component.fineness.coarse": "Grob",
     "component.fineness.medium": "Mittel",
     "component.fineness.fine": "Fein",
 
-    /* =====================================================
-
-
-   * Images
-
-
-   * ===================================================== */
     "image.label": "Bild",
     "image.date_label": "Datum",
     "image.upload.title": "Bild hochladen",
@@ -115,47 +72,19 @@ const messages: Record<string, string> = Object.assign(
     "image.upload.submit": "Hochladen",
     "image.select_error": "Wähle ein Bild aus.",
 
-    /* =====================================================
-
-
-   * Watering
-
-
-   * ===================================================== */
     "watering.add.title": "Gießen hinzufügen",
     "watering.edit.title": "Gießen bearbeiten",
 
-    /* =====================================================
-
-
-   * Overview / More Info
-
-
-   * ===================================================== */
     "overview.more_details": "Mehr Details",
     "overview.items": "Einträge",
     "overview.no_entries": "Keine Einträge gefunden.",
 
-    /* =====================================================
-
-
-   * Modals
-
-
-   * ===================================================== */
     "modal.delete.title": "Löschen",
     "modal.delete": "Löschen",
     "modal.cancel": "Abbrechen",
     "modal.delete.confirm_prefix": "Bist du sicher, dass du",
     "modal.delete.confirm_suffix": "?",
 
-    /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
     "error.fetch_failed": "Fehler beim Abrufen von {resource}.",
     "error.action_failed": "Fehler beim {action} von {resource}.",
     "state.loading": "Wird geladen...",

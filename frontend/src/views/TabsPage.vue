@@ -47,7 +47,6 @@ import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 
 const IDLE_TIMEOUT_MS = 2000;
 
-/** Runs `task` when the browser is idle (or after 2 s), so it does not compete with the first page load. */
 const whenIdle = (task: () => Promise<unknown>): Promise<unknown> =>
   new Promise((resolve, reject) => {
     const run = () => task().then(resolve, reject);

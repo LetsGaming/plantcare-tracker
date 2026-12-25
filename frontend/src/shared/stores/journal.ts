@@ -1,10 +1,6 @@
 /**
- * stores/journal.ts
- *
- * Lets a list that is loaded wholesale (`loadAll`, `loadFirst`) survive local
- * edits made while the load is in flight. Every local commit goes through
- * `commitTracked`, which records what it changed in the open journals of that
- * list; `journaled` replays them onto the loaded list afterwards.
+ * Local edits committed while `loadAll` or `loadFirst` is in flight are recorded and replayed onto the
+ * loaded list, so the load cannot undo them.
  */
 
 import { toRaw } from "vue";
@@ -13,10 +9,8 @@ import type { PagedState } from "./paged";
 
 type WithNumericId = { id: number };
 
-/** Id to the item a local commit left behind, or null when it removed the item. */
 export type Journal<T> = Map<number, T | null>;
 
-/** An edit of a list: the new array, or null when nothing changes. */
 export type ListEdit<T> = (list: readonly T[]) => T[] | null;
 
 const journals = new WeakMap<object, Set<Journal<never>>>();
@@ -25,7 +19,6 @@ const openJournals = <T extends WithNumericId>(
   target: PagedState<T>,
 ): Set<Journal<T>> | undefined => journals.get(toRaw(target)) as Set<Journal<T>> | undefined;
 
-/** Records what a local commit changed in every load of this list that is still in flight. */
 const recordChange = <T extends WithNumericId>(
   target: PagedState<T>,
   before: readonly T[],
@@ -51,10 +44,6 @@ export const commitTracked = <T extends WithNumericId & object>(
   recordChange(target, before, target.items);
 };
 
-/**
- * Runs a load that replaces the list wholesale. Local edits committed while it was in flight
- * (add, edit, delete, summaries, fetched details) are replayed onto the loaded list afterwards.
- */
 export const journaled = async <T extends WithNumericId & object>(
   target: PagedState<T>,
   isCurrent: () => boolean,
@@ -90,7 +79,6 @@ export const positionsOf = <T extends WithNumericId>(list: readonly T[]): Map<nu
   return positions;
 };
 
-/** Journal entries as an edit: changed items replace, removed ones leave, new ones append when allowed. */
 export const replaying =
   <T extends WithNumericId>(journal: Journal<T>, append: boolean): ListEdit<T> =>
   (list) => {

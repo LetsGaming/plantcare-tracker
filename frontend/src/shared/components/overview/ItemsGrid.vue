@@ -18,15 +18,10 @@ import { defineComponent, PropType } from "vue";
 import OverviewCard, { type OverviewItem } from "@/shared/components/overview/OverviewCard.vue";
 import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 
-/** Two columns of half the viewport up to 640px, then auto-fill columns of 240px to about 360px. */
 const CARD_SIZES = "(min-width: 640px) 360px, 50vw";
-/** Cards in the first rows load their image eagerly. */
 const PRIORITY_COUNT = 4;
 
-/**
- * Takes only primitives and one array, so a re-render of the surrounding overview (scroll button,
- * refresh state, slots, router outlet churn) never reaches the cards.
- */
+/** Takes only primitives and one array, so re-renders of the overview never reach the cards. */
 export default defineComponent({
   name: "ItemsGrid",
   components: { OverviewCard },
@@ -73,9 +68,8 @@ export default defineComponent({
   }
 }
 
-/* content-visibility paints with containment, which would clip the card shadow and hover lift;
-   the padding gives them room and the negative margin keeps the grid geometry unchanged.
-   The overview clips vertical overflow, so the last row's bleed adds no scroll space. */
+/* content-visibility clips the card shadow and hover lift. The padding gives them room; the negative
+   margin keeps the grid geometry. */
 .grid > li {
   --bleed-x: var(--space-4);
   --bleed-top: var(--space-4);

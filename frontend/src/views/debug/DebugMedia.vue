@@ -31,7 +31,6 @@ import { IonButton, IonCard, IonCardContent, IonIcon } from "@ionic/vue";
 import { cloudUploadOutline, copyOutline } from "ionicons/icons";
 import ToastService from "@/shared/services/general/ToastService";
 
-/** File upload and clipboard buttons; reports what happened through `log`. */
 export default defineComponent({
   name: "DebugMedia",
   components: { IonButton, IonCard, IonCardContent, IonIcon },

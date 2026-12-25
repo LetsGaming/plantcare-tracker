@@ -20,25 +20,20 @@ const labelFor = (keys: Record<string, string>, name: string | undefined | null)
   return label || name;
 };
 
-/** Localized fertilizer type; unknown names pass through unchanged. */
 export const fertilizerLabel = (name: string | undefined | null): string =>
   labelFor(FERTILIZER_KEYS, name);
 
-/** Color role of a fertilizer type: the server's "synthetic" is shown as mineral. */
 export const fertilizerKind = (name: string | undefined | null): "organic" | "mineral" =>
   name?.trim().toLowerCase() === "synthetic" ? "mineral" : "organic";
 
-/** Localized component fineness level; unknown names pass through unchanged. */
 export const finenessLabel = (name: string | undefined | null): string =>
   labelFor(FINENESS_KEYS, name);
 
-/** Number formatted with the app locale (decimal comma in German). */
 export const formatNumber = (value: number, locale?: string): string =>
   numberFormat(locale ?? localizationService.getLocale(), {
     maximumFractionDigits: 2,
   }).format(value);
 
-/** "1 Teil", "0,5 Teile", "2 Teile": plural category and number format follow the locale. */
 export const partsLabel = (count: number, locale?: string): string => {
   const active = locale ?? localizationService.getLocale();
   const category = pluralRules(active).select(count) === "one" ? "one" : "other";

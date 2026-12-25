@@ -70,7 +70,6 @@ export default defineComponent({
       type: String,
       required: true,
     },
-    /** False while the page hosting the guide is hidden; a running stream is aborted. */
     active: {
       type: Boolean,
       default: true,
@@ -110,7 +109,6 @@ export default defineComponent({
     isStreaming(): boolean {
       return !!this.streaming[moreInfoKey(this.plantName, localizationService.getLocale())];
     },
-    /** The guide for this plant; the store updates it while the stream runs. */
     infos(): MoreInfo[] {
       return this.infoFor(this.plantName);
     },
@@ -152,7 +150,6 @@ export default defineComponent({
       const cached = await this.loadCached(this.plantName);
       if (token === this.loadToken && cached) this.status = "ready";
     },
-    /** Ends a running stream and returns to the start state, or to the cached guide. */
     abort(plantName?: string) {
       this.loadToken++;
       this.clearDoneNotice();

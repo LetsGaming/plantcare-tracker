@@ -116,11 +116,6 @@ export default defineComponent({
       type: Object as () => PopoverItem | undefined,
       required: false,
     },
-    /**
-     * "watering" draws plain watered days as a filled disc, organic fertilizer as a
-     * solid ring and mineral fertilizer as a dashed ring, each in its watering
-     * category color; "category" paints each day in its category's own colors.
-     */
     markerMode: {
       type: String as PropType<MarkerMode>,
       default: "category",

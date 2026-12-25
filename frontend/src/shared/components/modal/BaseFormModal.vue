@@ -76,7 +76,6 @@ export default defineComponent({
     deleteLabel: { type: String, default: "" },
     deleteConsequence: { type: String, default: "" },
     fieldErrors: { type: Object as PropType<Record<string, string>>, default: () => ({}) },
-    /** Ask before closing while the form holds unsaved input. */
     guardUnsaved: { type: Boolean, default: true },
   },
   emits: ["close", "submit"],

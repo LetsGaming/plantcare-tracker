@@ -73,9 +73,7 @@ export default defineComponent({
   props: {
     isOpen: { type: Boolean, required: true },
     mode: { type: String as PropType<"add" | "edit">, default: "add" },
-    /** Day (YYYY-MM-DD) preselected when adding. */
     initialDay: { type: String, default: "" },
-    /** The record being edited. */
     record: { type: Object as PropType<WateringEntry | null>, default: null },
     fertilizerOptions: {
       type: Array as PropType<{ label: string; value: number }[]>,

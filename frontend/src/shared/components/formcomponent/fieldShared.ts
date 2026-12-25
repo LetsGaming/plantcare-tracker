@@ -1,17 +1,14 @@
 let counter = 0;
 
-/** A unique DOM id for wiring labels, hints and errors to a control. */
 export const nextFieldId = (prefix: string): string => {
   counter += 1;
   return `${prefix}-${counter}`;
 };
 
-/** Props every form field accepts from FormComponent. */
 export const fieldErrorProp = {
   error: { type: String, default: "" },
 };
 
-/** Moves keyboard focus into a field's first usable control. */
 export const focusFieldHost = (host: HTMLElement | null): void => {
   if (!host) return;
   const target = host.querySelector<HTMLElement>(
@@ -27,9 +24,8 @@ export const focusFieldHost = (host: HTMLElement | null): void => {
 type NativeInputHost = { getInputElement?: () => Promise<HTMLElement> };
 
 /**
- * Ionic copies aria attributes to its native input only once on load, so a later
- * error state is mirrored onto the native input here. Only the plain state is
- * synced: id references (aria-describedby) cannot cross the shadow root.
+ * Ionic copies aria attributes to its native input only on load, so mirror a later error state.
+ * Id references (aria-describedby) cannot cross the shadow root.
  */
 export const syncNativeInvalid = async (
   host: NativeInputHost | null | undefined,
@@ -45,14 +41,12 @@ export const syncNativeInvalid = async (
   }
 };
 
-/** Resolves the element or component instance in a template ref that exposes getInputElement. */
 export const nativeInputHost = (control: unknown): NativeInputHost | null => {
   const instance = control as (NativeInputHost & { $el?: NativeInputHost }) | null;
   if (typeof instance?.$el?.getInputElement === "function") return instance.$el;
   return instance ?? null;
 };
 
-/** Focuses an Ionic control (or a plain element) held in a template ref. */
 export const focusControlRef = (control: unknown): void => {
   const host = (control as { $el?: HTMLElement } | null)?.$el;
   const focusable = host as (HTMLElement & { setFocus?: () => Promise<void> }) | undefined;

@@ -11,10 +11,8 @@ export const HISTORY_PAGE_SIZE = 50;
 
 const toSeconds = (millis: number): number => Math.floor(millis / 1000);
 
-/** The loaded part of one plant's history, newest first. */
 export interface PlantHistory {
   readonly items: readonly WateringEntry[];
-  /** Cursor of the next older page; null when the whole history is loaded. */
   readonly nextCursor: string | null;
   readonly loadedAt: number;
 }
@@ -26,10 +24,7 @@ export interface WriteBody {
   tz_offset: number;
 }
 
-/**
- * Counts writes per plant so a first page requested before a write is requested again. Cleared
- * whenever the session changes, which also bounds its size.
- */
+/** Counts writes per plant, so a first page requested before a write is requested again. */
 const writeCounts = new Map<number, number>();
 let writeCountsEpoch = epoch.current();
 const currentWriteCounts = (): Map<number, number> => {
@@ -48,10 +43,8 @@ const sortsBefore = (a: WateringEntry, b: WateringEntry): boolean =>
   a.date !== b.date ? a.date > b.date : a.id > b.id;
 
 /**
- * A new list with the entry in its place. An entry older than everything loaded is left out while
- * older pages remain: it arrives with them. `boundary` is the oldest loaded record before the
- * operation (the stand-in for the paging cursor): an entry that sorts after everything but is not
- * older than it still belongs to the window.
+ * An entry older than everything loaded is left out while older pages remain: it arrives with them.
+ * `boundary` is the oldest loaded record before the operation.
  */
 export const inserted = (
   items: readonly WateringEntry[],

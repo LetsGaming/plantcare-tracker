@@ -50,15 +50,10 @@ interface PickableComponent {
   id: number;
   name: string;
   fineness: string;
-  /** Lowercase search text; the name is searched when absent. */
   searchText?: string;
 }
 
-/**
- * Component picker of the substrate form. Rows keep the order of `components`
- * (the store sorts once); selected ones are summarised in the "Selected (n)"
- * block, so ticking never moves a row.
- */
+/** Rows keep the order of `components`, so ticking never moves a row. */
 export default defineComponent({
   name: "ComponentSelection",
   emits: ["toggle-component", "update-part"],

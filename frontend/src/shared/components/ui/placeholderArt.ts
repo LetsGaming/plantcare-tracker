@@ -72,7 +72,6 @@ const styleSheet = (palette: Palette, tint: string): string =>
 
 const cache = new Map<string, string>();
 
-/** Seed-keyed tint (1..5) and drawing (0..2); the same seed always gives the same pair. */
 export const placeholderSpec = (
   kind: PlaceholderKind,
   seed: string,
@@ -93,7 +92,6 @@ const encodeSvg = (svg: string): string =>
       (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"),
     );
 
-/** `url("data:image/svg+xml,...")` of one drawing, built once per kind, variant, tint and theme. */
 export const placeholderArt = (
   kind: PlaceholderKind,
   variant: number,
@@ -117,11 +115,7 @@ export const placeholderArt = (
 const injected = new Set<string>();
 let sheet: HTMLStyleElement | null = null;
 
-/**
- * Class name of one drawing. Its rule (tint plus both theme URIs) is added once to a shared
- * stylesheet, so elements carry only the class and the dark palette switches in CSS.
- * At most kinds x variants x tints (60) rules ever exist.
- */
+/** Each drawing's rule is added once to a shared stylesheet, so the dark palette switches in CSS. */
 export const placeholderClass = (kind: PlaceholderKind, variant: number, tint: number): string => {
   const name = `ph-${kind}-${variant}-${tint}`;
   if (!injected.has(name)) {

@@ -3,19 +3,13 @@ import { isTimeout } from "@/shared/utils/requestErrors";
 
 type WithId = { id: number | string };
 
-/**
- * A copy-on-write list: `get` returns the current array, `set` commits a new
- * one. Arrays are never mutated, so a reference taken earlier stays valid.
- */
+/** Arrays are never mutated, so a reference taken earlier stays valid. */
 export interface ListAccess<T> {
   get: () => readonly T[];
   set: (next: T[]) => void;
 }
 
-/**
- * Freezes the items and marks the array raw so Vue neither wraps the list nor
- * its items. Lists are replaced wholesale, never edited in place.
- */
+/** Raw, so Vue wraps neither the list nor its items. */
 export const commitList = <T extends object>(items: T[]): T[] => {
   for (const item of items) if (!Object.isFrozen(item)) Object.freeze(item);
   return markRaw(items);
@@ -28,11 +22,7 @@ interface IdIndex<T> {
 
 const indexes = new WeakMap<object, IdIndex<unknown>>();
 
-/**
- * Id to item map for one list identity, built on first use and cached by the
- * array reference (the length check only guards against a list edited in place).
- * The first item wins on duplicate ids, like `Array.find`.
- */
+/** Cached by array reference; the length check guards against a list edited in place. */
 export const idIndexOf = <T extends WithId>(list: readonly T[]): Map<number | string, T> => {
   const raw = toRaw(list) as readonly T[];
   const cached = indexes.get(raw) as IdIndex<T> | undefined;
@@ -46,7 +36,6 @@ export const idIndexOf = <T extends WithId>(list: readonly T[]): Map<number | st
 const findPosition = <T extends WithId>(list: readonly T[], id: number | string): number =>
   list.findIndex((item) => item.id === id);
 
-/** A new array with the item with the same id replaced, or appended when missing. */
 export const upsertItem = <T extends WithId>(list: readonly T[], item: T): T[] => {
   const raw = toRaw(list) as readonly T[];
   const index = findPosition(raw, item.id);
@@ -56,7 +45,6 @@ export const upsertItem = <T extends WithId>(list: readonly T[], item: T): T[] =
   return next;
 };
 
-/** A new array without the item with this id; the same array when it is missing. */
 export const removeItem = <T extends WithId>(list: readonly T[], id: number | string): T[] => {
   const raw = toRaw(list) as T[];
   const index = findPosition(raw, id);
@@ -66,11 +54,7 @@ export const removeItem = <T extends WithId>(list: readonly T[], id: number | st
   return next;
 };
 
-/**
- * A new array with the entry with `oldId` replaced by `item` (appended when
- * missing). When the id changed and another entry already carries the new id,
- * for example a refetch that landed first, that duplicate is dropped.
- */
+/** Drops a duplicate that already carries the new id, for example from a refetch that landed first. */
 export const replaceItem = <T extends WithId>(
   list: readonly T[],
   oldId: number | string,
@@ -86,24 +70,15 @@ export const replaceItem = <T extends WithId>(
 };
 
 export interface OptimisticWrite<R> {
-  /** False once the session ended; a stale write neither commits nor rolls back. */
   isCurrent?: () => boolean;
   paint: () => void;
   request: () => Promise<R>;
   commit: (response: R) => void;
   rollback: () => void;
-  /**
-   * Runs when the request timed out, so the server may or may not have applied
-   * it. It should refetch the truth; if it rejects, the write is rolled back.
-   */
   onIndeterminate?: () => Promise<unknown>;
 }
 
-/**
- * Paints the expected state, sends the request and commits the response. A
- * failure rolls the paint back and rethrows; a timeout with `onIndeterminate`
- * keeps the paint and refetches instead.
- */
+/** A failure rolls the paint back and rethrows. A timeout with `onIndeterminate` keeps it and refetches. */
 export const optimisticWrite = async <R>({
   isCurrent = () => true,
   paint,
@@ -137,14 +112,8 @@ export interface OptimisticOptions {
 }
 
 /**
- * Optimistic upsert on a list. The expected item is painted immediately (give
- * creates a temporary negative id), the request runs, and `reconcile` swaps the
- * item for the server's version. On failure only this item is restored (or
- * removed), so concurrent changes to other items survive. Returns the raw
- * response.
- *
- * Every step commits a new array and a failure with no other change in between
- * puts the previous array reference back.
+ * On failure only this item is restored, so concurrent changes to other items survive. Creates need a
+ * temporary negative id.
  */
 export function optimisticUpsert<T extends WithId, R>(
   list: ListAccess<T>,
@@ -176,11 +145,6 @@ export function optimisticUpsert<T extends WithId, R>(
   });
 }
 
-/**
- * Optimistic removal from a list; the item returns to its original position if
- * the request fails (the previous array reference itself when nothing else
- * changed meanwhile).
- */
 export function optimisticRemove<T extends WithId, R>(
   list: ListAccess<T>,
   itemId: number | string,

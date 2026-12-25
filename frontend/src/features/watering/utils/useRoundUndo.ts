@@ -10,7 +10,6 @@ export interface LoggedRound {
   count: number;
 }
 
-/** Undo for a logged round, from its toast or from the banner that stays for a few minutes. */
 export const useRoundUndo = () => {
   const lastRound = ref<LoggedRound | null>(null);
   const undoing = ref(false);

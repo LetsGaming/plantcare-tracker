@@ -86,7 +86,6 @@ const overviewList = segmentedList<SubstrateView>({
 
 const NO_ITEMS: readonly OverviewItem[] = Object.freeze([]);
 
-/** One overview item per substrate object, so an unchanged substrate keeps its card props. */
 const itemCache = new WeakMap<SubstrateView, OverviewItem>();
 const lastItems = new WeakMap<object, readonly OverviewItem[]>();
 
@@ -118,7 +117,6 @@ export default defineComponent({
     return { icons };
   },
   computed: {
-    /** Cards of the segment; a hidden page keeps its last cards and recomputes once when shown again. */
     overviewItems(): readonly OverviewItem[] {
       if (!isActive(this)) return lastItems.get(this.$) ?? NO_ITEMS;
       const items = this.activeList.items.map(cardFor);
@@ -189,7 +187,6 @@ export default defineComponent({
         else ToastService.showWarning({ key: "shell.photo_failed_substrate" });
         this.showAddingModal = false;
       } catch (error) {
-        // handleRequest has already shown the error toast.
         console.error("Substrate add failed:", error);
       } finally {
         this.isSubmitting = false;

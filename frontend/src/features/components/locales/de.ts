@@ -1,17 +1,8 @@
 export default {
-  /* Tabs */
   "tabs.components": "Komponenten",
 
-  /* =====================================================
-
-
-   * Components
-
-
-   * ===================================================== */
   "components.title": "Komponenten",
 
-  /* Component adding */
   "components.add.title": "Komponente hinzufügen",
   "components.add.form_title": "Komponenten\u00ADinformationen",
   "components.add.submit": "Komponente hinzufügen",
@@ -20,28 +11,18 @@ export default {
   "components.add.upload_success": "Bild erfolgreich hochgeladen.",
   "components.add.upload_failed": "Fehler beim Hochladen des Bildes.",
 
-  /* Component editing */
   "component.edit.title": "Komponente bearbeiten",
   "component.edit.submit": "Komponente speichern",
 
-  /* Component details */
   "component.details.title": "Komponentendetails",
   "component.details.parts": "Teile",
   "component.details.fineness": "Feinheit",
 
-  /* Component fields */
   "component.field.name": "Name",
   "component.field.fineness": "Feinheit",
   "component.field.fineness_placeholder": "Feinheit auswählen",
   "component.image.upload": "Bild hochladen",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_components_title": "Noch keine Komponenten",
   "state.empty_components_message":
     "Komponenten werden von einer Administratorin oder einem Administrator angelegt.",

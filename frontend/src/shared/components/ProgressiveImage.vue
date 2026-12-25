@@ -34,7 +34,6 @@
 import { defineComponent, PropType } from "vue";
 import PlantPlaceholder, { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 
-/** The part of an ImageView the component renders. */
 type ImageSource = Pick<ImageView, "url"> &
   Partial<Pick<ImageView, "srcset" | "width" | "height" | "placeholder">>;
 
@@ -44,12 +43,10 @@ export default defineComponent({
   name: "ProgressiveImage",
   components: { PlantPlaceholder },
   props: {
-    /** Server image; `url` is the 1024 variant and `srcset` lists the smaller ones. */
     image: {
       type: Object as PropType<ImageSource | null>,
       default: null,
     },
-    /** Plain url for third-party images (sales) that have no variants. */
     src: {
       type: String,
       default: "",
@@ -58,7 +55,6 @@ export default defineComponent({
       type: String,
       default: "",
     },
-    /** Above-the-fold image: loaded eagerly with high fetch priority. */
     priority: {
       type: Boolean,
       default: false,

@@ -120,17 +120,14 @@ export default defineComponent({
       type: Function as PropType<() => void | Promise<void>>,
       required: false,
     },
-    /** Names the thing being deleted in the confirmation sentence; falls back to item.name. */
     deleteLabel: {
       type: String,
       default: "",
     },
-    /** Says what else goes with the deleted item, shown in the delete confirmation. */
     deleteConsequence: {
       type: String,
       default: "",
     },
-    /** Server-side problems per field (modelKey to message), shown under the field. */
     fieldErrors: {
       type: Object as PropType<Record<string, string>>,
       default: () => ({}),

@@ -1,12 +1,10 @@
 /**
- * Day-level date helpers in the user's local calendar. A day is identified by
- * its "YYYY-MM-DD" key built from local date parts, never from toISOString(),
- * so a day cannot shift when the local offset differs from UTC.
+ * Day keys are built from local date parts, never `toISOString()`, so a day cannot shift with the
+ * timezone.
  */
 
 import { dateTimeFormat } from "./intlCache";
 
-/** Minutes east of UTC, the unit of the API's `tz_offset`. */
 export const tzOffsetMinutes = (): number => Math.round(-new Date().getTimezoneOffset());
 
 const pad = (value: number): string => String(value).padStart(2, "0");
@@ -22,10 +20,7 @@ export const parseDayKey = (key: string): { year: number; month: number; day: nu
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 };
 
-/**
- * Epoch millis to store for a picked day: the current instant for today, local
- * noon otherwise, so the day survives offsets of up to twelve hours.
- */
+/** Local noon for other days, so the day survives offsets of up to twelve hours. */
 export const dayKeyToMillis = (key: string, now: number = Date.now()): number => {
   const parts = parseDayKey(key);
   if (!parts) return now;
@@ -33,7 +28,6 @@ export const dayKeyToMillis = (key: string, now: number = Date.now()): number =>
   return new Date(parts.year, parts.month - 1, parts.day, 12).getTime();
 };
 
-/** Whole local calendar days from `fromMillis` to `toMillis` (negative when in the past). */
 export const calendarDaysBetween = (fromMillis: number, toMillis: number): number => {
   const from = parseDayKey(toDayKey(fromMillis))!;
   const to = parseDayKey(toDayKey(toMillis))!;
@@ -53,7 +47,6 @@ const toLocalDate = (input: DateInput): Date | null => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-/** The one short date every screen shows (day and month always two digits), e.g. 04.09.2026. */
 export const formatDisplayDate = (input: DateInput, locale: string): string => {
   const date = toLocalDate(input);
   if (!date) return String(input);
@@ -64,7 +57,6 @@ export const formatDisplayDate = (input: DateInput, locale: string): string => {
   }).format(date);
 };
 
-/** The spelled-out form of the same date for titles that must be unambiguous. */
 export const formatLongDate = (input: DateInput, locale: string): string => {
   const date = toLocalDate(input);
   if (!date) return String(input);

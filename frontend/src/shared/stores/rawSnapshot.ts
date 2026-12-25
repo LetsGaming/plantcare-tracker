@@ -5,7 +5,6 @@ const isPlainObject = (value: object): boolean => {
   return proto === Object.prototype || proto === null;
 };
 
-/** A structured-cloneable copy without reactive proxies, at any depth. */
 export const rawSnapshot = (value: unknown): unknown => {
   if (value === null || typeof value !== "object") return value;
   const raw = toRaw(value);

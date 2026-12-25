@@ -1,15 +1,4 @@
-/**
- * mapping/PlantMapping.ts
- *
- * Maps the plant API shapes to frozen view models.
- *
- * Lists (GET /plants, envelope): APIPlantListItem with plant_id, plant_name,
- * user_id, is_public, created_at (epoch ms), species_name, substrate
- * (SubstrateRef or null), cover, image_count and watering (owner only).
- * Details (GET /plants/:id, POST/PATCH): APIPlantDetail adds images.
- *
- * The substrate is a lightweight reference; load the full substrate when needed.
- */
+/** A plant carries only a substrate reference; load the full substrate when needed. */
 import { toCoverView, toImageViews } from "@/shared/mapping/ImageMapping";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 
@@ -47,7 +36,6 @@ export default class PlantMapper {
     return toPlantView(plant, plant.images ?? []);
   }
 
-  /** The same plant with another watering summary (from a watering write response). */
   static withWatering(plant: PlantView, watering: WateringSummary | null): PlantView {
     return Object.freeze({ ...plant, watering });
   }

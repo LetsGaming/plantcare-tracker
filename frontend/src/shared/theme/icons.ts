@@ -26,13 +26,11 @@ import {
   waterOutline,
 } from "ionicons/icons";
 
-/** Authored glyphs in the ionicons format (512 grid, 32px round stroke), for things ionicons has no picture of. */
 const glyph = (body: string) =>
   `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'>${body}</svg>`;
 const LINE =
   "stroke-linecap='round' stroke-linejoin='round' class='ionicon-fill-none ionicon-stroke-width'";
 
-/** A pot with granules heaped over its rim. */
 const POT_GRANULES =
   "<circle cx='168' cy='124' r='30'/><circle cx='256' cy='92' r='30'/><circle cx='344' cy='124' r='30'/>";
 export const potOutline = glyph(
@@ -46,7 +44,6 @@ export const pot = glyph(
     POT_GRANULES,
 );
 
-/** Three pebbles of different size. */
 export const pebblesOutline = glyph(
   `<ellipse cx='176' cy='332' rx='120' ry='96' transform='rotate(-10 176 332)' ${LINE}/>` +
     `<circle cx='398' cy='360' r='58' ${LINE}/>` +
@@ -57,7 +54,6 @@ export const pebbles = glyph(
     "<circle cx='398' cy='360' r='74'/><circle cx='316' cy='128' r='76'/>",
 );
 
-/** One outline family for the whole app. Filled glyphs only mark a selected state. */
 export const icons = {
   add: addCircleOutline,
   calendar: calendarOutline,

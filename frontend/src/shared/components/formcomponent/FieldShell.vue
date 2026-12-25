@@ -23,7 +23,6 @@ import { defineComponent, PropType } from "vue";
 import FieldError from "@/shared/components/formcomponent/FieldError.vue";
 import RequiredMark from "@/shared/components/formcomponent/RequiredMark.vue";
 
-/** The one frame every field type sits in: label above, 44px outlined control, hint or error below. */
 export default defineComponent({
   name: "FieldShell",
   components: { FieldError, RequiredMark },
@@ -35,10 +34,8 @@ export default defineComponent({
     hint: { type: String, default: "" },
     messageId: { type: String, required: true },
     labelId: { type: String, default: undefined },
-    /** DOM id of the control the label names; leave empty for groups. */
     labelFor: { type: String, default: "" },
     labelTag: { type: String as PropType<"label" | "span">, default: "span" },
-    /** Draw the outlined box around the slot; groups that frame themselves turn this off. */
     boxed: { type: Boolean, default: true },
   },
 });

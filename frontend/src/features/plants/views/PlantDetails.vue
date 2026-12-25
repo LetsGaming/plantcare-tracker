@@ -134,7 +134,6 @@ export default defineComponent({
   },
 
   async ionViewWillEnter() {
-    // A re-entry refreshes in the background; the cached plant stays on screen meanwhile.
     const refetch = this.hasEntered;
     this.hasEntered = true;
     await this.loadPlantData(refetch);
@@ -143,7 +142,6 @@ export default defineComponent({
   computed: {
     ...mapState(usePlantsStore, ["byId"]),
     ...mapState(useSessionStore, ["isGuest", "userId"]),
-    /** This page's plant, straight from the store so every update repaints it. */
     hasGallery(): boolean {
       return (this.plant?.images?.length ?? 0) > 0;
     },
@@ -174,8 +172,6 @@ export default defineComponent({
     t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback ?? key);
     },
-
-    /* -------------------- DATA -------------------- */
 
     async loadPlantData(force = false) {
       // A plant that is already on screen stays; only an empty page shows loading or failure.

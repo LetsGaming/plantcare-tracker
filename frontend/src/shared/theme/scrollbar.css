@@ -1,4 +1,3 @@
-/* Scrollbars follow the palette and the app's own dark mode class. */
 :root {
   --scrollbar-thumb: color-mix(in srgb, var(--ink-soft) 60%, var(--surface-sunken));
   --scrollbar-thumb-hover: var(--ink-soft);

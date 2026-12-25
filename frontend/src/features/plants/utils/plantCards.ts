@@ -16,7 +16,6 @@ export interface CardContext {
   stamp: string;
   now: number;
   userId: number | null;
-  /** The viewer's own plants by id with their summaries; only needed in the public segment. */
   owned: ReadonlyMap<number, WateringSummary | null> | null;
 }
 
@@ -26,7 +25,6 @@ const ownedByList = new WeakMap<object, ReadonlyMap<number, WateringSummary | nu
 
 const t = (key: string, vars?: Record<string, string | number>) => localizationService.t(key, vars);
 
-/** The viewer's plants by id, built once per list array. */
 export const ownedOf = (
   list: readonly PlantView[],
 ): ReadonlyMap<number, WateringSummary | null> => {

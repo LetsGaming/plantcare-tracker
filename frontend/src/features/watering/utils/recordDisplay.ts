@@ -26,7 +26,6 @@ export const recordDetails = (record: WateringEntry, typeName: string | undefine
   return { title: t("watering.records.details"), fields };
 };
 
-/** How often the records used fertilizer, in words. */
 export const fertilizerUsage = (records: readonly WateringEntry[]): string => {
   if (!records.length) return t("watering.records.no_data");
 

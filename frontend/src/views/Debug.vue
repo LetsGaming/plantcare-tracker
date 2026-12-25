@@ -271,7 +271,6 @@ export default defineComponent({
 
     async triggerApiError() {
       try {
-        // A plant that cannot exist: the request fails with a 404.
         await usePlantsStore().fetchOne(-1);
       } catch (err) {
         this.pushLog("API Error (expected)", err);

@@ -17,7 +17,6 @@ import { defineComponent } from "vue";
 import { IonSearchbar } from "@ionic/vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Trailing delay between the last keystroke and the `search` event. */
 export const SEARCH_DEBOUNCE_MS = 150;
 /** The list endpoints reject longer queries. */
 export const SEARCH_MAX_LENGTH = 100;

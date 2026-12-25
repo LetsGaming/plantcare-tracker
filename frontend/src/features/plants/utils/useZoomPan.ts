@@ -18,7 +18,6 @@ export const useZoomPan = (imageUrl: () => string) => {
   let startOffsetX = 0;
   let startOffsetY = 0;
 
-  // Get distance between two touch points (for pinch zoom)
   const getDistance = (touches: TouchList) => {
     if (touches.length < 2) return 0;
     const dx = touches[0].clientX - touches[1].clientX;
@@ -26,7 +25,6 @@ export const useZoomPan = (imageUrl: () => string) => {
     return Math.sqrt(dx * dx + dy * dy);
   };
 
-  // Handle touch start (for pinch zoom)
   const onTouchStart = (event: TouchEvent) => {
     if (event.touches.length === 2) {
       startDistance = getDistance(event.touches);
@@ -91,7 +89,6 @@ export const useZoomPan = (imageUrl: () => string) => {
 
   watch(imageUrl, resetZoom);
 
-  // Handle pinch-to-zoom
   const onTouchMove = (event: TouchEvent) => {
     if (event.touches.length === 2) {
       event.preventDefault();
@@ -100,13 +97,11 @@ export const useZoomPan = (imageUrl: () => string) => {
         const scaleChange = newDistance / startDistance;
         zoomScale.value = clampZoom(zoomScale.value * scaleChange);
 
-        // Find the pinch center
         const centerX =
           (event.touches[0].clientX + event.touches[1].clientX) / 2 - window.innerWidth / 2;
         const centerY =
           (event.touches[0].clientY + event.touches[1].clientY) / 2 - window.innerHeight / 2;
 
-        // Adjust offsets based on zoom center
         offsetX.value = startOffsetX + centerX * (zoomScale.value - 1);
         offsetY.value = startOffsetY + centerY * (zoomScale.value - 1);
         offsetX.value = clampOffset(offsetX.value);
@@ -117,14 +112,12 @@ export const useZoomPan = (imageUrl: () => string) => {
       }
     }
 
-    // Reset position when zooming out completely
     if (zoomScale.value === 1) {
       offsetX.value = 0;
       offsetY.value = 0;
     }
   };
 
-  // Handle mouse scroll zoom with correct positioning
   const onWheelZoom = (event: WheelEvent) => {
     event.preventDefault();
 
@@ -132,19 +125,16 @@ export const useZoomPan = (imageUrl: () => string) => {
     const newScale = event.deltaY < 0 ? zoomScale.value * zoomFactor : zoomScale.value / zoomFactor;
     const limitedScale = clampZoom(newScale);
 
-    // Get image bounding box
     const target = event.currentTarget as HTMLElement;
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top;
 
-    // Adjust offsets dynamically when zooming
     if (limitedScale > 1) {
       offsetX.value -= (mouseX - rect.width / 2) * (limitedScale - zoomScale.value);
       offsetY.value -= (mouseY - rect.height / 2) * (limitedScale - zoomScale.value);
     } else {
-      // Reset position when zooming out completely
       offsetX.value = 0;
       offsetY.value = 0;
     }
@@ -154,7 +144,6 @@ export const useZoomPan = (imageUrl: () => string) => {
     offsetY.value = clampOffset(offsetY.value);
   };
 
-  // Handle mouse drag start
   const onMouseDown = (event: MouseEvent) => {
     if (zoomScale.value > 1) {
       isDragging.value = true;
@@ -163,7 +152,6 @@ export const useZoomPan = (imageUrl: () => string) => {
     }
   };
 
-  // Handle mouse dragging
   const onMouseMove = (event: MouseEvent) => {
     if (isDragging.value && zoomScale.value > 1) {
       offsetX.value += event.clientX - lastX.value;
@@ -175,7 +163,6 @@ export const useZoomPan = (imageUrl: () => string) => {
     }
   };
 
-  // Handle mouse drag end
   const onMouseUp = () => {
     isDragging.value = false;
   };

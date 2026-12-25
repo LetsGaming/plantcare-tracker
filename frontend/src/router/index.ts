@@ -10,7 +10,6 @@ import * as manifests from "@/features";
 import { titled, type FeatureManifest } from "@/shared/feature";
 import { updateDocumentTitle } from "@/shared/utils/pageTitle";
 
-// Dynamic imports for lazy loading
 const TabsPage = () => import("@/views/TabsPage.vue");
 const NotFound = () => import("@/views/NotFound.vue");
 
@@ -60,7 +59,6 @@ const router = createRouter({
   routes,
 });
 
-// Global navigation guard
 router.beforeEach(async (to, from, next) => {
   await Utils.closeAllOpenModals();
 

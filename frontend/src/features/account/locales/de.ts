@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Authentication
-
-
-   * ===================================================== */
   "auth.login": "Anmelden",
   "auth.register": "Registrieren",
   "auth.username.label": "Benutzername",
@@ -21,13 +14,6 @@ export default {
   "auth.login_failed": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
   "auth.logout_failed": "Der Server war nicht erreichbar. Du bist nur auf diesem Gerät abgemeldet.",
 
-  /* =====================================================
-
-
-   * Profile
-
-
-   * ===================================================== */
   "profile.title": "Profil",
   "profile.username.label": "Benutzername",
   "profile.role.label": "Rolle",
@@ -45,22 +31,8 @@ export default {
   "profile.update_failed": "Profilaktualisierung fehlgeschlagen. Bitte versuche es erneut.",
   "profile.delete_failed": "Profillöschung fehlgeschlagen. Bitte versuche es erneut.",
 
-  /* =====================================================
-
-
-   * Admin
-
-
-   * ===================================================== */
   "admin.menu.open": "Admin-Werkzeuge",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "logout.confirm_title": "Abmelden?",
   "logout.confirm_message": "Du musst dich danach erneut anmelden.",
   "logout.confirm_action": "Abmelden",

@@ -1,29 +1,3 @@
-/**
- * stores/plants.ts
- *
- * Plants on the paged summary contract. `mine` holds the signed-in user's own
- * plants (loaded completely, searched on the client, each with its watering
- * summary). `public` holds the public plants of everyone (paged and searched
- * on the server). `details` keeps plants opened by link that are in neither
- * list. Items are frozen view models in raw arrays replaced copy-on-write.
- *
- * ## V2 API endpoints used
- *
- * | Method | Path                                          | Purpose                      |
- * |--------|-----------------------------------------------|------------------------------|
- * | GET    | /plants?scope=mine&limit=100&tz_offset        | Own plants with summaries    |
- * | GET    | /plants?scope=public&limit&cursor&q&sort      | One page of public plants    |
- * | GET    | /plants/:id?tz_offset                         | One plant with its images    |
- * | POST   | /plants                                       | Create (answers the detail)  |
- * | PATCH  | /plants/:id                                   | Update (answers the detail)  |
- * | DELETE | /plants/:id                                   | Delete a plant               |
- *
- * Images are managed through ImageService (POST/PATCH/DELETE /images/plant/:id).
- * Mutations are optimistic: the expected plant is painted into `mine` at once
- * (a temporary negative id for creates), reconciled with the plant the server
- * returns, and only the affected plant is rolled back on failure.
- */
-
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
 import ApiUtils from "@/shared/utils/apiUtils";
@@ -104,7 +78,6 @@ export const usePlantsStore = defineStore("plants", {
       fetch: fetchScope,
     }),
 
-    /** Fetches one plant with its images (GET /plants/:id) and merges it into the lists. */
     async fetchOne(id: number): Promise<PlantView> {
       const isCurrent = epoch.guard();
       const response = await handleRequest(
@@ -116,10 +89,6 @@ export const usePlantsStore = defineStore("plants", {
       return plant;
     },
 
-    /**
-     * Returns a plant from memory, fetching it when it is unknown, `force` is
-     * set, or only its list summary is held (no images yet).
-     */
     async getPlant(id: number, force = false): Promise<PlantView> {
       const cached = this.byId(id);
       if (cached?.images && !force) {
@@ -129,22 +98,16 @@ export const usePlantsStore = defineStore("plants", {
       return this.fetchOne(id);
     },
 
-    /**
-     * Applies watering summaries from a write response to every list holding
-     * the plant: one copy-on-write commit per list, and the persisted public
-     * first page follows.
-     */
+    /** One copy-on-write commit per list, and the persisted public first page follows. */
     applySummaries(summaries: ReadonlyMap<number, WateringSummary | null>): void {
       if (summaries.size === 0) return;
       editEverywhere(this, applying(summaries));
     },
 
-    /** Follows a substrate rename (`name`) or deletion (`null`) in every plant that references it. */
     patchSubstrate(substrateId: number, name: string | null): void {
       editEverywhere(this, patchingSubstrate(substrateId, name));
     },
 
-    /** Best-effort substrate name for an optimistic card; null when it cannot be loaded. */
     async substrateName(substrateId: number): Promise<string | null> {
       const substrates = useSubstratesStore();
       try {
@@ -155,23 +118,20 @@ export const usePlantsStore = defineStore("plants", {
       return substrates.byId(substrateId)?.name ?? null;
     },
 
-    /** The substrate reference of an optimistic card; null while its name is unknown. */
     async substrateRef(substrateId: number): Promise<PlantView["substrate"]> {
       const name = await this.substrateName(substrateId);
       return name === null ? null : Object.freeze({ id: substrateId, name });
     },
 
     /**
-     * The server stores a private copy when a plant picks another user's public
-     * substrate, so the returned reference differs from the requested one and the
-     * own substrate list is out of date.
+     * Picking another user's public substrate makes the server store a private copy, so the returned id
+     * differs from the requested one and the own substrate list is out of date.
      */
     refreshSubstratesAfterCopy(requestedId: number | null | undefined, plant: PlantView): void {
       if (typeof requestedId !== "number" || !plant.substrate) return;
       if (plant.substrate.id !== requestedId) useSubstratesStore().invalidateMine();
     },
 
-    /** Creates a plant (optimistic); resolves with the plant carrying the real id. */
     async addPlant(plantToAdd: AddPlant): Promise<PlantView> {
       // `image` is handled by uploadPlantImage after creation, never sent here.
       const { image: _image, substrateId, ...rest } = plantToAdd;
@@ -217,7 +177,6 @@ export const usePlantsStore = defineStore("plants", {
       return created;
     },
 
-    /** Updates a plant (optimistic); the previous state of that plant returns on failure. */
     async editPlant(plantId: number, updatedPlantData: EditPlant): Promise<PlantView> {
       await this.ensureMine();
       const existing = this.byId(plantId) ?? (await this.fetchOne(plantId));
@@ -269,9 +228,8 @@ export const usePlantsStore = defineStore("plants", {
     },
 
     /**
-     * Deletes a plant (optimistic); it returns to its position if the request
-     * fails. It leaves the other lists and its watering records are dropped
-     * once the server confirmed.
+     * The plant returns to its position if the request fails. Its watering records are dropped only after
+     * the server confirmed.
      */
     async deletePlant(plantId: number): Promise<void> {
       await optimisticRemove(trackedAccess(this.mine), plantId, () =>
@@ -286,7 +244,6 @@ export const usePlantsStore = defineStore("plants", {
       useWateringStore().dropPlant(plantId);
     },
 
-    /** Uploads an image, then refreshes just this plant so the gallery shows it. */
     async uploadPlantImage(
       plantId: number,
       image: File,

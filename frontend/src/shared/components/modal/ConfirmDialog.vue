@@ -101,10 +101,8 @@ export default defineComponent({
     cancelLabel: { type: String, default: "" },
     danger: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
-    /** When set, the confirm button stays disabled until the user types exactly this text. */
     requireText: { type: String, default: "" },
     requireLabel: { type: String, default: "" },
-    /** When set, the dialog asks for a password and the confirm event carries it. */
     passwordLabel: { type: String, default: "" },
     passwordError: { type: String, default: "" },
   },

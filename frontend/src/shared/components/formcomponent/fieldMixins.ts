@@ -20,7 +20,6 @@ interface ShellProps {
   labelId: string;
 }
 
-/** Label, hint, error and the ids that tie them to the control in `ref="control"`. */
 export const labelledField = defineComponent({
   props: {
     field: {
@@ -42,7 +41,6 @@ export const labelledField = defineComponent({
     describedBy(): string | undefined {
       return this.error || this.translatedHint ? this.messageId : undefined;
     },
-    /** What `FieldShell` draws around the control. */
     shellProps(): ShellProps {
       return {
         label: this.translatedLabel,
@@ -61,7 +59,6 @@ export const labelledField = defineComponent({
   },
 });
 
-/** A `labelledField` whose control is an Ionic text input or textarea. */
 export const nativeTextField = defineComponent({
   mixins: [labelledField],
   emits: ["update:modelValue"],
@@ -70,7 +67,6 @@ export const nativeTextField = defineComponent({
   },
   computed: {
     localValue: {
-      // Typed as string for IonTextarea; a number from InputField passes through unchanged.
       get(): string {
         return this.modelValue as string;
       },

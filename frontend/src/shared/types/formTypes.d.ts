@@ -2,7 +2,6 @@ interface FormFieldBase {
   modelKey: string;
   label: string;
   required?: boolean;
-  /** Short helper text shown under the field. */
   hint?: string;
   inputmode?: "text" | "decimal" | "numeric" | "email" | "search" | "tel" | "url" | "none";
   enterkeyhint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
@@ -37,14 +36,12 @@ interface PasswordField extends FormFieldBase {
 interface SelectField extends FormFieldBase {
   type: "select";
   placeholder?: string;
-  /** A null value is a real choice, for example "not set". */
   options: Array<{ value: string | number | null; label: string }>;
 }
 
 interface SubstratePickerField extends FormFieldBase {
   type: "substrate-picker";
   placeholder?: string;
-  /** Name shown while the substrate is in no loaded list, for example the plant's own. */
   selectedName?: string;
 }
 
@@ -61,9 +58,7 @@ interface SwitchField extends FormFieldBase {
 interface DateField extends FormFieldBase {
   type: "date";
   defaultValue?: string;
-  /** "date" picks a calendar day (value is local midnight); the default also picks a time. */
   mode?: "date" | "datetime";
-  /** Latest selectable value in the input's own format (yyyy-MM-dd for date mode). */
   max?: string;
 }
 

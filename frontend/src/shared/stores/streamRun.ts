@@ -1,35 +1,24 @@
 import ApiUtils, { type StreamDone, type StreamOptions } from "@/shared/utils/apiUtils";
 import { epoch } from "./resource";
 
-/** `stopped` covers a superseded run, a halt, the session ending and a stream closed from outside. */
 export type StreamOutcome = "done" | "failed" | "stopped";
 
 export interface StreamRunConfig<T> {
   endpoint: string;
   idleTimeoutMs?: StreamOptions["idleTimeoutMs"];
   requireDoneStatus?: StreamOptions["requireDoneStatus"];
-  /** Throw to fail the run. */
   onMessage(data: T): void;
-  /** Commits the result; throw to fail the run. */
   onDone(done: StreamDone | undefined): void;
-  /** A false result stops the run before it handles its next event. */
   isActive?(): boolean;
-  /** Runs once, before the returned promise settles. */
   onSettled?(outcome: StreamOutcome): void;
 }
 
 export interface StreamRun {
-  /** Resolves when the run is done or stopped, rejects when it failed. */
   promise: Promise<void>;
-  /** Ends the run as `stopped`; does nothing once it settled. */
   stop(): void;
 }
 
-/**
- * Opens an SSE stream whose lifecycle settles exactly once. The session
- * ending, `stop()`, a false `isActive()` and a stream closed from outside all
- * stop it; an error event, a thrown handler or an invalid `done` payload fail it.
- */
+/** Settles exactly once, however the stream ends. */
 export const startStream = <T>(config: StreamRunConfig<T>): StreamRun => {
   let settled = false;
   let close: (() => void) | null = null;

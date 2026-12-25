@@ -39,7 +39,6 @@ const ICONS: Record<SourceStatus, string> = {
   unknown: helpCircleOutline,
 };
 
-/** Three count chips (failing, degraded, working) plus one for unchecked sources when there are any. */
 export default defineComponent({
   name: "SourceStatusStrip",
   components: { IonIcon },

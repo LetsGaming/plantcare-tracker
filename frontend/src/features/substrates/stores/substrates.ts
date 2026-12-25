@@ -1,28 +1,3 @@
-/**
- * stores/substrates.ts
- *
- * Substrates on the paged summary contract. `mine` holds the signed-in user's
- * own substrates (loaded completely, searched on the client). `public` holds
- * the public substrates of everyone (paged and searched on the server).
- * `details` holds substrates fetched by id (with their mix and images), apart
- * from the lists, which only carry light summaries. Items are frozen view
- * models in raw arrays replaced copy-on-write.
- *
- * ## V2 API endpoints used
- *
- * | Method | Path                                           | Purpose                          |
- * |--------|------------------------------------------------|----------------------------------|
- * | GET    | /substrates?scope=mine&limit=100&sort=name     | Own substrates (summaries)       |
- * | GET    | /substrates?scope=public&limit&cursor&q&sort   | One page of public substrates    |
- * | GET    | /substrates?scope&component_id=                | Substrates using one component   |
- * | GET    | /substrates/:id                                | One substrate with mix, images   |
- * | POST   | /substrates                                    | Create, mix included             |
- * | PATCH  | /substrates/:id                                | Update, full mix replaces        |
- * | DELETE | /substrates/:id                                | Delete a substrate               |
- *
- * Mutations are pessimistic: the server answers with the full substrate.
- */
-
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
 import ApiUtils from "@/shared/utils/apiUtils";
@@ -64,7 +39,6 @@ const PUBLIC_KEY = "substrates_public";
 
 export type { UsedInSubstrate };
 
-/** Body of POST and PATCH; `components` is the complete mix and replaces the stored one. */
 export interface SubstrateWrite {
   name?: string;
   isPublic?: boolean;
@@ -79,7 +53,6 @@ const fetchScope = (scope: ListScope): FetchPage<SubstrateView> =>
     extra: () => ({ scope }),
   });
 
-/** The list entry of a detail: the same view without its mix and images. */
 const lightOf = (detail: SubstrateView): SubstrateView => {
   const { images: _images, ...entry } = detail;
   return Object.freeze({ ...entry, components: null });
@@ -107,9 +80,7 @@ export const useSubstratesStore = defineStore("substrates", {
   state: () => ({
     mine: pagedState<SubstrateView>("name"),
     public: pagedState<SubstrateView>("name"),
-    /** Substrates fetched by id (mix and images), kept apart from the light list items. */
     details: markRaw({}) as Readonly<Record<number, SubstrateView>>,
-    /** Substrates using a component, by component id, name order. */
     usedByComponent: markRaw({}) as Readonly<Record<number, readonly UsedInSubstrate[]>>,
   }),
 
@@ -140,7 +111,6 @@ export const useSubstratesStore = defineStore("substrates", {
         idIndexOf(state.mine.items).get(id) ??
         idIndexOf(state.public.items).get(id) ??
         state.details[id],
-    /** The substrate with its mix and images, once fetched by id. */
     detailOf:
       (state) =>
       (id: number): SubstrateView | undefined =>
@@ -155,11 +125,8 @@ export const useSubstratesStore = defineStore("substrates", {
     }),
 
     /**
-     * Marks everything held stale so the next ensure refetches. The persisted
-     * snapshots are rewritten as expired (and a not yet hydrated one is not
-     * read), so a cached list cannot come back as fresh. A load already in
-     * flight is dropped (and reloaded by its caller), so it cannot commit
-     * pre-change data with a fresh timestamp.
+     * The persisted snapshots are rewritten as expired so a cached list cannot come back as fresh, and a
+     * load in flight is dropped so it cannot commit old data with a new timestamp.
      */
     invalidate(): void {
       invalidateInFlight(this.mine);
@@ -173,14 +140,12 @@ export const useSubstratesStore = defineStore("substrates", {
       this.usedByComponent = Object.freeze(markRaw({}));
     },
 
-    /** Marks only the own list stale, for example after the server made a private copy for a plant. */
     invalidateMine(): void {
       invalidateInFlight(this.mine);
       this.mine.fetchedAt = 0;
       if (this.mine.items.length > 0) this.mine.items = commitList(this.mine.items.slice());
     },
 
-    /** Fetches one substrate with its mix and images (GET /substrates/:id); the catalogue is never loaded. */
     async fetchOne(id: number): Promise<SubstrateView> {
       const isCurrent = epoch.guard();
       const response = await handleRequest(
@@ -192,14 +157,12 @@ export const useSubstratesStore = defineStore("substrates", {
       return substrate;
     },
 
-    /** Returns the substrate detail from memory, fetching it when unknown, stale or `force` is set. */
     async getSubstrate(id: number, force = false): Promise<SubstrateView> {
       const cached = this.details[id];
       if (cached && !force && !isStale(detailFetchedAt.get(cached) ?? null)) return cached;
       return this.fetchOne(id);
     },
 
-    /** Puts a server-confirmed detail where it belongs: details, and the light entry of every list holding it. */
     commitDetail(substrate: SubstrateView): void {
       const light = lightOf(substrate);
       editMine(this.mine, replacing(light));
@@ -216,7 +179,6 @@ export const useSubstratesStore = defineStore("substrates", {
       );
     },
 
-    /** Creates a substrate with its mix in one request; resolves with the new substrate. */
     async addSubstrate(data: SubstrateWrite): Promise<SubstrateView> {
       const isCurrent = epoch.guard();
       const response = await handleRequest(
@@ -229,7 +191,6 @@ export const useSubstratesStore = defineStore("substrates", {
       return substrate;
     },
 
-    /** Updates a substrate in one request; `components`, when given, is the complete new mix. */
     async editSubstrate(substrateId: number, data: SubstrateWrite): Promise<SubstrateView> {
       const isCurrent = epoch.guard();
       const response = await handleRequest(
@@ -269,7 +230,6 @@ export const useSubstratesStore = defineStore("substrates", {
       usePlantsStore().patchSubstrate(substrateId, null);
     },
 
-    /** Uploads an image, then refreshes just this substrate so it shows up. */
     async uploadSubstrateImage(
       substrateId: number,
       image: File,

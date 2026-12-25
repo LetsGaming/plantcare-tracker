@@ -22,7 +22,6 @@ const toPayload = (draft: WateringDraft): AddWateringRecord => ({
   fertilizerTypeId: draft.fertilizerTypeId,
 });
 
-/** Saving and deleting from the record form, each with its undo or retry toast. */
 export const useRecordWrites = ({
   plantId,
   showModal,

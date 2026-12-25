@@ -26,27 +26,17 @@ const decodeToken = (token: string | null): AuthToken | null => {
   }
 };
 
-/**
- * One refresh at a time per session epoch: concurrent callers share the
- * in-flight promise, but a caller of a newer epoch never joins an older one.
- */
+/** Callers share one refresh per session epoch and never join one from an older epoch. */
 let inflightRefresh: { promise: Promise<string>; epoch: number } | null = null;
 
-/**
- * Synchronous first step of every local session end: no request, stream or
- * token of the old account survives past this call, even before its storage
- * writes settle.
- */
+/** Must run synchronously: no request, stream or token of the old account may survive this call. */
 const endSessionLocally = (): Promise<void> => {
   epoch.abortAll();
   resetAllStores();
   return TokenUtils.clearToken();
 };
 
-/**
- * Tells the other tabs of this browser that the session ended. The timestamp
- * makes every write a new value, so the `storage` event fires each time.
- */
+/** The timestamp makes each write a new value, so the `storage` event fires every time. */
 const signalLogout = (): void => {
   try {
     localStorage.setItem(SESSION_SIGNAL_KEY, JSON.stringify({ event: "logout", at: Date.now() }));
@@ -89,7 +79,6 @@ export const useSessionStore = defineStore("session", {
   },
 
   actions: {
-    /** Loads the persisted token once. */
     async hydrate(): Promise<void> {
       if (this.hydrated) return;
       this.token = await TokenUtils.load();
@@ -132,7 +121,6 @@ export const useSessionStore = defineStore("session", {
       return response;
     },
 
-    /** Ends the session on the server (best effort), then locally. */
     async logout(): Promise<void> {
       try {
         await ApiUtils.post(`${BASE_ENDPOINT}/logout`, null);
@@ -147,7 +135,6 @@ export const useSessionStore = defineStore("session", {
       }
     },
 
-    /** Drops every trace of the account from memory and storage and leaves the app. */
     async localLogout(): Promise<void> {
       signalLogout();
       try {
@@ -164,10 +151,7 @@ export const useSessionStore = defineStore("session", {
       }
     },
 
-    /**
-     * Ends this tab's session after another tab logged out. Storage is shared
-     * and the other tab already cleared it, so nothing is written or sent.
-     */
+    /** The other tab already cleared the shared storage, so nothing is written or sent. */
     async endSessionFromOtherTab(): Promise<void> {
       if (!this.token) return;
       try {
@@ -183,11 +167,7 @@ export const useSessionStore = defineStore("session", {
       }
     },
 
-    /**
-     * Exchanges the refresh cookie for a new access token. Concurrent calls
-     * share one request. A rejected refresh token (401) is final; other
-     * failures are retried.
-     */
+    /** Concurrent calls share one request. A 401 is final; other failures are retried. */
     refresh(retryCount = 3): Promise<string> {
       const current = epoch.current();
       if (inflightRefresh?.epoch === current) return inflightRefresh.promise;
@@ -204,7 +184,6 @@ export const useSessionStore = defineStore("session", {
       );
     },
 
-    /** True when a token exists or one can be obtained from the refresh cookie. */
     async ensureAuthenticated(): Promise<boolean> {
       await this.hydrate();
       if (!this.token && !(await storageService.get(LOGGED_OUT_KEY))) {
@@ -293,5 +272,4 @@ import.meta.hot?.dispose(() => {
   listenerPinia = null;
 });
 
-/** The signed-in user's id for code that has no component context; -1 when signed out. */
 export const currentUserId = (): number => useSessionStore(appPinia).userId;

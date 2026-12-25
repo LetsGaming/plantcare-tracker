@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Sales
-
-
-   * ===================================================== */
   "sales.title": "Angebote",
   "sales.empty": "Keine Angebote gefunden.",
   "sales.details.title": "Angebotsdetails",
@@ -21,13 +14,6 @@ export default {
   "sales.price_dropped": "Preis gesunken",
   "sales.price_increased": "Preis gestiegen",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_sales_title": "Gerade keine Pflanzen im Angebot",
   "state.empty_sales_message": "Zieh nach unten, um die Shops erneut zu prüfen.",
   "tabs.sales": "Angebote",

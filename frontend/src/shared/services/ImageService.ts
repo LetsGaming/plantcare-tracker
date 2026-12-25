@@ -19,7 +19,6 @@ const ImageService = {
 
     const url = `${BASE_ENDPOINT}/${entityType}/${entityId}`;
 
-    // handleRequest ensures the user gets a toast if the upload fails
     return handleRequest(ApiUtils.upload(url, formData), RESOURCE_KEY, "image.upload");
   },
 

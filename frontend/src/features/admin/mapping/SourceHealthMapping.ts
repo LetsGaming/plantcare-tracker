@@ -1,9 +1,3 @@
-/**
- * mapping/SourceHealthMapping.ts
- *
- * Maps scrape source health rows from the API to the frontend model.
- */
-
 import { statusRank } from "@/features/admin/utils/sourceStatus";
 
 export default class SourceHealthMapper {
@@ -23,7 +17,6 @@ export default class SourceHealthMapper {
     };
   }
 
-  /** Orders sources so those needing attention come first. */
   static sortByAttention(sources: SourceHealth[]): SourceHealth[] {
     return [...sources].sort(
       (a, b) => statusRank(a.status) - statusRank(b.status) || a.seller.localeCompare(b.seller),

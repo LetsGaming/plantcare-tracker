@@ -62,7 +62,6 @@ import { icons } from "@/shared/theme/icons";
 import { relativePhrase } from "@/features/admin/utils/relativeTime";
 import { failureCause, statusIonColor } from "@/features/admin/utils/sourceStatus";
 
-/** One scrape source: status, how it last worked, the likely cause when failing and its re-check action. */
 export default defineComponent({
   name: "SourceRow",
   components: { IonBadge, IonButton, IonIcon, IonSpinner },

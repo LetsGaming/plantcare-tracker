@@ -92,7 +92,6 @@ import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { compareText } from "@/shared/utils/intlCache";
 import { icons } from "@/shared/theme/icons";
 
-/** Rows mounted per list at first and added per infinite-scroll event. */
 export const PICKER_WINDOW_STEP = 40;
 
 export default defineComponent({
@@ -185,7 +184,6 @@ export default defineComponent({
     },
   },
   mounted() {
-    // A selected substrate that neither list nor the plant can name is fetched by id.
     if (this.modelValue !== null && !this.displayName) {
       void this.getSubstrate(this.modelValue).catch(() => undefined);
     }

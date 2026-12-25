@@ -36,7 +36,6 @@ import PlantPlaceholder, { PlaceholderKind } from "./PlantPlaceholder.vue";
 
 export type StateKind = "loading" | "empty" | "error" | "not-found";
 
-/** Loading, empty, error and not-found for any list or detail screen, always with the next step when there is one. */
 export default defineComponent({
   name: "StateBlock",
   components: { IonButton, PlantPlaceholder },
@@ -47,7 +46,6 @@ export default defineComponent({
     actionLabel: { type: String, default: "" },
     placeholderKind: { type: String as PropType<PlaceholderKind>, default: "plant" },
     skeletons: { type: Number, default: 4 },
-    /** One row without the illustration, for an empty section inside a page that has content. */
     compact: { type: Boolean, default: false },
   },
   emits: ["action"],

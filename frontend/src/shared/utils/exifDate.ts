@@ -19,7 +19,6 @@ export const CAPTURE_DATE_MAX_AHEAD_MS = 23 * HOUR_MS;
 export const isCaptureDateInRange = (ms: number, now: number = Date.now()): boolean =>
   Number.isSafeInteger(ms) && ms >= CAPTURE_DATE_MIN_MS && ms <= now + CAPTURE_DATE_MAX_AHEAD_MS;
 
-/** The `date` form value for an upload: epoch ms as a string, or undefined when unusable. */
 export const captureDateParam = (value: unknown): string | undefined => {
   if (value === undefined || value === null || value === "") return undefined;
   const ms =

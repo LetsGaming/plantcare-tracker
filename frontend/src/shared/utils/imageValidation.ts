@@ -1,4 +1,3 @@
-/** Mirrors the backend upload limits so bad files are rejected before the request. */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"] as const;
 export const IMAGE_ACCEPT = "image/jpeg,image/png";

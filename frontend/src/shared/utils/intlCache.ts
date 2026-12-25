@@ -39,7 +39,6 @@ export const relativeTimeFormat = (
 export const pluralRules = (locale: string, options?: Intl.PluralRulesOptions): Intl.PluralRules =>
   memoized("plural", locale, options, () => new Intl.PluralRules(locale, options));
 
-/** Comparator equal to `a.localeCompare(b, locale, options)` without building a collator per call. */
 export const compareText = (
   locale?: string,
   options?: Intl.CollatorOptions,

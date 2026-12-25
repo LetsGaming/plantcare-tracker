@@ -3,10 +3,6 @@ import { modalController } from "@ionic/vue";
 import { toEpochMillis } from "./epochUnits";
 import { openOverlayCount, resetOverlayRegistry } from "./overlayRegistry";
 
-/**
- * Settings come from `VITE_*` variables (see `.env.example`). Every one has a default, so a missing or
- * empty value never breaks the app.
- */
 const isProduction = import.meta.env.MODE === "production";
 const setting = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
@@ -108,10 +104,7 @@ const Utils = {
     };
   },
 
-  /**
-   * Closes every open modal; gives up on one that stays open, so a busy modal cannot hang navigation.
-   * Never throws: a modal whose host is already unmounted rejects its dismiss, and that must not abort a navigation.
-   */
+  /** Never throws and gives up on a modal that stays open, so navigation cannot hang or abort. */
   async closeAllOpenModals(): Promise<void> {
     if (openOverlayCount() === 0) return;
     try {

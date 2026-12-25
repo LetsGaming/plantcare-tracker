@@ -15,7 +15,6 @@ import {
   type WriteBody,
 } from "@/features/watering/stores/wateringWindow";
 
-/** What the single record writes need from the watering store. */
 export interface RecordWindows {
   applyEntry(
     plantId: number,
@@ -33,7 +32,6 @@ export interface RecordWindows {
 
 let tempSeq = 0;
 
-/** Adds a record (optimistic); resolves with the server record. */
 export async function addWateringRecord(
   store: RecordWindows,
   plantId: number,
@@ -65,7 +63,6 @@ export async function addWateringRecord(
   return WateringMapper.mapEntry(response.record);
 }
 
-/** Edits a record (optimistic); the previous state returns if the request fails. */
 export async function editWateringRecord(
   store: RecordWindows,
   plantId: number,
@@ -107,7 +104,6 @@ export async function editWateringRecord(
   return WateringMapper.mapEntry(response.record);
 }
 
-/** Deletes a record (optimistic); it returns to its position if the request fails. */
 export async function deleteWateringRecord(
   store: RecordWindows,
   plantId: number,

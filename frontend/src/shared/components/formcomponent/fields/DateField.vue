@@ -58,7 +58,6 @@ export default defineComponent({
     },
   },
   methods: {
-    /** Format for the input element: yyyy-MM-dd or yyyy-MM-ddThh:mm in local time. */
     formatDateForInput(date: number): string {
       const parsedDate = new Date(date);
 

@@ -62,9 +62,7 @@ export default defineComponent({
     substrate: {
       type: Object as () => SubstrateView,
     },
-    /** Names the substrate and links to it, for a page that is about something else. */
     showName: { type: Boolean, default: false },
-    /** Starts with the component list folded behind a summary line. */
     collapsible: { type: Boolean, default: false },
   },
   computed: {

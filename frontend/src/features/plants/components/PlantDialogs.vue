@@ -83,8 +83,6 @@ export default defineComponent({
       return localizationService.t(key, vars, key);
     },
 
-    /* -------------------- EDIT -------------------- */
-
     openEdit() {
       this.showEditModal = true;
     },
@@ -94,13 +92,11 @@ export default defineComponent({
 
       this.isEditLoading = true;
       try {
-        // Optimistic: the page has already re-rendered from the store.
         await this.savePlant(this.plant.id, payload);
         ToastService.showSuccess({ key: "plant.edit.success" });
         this.showEditModal = false;
       } catch (error) {
-        // handleRequest has shown the toast; the store was rolled back and
-        // the page shows the previous state. Keep the modal open.
+        // The store has rolled back and a toast is shown; keep the modal open.
         console.error("Edit plant failed:", error);
       } finally {
         this.isEditLoading = false;
@@ -111,8 +107,7 @@ export default defineComponent({
       if (!this.plant) return;
       const plantId = this.plant.id;
 
-      // Optimistic: the plant is removed from the cache immediately, so
-      // navigate right away; the overview already renders without it.
+      // The store removes the plant at once, so navigate without waiting for the server.
       this.showEditModal = false;
       this.$router.replace({ name: "plant-overview" });
 
@@ -120,13 +115,9 @@ export default defineComponent({
         await this.removePlant(plantId);
         ToastService.showSuccess({ key: "plant.delete.success" });
       } catch (error) {
-        // handleRequest has shown the toast; the rollback re-inserted the
-        // plant, and the overview re-derived it back into the list.
         console.error("Delete plant failed:", error);
       }
     },
-
-    /* -------------------- IMAGES -------------------- */
 
     openUpload() {
       this.showUploadModal = true;
@@ -137,7 +128,6 @@ export default defineComponent({
 
       try {
         this.isImageLoading = true;
-        // The store refreshes this plant itself; the gallery re-renders from it.
         await this.uploadPlantImage(this.plant.id, fileItem.file, fileItem.date);
         this.showUploadModal = false;
       } catch (error) {
@@ -153,8 +143,6 @@ export default defineComponent({
     },
 
     async handleImageEdited() {
-      // Images are edited via ImageService and are embedded in the plant
-      // object: force-refresh this plant; the gallery re-renders from the store.
       await this.loadPlant(this.plantId, true).catch(() => undefined);
       this.showImageEditModal = false;
     },

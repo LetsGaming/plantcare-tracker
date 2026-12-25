@@ -40,7 +40,6 @@ import { IonCheckbox, IonInput } from "@ionic/vue";
 import { formatNumber } from "@/shared/utils/enumLabels";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** One catalogue row of the substrate picker; props are primitives so a part keystroke patches only this row. */
 export default defineComponent({
   name: "ComponentPartRow",
   components: { IonCheckbox, IonInput },

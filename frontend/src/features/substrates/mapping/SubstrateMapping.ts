@@ -1,14 +1,4 @@
-/**
- * mapping/SubstrateMapping.ts
- *
- * Maps the substrate API shapes to frozen view models.
- *
- * Lists (GET /substrates, envelope): APISubstrateListItem with id, name,
- * user_id, is_public, source_substrate_id, created_at (epoch ms), cover and component_count; the
- * mix itself (`components`) is null on list items.
- * Details (GET /substrates/:id, POST/PATCH): APISubstrateDetail with the
- * legacy substrate_* field names, images and components.
- */
+/** List items carry no mix (`components` is null); only details do, with legacy `substrate_*` names. */
 import ComponentMapper from "@/features/components/mapping/ComponentMapping";
 import { toCoverView, toImageViews } from "@/shared/mapping/ImageMapping";
 

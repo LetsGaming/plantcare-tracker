@@ -30,7 +30,6 @@ export default defineComponent({
     isOpen: { type: Boolean, required: true },
     component: { type: Object as PropType<ComponentView>, required: true },
     isLoading: { type: Boolean, default: false },
-    /** Substrates of all owners that use this component; null until known. */
     usageCount: { type: Number as PropType<number | null>, default: null },
   },
   emits: ["close", "save", "delete"],

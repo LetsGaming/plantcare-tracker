@@ -1,11 +1,3 @@
-/**
- * stores/calendar.ts
- *
- * Local calendar settings: reminder dates, their categories, the watering
- * categories and display preferences. No network; everything survives logout
- * (keepOnClear) and never expires.
- */
-
 import { defineStore } from "pinia";
 import type { PersistEntry } from "@/shared/stores/persistence";
 import { WATERING_CATEGORY_NAMES } from "@/features/watering/utils/wateringCategories";
@@ -80,7 +72,6 @@ export const useCalendarStore = defineStore("calendar", {
   },
 
   actions: {
-    /** Loads the stored settings once. */
     async ensureLoaded(): Promise<void> {
       if (this.loaded) return;
       await this.$hydrate();
@@ -103,7 +94,6 @@ export const useCalendarStore = defineStore("calendar", {
       this.dates = dates;
     },
 
-    /** Drops reminders older than 30 days when the setting is on. */
     deleteOldDates(): void {
       if (!this.deleteAfterThirty) return;
       const threshold = new Date();

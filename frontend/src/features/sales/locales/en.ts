@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Sales
-
-
-   * ===================================================== */
   "sales.title": "Sales",
   "sales.empty": "No sales found.",
   "sales.details.title": "Sale details",
@@ -21,13 +14,6 @@ export default {
   "sales.price_dropped": "Price dropped",
   "sales.price_increased": "Price increased",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_sales_title": "No plants on sale right now",
   "state.empty_sales_message": "Pull down to check the shops again.",
   "tabs.sales": "Sales",

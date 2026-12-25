@@ -17,7 +17,6 @@
 import { defineComponent, PropType } from "vue";
 import { IonButton, IonIcon } from "@ionic/vue";
 
-/** The one way to put an icon-only action on screen: named, 44px, keyboard reachable. */
 export default defineComponent({
   name: "IconButton",
   components: { IonButton, IonIcon },

@@ -1,12 +1,6 @@
-/*
- * Design tokens. Ionic color roles are remapped to the botanical palette; everything else in the app
- * reads these roles or the custom properties below. Dark mode is the .ion-palette-dark class only
- * (toggled by theme/darkMode.ts), never an OS media query, so the user's choice always wins.
- */
+/* Dark mode is the .ion-palette-dark class only, never an OS media query, so the user's choice wins. */
 
 :root {
-  /* Roles: leaf (primary), fired clay (secondary, fertilizer), watering can (tertiary, water),
-     new growth (success), sun on a sill (warning), brick (danger), moss ink (dark), sage (medium) */
   --ion-color-primary: #1f6b3b;
   --ion-color-primary-rgb: 31, 107, 59;
   --ion-color-primary-contrast: #ffffff;
@@ -72,7 +66,6 @@
   --ion-tab-bar-background: #ffffff;
   --ion-border-color: var(--line);
 
-  /* Surfaces and ink beyond Ionic's roles */
   --surface-raised: #ffffff;
   --surface-sunken: #e6ede2;
   --ink-soft: #4d5d52;
@@ -96,7 +89,6 @@
   --overdue-ink: var(--ion-color-secondary-shade);
   --z-banner: 20001;
 
-  /* Plant placeholder tints (hue families of the palette, light on dark ink) */
   --tint-1: #cfe5d3;
   --tint-2: #f2dccd;
   --tint-3: #cdeaee;
@@ -104,7 +96,6 @@
   --tint-5: #e9d9ee;
   --tint-ink: #1d2b22;
 
-  /* Data visualisation: distinct in lightness and hue, never the only code */
   --chart-text-color: var(--ion-text-color);
   --chart-grid-color: rgba(29, 43, 34, 0.12);
   --chart-line-color: var(--ion-color-primary);
@@ -115,7 +106,6 @@
   --series-4: #58695d;
   --series-5: #7a4a12;
 
-  /* Type */
   --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
   --font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ion-font-family: var(--font-body);
@@ -126,7 +116,6 @@
   --text-xl: 1.625rem;
   --text-2xl: 2.125rem;
 
-  /* Space, shape, depth */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -146,7 +135,6 @@
   --menu-rail-width: 72px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Ionic shape and rhythm */
   --ion-padding: var(--space-4);
   --ion-margin: var(--space-4);
 }

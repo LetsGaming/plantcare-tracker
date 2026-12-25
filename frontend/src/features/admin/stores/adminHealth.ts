@@ -1,9 +1,4 @@
-/**
- * stores/adminHealth.ts
- *
- * Admin-only view of scrape source health. Always read live: its purpose is
- * to show the current state, so nothing is persisted.
- */
+/** Always read live, so nothing is persisted. */
 
 import { defineStore } from "pinia";
 import ApiUtils from "@/shared/utils/apiUtils";
@@ -39,19 +34,15 @@ export const useAdminHealthStore = defineStore("adminHealth", {
   state: () => ({
     sources: [] as SourceHealth[],
     loaded: false,
-    /** Key of the source being re-checked, null when idle. */
     checking: null as string | null,
-    /** Progress of a "check all" run, null when none runs. */
     batch: null as { done: number; total: number } | null,
     results: {} as Record<string, RecheckResult>,
   }),
 
   getters: {
-    /** Sources that fail or return incomplete data. */
     needingAttention: (state): number =>
       state.sources.filter((s) => s.status === "failing" || s.status === "degraded").length,
     hasFailing: (state): boolean => state.sources.some((s) => s.status === "failing"),
-    /** Sources that can be re-checked on demand. */
     checkable: (state): SourceHealth[] => state.sources.filter((s) => s.kind === "sales"),
     busy: (state): boolean => state.checking !== null || state.batch !== null,
   },
@@ -66,11 +57,7 @@ export const useAdminHealthStore = defineStore("adminHealth", {
       this.loaded = true;
     },
 
-    /**
-     * Re-scrapes page 1 of one source right now and stores its new health. A
-     * source that still fails is a result, not an error: when the server
-     * answers with a failure after recording it, the recorded row is returned.
-     */
+    /** A source that still fails is a result, not an error: the row the server recorded is returned. */
     async recheck(key: string): Promise<SourceHealth> {
       this.checking = key;
       try {
@@ -83,7 +70,6 @@ export const useAdminHealthStore = defineStore("adminHealth", {
       }
     },
 
-    /** Re-checks every sale source one after another; returns how many requests failed. */
     async recheckAll(): Promise<number> {
       const keys = this.checkable.map((source) => source.key);
       this.batch = { done: 0, total: keys.length };
@@ -131,7 +117,6 @@ export const useAdminHealthStore = defineStore("adminHealth", {
       return health;
     },
 
-    /** After a server-side failure, the row the server recorded for it, if it did record one. */
     async recordedFailure(key: string, error: unknown): Promise<SourceHealth | null> {
       if (classifyFailure(error) !== "server") return null;
       try {

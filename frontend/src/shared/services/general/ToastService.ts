@@ -1,10 +1,8 @@
 import { toastController, ToastButton } from "@ionic/vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Valid positions for the toast notification */
 type ToastPosition = "top" | "middle" | "bottom";
 
-/** Ionic-specific color palette keys */
 type ToastColor =
   | "primary"
   | "secondary"
@@ -16,39 +14,24 @@ type ToastColor =
   | "medium"
   | "dark";
 
-/** Structure for messages that require localization lookup */
 interface LocalizedMessage {
-  /** The translation key (e.g., 'errors.network_failure') */
   key: string;
-  /** Interpolation variables */
   vars?: Record<string, string | number>;
-  /** Text to show if the key is missing */
   fallback?: string;
 }
 
-/** Configuration for creating a new toast */
 interface ToastOptions {
-  /** The message body or a localization object */
   message: string | LocalizedMessage;
-  /** Duration in ms before auto-dismissal (default scales with the message length) */
   duration?: number;
-  /** Screen position */
   position?: ToastPosition;
-  /** Element ID or 'nav-tab-bar' to anchor the toast above */
   positionAnchor?: string;
-  /** Ionic color theme */
   color?: ToastColor;
-  /** If true, renders a close/cancel button */
   showCloseButton?: boolean;
-  /** Text for the close button */
   closeButtonText?: string;
-  /** Text for the primary action button */
   actionText?: string;
-  /** Callback executed when the action button is clicked */
   actionHandler?: () => void;
 }
 
-/** An optional follow-up the user can trigger from an error toast. */
 export interface ToastAction {
   text: string;
   handler: () => void;
@@ -70,26 +53,11 @@ export const toastDurationFor = (text: string, isError = false): number => {
 
 const dedupeKey = (toast: ResolvedToast): string => `${toast.color ?? "dark"}|${toast.text}`;
 
-/**
- * High-performance, queued Toast notification service.
- * * Features:
- * - **Sequential Queueing:** Prevents toast overlap by showing them one after another.
- * - **Instant Localization:** Resolves translation keys immediately upon entry to the queue.
- * - **Pre-computed Buttons:** Minimizes logic during the critical 'create' phase of the Ionic controller.
- */
 class ToastService {
-  /** Queue of pending toast configurations */
   private static toastQueue: ResolvedToast[] = [];
-  /** Dedupe key of the toast currently on screen */
   private static activeKey: string | null = null;
-  /** Semaphore to track if a toast is currently animating or visible */
   private static isDisplayingToast: boolean = false;
 
-  /**
-   * Processes the next item in the queue.
-   * Logic: Shift from queue -> Resolve Message -> Create Controller -> Present -> Recurse on Dismiss.
-   * @internal
-   */
   private static async showNextToast(): Promise<void> {
     if (this.toastQueue.length === 0 || this.isDisplayingToast) {
       return;
@@ -133,7 +101,6 @@ class ToastService {
 
       await toast.present();
 
-      // Listen for dismissal to trigger the next toast in line
       toast.onDidDismiss().then(() => {
         this.isDisplayingToast = false;
         this.activeKey = null;
@@ -147,10 +114,6 @@ class ToastService {
     }
   }
 
-  /**
-   * Pushes a toast into the global queue.
-   * @param {ToastOptions} options Toast configuration object.
-   */
   static addToast(options: ToastOptions): void {
     const text =
       typeof options.message === "string"
@@ -169,10 +132,6 @@ class ToastService {
     this.showNextToast();
   }
 
-  /**
-   * Displays a success notification (Green).
-   * @param message String or LocalizedMessage object.
-   */
   static showSuccess(
     message: string | LocalizedMessage,
     duration?: number,
@@ -188,10 +147,6 @@ class ToastService {
     });
   }
 
-  /**
-   * Displays an error notification (Red) with a close button and an optional follow-up action.
-   * @param message String or LocalizedMessage object.
-   */
   static showError(
     message: string | LocalizedMessage,
     duration?: number,
@@ -211,10 +166,6 @@ class ToastService {
     });
   }
 
-  /**
-   * Displays a warning notification (Yellow/Orange).
-   * @param message String or LocalizedMessage object.
-   */
   static showWarning(
     message: string | LocalizedMessage,
     duration?: number,
@@ -230,12 +181,6 @@ class ToastService {
     });
   }
 
-  /**
-   * Displays a toast with a primary action button (e.g., 'Undo', 'Retry').
-   * @param message String or LocalizedMessage object.
-   * @param actionText The button label.
-   * @param actionHandler Callback on click.
-   */
   static showToastWithAction(
     message: string | LocalizedMessage,
     actionText: string = localizationService.t("toast.retry", undefined, "Retry"),
@@ -256,9 +201,6 @@ class ToastService {
     });
   }
 
-  /**
-   * Displays a toast with a close/dismiss button that persists until clicked or duration ends.
-   */
   static showDismissableToast(
     message: string | LocalizedMessage,
     position: ToastPosition = "bottom",
@@ -277,9 +219,6 @@ class ToastService {
     });
   }
 
-  /**
-   * Forcefully closes the current toast and clears all pending notifications in the queue.
-   */
   static async dismissAllToasts(): Promise<void> {
     this.toastQueue = [];
     this.activeKey = null;

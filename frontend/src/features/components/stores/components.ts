@@ -1,29 +1,3 @@
-/**
- * stores/components.ts
- *
- * The global component catalogue (perlite, coco coir, ...) and the fineness
- * levels. Everyone reads it; mutations are admin only.
- *
- * The catalogue is small and searched on the client, so it is loaded whole
- * with `loadAll` (name order, 100 per request). The flat state is a
- * `PagedState` (`items`, `status`, `fetchedAt`, ...). List items carry no
- * images; `getComponent` fetches the detail (with images) by id and keeps it
- * in `details`, independent of the catalogue. `items` keeps server order only
- * right after a load; `upsert` appends, so sort where order matters.
- *
- * ## V2 API endpoints used
- *
- * | Method | Path                         | Purpose                |
- * |--------|------------------------------|------------------------|
- * | GET    | /components                  | Catalogue pages        |
- * | GET    | /components/:id              | One component (detail) |
- * | GET    | /components/:id/usage        | Substrates using it (admin) |
- * | GET    | /components/fineness-levels  | Fineness levels        |
- * | POST   | /components                  | Create (admin)         |
- * | PUT    | /components/:id              | Update (admin)         |
- * | DELETE | /components/:id              | Delete (admin)         |
- */
-
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
 import ApiUtils from "@/shared/utils/apiUtils";
@@ -43,13 +17,10 @@ import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "@/share
 const ENDPOINT = "/components";
 const RESOURCE_NAME = "components.title";
 
-/** One catalogue entry as the substrate picker needs it: label resolved, search text ready. */
 export interface SelectableComponent {
   readonly id: number;
   readonly name: string;
-  /** Localized fineness label. */
   readonly fineness: string;
-  /** Lowercase name and fineness label for client search. */
   readonly searchText: string;
 }
 
@@ -59,7 +30,6 @@ const fetchCatalogue = pagedFetcher<APIComponentListItem, ComponentView>({
   map: ComponentMapper.mapListItem,
 });
 
-/** The catalogue entry of a detail: the same view without its images. */
 const catalogueEntry = (detail: ComponentView): ComponentView => {
   const { images: _images, ...entry } = detail;
   return Object.freeze(entry);
@@ -74,11 +44,9 @@ const withDetail = (
 export const useComponentsStore = defineStore("components", {
   state: () => ({
     ...pagedState<ComponentView>("name"),
-    /** Details fetched by id (with images), kept apart from the catalogue. */
     details: markRaw({}) as Readonly<Record<number, ComponentView>>,
     finenessLevels: [] as APIFinenessLevel[],
     finenessFetchedAt: null as number | null,
-    /** Substrates of all owners that use a component, by component id (admin only, fetched on demand). */
     usageCounts: {} as Record<number, number>,
   }),
 
@@ -107,12 +75,10 @@ export const useComponentsStore = defineStore("components", {
   },
 
   getters: {
-    /** The detail when fetched (it has images), else the catalogue entry. */
     byId:
       (state) =>
       (id: number): ComponentView | undefined =>
         state.details[id] ?? idIndexOf(state.items).get(id),
-    /** Catalogue in name order with fineness labels resolved; recomputed only when the catalogue or locale changes. */
     selectableComponents: (state): readonly SelectableComponent[] => {
       const compare = compareText(localizationService.getLocale());
       const rows = state.items.map((component): SelectableComponent => {
@@ -130,7 +96,6 @@ export const useComponentsStore = defineStore("components", {
   },
 
   actions: {
-    /** Loads the catalogue unless it is in memory and fresh; concurrent callers share one load. */
     ensureLoaded({ force = false }: { force?: boolean } = {}): Promise<void> {
       return ensureList({
         owner: this,
@@ -147,7 +112,6 @@ export const useComponentsStore = defineStore("components", {
       commitTracked(this, upsertItem(this.items, component));
     },
 
-    /** Returns the component detail by id; GET /components/:id only, never the catalogue. */
     async getComponent(id: number, force = false): Promise<ComponentView> {
       const cached = this.details[id];
       if (cached && !force) return cached;
@@ -165,7 +129,6 @@ export const useComponentsStore = defineStore("components", {
       return component;
     },
 
-    /** Counts the substrates of every owner whose mix contains the component (admin only). */
     async loadUsage(id: number): Promise<number> {
       const response = await handleRequest(
         ApiUtils.get<APIComponentUsage>(`${ENDPOINT}/${id}/usage`),
@@ -192,7 +155,6 @@ export const useComponentsStore = defineStore("components", {
       });
     },
 
-    /** Creates a component (admin only); resolves with the new component. */
     async addComponent(data: AddComponent): Promise<ComponentView> {
       const response = await handleRequest(
         ApiUtils.post<{ name: string; fineness: number }, APIComponentDetail>(ENDPOINT, {
@@ -237,7 +199,6 @@ export const useComponentsStore = defineStore("components", {
       useSubstratesStore().invalidate();
     },
 
-    /** Uploads an image (admin only), then refreshes just this component. */
     async uploadComponentImage(id: number, image: File): Promise<unknown> {
       const response = await ImageService.uploadImage(image, "component", id);
       await this.getComponent(id, true);

@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Authentication
-
-
-   * ===================================================== */
   "auth.login": "Login",
   "auth.register": "Register",
   "auth.username.label": "Username",
@@ -21,13 +14,6 @@ export default {
   "auth.login_failed": "Login failed. Please try again.",
   "auth.logout_failed": "Could not reach the server. You are logged out on this device only.",
 
-  /* =====================================================
-
-
-   * Profile
-
-
-   * ===================================================== */
   "profile.title": "Profile",
   "profile.username.label": "Username",
   "profile.role.label": "Role",
@@ -45,22 +31,8 @@ export default {
   "profile.update_failed": "Profile update failed. Please try again.",
   "profile.delete_failed": "Profile deletion failed. Please try again.",
 
-  /* =====================================================
-
-
-   * Admin
-
-
-   * ===================================================== */
   "admin.menu.open": "Admin tools",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "logout.confirm_title": "Log out?",
   "logout.confirm_message": "You will need to sign in again.",
   "logout.confirm_action": "Log out",

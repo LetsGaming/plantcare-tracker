@@ -1,22 +1,12 @@
 export default {
-  /* Tabs */
   "tabs.substrates": "Substrate",
 
-  /* Component selection & search */
   "component.selection.placeholder": "Teile",
   "component.search.placeholder": "Komponenten suchen...",
   "component.selection.only_selected": "Nur ausgewählte anzeigen",
 
-  /* Component fields */
   "component.fineness_prefix": "Feinheit:",
 
-  /* =====================================================
-
-
-   * Substrate
-
-
-   * ===================================================== */
   "substrate.title": "Substrate",
   "substrate.components": "Komponenten",
   "substrate.public_label": "Öffentlich",
@@ -26,13 +16,11 @@ export default {
   "substrate.refreshed": "{type} Substrate aktualisiert.",
   "substrate.fetch_error": "Fehler beim Abrufen {type} Substrate.",
 
-  /* Substrate fields */
   "substrate.field.name": "Substratname",
   "substrate.field.visibility": "Sichtbarkeit",
   "substrate.visibility.public": "Öffentlich",
   "substrate.visibility.private": "Privat",
 
-  /* Substrate editing */
   "substrate.edit.title": "Substrat bearbeiten",
   "substrate.info.title": "Substratinformationen",
   "substrate.components.edit.title": "Komponenten für das Substrat bearbeiten",
@@ -53,13 +41,6 @@ export default {
   "substrate.add_error": "Fehler beim Hinzufügen des Substrats.",
   "substrate.upload_image_error": "Fehler beim Hochladen des Bildes.",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_substrates_title": "Noch keine Substrate",
   "state.empty_substrates_message":
     "Mische ein Substrat aus Komponenten und nutze es für deine Pflanzen.",

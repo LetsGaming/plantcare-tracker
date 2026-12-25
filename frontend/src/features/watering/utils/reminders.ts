@@ -4,7 +4,6 @@ import { formatDisplayDate } from "@/shared/utils/localDate";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-/** Local calendar day of a timestamp as yyyy-MM-dd, the key reminders are stored under. */
 export const dayKey = (millis: number): string => {
   const date = new Date(millis);
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -33,7 +32,6 @@ export const reminderPopover = (item: CalendarDates): PopoverItem => ({
   ],
 });
 
-/** A fresh field list for the reminder form; the category options are filled in later. */
 export const reminderFields = (): FormField[] => [
   {
     modelKey: "date",

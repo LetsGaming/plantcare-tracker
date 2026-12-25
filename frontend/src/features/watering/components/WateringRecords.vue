@@ -123,7 +123,6 @@ export default defineComponent({
     canAdd(): boolean {
       return this.showAddButton && !this.isGuest;
     },
-    /** This plant's records, straight from the store so every update repaints. */
     records(): readonly WateringEntry[] {
       return this.recordsFor(this.plantId);
     },
@@ -181,7 +180,6 @@ export default defineComponent({
       }
     },
 
-    /** Opens the add form; also called by the parent's "add with details" action. */
     openAdd(day = "") {
       if (!this.canAdd) return;
       this.modalMode = "add";

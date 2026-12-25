@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Admin
-
-
-   * ===================================================== */
   "admin.title": "Admin",
   "admin.dashboard.intro": "Werkzeuge zur Verwaltung von PlantCare.",
   "admin.scrapers.title": "Scraper-Status",
@@ -34,13 +27,6 @@ export default {
   "admin.scrapers.recheck": "Jetzt prüfen",
   "admin.scrapers.rechecked": "{seller} geprüft.",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "admin.scrapers.issue.images_missing": "Bilder fehlen bei {affected} von {total} Artikeln",
   "admin.scrapers.issue.images_unreachable": "Bilder laden nicht ({affected} von {total} geprüft)",
   "admin.scrapers.issue.old_price_missing": "Alter Preis fehlt bei {affected} von {total} Artikeln",

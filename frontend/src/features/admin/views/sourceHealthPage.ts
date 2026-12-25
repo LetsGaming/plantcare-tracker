@@ -3,7 +3,6 @@ import { mapActions, mapState } from "pinia";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Loading, pull to refresh and re-check behaviour of the admin screens that list scraper sources. */
 export const sourceHealthPage = defineComponent({
   data() {
     return { loading: false, failed: false };

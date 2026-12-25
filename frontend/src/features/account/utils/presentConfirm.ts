@@ -11,11 +11,7 @@ export interface ConfirmRequest {
   requireLabel?: string;
 }
 
-/**
- * Shows the shared ConfirmDialog from plain code and resolves with the user's
- * choice. The dialog mounts into its own host element and removes itself once
- * its dismiss animation has finished.
- */
+/** The dialog mounts into its own host element and removes it after the dismiss animation. */
 export const presentConfirm = (request: ConfirmRequest): Promise<boolean> =>
   new Promise((resolve) => {
     const host = document.createElement("div");

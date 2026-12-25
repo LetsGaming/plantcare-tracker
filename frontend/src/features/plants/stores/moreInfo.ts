@@ -1,14 +1,7 @@
 /**
- * stores/moreInfo.ts
- *
- * AI care guide and reference links for a plant, streamed from the backend
- * (SSE) per plant name and language. While a stream runs, the partial result
- * lives in `drafts` and is shown; `byKey` (the persisted part) is only
- * written when the stream completes. A stream that errors or ends with a status
- * other than completed rejects, keeps its partial draft for display and is
- * never cached. A stream stopped by the user resolves, keeps its partial draft
- * for display and is never cached either.
- * Failures are not toasted: the guide section presents them inline.
+ * While a stream runs, the partial guide lives in `drafts`; `byKey` (persisted) is written only when the
+ * stream completes. A failed or stopped stream keeps its draft on screen and is never cached. Failures
+ * are not toasted: the guide section shows them inline.
  */
 
 import { toRaw } from "vue";
@@ -25,10 +18,8 @@ const MAX_GUIDES = 30;
 const CARE_GUIDE_IDLE_TIMEOUT_MS = 180_000;
 const DRAFT_RENDER_MS = 100;
 
-/** Monotonic recency counter shared by all guide reads and writes. */
 let useClock = 0;
 
-/** Halts the running stream per key; kept outside the reactive state. */
 const haltByKey = new Map<string, () => void>();
 
 /** Keys whose load is running, and those stopped before their stream opened. */
@@ -41,14 +32,12 @@ interface PersistedGuides {
   usedAtByKey: Record<string, number>;
 }
 
-/** One guide per plant name and language. */
 export const moreInfoKey = (plantName: string, lang: string): string => `${lang}:${plantName}`;
 
 export const useMoreInfoStore = defineStore("moreInfo", {
   state: () => ({
     byKey: {} as Record<string, MoreInfo[]>,
     fetchedAtByKey: {} as Record<string, number>,
-    /** Recency rank per stored guide (higher is newer); decides which guide is evicted. */
     usedAtByKey: {} as Record<string, number>,
     drafts: {} as Record<string, MoreInfo[]>,
     streaming: {} as Record<string, boolean>,
@@ -92,7 +81,6 @@ export const useMoreInfoStore = defineStore("moreInfo", {
   },
 
   getters: {
-    /** The guide to show for a plant: the running draft, else the stored one. */
     infoFor:
       (state) =>
       (plantName: string): MoreInfo[] => {
@@ -102,10 +90,6 @@ export const useMoreInfoStore = defineStore("moreInfo", {
   },
 
   actions: {
-    /**
-     * Makes sure the guide for this plant is loaded: from memory, then
-     * storage, otherwise by streaming. Concurrent callers share one stream.
-     */
     ensureInfo(plantName: string, { force = false }: { force?: boolean } = {}): Promise<void> {
       const key = moreInfoKey(plantName, localizationService.getLocale());
       const fresh = this.byKey[key] && !isStale(this.fetchedAtByKey[key] ?? null);
@@ -132,10 +116,6 @@ export const useMoreInfoStore = defineStore("moreInfo", {
       });
     },
 
-    /**
-     * Loads stored guides when none are in memory and reports whether a fresh
-     * guide for this plant is available. Never opens a stream.
-     */
     async loadCached(plantName: string): Promise<boolean> {
       const key = moreInfoKey(plantName, localizationService.getLocale());
       if (Object.keys(this.byKey).length === 0) await this.$hydrate();
@@ -144,7 +124,6 @@ export const useMoreInfoStore = defineStore("moreInfo", {
       return fresh;
     },
 
-    /** Stops the running stream for this plant; every waiting caller resolves. */
     stopInfo(plantName: string): void {
       const key = moreInfoKey(plantName, localizationService.getLocale());
       const halt = haltByKey.get(key);
@@ -152,7 +131,6 @@ export const useMoreInfoStore = defineStore("moreInfo", {
       else if (pendingKeys.has(key)) stopRequested.add(key);
     },
 
-    /** Keeps the guide as the newest one and evicts the least recently used beyond `MAX_GUIDES`. */
     storeGuide(key: string, guide: MoreInfo[]): void {
       const { [key]: _replaced, ...others } = toRaw(this.byKey);
       const byKey = { ...others, [key]: guide };
@@ -213,14 +191,12 @@ export const useMoreInfoStore = defineStore("moreInfo", {
         lang: localizationService.getLocale(),
       });
 
-      // A failed or stopped run keeps its partial draft visible (never cached or persisted);
-      // the next run clears it.
+      // A failed or stopped run keeps its draft visible until the next run.
       const streamRun = startStream<{ type: string; value: string }>({
         endpoint: `${BASE_ENDPOINT}?${params.toString()}`,
         idleTimeoutMs: CARE_GUIDE_IDLE_TIMEOUT_MS,
         requireDoneStatus: true,
         onMessage: ({ type, value }) => {
-          // Each SSE event is one { type, value } object.
           if (type === "link") raw.links.push(value);
           else if (type === "ai_chunk") raw.ai += value;
           publishDraftSoon();

@@ -36,7 +36,6 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useLayoutStore, ["menuCollapsed"]),
-    /** Pinned beside the content and collapsed to icons by the user. */
     rail(): boolean {
       return this.pinned && this.menuCollapsed;
     },

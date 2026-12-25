@@ -22,7 +22,6 @@ interface SnapTrigger {
   focusSnapButton?: () => void;
 }
 
-/** Logging one plant by photo: match, confirm, then add fertilizer or undo. */
 export const useSnapFlow = (
   rowById: Readonly<Ref<ReadonlyMap<number, RoundRow>>>,
   trigger: Readonly<Ref<SnapTrigger | null>>,

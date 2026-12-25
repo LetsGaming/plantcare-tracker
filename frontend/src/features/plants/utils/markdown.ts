@@ -66,11 +66,8 @@ const renderBlock = (block: string): string => {
 };
 
 /**
- * Converts the small Markdown subset the care guides use (headings, lists,
- * paragraphs, bold and italic) to HTML. The input is HTML-escaped first, so
- * model output can never inject markup. Headings render from h3 down because
- * the card's own section heading is the h2. Works on partial text, so it can be
- * called on the growing buffer of a stream.
+ * The input is HTML-escaped first, so model output cannot inject markup. Headings start at h3 because
+ * the card heading is the h2. Partial text is allowed: it runs on a growing stream buffer.
  */
 export const renderMarkdown = (markdown: string): string => {
   if (!markdown) return "";

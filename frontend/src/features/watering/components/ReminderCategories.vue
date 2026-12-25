@@ -89,12 +89,10 @@ const blankCategory = (): Category => ({
   backgroundColor: readCssColor("--ink-soft", "#666666"),
 });
 
-/** The reminder categories of the calendar settings: rename, recolor, add and ask to delete. */
 export default defineComponent({
   name: "ReminderCategories",
   components: { IonButton, IonInput, IonItem, IonList, IconButton },
   props: {
-    /** Whether the settings modal is open; reopening discards unsaved edits. */
     isOpen: { type: Boolean, required: true },
   },
   emits: ["delete"],

@@ -126,9 +126,7 @@ interface IonicNavManager {
 export default defineComponent({
   name: "SideMenu",
   props: {
-    /** The menu sits beside the content (large screens) and can be collapsed. */
     pinned: { type: Boolean, default: false },
-    /** Pinned and collapsed to icons only. */
     rail: { type: Boolean, default: false },
   },
   components: {
@@ -193,8 +191,7 @@ export default defineComponent({
     },
     async navigate(to: RouteLocationRaw) {
       await menuController.close();
-      // Push with direction none like the tab bar: no slide, mounted pages stay mounted.
-      // The browser still records a history entry per menu click.
+      // Direction none like the tab bar: no slide, and mounted pages stay mounted.
       const nav = this.navManager as IonicNavManager | null;
       if (nav) nav.handleNavigate(to, "push", "none");
       else await this.$router.push(to);

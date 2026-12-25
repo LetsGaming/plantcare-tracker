@@ -8,7 +8,6 @@ export const parsePart = (raw: unknown): number | null => {
   return Number.isFinite(value) && value > 0 ? value : null;
 };
 
-/** True when at least one component is selected and every selected one has a usable part. */
 export const selectionIsValid = (
   selectedIds: readonly number[],
   parts: Record<number, number | string | undefined>,

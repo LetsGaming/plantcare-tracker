@@ -7,7 +7,6 @@ import { IonicVue } from "@ionic/vue";
 import { pinia } from "@/shared/stores/pinia";
 import { connectSessionToTransport, setLoginRedirect } from "@/features/account/stores/session";
 
-/* Ionic & Theme CSS */
 import "@ionic/vue/css/core.css";
 import "@ionic/vue/css/normalize.css";
 import "@ionic/vue/css/structure.css";
@@ -24,7 +23,6 @@ import "@/shared/theme/variables.css";
 import "@/shared/theme/custom.css";
 import "@/shared/theme/scrollbar.css";
 
-/* Services */
 import Utils from "@/shared/utils/utils";
 import { ionicConfig } from "@/shared/utils/motion";
 import TokenUtils from "@/shared/utils/tokenUtils";
@@ -32,11 +30,6 @@ import { applyInitialTheme } from "@/shared/theme/darkMode";
 import { registerServiceWorker } from "./pwa";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/**
- * Auto-register locale loaders from the `src/locales` directory.
- * Uses Vite's `import.meta.glob` to maintain code-splitting (lazy-loading).
- * Only the required language bundle is downloaded on startup.
- */
 const localeLoaders = import.meta.glob("./locales/*.{ts,js}");
 
 for (const path in localeLoaders) {
@@ -49,11 +42,6 @@ for (const path in localeLoaders) {
   }
 }
 
-/**
- * Initializes the application core.
- * Ensures the router, theme, and initial localization are ready before mounting
- * to prevent Layout Shift or "flickering" translation keys.
- */
 async function initializeApp() {
   document.title = Utils.getAppTitle();
   const localeReady = localizationService.resolveInitialLocale();
@@ -61,8 +49,7 @@ async function initializeApp() {
   void applyInitialTheme();
   if (devToken) await TokenUtils.setToken(devToken);
   connectSessionToTransport(pinia);
-  // Once the local session is gone: leave for the login screen and reload so no
-  // account data survives in memory. Nothing to do when already there.
+  // Reload after leaving for the login screen, so no account data survives in memory.
   setLoginRedirect(async () => {
     if (router.currentRoute.value.name === "login") return;
     await router.replace({ name: "login" });
@@ -71,10 +58,8 @@ async function initializeApp() {
 
   const app = createApp(App).use(IonicVue, ionicConfig()).use(pinia).use(router);
 
-  // We provide the service globally
   app.config.globalProperties.$i18n = localizationService;
 
-  // We create a global helper that explicitly depends on the reactive locale
   app.config.globalProperties.$t = (
     key: string,
     vars?: Record<string, string | number>,

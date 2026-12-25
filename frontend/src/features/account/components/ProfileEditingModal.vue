@@ -66,7 +66,6 @@ export default defineComponent({
       required: true,
     },
     showDelete: { type: Boolean, default: false },
-    /** The signed-in username; the user types it to confirm deleting the account. */
     accountName: { type: String, default: "" },
     deleteError: { type: String, default: "" },
     fieldErrors: { type: Object as PropType<Record<string, string>>, default: () => ({}) },

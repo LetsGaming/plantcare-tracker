@@ -90,7 +90,6 @@ export const editEverywhere = (lists: PlantLists, edit: ListEdit<PlantView>): vo
   editDetails(lists, edit);
 };
 
-/** Puts a freshly fetched plant wherever it already is, or among the details when it is in no list. */
 export const mergeFetched = (lists: PlantLists, plant: PlantView): void => {
   const known =
     idIndexOf(lists.mine.items).has(plant.id) || idIndexOf(lists.public.items).has(plant.id);
@@ -103,7 +102,6 @@ export const mergeFetched = (lists: PlantLists, plant: PlantView): void => {
   lists.details = commitList(next.length > DETAILS_LIMIT ? next.slice(-DETAILS_LIMIT) : next);
 };
 
-/** The details list is least recently used first: reading a plant moves it to the end. */
 export const touchDetail = (lists: PlantLists, id: number): void => {
   const held = idIndexOf(lists.details).get(id);
   if (!held || lists.details[lists.details.length - 1] === held) return;

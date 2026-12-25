@@ -15,11 +15,6 @@ import { placeholderClass, placeholderSpec, type PlaceholderKind } from "./place
 
 export type { PlaceholderKind } from "./placeholderArt";
 
-/**
- * One element: seed-keyed tint behind a baked botanical drawing, both held in a shared class
- * (see placeholderClass), so every item without a photo looks deliberate and distinct. A `color`
- * replaces both with a flat dominant colour for images that are still loading.
- */
 export default defineComponent({
   name: "PlantPlaceholder",
 

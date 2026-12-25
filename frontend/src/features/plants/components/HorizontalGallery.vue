@@ -66,7 +66,6 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
-    /** Used in the alt text of each photo. */
     plantName: {
       type: String,
       default: "",
@@ -84,7 +83,6 @@ export default defineComponent({
     showEditButton(): boolean {
       return !this.isPublic && !this.isGuest;
     },
-    /** Newest photo first. */
     sortedImages(): ImageView[] {
       return [...this.images].sort((a, b) => b.dateMs - a.dateMs || b.id - a.id);
     },

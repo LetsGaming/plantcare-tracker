@@ -95,7 +95,6 @@ export const resolveWateringColors = (
   };
 };
 
-/** The month as rows of seven, with null for the days of the neighbouring months. */
 export const monthWeeks = <T>(
   year: number,
   month: number,
@@ -192,7 +191,6 @@ export const legendFor = (dates: CalendarDates[], palette: MarkerPalette): Legen
   return items;
 };
 
-/** The day a grid navigation key moves to from `dayKey`; null for any other key. */
 export const keyboardTarget = (pressed: string, dayKey: string): Date | null => {
   const steps: Record<string, number> = {
     ArrowLeft: -1,

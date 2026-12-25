@@ -211,7 +211,6 @@ export default defineComponent({
         if (force === true) await this.replaySales();
         else await this.ensureFresh();
       } catch (err) {
-        // handleRequest has already shown the error toast.
         this.failed = true;
         console.error("Error fetching sales:", err);
       } finally {

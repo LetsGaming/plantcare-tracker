@@ -27,7 +27,6 @@ import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vu
 import localizationService from "@/shared/services/general/LocalizationService";
 import type { LoadPhase } from "@/shared/utils/loadPhase";
 
-/** What a detail screen shows while it has no item: loading, not found or failed. */
 export default defineComponent({
   name: "DetailStates",
   components: { StateBlock },

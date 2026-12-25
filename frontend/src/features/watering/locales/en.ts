@@ -1,11 +1,4 @@
 export default {
-  /* =====================================================
-
-
-   * Calendar
-
-
-   * ===================================================== */
   "calendar.menu.title": "Reminders",
   "calendar.settings.title": "Calendar Settings",
   "calendar.settings.general_settings": "General Settings",
@@ -25,7 +18,6 @@ export default {
   "calendar.reminder.form.date": "Date",
   "calendar.reminder.form.category": "Category",
 
-  /* Watering records */
   "watering.records.title": "Watering records",
   "watering.records.last_watering": "Last watering",
   "watering.records.today": "Today",
@@ -41,13 +33,11 @@ export default {
   "watering.records.not_enough_data": "Not enough data",
   "watering.records.no_data": "No data",
 
-  /* Watering frequency */
   "watering.records.frequency.days": "about every {count} days",
   "watering.records.frequency.weeks": "about every {count} weeks",
   "watering.records.frequency.months": "about every {count} months",
   "watering.records.frequency.years": "about every {count} years",
 
-  /* Fertilizer usage frequency */
   "watering.records.fertilizer_usage.every_time": "every watering",
   "watering.records.fertilizer_usage.mostly": "mostly",
   "watering.records.fertilizer_usage.about_every_second": "about every second time",
@@ -55,18 +45,10 @@ export default {
   "watering.records.fertilizer_usage.rarely": "rarely",
   "watering.records.fertilizer_usage.never": "never",
 
-  /* Watering categories */
   "watering.category.organic": "Organic",
   "watering.category.mineral": "Mineral",
   "watering.category.no_fertilizer": "No fertilizer",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "a11y.previous_month": "Previous month",
   "a11y.next_month": "Next month",
   "plantdetail.water_now": "Water now",

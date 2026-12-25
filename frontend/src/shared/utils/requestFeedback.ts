@@ -17,10 +17,6 @@ const HTTP_SERVER_ERROR = 500;
 
 let quietDepth = 0;
 
-/**
- * Runs `run` while failed requests show no toast, for screens that present the
- * failure inline themselves. The error is still thrown to the caller.
- */
 export const withoutErrorToasts = async <T>(run: () => Promise<T>): Promise<T> => {
   quietDepth += 1;
   try {
@@ -45,7 +41,6 @@ export const classifyFailure = (error: unknown): FailureKind => {
   return "other";
 };
 
-/** A complete, localized sentence for a failed request; never contains a raw placeholder. */
 export const describeRequestFailure = (
   error: unknown,
   resourceNameKey: string,
@@ -74,11 +69,9 @@ export const describeRequestFailure = (
 };
 
 export interface RequestFeedbackOptions {
-  /** Offered as a Retry action on the failure toast. */
   retry?: () => void;
 }
 
-/** Shows the failure toast for an error the caller handled itself. */
 export const showRequestFailure = (
   error: unknown,
   resourceNameKey: string,
@@ -99,10 +92,6 @@ export const showRequestFailure = (
   );
 };
 
-/**
- * Awaits a request and, when it fails, shows a localized error toast before
- * rethrowing, so callers only deal with the success path.
- */
 export const handleRequest = async <T>(
   request: Promise<T>,
   resourceNameKey: string,

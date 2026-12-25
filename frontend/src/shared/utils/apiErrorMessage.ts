@@ -11,11 +11,6 @@ export const asApiError = (error: unknown): ApiErrorLike | null => {
     : null;
 };
 
-/**
- * Human-readable text for a rejected request the user can act on (validation
- * and conflict answers), or null when the failure is not user-correctable.
- * Per-field problems are listed one per line.
- */
 export const describeUserFixableError = (error: unknown): string | null => {
   const apiError = asApiError(error);
   if (!apiError) return null;
@@ -26,7 +21,6 @@ export const describeUserFixableError = (error: unknown): string | null => {
   return apiError.message || null;
 };
 
-/** Per-field validation problems of a rejected request, keyed by the server's field names. */
 export const fieldErrorsFrom = (error: unknown): Record<string, string> => {
   const apiError = asApiError(error);
   if (!apiError) return {};

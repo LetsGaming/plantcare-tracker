@@ -33,7 +33,6 @@ export default defineComponent({
   name: "RoundFertilizer",
   components: { IonLabel, IonSegment, IonSegmentButton },
   props: {
-    /** The fertilizer type of the whole round; null for plain water. */
     value: { type: Number as PropType<number | null>, default: null },
     fertilizerTypes: { type: Array as PropType<FertilizerType[]>, required: true },
   },

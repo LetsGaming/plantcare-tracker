@@ -8,18 +8,15 @@ import {
 import { defaultSalesQuery, type SalesQuery } from "@/features/sales/utils/salesQuery";
 import type { PersistEntry } from "@/shared/stores/persistence";
 
-/** Storage keys of the badge: all the tab bar needs at boot. */
 export const SALES_SUMMARY_KEY = "sales_summary";
 export const SALES_SEEN_KEY = "sales_seen";
 export const SALES_BOOT_KEYS = [SALES_SUMMARY_KEY, SALES_SEEN_KEY] as const;
 export const LIST_KEYS = ["sales_data", "sales_query"] as const;
 const REPLAY_ACTIONS = ["replay", "runStream"] as const;
 
-/** A sale as written to storage: the search key is derived again on restore. */
 type StoredSale = Omit<Sale, "searchKey">;
 
 const fingerprints = new WeakMap<readonly Sale[], string>();
-/** Count and newest scrape: a replay of an unchanged list leaves both as they were. */
 const fingerprintOf = (items: readonly Sale[]): string => {
   let fingerprint = fingerprints.get(items);
   if (fingerprint === undefined) {
@@ -118,7 +115,7 @@ export const salesPersistEntries: PersistEntry<SalesState>[] = [
     pick: (state) => state.items.map(storedSale),
     // A running replay's partial list is never stored: the entry stays dirty until it settles.
     timestamp: (state) => (state.streaming ? null : state.fetchedAt),
-    // A list of an older release lacks fields the new model needs: it is ignored, not migrated.
+    // Lists stored by an older release lack fields: ignore them instead of migrating.
     apply: (state, data: unknown[], timestamp) => {
       if (!Array.isArray(data) || !data.every(isStoredSale)) return;
       state.items = saleList(data.map(restoreSale));

@@ -12,7 +12,6 @@ const SYNTHETIC_TYPE_NAME = "synthetic";
 
 export type MarkerKind = "water" | "organic" | "mineral";
 
-/** Category of a watering record; `typeName` is the name of its fertilizer type, when known. */
 export const recordCategory = (
   record: { usedFertilizer: boolean },
   typeName: string | undefined,
@@ -21,7 +20,6 @@ export const recordCategory = (
   return typeName === SYNTHETIC_TYPE_NAME ? MINERAL_CATEGORY : ORGANIC_CATEGORY;
 };
 
-/** Strongest watering marker among the category names of one day: mineral, then organic, then water. */
 export const markerKind = (categoryNames: Iterable<string>): MarkerKind => {
   const names = new Set(categoryNames);
   if (names.has(MINERAL_CATEGORY)) return "mineral";

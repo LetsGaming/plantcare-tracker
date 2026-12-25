@@ -13,7 +13,6 @@ interface ListWindowProps {
   readonly loadingMore: boolean;
 }
 
-/** How many cards are mounted, grown by infinite scroll, then by asking the parent for more. */
 export const useListWindow = (props: ListWindowProps, loadMore: () => void) => {
   const windowSize = ref(WINDOW_STEP);
   let pendingInfinite: InfiniteTarget | null = null;

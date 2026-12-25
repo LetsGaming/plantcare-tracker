@@ -28,18 +28,15 @@ import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 import VisibilityChip from "@/shared/components/ui/VisibilityChip.vue";
 import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 
-/** Detail screen top: photo capped to the viewport, with the name on a tag that wraps long names. */
 export default defineComponent({
   name: "DetailHero",
   components: { ProgressiveImage, VisibilityChip },
   props: {
     title: { type: String, required: true },
-    /** Server image with its variants; takes precedence over `imageUrl`. */
     image: { type: Object as PropType<ImageView | null>, default: null },
     imageUrl: { type: String, default: "" },
     imageAlt: { type: String, default: "" },
     kind: { type: String as PropType<PlaceholderKind>, default: "plant" },
-    /** Item id, so the placeholder drawing matches the one in the list. */
     seed: { type: String, default: "" },
     isPublic: { type: Boolean, default: undefined },
   },

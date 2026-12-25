@@ -74,11 +74,7 @@ const encodeCanvas = async (
   return null;
 };
 
-/**
- * Decodes once, rotated upright. The source width comes from the file header
- * so `resizeWidth` is only requested for images that are actually wider; the
- * final canvas step fixes whatever size the decoder returned.
- */
+/** `resizeWidth` is requested only for wider images, so the header width is read first. */
 export const resizeImage = async (file: File, options: ResizeOptions): Promise<ResizedImage> => {
   const { maxWidth, quality = 0.8 } = options;
   if (typeof createImageBitmap === "undefined") throw new Error("createImageBitmap unavailable");
@@ -116,9 +112,8 @@ export const resizeImage = async (file: File, options: ResizeOptions): Promise<R
 };
 
 /**
- * The file to upload: downscaled when that works, otherwise the original, so
- * a missing browser API or a decode error never blocks an upload. A resized
- * file remembers the EXIF capture time, which the resize itself discards.
+ * Falls back to the original, so a missing browser API never blocks an upload. The capture time is
+ * kept because resizing discards EXIF.
  */
 export const downscaleImage = async (file: File, maxWidth: number): Promise<File> => {
   try {

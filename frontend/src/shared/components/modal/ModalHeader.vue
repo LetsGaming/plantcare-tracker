@@ -17,7 +17,6 @@ import IconButton from "@/shared/components/ui/IconButton.vue";
 import { icons } from "@/shared/theme/icons";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** The one modal header: title on the left (wrapping to two lines), close always at the end. */
 export default defineComponent({
   name: "ModalHeader",
   emits: ["close"],

@@ -5,38 +5,21 @@ import storageService, { type StorageArea } from "@/shared/services/general/Stor
 import TokenUtils from "@/shared/utils/tokenUtils";
 import Utils from "@/shared/utils/utils";
 
-/**
- * One piece of store state mirrored to the async Ionic storage.
- *
- * Entries keep the envelope the app has always written
- * (`{ data, timestamp, keepOnClear }`), so caches survive the move to stores.
- */
+/** The stored envelope `{ data, timestamp, keepOnClear }` must not change, or existing caches are lost. */
 export interface PersistEntry<S extends StateTree> {
-  /** Storage key. */
   key: string;
-  /** Survive `storageService.clear()` (logout); only an account wipe removes it. */
   keepOnClear?: boolean;
-  /** The part of the state to write. */
   pick: (state: S) => unknown;
-  /** Puts a stored snapshot back into the state; `timestamp` is when it was saved. */
   apply(state: S, data: unknown, timestamp: number): void;
-  /** Hydrate even after the cache lifetime, for settings and data that must outlive it. */
   allowExpired?: boolean;
-  /** Time stored with the snapshot (when the data was fetched). Defaults to now. */
   timestamp?: (state: S) => number | null;
-  /** Actions whose completion can change this entry; omitted means every action. */
   dirtyOn?: readonly string[];
-  /**
-   * Change token compared with `Object.is`; an unchanged token skips the write.
-   * Copy-on-write lists return the list reference, settings a primitive.
-   * Without it every marked flush writes.
-   */
+  /** Compared with `Object.is`; an unchanged token skips the write. */
   version?: (state: S) => unknown;
 }
 
 export interface PersistOptions<S extends StateTree> {
   entries: PersistEntry<S>[];
-  /** Trailing debounce for writes. */
   debounceMs?: number;
 }
 
@@ -47,17 +30,9 @@ declare module "pinia" {
   }
 
   export interface PiniaCustomProperties {
-    /**
-     * Loads the stored snapshots (all entries, or only `keys`) that exist and
-     * have not expired; true when any applied. Concurrent calls for the same
-     * keys share one read.
-     */
     $hydrate(keys?: readonly string[]): Promise<boolean>;
-    /** Drops a pending write, used when the account's data is being wiped. */
     $cancelPersist(): void;
-    /** Marks entries (all, or only `keys`) as changed, for writes made outside an action. */
     $persist(keys?: readonly string[]): void;
-    /** Writes the changed entries now instead of after the debounce. */
     $flushPersist(): void;
   }
 }
@@ -91,11 +66,6 @@ const noPersistence = {
   $flushPersist: () => undefined,
 };
 
-/**
- * Writes persisted entries after the actions (or `$patch` calls) that may
- * have changed them, debounced. State is never watched, so a store change
- * costs nothing until the flush, which reads each changed entry once.
- */
 export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
   const persist = options.persist as PersistOptions<StateTree> | undefined;
   if (!persist) {
@@ -107,14 +77,13 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
   const debounceMs = persist.debounceMs ?? DEFAULT_DEBOUNCE_MS;
   const dirty = new Set<Entry>();
   const tokens = new Map<Entry, unknown>();
-  // Entries without a timestamp hold settings: until storage was read their
-  // in-memory value is only a default and must not overwrite a stored one.
+  // Entries without a timestamp hold settings: before storage is read the in-memory value is only a
+  // default and must not overwrite a stored one.
   const hydrated = new Set<Entry>();
   const hydrating = new Map<string, Promise<boolean>>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let suppressed = false;
-  // Bumped by `$reset`: actions and reads begun for the previous account must
-  // not mark, apply or write anything once they settle.
+  // Bumped by `$reset`, so work begun for the previous account writes nothing once it settles.
   let generation = 0;
 
   const rawState = (): StateTree => toRaw(store.$state);
@@ -134,7 +103,6 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
   };
 
   const write = (entry: Entry, state: StateTree): void => {
-    // Account data is stored per user; without a signed-in user nothing is written.
     const userId = entry.keepOnClear ? undefined : TokenUtils.userIdSync();
     if (userId === null) return;
     const timestamp = entry.timestamp ? entry.timestamp(state) : Date.now();
@@ -238,7 +206,6 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
     } finally {
       suppressed = false;
     }
-    // Changes made before storage was read were held back; write them now.
     if (dirty.size > 0 && timer === undefined) schedule();
     return applied;
   };
@@ -267,8 +234,7 @@ export const l2Persistence = ({ store, options }: PiniaPluginContext): void => {
 
   store.$flushPersist = flush;
 
-  // A reset belongs to a logout or account wipe: nothing may be written back
-  // afterwards or the next account would find an empty but "fresh" entry.
+  // Nothing may be written back after a reset, or the next account finds an empty but "fresh" entry.
   const reset = store.$reset.bind(store);
   store.$reset = () => {
     generation++;

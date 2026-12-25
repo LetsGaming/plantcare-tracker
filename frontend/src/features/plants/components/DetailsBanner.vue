@@ -40,7 +40,6 @@ export default defineComponent({
       type: String,
       required: false,
     },
-    /** Server image with its variants; takes precedence over `imageUrl`. */
     image: {
       type: Object as PropType<ImageView | null>,
       default: null,
@@ -49,7 +48,6 @@ export default defineComponent({
       type: String,
       required: false,
     },
-    /** Descriptive alt text; defaults to "Photo of {title}". */
     imageAlt: {
       type: String,
       required: false,
@@ -58,12 +56,10 @@ export default defineComponent({
       type: String as PropType<PlaceholderKind>,
       default: "plant",
     },
-    /** Item id, so the placeholder drawing matches the one in the list. */
     seed: {
       type: String,
       default: "",
     },
-    /** Renders the photo alone, for screens that show the title elsewhere. */
     imageOnly: {
       type: Boolean,
       default: false,

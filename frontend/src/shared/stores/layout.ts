@@ -1,9 +1,3 @@
-/**
- * stores/layout.ts
- *
- * Shell layout preferences kept in the browser. Survives logout and never expires.
- */
-
 import { defineStore } from "pinia";
 import type { PersistEntry } from "./persistence";
 

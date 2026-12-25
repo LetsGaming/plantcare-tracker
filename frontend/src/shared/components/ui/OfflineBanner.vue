@@ -20,7 +20,6 @@ import { networkState, watchConnectivity } from "@/shared/utils/network";
 const CONFIRMATION_MS = 3000;
 const OFFSET_PROPERTY = "--offline-h";
 
-/** Slim status line shown while the device is offline, with a short confirmation on reconnect. */
 export default defineComponent({
   name: "OfflineBanner",
   components: { IonIcon },

@@ -1,22 +1,12 @@
 export default {
-  /* Tabs */
   "tabs.substrates": "Substrates",
 
-  /* Component selection & search */
   "component.selection.placeholder": "Parts",
   "component.search.placeholder": "Search components...",
   "component.selection.only_selected": "Show selected only",
 
-  /* Component fields */
   "component.fineness_prefix": "Fineness:",
 
-  /* =====================================================
-
-
-   * Substrate
-
-
-   * ===================================================== */
   "substrate.title": "Substrates",
   "substrate.components": "Components",
   "substrate.public_label": "Public",
@@ -26,13 +16,11 @@ export default {
   "substrate.refreshed": "{type} substrates refreshed.",
   "substrate.fetch_error": "Error fetching {type} substrates.",
 
-  /* Substrate fields */
   "substrate.field.name": "Substrate name",
   "substrate.field.visibility": "Visibility",
   "substrate.visibility.public": "Public",
   "substrate.visibility.private": "Private",
 
-  /* Substrate editing */
   "substrate.edit.title": "Edit substrate",
   "substrate.info.title": "Substrate information",
   "substrate.components.edit.title": "Edit components for substrate",
@@ -53,13 +41,6 @@ export default {
   "substrate.add_error": "Error adding substrate.",
   "substrate.upload_image_error": "Error uploading image.",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_substrates_title": "No substrates yet",
   "state.empty_substrates_message": "Mix a substrate from components and use it for your plants.",
   "state.empty_substrates_action": "Add your first substrate",

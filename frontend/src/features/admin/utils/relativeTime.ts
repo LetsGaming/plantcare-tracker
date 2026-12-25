@@ -2,7 +2,6 @@ import { DateTime } from "luxon";
 
 const JUST_NOW_SECONDS = 10;
 
-/** Relative phrase such as "3 minutes ago"; null when the moment is "just now" (under ten seconds). */
 export const relativePhrase = (
   iso: string,
   locale: string,

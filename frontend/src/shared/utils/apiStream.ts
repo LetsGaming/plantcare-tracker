@@ -5,15 +5,11 @@ const STREAM_IDLE_TIMEOUT_MS = 60_000;
 
 export type StreamDone = { total?: number; status?: string };
 
-/** Why a stream ended: its `done` event, an error, the caller's cleanup, or the session ending. */
 type StreamCloseReason = "done" | "error" | "closed" | "aborted";
 
 export interface StreamOptions {
-  /** Silence after which the stream fails (default 60 s). */
   idleTimeoutMs?: number;
-  /** Treat a `done` event without a JSON `status` as a failed stream. */
   requireDoneStatus?: boolean;
-  /** Called once when the stream closes for any reason, after `onDone` or `onError`. */
   onClose?: (reason: StreamCloseReason) => void;
 }
 
@@ -23,7 +19,6 @@ interface StreamHandlers<T> {
   onDone?: (doneData?: StreamDone) => void;
 }
 
-/** Fetches a ticket, opens an EventSource on `url` with it and returns the cleanup function. */
 export const openStream = async <T>(
   url: string,
   requestTicket: () => Promise<{ ticket: string }>,
@@ -83,7 +78,6 @@ export const openStream = async <T>(
       }
     };
 
-    // V2 "done" event carries { total: number } (sales) or { status: "completed" } (more-info)
     eventSource.addEventListener("done", (e: MessageEvent) => {
       if (closed) return;
       let doneData: StreamDone | undefined;
@@ -101,14 +95,11 @@ export const openStream = async <T>(
       cleanup("done");
     });
 
-    // Single "error" listener that handles both server-sent "error" events
-    // (MessageEvent with data) and connection-level transport errors (Event).
-    // Using one handler prevents double-invocation since EventSource.onerror
-    // and addEventListener("error") both fire for the same connection failure.
+    // One listener for server `error` events and transport errors: `onerror` and
+    // `addEventListener("error")` would both fire for the same failure.
     eventSource.addEventListener("error", (e: Event) => {
       if (closed) return;
       if (e instanceof MessageEvent && e.data) {
-        // Server-sent named "error" event carrying a payload
         try {
           const errData = JSON.parse(e.data);
           onError?.(errData);
@@ -116,8 +107,6 @@ export const openStream = async <T>(
           onError?.(e);
         }
       } else {
-        // Connection-level transport error (network drop, server closed),
-        // reported at once whether or not the browser already gave up.
         onError?.(e);
       }
       cleanup("error");

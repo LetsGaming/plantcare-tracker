@@ -4,9 +4,8 @@ import { onBeforeUnmount, ref, watch } from "vue";
 const SETTLE_MS = 50;
 
 /**
- * Keeps an overlay out of the DOM while it is closed. `mounted` turns on as soon
- * as the overlay opens and turns off once it has been dismissed and the parent
- * has set `isOpen` back to false, whichever of the two happens last.
+ * `mounted` turns off only after the overlay is dismissed and the parent has set `isOpen` to false,
+ * in either order.
  */
 export const useMountWhileOpen = (isOpen: () => boolean) => {
   const mounted = ref(isOpen());

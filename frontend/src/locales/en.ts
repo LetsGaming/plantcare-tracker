@@ -5,13 +5,6 @@ const parts = import.meta.glob<Record<string, string>>("../features/*/locales/en
 
 const messages: Record<string, string> = Object.assign(
   {
-    /* =====================================================
-
-
-   * Common / Global
-
-
-   * ===================================================== */
     "common.yes": "Yes",
     "common.no": "No",
     "common.back": "Back",
@@ -20,12 +13,10 @@ const messages: Record<string, string> = Object.assign(
     "search.placeholder": "Search...",
     "image.alt": "{name} Image",
 
-    /* Common actions */
     "action.save": "Save",
     "action.upload": "Upload",
     "action.back": "Back",
 
-    /* Form */
     "form.next": "Next",
     "form.add": "Add",
     "form.edit": "Save changes",
@@ -33,28 +24,13 @@ const messages: Record<string, string> = Object.assign(
     "form.required_field": "This field is required.",
     "form.required_fields": "Please fill in all required fields.",
 
-    /* Toasts */
     "toast.retry": "Retry",
     "toast.dismiss": "Dismiss",
 
-    /* =====================================================
-
-
-   * Not Found Page
-
-
-   * ===================================================== */
     "pageNotFound.title": "Page Not Found",
     "pageNotFound.message": "Sorry, the page you are looking for does not exist.",
     "pageNotFound.goHome": "Go to Home",
 
-    /* =====================================================
-
-
-   * Authentication
-
-
-   * ===================================================== */
     "auth.missing_fields": "Please fill in all the fields.",
     "auth.invalid_credentials": "Invalid username or password",
     "auth.password_mismatch": "Passwords do not match.",
@@ -63,23 +39,14 @@ const messages: Record<string, string> = Object.assign(
     "auth.session_expired": "Session expired. You have been logged out.",
     "auth.refresh_failed": "Failed to refresh token. Logging out...",
 
-    /* =====================================================
-
-
-   * Menu / Navigation
-
-
-   * ===================================================== */
     "menu.title": "Menu",
     "menu.collapse": "Collapse menu",
     "menu.expand": "Expand menu",
     "menu.profile": "Profile",
     "menu.dark_mode": "Dark Mode",
 
-    /* Tabs */
     "tabs.debug": "Debug",
 
-    /* Segments */
     "segment.all": "All",
     "segment.public": "Public",
     "segment.private": "Personal",
@@ -87,27 +54,17 @@ const messages: Record<string, string> = Object.assign(
     "pullToRefresh.refreshing": "Refreshing...",
     "pullToRefresh.loading": "Loading...",
 
-    /* Plant fields */
     "plant.field.substrate": "Substrate",
     "plant.field.substrate_none": "Not set",
     "plant.image.upload": "Upload image",
 
-    /* Component editing */
     "components.edit.error": "Error editing component",
     "components.delete.error": "Error deleting component",
 
-    /* Component fields */
     "component.fineness.coarse": "Coarse",
     "component.fineness.medium": "Medium",
     "component.fineness.fine": "Fine",
 
-    /* =====================================================
-
-
-   * Images
-
-
-   * ===================================================== */
     "image.label": "Image",
     "image.date_label": "Date",
     "image.upload.title": "Upload image",
@@ -115,47 +72,19 @@ const messages: Record<string, string> = Object.assign(
     "image.upload.submit": "Upload",
     "image.select_error": "Please select an image.",
 
-    /* =====================================================
-
-
-   * Watering
-
-
-   * ===================================================== */
     "watering.add.title": "Add watering",
     "watering.edit.title": "Edit watering",
 
-    /* =====================================================
-
-
-   * Overview / More Info
-
-
-   * ===================================================== */
     "overview.more_details": "More details",
     "overview.items": "items",
     "overview.no_entries": "No entries found.",
 
-    /* =====================================================
-
-
-   * Modals
-
-
-   * ===================================================== */
     "modal.delete.title": "Delete",
     "modal.delete": "Delete",
     "modal.cancel": "Cancel",
     "modal.delete.confirm_prefix": "Are you sure you want to",
     "modal.delete.confirm_suffix": "?",
 
-    /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
     "error.fetch_failed": "Failed to fetch {resource}.",
     "error.action_failed": "Failed to {action} {resource}.",
     "state.loading": "Loading...",

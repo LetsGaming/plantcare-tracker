@@ -30,7 +30,6 @@ const remember = <K extends keyof Memo>(memo: Memo, key: K, value: Memo[K]): voi
   memo[key] = value;
 };
 
-/** The searched, ordered, windowed and grouped view of the items an overview shows. */
 export const useOverviewList = (props: OverviewListProps, loadMore: () => void) => {
   const query = ref("");
   const { windowSize, resetWindow, onInfinite } = useListWindow(props, loadMore);

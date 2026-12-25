@@ -108,7 +108,6 @@ export default defineComponent({
       showEditModal: false,
       isLoading: false, // For image upload
       isSubmitting: false, // For substrate editing
-      /** Kept while the substrate is deleted so the open modal can finish closing. */
       deletedSubstrate: null as SubstrateView | null,
       phase: "loading" as LoadPhase,
     };
@@ -116,7 +115,6 @@ export default defineComponent({
   computed: {
     ...mapState(useSubstratesStore, ["detailOf"]),
     ...mapState(useSessionStore, ["userId"]),
-    /** This page's substrate, straight from the store so every update repaints it. */
     substrate(): SubstrateView | null {
       return this.detailOf(this.substrateId) ?? null;
     },
@@ -193,18 +191,15 @@ export default defineComponent({
 
       this.isSubmitting = true;
       try {
-        // The store upserts the server-confirmed substrate; this page repaints from it.
         await this.updateSubstrate(metaChanged, componentsChanged, meta, componentIds, parts);
         this.showEditModal = false;
       } catch (error) {
-        // handleRequest has already shown the error toast.
         console.error("Substrate update failed:", error);
       } finally {
         this.isSubmitting = false;
       }
     },
 
-    /** Check if meta data changed */
     hasMetaChanged(meta: SubstrateMeta): boolean {
       return (
         meta.name !== this.substrate?.name ||
@@ -213,7 +208,6 @@ export default defineComponent({
       );
     },
 
-    /** Perform the actual update */
     async updateSubstrate(
       metaChanged: boolean,
       componentsChanged: boolean,
@@ -249,7 +243,6 @@ export default defineComponent({
         this.$router.replace({ name: "substrate-overview" });
       } catch (error) {
         this.deletedSubstrate = null;
-        // handleRequest has already shown the error toast.
         console.error("Substrate delete failed:", error);
       } finally {
         this.isSubmitting = false;
@@ -260,7 +253,6 @@ export default defineComponent({
       if (!this.substrate) return;
       try {
         this.isLoading = true;
-        // The store refreshes this substrate itself; the page re-renders from it.
         await this.uploadSubstrateImage(this.substrate.id, fileItem.file, fileItem.date);
         this.showUploadModal = false;
       } catch (error) {

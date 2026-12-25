@@ -4,7 +4,6 @@ import { useSessionStore } from "@/features/account/stores/session";
 import localizationService from "@/shared/services/general/LocalizationService";
 import type { PagedState } from "@/shared/stores/paged";
 
-/** What the overview mixin needs from an owned-plus-public list store. */
 export interface SegmentedListStore<T extends object> {
   readonly mine: PagedState<T>;
   readonly public: PagedState<T>;
@@ -17,7 +16,6 @@ export interface SegmentedListStore<T extends object> {
 export interface SegmentedListConfig<T extends object> {
   useStore: () => SegmentedListStore<T>;
   initialSegment: () => "public" | "private";
-  /** Used in log lines, for example "plants". */
   noun: string;
   keys: {
     publicSegment: string;
@@ -33,11 +31,7 @@ export interface SegmentedListConfig<T extends object> {
 
 const t = (key: string) => localizationService.t(key);
 
-/**
- * The segmented (public or private) list controller of an overview page: segment state, list
- * status computeds and the load, refresh, paging and search actions. The page keeps its card
- * mapping, its extra actions and its `ionViewWillEnter` hook (Ionic ignores that hook in mixins).
- */
+/** Each page keeps its own `ionViewWillEnter`: Ionic ignores that hook in mixins. */
 export const segmentedList = <T extends object>(config: SegmentedListConfig<T>) =>
   defineComponent({
     data() {
@@ -110,7 +104,6 @@ export const segmentedList = <T extends object>(config: SegmentedListConfig<T>) 
           else await store.ensureMine({ force: isRefresh });
           if (isRefresh) config.onRefreshed(this.isPublic);
         } catch (error) {
-          // handleRequest has already shown the error toast.
           console.error(`Loading ${config.noun} failed:`, error);
         }
       },

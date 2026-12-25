@@ -1,14 +1,6 @@
 export default {
-  /* Tabs */
   "tabs.plants": "Pflanzen",
 
-  /* =====================================================
-
-
-   * Plants
-
-
-   * ===================================================== */
   "plants.title": "Pflanzen",
   "plants.water_round": "Gießrunde",
   "plants.water_round_count": "Gießrunde · {count}",
@@ -22,7 +14,6 @@ export default {
   "plants.success_public": "Öffentliche",
   "plants.success_private": "Persönliche",
 
-  /* Plant adding */
   "plant.add.title": "Pflanze hinzufügen",
   "plant.add.form_title": "Pflanzeninformationen",
   "plant.add.submit": "Pflanze hinzufügen",
@@ -32,7 +23,6 @@ export default {
   "plant.add.upload_failed": "Fehler beim Hochladen des Bildes.",
   "plant.add.new_substrate": "Neues Substrat anlegen",
 
-  /* Plant editing */
   "plant.edit.title": "Pflanze bearbeiten",
   "plant.edit.form_title": "Pflanzeninformationen",
   "plant.edit.submit": "Pflanze speichern",
@@ -41,7 +31,6 @@ export default {
   "plant.delete.error": "Fehler beim Löschen der Pflanze",
   "plant.delete.success": "Pflanze gelöscht",
 
-  /* Plant fields */
   "plant.field.name": "Name",
   "plant.field.species": "Spezies",
   "plant.field.substrate_placeholder": "Substrat auswählen",
@@ -50,7 +39,6 @@ export default {
   "plant.visibility.public": "Öffentlich",
   "plant.visibility.private": "Privat",
 
-  /* Image editing */
   "image.edit.title": "Bild bearbeiten",
   "image.edit.submit": "Speichern",
   "image.edit.min_field": "Bitte fülle mindestens ein Feld aus.",
@@ -58,13 +46,6 @@ export default {
   "image.field.date": "Datum",
   "image.info.title": "Bildinformationen",
 
-  /* =====================================================
-
-
-   * Overview / More Info
-
-
-   * ===================================================== */
   "moreinfo.title": "Mehr Informationen",
   "moreinfo.loading": "Lade zusätzliche Informationen...",
   "moreinfo.no_info": "Keine zusätzlichen Informationen verfügbar.",
@@ -75,13 +56,6 @@ export default {
   "moreinfo.disclaimer_ai":
     "Die folgenden Informationen wurden von einer KI generiert und dienen nur zu Informationszwecken. Bitte prüfe die Genauigkeit und Zuverlässigkeit dieser Informationen, bevor du Entscheidungen triffst, die auf ihnen basieren.",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_plants_message": "Füge deine erste Pflanze hinzu, um Gießen und Fotos zu verfolgen.",
   "state.empty_plants_action": "Erste Pflanze hinzufügen",
   "state.empty_plants_public_title": "Noch keine öffentlichen Pflanzen",

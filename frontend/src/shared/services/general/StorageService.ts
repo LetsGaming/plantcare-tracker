@@ -23,18 +23,12 @@ const OBSOLETE_KEYS = [
   "components_fineness_levels",
 ] as const;
 
-/**
- * High-performance wrapper around @ionic/storage.
- * Ensures safe async initialization and optimized parallel operations.
- */
 class StorageService {
   private kv!: Storage;
   private cache!: Storage;
 
-  /** Readiness semaphore */
   private readonly ready: Promise<void>;
 
-  /** Static encoder to save memory */
   private static readonly encoder = new TextEncoder();
 
   constructor() {
@@ -42,10 +36,6 @@ class StorageService {
     this.ready.catch((error) => console.error("Storage failed to initialize:", error));
   }
 
-  /**
-   * Initializes the Ionic Storage engine.
-   * @private
-   */
   private async init(): Promise<void> {
     // kv keeps the name of the former single store, so tokens and settings need no move.
     [this.kv, this.cache] = await Promise.all([
@@ -55,11 +45,7 @@ class StorageService {
     await this.migrate();
   }
 
-  /**
-   * Runs once. Account data of the former single store is not moved: its keys
-   * are replaced by the paged stores and the rest refetches, so only the large
-   * obsolete entries are deleted.
-   */
+  /** Old account data is not moved: the paged stores refetch, so only the large obsolete entries go. */
   private async migrate(): Promise<void> {
     if (await this.kv.get(MIGRATION_FLAG)) return;
     await Promise.all(
@@ -72,54 +58,31 @@ class StorageService {
     return area === "cache" ? this.cache : this.kv;
   }
 
-  /**
-   * Stores a value.
-   * @param {string} key
-   * @param {unknown} value
-   */
   async set(key: string, value: unknown, area: StorageArea = "kv"): Promise<void> {
     await this.ready;
     return this.area(area).set(key, value);
   }
 
-  /**
-   * Retrieves a value.
-   * @template T
-   * @param {string} key
-   * @returns {Promise<T | null>}
-   */
   async get<T>(key: string, area: StorageArea = "kv"): Promise<T | null> {
     await this.ready;
     return this.area(area).get(key);
   }
 
-  /**
-   * Removes a specific key.
-   * @param {string} key
-   */
   async remove(key: string, area: StorageArea = "kv"): Promise<void> {
     await this.ready;
     return this.area(area).remove(key);
   }
 
-  /** Drops the account cache without reading any value. */
   async clear(): Promise<void> {
     await this.ready;
     return this.cache.clear();
   }
 
-  /**
-   * Destroys everything in storage, including settings and the migration flag.
-   */
   async clearAll(): Promise<void> {
     await this.ready;
     await Promise.all([this.kv.clear(), this.cache.clear()]);
   }
 
-  /**
-   * Calculates total storage footprint in bytes.
-   * Optimized: No extra encoder allocations.
-   */
   async getSizeInBytes(): Promise<number> {
     await this.ready;
     let totalSize = 0;

@@ -9,10 +9,7 @@ export const msUntilNextMidnight = (): number => {
   );
 };
 
-/**
- * Bumps `dayTick` after local midnight and whenever the tab becomes visible again, so computeds
- * that read it (or `todayKey`) refresh in a page that stays open across a date change.
- */
+/** Refreshes `todayKey` in a page that stays open across midnight. */
 export const dayTick = defineComponent({
   data() {
     return { dayTick: 0, dayTimer: 0 };

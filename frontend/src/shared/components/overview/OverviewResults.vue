@@ -64,7 +64,6 @@ import type { GroupRun } from "@/shared/components/overview/overviewList";
 import type { PlaceholderKind } from "@/shared/components/ui/PlantPlaceholder.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** What sits below the filters: the loading, error or empty state, or the cards. */
 export default defineComponent({
   name: "OverviewResults",
   components: { IonInfiniteScroll, IonInfiniteScrollContent, StateBlock, ItemsGrid },
@@ -74,7 +73,6 @@ export default defineComponent({
     hasError: { type: Boolean, required: true },
     hasSourceItems: { type: Boolean, required: true },
     hasMatches: { type: Boolean, required: true },
-    /** The search the server answers; with one, an empty list means no results. */
     serverQuery: { type: String, required: true },
     query: { type: String, required: true },
     emptyTitle: { type: String, required: true },

@@ -14,14 +14,12 @@ export const BASE_ENDPOINT = "/substrates";
 export const RESOURCE_KEY = "substrate.title";
 const USED_IN_PAGE_SIZE = 100;
 
-/** A substrate that uses a component, as the "Used in" list shows it. */
 export interface UsedInSubstrate {
   readonly id: number;
   readonly name: string;
   readonly isPublic: boolean;
 }
 
-/** One scope of the substrates visible to the viewer that contain a component, all pages. */
 const fetchUsedInScope = async (
   componentId: number,
   scope: ListScope,
@@ -50,7 +48,6 @@ const fetchUsedInScope = async (
   }));
 };
 
-/** Substrates of the viewer (own and public, deduplicated, name order) that contain a component. */
 export const fetchUsedIn = async (
   componentId: number,
   guest: boolean,

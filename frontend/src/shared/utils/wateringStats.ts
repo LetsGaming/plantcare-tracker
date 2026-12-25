@@ -8,7 +8,6 @@ type WateringRecords = readonly { date_millis: number }[];
 export const latestWateringMillis = (records: WateringRecords): number | null =>
   records.length === 0 ? null : Math.max(...records.map((record) => record.date_millis));
 
-/** Mean gap in days between distinct watering days; null with fewer than two such days. */
 export const averageIntervalDays = (records: WateringRecords): number | null => {
   const days = [...new Set(records.map((record) => toDayKey(record.date_millis)))].sort();
   if (days.length < 2) return null;
@@ -24,7 +23,6 @@ export const describeInterval = (avgDays: number): { unit: IntervalUnit; count: 
   return { unit: "years", count: Math.max(1, Math.round(avgDays / 365)) };
 };
 
-/** "3 days ago" in the given locale; "today" and "yesterday" are spelled out. */
 export const relativeDaysText = (daysAgo: number, locale: string): string => {
   const formatter = relativeTimeFormat(locale, { numeric: "auto" });
   if (daysAgo < 14) return formatter.format(-daysAgo, "day");
@@ -41,11 +39,9 @@ export type WateringTone = "due" | "overdue" | "ok" | "new";
 export const NEW_PLANT_RANK = -(DEFAULT_WATERING_INTERVAL_DAYS + 1.5);
 
 export interface WateringStatus {
-  /** Whole days since the latest watering; null when the plant was never watered. */
   daysSince: number | null;
   intervalDays: number;
   tone: WateringTone;
-  /** Ascending sort key: more negative means thirstier; 0 for plants that are fine. */
   rank: number;
 }
 
@@ -75,15 +71,8 @@ const statusFrom = (
 };
 
 /**
- * Where a plant stands against its own rhythm. With fewer than two watering days the rhythm
- * is unknown, so the default interval applies and the plant is only flagged once the last
- * watering is older than it. "overdue" means late by more than one full interval.
- *
- * Takes the plant's watering summary (O(1)) or its records. A missing summary
- * reads as never watered. The server computes `avgIntervalDays` with one fixed
- * UTC offset (the client's current one), the records path with each record's own
- * local offset, so the two can differ by a day for records near midnight across
- * a DST change.
+ * The server computes `avgIntervalDays` with one UTC offset and the records path uses each record's
+ * own, so the two can differ by a day around a DST change.
  */
 export function wateringStatus(
   source: WateringSummary | null | undefined,

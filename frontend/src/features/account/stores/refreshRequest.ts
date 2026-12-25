@@ -5,7 +5,6 @@ import { epoch, requestScope } from "@/shared/stores/resource";
 const REFRESH_RETRY_DELAY_MS = 1000;
 const REFRESH_TIMEOUT_MS = 20_000;
 
-/** Asks `endpoint` for a new access token and hands it to `storeToken`, retrying all but a 401. */
 export const requestAccessToken = async (
   endpoint: string,
   retryCount: number,
@@ -36,7 +35,7 @@ export const requestAccessToken = async (
             body?.message ||
             message;
         } catch {
-          // Non-JSON body: keep the HTTP status message
+          // Not JSON: keep the HTTP status message.
         }
         throw new RefreshError(message);
       }

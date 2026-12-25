@@ -1,7 +1,6 @@
 /**
- * A hash typed into the address bar or opened from a bookmark reaches the app as a popstate
- * without router state. The Ionic outlet reads that as "back" and keeps the old page on screen,
- * so the app starts again on the new address.
+ * A typed or bookmarked hash arrives as a popstate without router state. Ionic reads it as "back" and
+ * keeps the old page, so reload instead.
  */
 export const reloadOnExternalHashChange = (
   target: Pick<Window, "addEventListener"> = window,

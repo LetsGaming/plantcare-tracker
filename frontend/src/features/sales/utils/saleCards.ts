@@ -15,7 +15,6 @@ const cardText = (sale: Sale, locale: string): CardText => ({
       : undefined,
 });
 
-/** Card texts of the last rendered list, by id, prices and locale. */
 let cardTexts = new Map<string, CardText>();
 let lastCards: OverviewItem[] = [];
 

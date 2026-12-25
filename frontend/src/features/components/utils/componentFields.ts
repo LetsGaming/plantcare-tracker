@@ -1,7 +1,6 @@
 import { finenessLabel } from "@/shared/utils/enumLabels";
 import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 
-/** The form fields that adding and editing a component share. */
 export const componentFields = (
   finenessKey: "finenessId" | "fineness",
   levels: readonly APIFinenessLevel[],

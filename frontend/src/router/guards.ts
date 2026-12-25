@@ -10,11 +10,7 @@ export interface AccessChecks {
   isAdmin(): Promise<boolean>;
 }
 
-/**
- * Decides whether a navigation may proceed. Admin routes send signed-in
- * non-admins home instead of to the login page, since logging in again
- * would not change the outcome.
- */
+/** Signed-in non-admins go home: logging in again would not change the outcome. */
 export const resolveAccess = async (
   meta: RouteAccessMeta,
   checks: AccessChecks,

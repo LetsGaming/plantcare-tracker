@@ -1,7 +1,6 @@
 import type { OverviewItem } from "@/shared/components/overview/overviewItem";
 import { compareText } from "@/shared/utils/intlCache";
 
-/** Cards mounted at first and added per infinite-scroll event. */
 export const WINDOW_STEP = 40;
 
 const fallbackKeys = new WeakMap<OverviewItem, string>();
@@ -24,7 +23,6 @@ export const filterOverviewItems = (
 ): readonly OverviewItem[] =>
   needle ? items.filter((item) => searchKeyOf(item).includes(needle)) : items;
 
-/** Ascending `sortRank` first, then NEW items, then by name in the locale's order. */
 export const sortOverviewItems = (
   items: readonly OverviewItem[],
   locale: string,
@@ -46,7 +44,6 @@ export interface GroupRun {
   items: readonly OverviewItem[];
 }
 
-/** Headed runs of adjacent cards, or null when the list shows as one grid. */
 export const toGroupRuns = (
   filtered: readonly OverviewItem[],
   visible: readonly OverviewItem[],

@@ -13,21 +13,17 @@ export interface PersistedPage<T extends object> {
 }
 
 export interface PagedState<T extends object> {
-  /** Frozen items in a raw array, replaced on every change, never edited in place. */
   items: T[];
   nextCursor: string | null;
-  /** Count over the whole query, sent with the first page only. */
   total: number | null;
   query: PageQuery;
   defaultSort: string | null;
   status: ResourceStatus;
   loadingMore: boolean;
   fetchedAt: number | null;
-  /** The last full or first-page load failed while older items stay on screen. */
   refreshFailed: boolean;
   /** Bumped by every first-page load and reset; a response from an older sequence is dropped. */
   requestSeq: number;
-  /** The last committed first page of the default query (what "firstPage" persistence writes). */
   firstPage: Readonly<PersistedPage<T>> | null;
 }
 
@@ -48,7 +44,6 @@ export const pagedState = <T extends object>(defaultSort: string | null = null):
 const isDefaultQuery = (target: PagedState<object>): boolean =>
   target.query.q === "" && target.query.sort === target.defaultSort;
 
-/** Replaces the list with a first page; the default query's page is also kept for persistence. */
 export const commitFirstPage = <T extends object>(
   target: PagedState<T>,
   page: FetchedPage<T>,
@@ -86,10 +81,6 @@ const applyPage = <T extends object>(
   target.firstPage = Object.freeze({ ...data, items: target.items, fetchedAt: timestamp });
 };
 
-/**
- * The persist entry for one paged list. "all" writes the whole list whenever
- * its reference changes; "firstPage" writes only the default query's first page.
- */
 export const pagedPersistEntry = <S extends StateTree, T extends object>(
   key: string,
   select: (state: S) => PagedState<T>,

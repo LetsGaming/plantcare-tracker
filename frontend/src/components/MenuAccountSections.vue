@@ -54,12 +54,10 @@ import { statusIonColor } from "@/features/admin/utils/sourceStatus";
 import { icons } from "@/shared/theme/icons";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** The profile entry and, for admins, the admin pages. */
 export default defineComponent({
   name: "MenuAccountSections",
   components: { IonBadge, IonIcon, IonItem, IonLabel, IonList },
   props: {
-    /** Collapsed to icons only. */
     rail: { type: Boolean, required: true },
   },
   emits: ["navigate"],

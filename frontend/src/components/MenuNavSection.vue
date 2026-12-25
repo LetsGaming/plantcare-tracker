@@ -34,12 +34,10 @@ import { tabDestinations } from "@/router/navigation";
 import type { NavEntry } from "@/shared/feature";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** The tab destinations, shown where the tab bar is not. */
 export default defineComponent({
   name: "MenuNavSection",
   components: { IonBadge, IonIcon, IonItem, IonLabel, IonList },
   props: {
-    /** Collapsed to icons only. */
     rail: { type: Boolean, required: true },
   },
   emits: ["navigate"],

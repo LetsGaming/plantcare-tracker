@@ -1,18 +1,7 @@
 /**
- * stores/sales.ts
- *
- * The sales the server stored, replayed over SSE from its database, plus what
- * the user has seen of them. Sales, the seen record and the badge summary
- * survive logout (keepOnClear): they are not account data.
- *
- * A replay collects its sales outside the store and replaces `items` once,
- * when it completes, so a failed or aborted replay never leaves partial data
- * behind (or persists it as if it were complete). Only a store with nothing
- * to show publishes the running replay, at most every 250 ms, so the first
- * screen fills.
- *
- * NEW is a watermark plus a few ids: a sale is new when the server first saw
- * it after the watermark and the user has not opened it since.
+ * A replay collects sales outside the store and replaces `items` once, on completion, so a failed replay
+ * leaves no partial data. NEW is a watermark plus a few opened ids.
+ * Sales, the seen record and the badge survive logout (keepOnClear): they are not account data.
  */
 
 import { defineStore } from "pinia";
@@ -53,7 +42,6 @@ import localizationService from "@/shared/services/general/LocalizationService";
 
 const ENDPOINT = "/sales";
 const RESOURCE_KEY = "sales.title";
-/** ensureFresh asks the server for the summary at most this often; pull to refresh always does. */
 export const SUMMARY_MIN_INTERVAL_MS = 30_000;
 
 export { NEW_WINDOW_DAYS, SALES_BOOT_KEYS, SALES_SEEN_KEY, SALES_SUMMARY_KEY };
@@ -86,7 +74,6 @@ export const useSalesStore = defineStore("sales", {
         return !!sale && isNewIn(sale, seen, ids);
       };
     },
-    /** Sales after the user's filters, in the user's order. */
     filteredSales(): Sale[] {
       // Reading `isNew` only when the query asks keeps markSeen from rebuilding other orders.
       const asksNew = this.query.sort === "new" || this.query.onlyNew;
@@ -108,7 +95,6 @@ export const useSalesStore = defineStore("sales", {
   },
 
   actions: {
-    /** Reads the badge entries once per session; later calls and concurrent callers share that read. */
     async hydrateBoot(): Promise<void> {
       if (this.bootRead) return;
       const session = this.session;
@@ -119,7 +105,6 @@ export const useSalesStore = defineStore("sales", {
       });
     },
 
-    /** Loads the stored sales into memory without touching the network; concurrent callers share one read. */
     restore(): Promise<void> {
       if (this.restored) return Promise.resolve();
       const session = this.session;
@@ -130,7 +115,6 @@ export const useSalesStore = defineStore("sales", {
       });
     },
 
-    /** Reads the server's counts for the badge; null when the account ended meanwhile. */
     async loadSummary(): Promise<APISalesSummary | null> {
       const session = this.session;
       const isCurrent = epoch.guard();
@@ -151,10 +135,6 @@ export const useSalesStore = defineStore("sales", {
       return dto;
     },
 
-    /**
-     * Replays the sales when none are stored or the server refreshed since the stored ones were
-     * replayed. A failing summary keeps a stored list as it is.
-     */
     async ensureFresh(): Promise<void> {
       const isCurrent = epoch.guard();
       await this.restore();
@@ -178,12 +158,10 @@ export const useSalesStore = defineStore("sales", {
       if (this.items.length === 0 || newer) await this.runReplay(false);
     },
 
-    /** Replays the sales now; concurrent callers share one stream. */
     replay(): Promise<void> {
       return this.runReplay(true);
     },
 
-    /** `loadFirst` reads the server summary so the replay is stamped with its `refreshed_at`. */
     runReplay(loadFirst: boolean): Promise<void> {
       const session = this.session;
       return coalesced(session, "stream", async (isCurrent) => {
@@ -205,7 +183,6 @@ export const useSalesStore = defineStore("sales", {
       return replaySales(this, ENDPOINT);
     },
 
-    /** The sale and its price history from the server, for the details page; null after logout. */
     async loadDetail(
       id: string,
     ): Promise<{ sale: Sale; history: readonly SalePricePoint[] } | null> {
@@ -224,7 +201,6 @@ export const useSalesStore = defineStore("sales", {
       this.query = { ...defaultSalesQuery(), sort: this.query.sort };
     },
 
-    /** One sale opened; `firstSeenAt` covers a sale the stored list does not have. */
     markSeen(id: string, firstSeenAt?: number): void {
       const first = this.byId(id)?.firstSeenAt ?? firstSeenAt;
       if (first === undefined || first <= this.seen.watermark) return;

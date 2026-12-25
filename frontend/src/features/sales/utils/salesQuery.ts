@@ -8,10 +8,8 @@ export const DISCOUNT_STEPS = [0, 20, 30, 50] as const;
 
 export interface SalesQuery {
   sort: SalesSort;
-  /** Sellers to keep; empty keeps every shop. */
   shops: string[];
   onlyNew: boolean;
-  /** Smallest discount in percent; 0 keeps everything. */
   minDiscount: number;
   minPrice: number | null;
   maxPrice: number | null;
@@ -28,7 +26,6 @@ export const DEFAULT_SALES_QUERY: SalesQuery = {
 
 export const defaultSalesQuery = (): SalesQuery => ({ ...DEFAULT_SALES_QUERY, shops: [] });
 
-/** Number of narrowing filters in use; the sort order does not count. */
 export const activeFilterCount = (query: SalesQuery): number =>
   [
     query.shops.length > 0,
@@ -72,7 +69,6 @@ const compare = (a: Sale, b: Sale, sort: SalesSort, isNew: (id: string) => boole
   }
 };
 
-/** Filters and orders sales; ties always fall back to the name so the order is stable. */
 export const applySalesQuery = (
   sales: readonly Sale[],
   query: SalesQuery,

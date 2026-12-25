@@ -85,7 +85,6 @@ interface SubstrateDraft {
 
 const blankForm = (): SubstrateDraft => ({ name: "", isPublic: false, image: null });
 
-/** Two-step substrate editor shared by the add and edit modals: details, then components with parts. */
 export default defineComponent({
   name: "SubstrateFormModal",
   emits: ["close", "save", "delete"],
@@ -104,9 +103,7 @@ export default defineComponent({
     isLoading: { type: Boolean, default: false },
     title: { type: String, required: true },
     selectionTitle: { type: String, required: true },
-    /** Existing substrate to edit; null starts an empty draft. */
     substrate: { type: Object as PropType<SubstrateView | null>, default: null },
-    /** Offer the picture field (new substrates only; existing ones change pictures on the detail page). */
     allowImage: { type: Boolean, default: false },
     deletable: { type: Boolean, default: false },
   },

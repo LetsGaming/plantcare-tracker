@@ -22,13 +22,11 @@ export default defineComponent({
   },
   data() {
     return {
-      /** Full substrate object, fetched separately after plant loads (V2 only sends substrate ref) */
       fullSubstrate: null as SubstrateView | null,
     };
   },
   watch: {
-    // Only the full substrate is fetched, and only when the referenced one changed. It is
-    // best-effort: a substrate failure must not hide the plant.
+    // Best-effort: a substrate failure must not hide the plant.
     substrateId: {
       immediate: true,
       async handler(refId: number | undefined) {

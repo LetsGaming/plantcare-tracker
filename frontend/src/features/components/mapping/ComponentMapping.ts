@@ -1,14 +1,4 @@
-/**
- * mapping/ComponentMapping.ts
- *
- * Maps the component API shapes to frozen view models.
- *
- * Lists (GET /components, envelope): APIComponentListItem with id, name,
- * fineness_id, fineness_name and cover. Details add images.
- * Components embedded in a substrate (APISubstrateComponent: component_id,
- * component_name, component_fineness, component_parts) carry no fineness id;
- * the fineness name doubles as the description.
- */
+/** Components embedded in a substrate carry no fineness id; the fineness name is their description. */
 import { toCoverView, toImageViews } from "@/shared/mapping/ImageMapping";
 
 const toComponentView = (
@@ -39,7 +29,6 @@ export default class ComponentMapper {
     return toComponentView(component, component.images ?? []);
   }
 
-  /** A component embedded in a substrate: no fineness id, no cover. */
   static mapSubstratePart(component: APISubstrateComponent): SubstrateComponentView {
     return Object.freeze({
       id: component.component_id,

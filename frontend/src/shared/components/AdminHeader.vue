@@ -19,7 +19,6 @@ import { defineComponent } from "vue";
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton } from "@ionic/vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Title and back button chrome shared by the admin screens and the watering round. */
 export default defineComponent({
   name: "AdminHeader",
   components: { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton },

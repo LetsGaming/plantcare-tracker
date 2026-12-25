@@ -5,10 +5,8 @@ export { epoch, requestScope, type RequestScope } from "@/shared/utils/epoch";
 
 export type ResourceStatus = "idle" | "loading" | "ready" | "error";
 
-/** State every fetched collection carries. */
 export const resourceState = () => ({
   status: "idle" as ResourceStatus,
-  /** Epoch millis of the last successful fetch or hydrated snapshot. */
   fetchedAt: null as number | null,
 });
 
@@ -23,11 +21,8 @@ interface Running {
 const inflight = new WeakMap<object, Map<string, Running>>();
 
 /**
- * Runs `work` unless the same keyed work is already running for this owner,
- * in which case the caller shares the running promise. `work` receives
- * `isCurrent`, which turns false once the session epoch ends; it must check it
- * before committing. A failure of stale work is swallowed, and stale work is
- * never shared with callers of a newer epoch.
+ * `isCurrent` turns false once the session ends; `work` must check it before committing. Stale work is
+ * never shared with callers of a newer session.
  */
 export const coalesced = (
   owner: object,

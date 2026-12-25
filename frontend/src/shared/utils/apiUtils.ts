@@ -12,7 +12,6 @@ import TokenUtils from "./tokenUtils";
 import Utils from "./utils";
 import { epoch, requestScope } from "./epoch";
 
-/** Pre-computed API URL to eliminate repeated string concatenation logic */
 const API_BASE_URL = Utils.getApiBaseUrl();
 
 const GET_TIMEOUT_MS = 20_000;
@@ -20,7 +19,6 @@ const WRITE_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
 const ETAG_CAPACITY = 200;
 
-/** Result of a conditional GET whose ETag still matches: keep the data you have. */
 export interface NotModified {
   readonly notModified: true;
 }
@@ -28,16 +26,10 @@ export interface NotModified {
 const NOT_MODIFIED: NotModified = Object.freeze({ notModified: true as const });
 
 interface GetOptions {
-  /**
-   * Sends If-None-Match from the last response for this exact URL (path plus
-   * query) and resolves `NotModified` on 304. Opt in only when the caller
-   * keeps its own copy of the last 200 body for that URL: the transport stores
-   * the ETag, never the body.
-   */
+  /** Opt in only when the caller keeps the last 200 body: the transport stores the ETag, not the body. */
   conditional?: boolean;
 }
 
-/** Last ETag per URL, least recently used first. */
 const etags = new Map<string, string>();
 
 const rememberEtag = (url: string, etag: string): void => {
@@ -49,8 +41,6 @@ const rememberEtag = (url: string, etag: string): void => {
 epoch.onAbortAll(() => etags.clear());
 
 const NO_REFRESH_ENDPOINTS = ["/auth/refresh-token", "/auth/login", "/auth/logout"];
-
-// ── Headers ───────────────────────────────────────────────────────────────────
 
 const getHeaders = (isFileUpload: boolean = false): Record<string, string> => {
   const token = TokenUtils.getTokenSync();
@@ -66,8 +56,6 @@ const getHeaders = (isFileUpload: boolean = false): Record<string, string> => {
 
   return headers;
 };
-
-// ── Request engine ────────────────────────────────────────────────────────────
 
 interface RequestConfig {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -114,11 +102,8 @@ const performRequest = async <T>(config: RequestConfig): Promise<T> => {
     let response = await requestFn();
 
     if (response.status === 401 && !shouldSkipRefresh) {
-      // Only enter the refresh/teardown cycle if the request was actually
-      // made while signed in. A 401 on an unauthenticated call (anything
-      // fired while the user is still on the login screen) must never
-      // trigger the token-clearing logout path: it would race and undo a
-      // login happening at the same moment.
+      // A 401 on a signed-out request must not start the refresh and teardown cycle: it would race and undo
+      // a login happening at the same moment.
       if (TokenUtils.getTokenSync()) {
         response = await handleNoAuth(requestFn, scope, startEpoch);
       }
@@ -145,8 +130,6 @@ const performRequest = async <T>(config: RequestConfig): Promise<T> => {
   }
 };
 
-// ── Public API ────────────────────────────────────────────────────────────────
-
 function get<T>(endpoint: string, signal?: AbortSignal): Promise<T>;
 function get<T>(
   endpoint: string,
@@ -161,10 +144,6 @@ function get<T>(
   return performRequest<T>({ method: "GET", endpoint, signal, conditional: options?.conditional });
 }
 
-/**
- * Global API Utility Service.
- * Provides a type-safe interface for RESTful communication and SSE streaming.
- */
 const ApiUtils = {
   configureAuth(bridge: AuthBridge | null): void {
     setAuthBridge(bridge);
@@ -212,19 +191,8 @@ const ApiUtils = {
   },
 
   /**
-   * Initializes a Server-Sent Events (SSE) stream.
-   * Obtains a one-time ticket via POST /auth/ticket (no body required in V2),
-   * then opens an EventSource with the ticket as a query parameter.
-   *
-   * @param endpoint     The streaming endpoint path (e.g. "/sales")
-   * @param onMessage    Called for every default `message` event
-   * @param onError      Called on stream errors
-   * @param onDone       Called when the server emits the "done" event
-   * @param options      See `StreamOptions`
-   * @returns            A cleanup function that closes the EventSource
-   *
-   * A stream closed by its cleanup function or by the session epoch ending
-   * calls neither `onDone` nor `onError`, only `options.onClose`.
+   * A stream closed by its cleanup function or a session end calls only `options.onClose`, neither
+   * `onDone` nor `onError`.
    */
   async stream<T = unknown>(
     endpoint: string,
@@ -235,7 +203,6 @@ const ApiUtils = {
   ): Promise<() => void> {
     return openStream<T>(
       `${API_BASE_URL}${endpoint}`,
-      // V2: POST /auth/ticket requires no request body
       () => this.post<null, { ticket: string }>("/auth/ticket"),
       { onMessage, onError, onDone },
       options,

@@ -15,7 +15,6 @@ import { alertCircleOutline } from "ionicons/icons";
 
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Persistent notice that a refresh failed while older data stays on screen. */
 export default defineComponent({
   name: "RefreshErrorBanner",
   components: { IonButton, IonIcon },

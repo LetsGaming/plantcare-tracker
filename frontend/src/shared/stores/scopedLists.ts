@@ -1,13 +1,3 @@
-/**
- * stores/scopedLists.ts
- *
- * The lifecycle shared by stores that hold an owned list (`mine`, loaded
- * completely) and a public list (paged on the server): the page fetcher, the
- * ensure flow (memory, then storage, then the API), the store actions built on
- * it, and the edits that keep the public list and its persisted first page
- * consistent.
- */
-
 import ApiUtils from "@/shared/utils/apiUtils";
 import { useSessionStore } from "@/features/account/stores/session";
 import { handleRequest } from "@/shared/utils/requestFeedback";
@@ -33,13 +23,10 @@ export interface PagedFetcherConfig<D, T extends object> {
   endpoint: string;
   resourceKey: string;
   map: (raw: D) => T;
-  /** Extra query parameters, evaluated per request. */
   extra?: () => Record<string, string | number>;
-  /** Adjusts the mapped items of a page, for example to carry details already held. */
   finish?: (items: T[]) => T[];
 }
 
-/** A page fetcher for a keyset-paged list endpoint; conditional requests resolve `notModified`. */
 export const pagedFetcher =
   <D, T extends object>(config: PagedFetcherConfig<D, T>): FetchPage<T> =>
   async (params) => {
@@ -74,7 +61,6 @@ export const removing =
   (list) =>
     idIndexOf(list).has(id) ? removeItem(list, id) : null;
 
-/** Applies an edit to a paged list and to its persisted first page, which shares the items array when it can. */
 export const editPublic = <T extends Item>(target: PagedState<T>, edit: ListEdit<T>): void => {
   const before = target.items;
   const next = edit(before);
@@ -95,7 +81,6 @@ export const editMine = <T extends Item>(target: PagedState<T>, edit: ListEdit<T
   if (next) commitTracked(target, next);
 };
 
-/** Drops an item from the public list and its persisted first page, keeping both totals honest. */
 export const leavePublic = <T extends Item>(target: PagedState<T>, id: number): void => {
   const inList = idIndexOf(target.items).has(id);
   const first = target.firstPage;
@@ -108,7 +93,6 @@ export const leavePublic = <T extends Item>(target: PagedState<T>, id: number): 
   }
 };
 
-/** Keeps `public` honest after an edit: an item made private leaves it, a newly public one asks for a refresh. */
 export const syncPublicMembership = <T extends Item & { isPublic: boolean }>(
   target: PagedState<T>,
   item: T,
@@ -120,13 +104,11 @@ export const syncPublicMembership = <T extends Item & { isPublic: boolean }>(
   }
 };
 
-/** Replays edits made during a wholesale load of an owned list, appending items added meanwhile. */
 export const replayOwned =
   <T extends Item>(target: PagedState<T>) =>
   (journal: Journal<T>): void =>
     editMine(target, replaying(journal, true));
 
-/** Replays edits made during a load of a public list; items added meanwhile are not appended. */
 export const replayPublic =
   <T extends Item>(target: PagedState<T>) =>
   (journal: Journal<T>): void =>
@@ -139,7 +121,6 @@ export interface EnsureListConfig<T extends Item> {
   key: string;
   target: PagedState<T>;
   force: boolean;
-  /** Restores the persisted snapshot; resolves true when one was applied. */
   hydrate: () => Promise<boolean>;
   load: (isCurrent: () => boolean) => Promise<void>;
   replay: (journal: Journal<T>) => void;
@@ -148,11 +129,7 @@ export interface EnsureListConfig<T extends Item> {
 const isFresh = (target: { status: ResourceStatus; fetchedAt: number | null }): boolean =>
   target.status === "ready" && !isStale(target.fetchedAt);
 
-/**
- * Makes sure a list is loaded: from memory when fresh, otherwise from storage,
- * otherwise from the API. Concurrent callers share one load. A load that was
- * dropped because the list was invalidated meanwhile runs once more.
- */
+/** A load dropped because the list was invalidated meanwhile runs once more. */
 export const ensureList = <T extends Item>(config: EnsureListConfig<T>): Promise<void> => {
   const { owner, key, target, force } = config;
   if (!force && isFresh(target)) return Promise.resolve();
@@ -176,7 +153,6 @@ export const ensureList = <T extends Item>(config: EnsureListConfig<T>): Promise
 
 export type ListScope = "mine" | "public";
 
-/** What a store needs to hold to use `scopedListActions`. */
 interface ScopedStore<T extends Item> {
   mine: PagedState<T>;
   public: PagedState<T>;
@@ -184,7 +160,6 @@ interface ScopedStore<T extends Item> {
 }
 
 export interface ScopedListConfig<T extends Item> {
-  /** Persist keys of the two lists; they also name the shared load. */
   mineKey: string;
   publicKey: string;
   fetch: (scope: ListScope, target: PagedState<T>) => FetchPage<T>;
@@ -199,17 +174,11 @@ export interface ScopedListActions {
   loadMorePublic(): Promise<void>;
 }
 
-/** The list actions of a store with a `mine` and a `public` list; spread them into its `actions`. */
 export const scopedListActions = <T extends Item>({
   mineKey,
   publicKey,
   fetch,
 }: ScopedListConfig<T>): ScopedListActions => ({
-  /**
-   * Makes sure the user's own list is loaded: from memory when fresh, otherwise
-   * from storage, otherwise from the API. Guests own nothing, so no request is
-   * made for them. Concurrent callers share one load.
-   */
   ensureMine(this: ScopedStore<T>, { force = false }: { force?: boolean } = {}): Promise<void> {
     if (useSessionStore().isGuest) return Promise.resolve();
     return ensureList({
@@ -223,7 +192,6 @@ export const scopedListActions = <T extends Item>({
     });
   },
 
-  /** Same contract as `ensureMine`, for the first page of the public list (default query). */
   ensurePublic(this: ScopedStore<T>, { force = false }: { force?: boolean } = {}): Promise<void> {
     return ensureList({
       owner: this,
@@ -236,7 +204,6 @@ export const scopedListActions = <T extends Item>({
     });
   },
 
-  /** Alias of `ensureMine` for callers that only need the owner's list. */
   ensureLoaded(
     this: { ensureMine: (options: { force?: boolean }) => Promise<void> },
     options: { force?: boolean } = {},
@@ -244,7 +211,6 @@ export const scopedListActions = <T extends Item>({
     return this.ensureMine(options);
   },
 
-  /** Server search over the public list; resets paging. The same query is a no-op. */
   setPublicQuery(this: ScopedStore<T>, q: string): Promise<void> {
     const isCurrent = epoch.guard();
     return journaled(

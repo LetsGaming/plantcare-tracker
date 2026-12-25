@@ -2,16 +2,13 @@ import localizationService from "@/shared/services/general/LocalizationService";
 import { compareText } from "@/shared/utils/intlCache";
 import { wateringStatus, type WateringTone } from "@/shared/utils/wateringStats";
 
-/** What a plant contributes to the round; it changes only when the plant itself changes. */
 export interface RoundRow {
   readonly plantId: number;
   readonly name: string;
-  /** Lower-cased name for the search filter. */
   readonly key: string;
   readonly image: ImageView | null;
   readonly tone: WateringTone;
   readonly rank: number;
-  /** Ticked from the start: the plant is due, overdue or was never watered. */
   readonly preChecked: boolean;
 }
 
@@ -44,7 +41,6 @@ export const buildRoundRows = (plants: readonly PlantView[], now = Date.now()): 
     .sort((a, b) => a.rank - b.rank || compare(a.name, b.name));
 };
 
-/** The ids ticked when nothing was touched yet, with `touched` taking precedence per plant. */
 export const resolveChecked = (
   rows: readonly RoundRow[],
   touched: ReadonlyMap<number, boolean>,

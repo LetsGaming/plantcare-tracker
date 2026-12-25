@@ -7,7 +7,6 @@ export function registerServiceWorker(): void {
   });
 }
 
-/** Deletes every Cache Storage entry except the workbox precache. */
 export async function clearRuntimeCaches(): Promise<void> {
   if (typeof caches === "undefined") return;
   const names = await caches.keys();

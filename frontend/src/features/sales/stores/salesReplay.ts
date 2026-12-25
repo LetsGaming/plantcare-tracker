@@ -6,7 +6,6 @@ import { startStream } from "@/shared/stores/streamRun";
 
 const PROGRESSIVE_COMMIT_MS = 250;
 
-/** One replay of the stored sales, committed into `store` while it is the active run. */
 export const replaySales = (store: SalesState, endpoint: string): Promise<void> => {
   const before = store.items;
   const receivedIds = new Set<string>();

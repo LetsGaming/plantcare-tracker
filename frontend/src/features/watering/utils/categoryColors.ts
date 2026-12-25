@@ -12,13 +12,11 @@ export interface ResolvedCategoryColors {
   text: string;
 }
 
-/** A readable text color for a category background, derived from its luminance. */
 export const contrastTextColor = (backgroundHex: string): string => readableInk(backgroundHex);
 
 /**
- * Colors to paint a category with. An empty background means "use the role
- * token"; a user color is lifted until it stands out from the page and from the
- * surface it is drawn on. The ink is always derived, a stored textColor is ignored.
+ * An empty background means the role token. A user color is lifted until it stands out from page and
+ * surface; a stored textColor is ignored.
  */
 export const resolveCategoryColors = (
   category: Category,
@@ -35,7 +33,6 @@ export const resolveCategoryColors = (
   return { background, text: contrastTextColor(background) };
 };
 
-/** True when `name` is empty or already used by another category (case-insensitive). */
 export const categoryNameProblem = (
   name: string,
   others: readonly string[],

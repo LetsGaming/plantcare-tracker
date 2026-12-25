@@ -1,17 +1,8 @@
 export default {
-  /* Tabs */
   "tabs.components": "Components",
 
-  /* =====================================================
-
-
-   * Components
-
-
-   * ===================================================== */
   "components.title": "Components",
 
-  /* Component adding */
   "components.add.title": "Add component",
   "components.add.form_title": "Component information",
   "components.add.submit": "Add component",
@@ -20,28 +11,18 @@ export default {
   "components.add.upload_success": "Image uploaded successfully.",
   "components.add.upload_failed": "Failed to upload image.",
 
-  /* Component editing */
   "component.edit.title": "Edit component",
   "component.edit.submit": "Save component",
 
-  /* Component details */
   "component.details.title": "Component details",
   "component.details.parts": "Parts",
   "component.details.fineness": "Fineness",
 
-  /* Component fields */
   "component.field.name": "Name",
   "component.field.fineness": "Fineness",
   "component.field.fineness_placeholder": "Select fineness",
   "component.image.upload": "Upload image",
 
-  /* =====================================================
-
-
-   * Generic Errors
-
-
-   * ===================================================== */
   "state.empty_components_title": "No components yet",
   "state.empty_components_message": "Components are added by an administrator.",
   "shell.photo_failed_component":

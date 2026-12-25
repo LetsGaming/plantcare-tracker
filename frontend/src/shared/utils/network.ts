@@ -12,7 +12,6 @@ export function setOnline(value: boolean): void {
   networkState.online = value;
 }
 
-/** Subscribes to browser connectivity events; returns the unsubscribe function. */
 export function watchConnectivity(target: Window = window): () => void {
   const goOnline = () => setOnline(true);
   const goOffline = () => setOnline(false);

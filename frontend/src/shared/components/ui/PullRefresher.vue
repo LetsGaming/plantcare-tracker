@@ -15,7 +15,6 @@ import { IonRefresher, IonRefresherContent } from "@ionic/vue";
 import { chevronDown } from "ionicons/icons";
 import localizationService from "@/shared/services/general/LocalizationService";
 
-/** Pull to refresh for detail screens; the handler's promise decides when the spinner stops. */
 export default defineComponent({
   name: "PullRefresher",
   components: { IonRefresher, IonRefresherContent },

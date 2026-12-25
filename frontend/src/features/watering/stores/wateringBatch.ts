@@ -9,7 +9,6 @@ import { BASE_ENDPOINT, RESOURCE_KEY, noteWrite } from "@/features/watering/stor
 
 const BATCH_LIMIT = 200;
 
-/** What the batch writes need from the watering store. */
 export interface BatchWindows {
   applyEntry(plantId: number, entry: WateringEntry): void;
   dropEntries(recordIds: number[]): void;
@@ -22,10 +21,6 @@ const chunked = <T>(items: T[]): T[][] =>
     items.slice(i * BATCH_LIMIT, (i + 1) * BATCH_LIMIT),
   );
 
-/**
- * Logs one watering per entry, in requests of at most `BATCH_LIMIT`; resolves with the new
- * record ids. If a request fails, the records created so far are deleted again.
- */
 export async function createWateringBatch(
   store: BatchWindows,
   entries: WateringBatchEntry[],

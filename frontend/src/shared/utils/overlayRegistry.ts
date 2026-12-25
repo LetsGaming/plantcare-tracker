@@ -8,7 +8,6 @@ const onDismiss = (event: Event): void => {
   if (event.target) open.delete(event.target);
 };
 
-/** Idempotent; called on import so the registry sees every modal from the first one. */
 export const startOverlayRegistry = (): void => {
   if (listening || typeof document === "undefined") return;
   listening = true;

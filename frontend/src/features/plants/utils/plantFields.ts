@@ -1,6 +1,5 @@
 import { NAME_MAX_LENGTH } from "@/shared/utils/formLimits";
 
-/** The form fields that adding and editing a plant share. */
 export const plantFields = (isPublic: boolean, selectedName?: string): FormField[] => [
   {
     type: "input",

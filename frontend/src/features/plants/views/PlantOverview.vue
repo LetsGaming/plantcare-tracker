@@ -144,11 +144,7 @@ export default defineComponent({
     showRoundButton(): boolean {
       return !this.isPublic && !this.isGuest && this.mineList.items.length > 0;
     },
-    /**
-     * Cards of the segment. The owner's plants carry their watering state, built in O(1) from the
-     * summary; a plant of someone else, or an owner plant without a summary yet, shows none. A
-     * hidden page keeps its last cards and recomputes once when it is shown again.
-     */
+    /** A hidden page keeps its last cards and recomputes once when it is shown again. */
     overviewItems(): readonly OverviewItem[] {
       if (!isActive(this)) return lastItems.get(this.$) ?? NO_ITEMS;
       void this.dayTick;
@@ -164,7 +160,6 @@ export default defineComponent({
       lastItems.set(this.$, items);
       return items;
     },
-    /** Own plants that are due, overdue or never watered: the ones the watering round pre-ticks. */
     thirstyCount(): number {
       if (this.isPublic) return 0;
       let count = 0;
@@ -201,7 +196,6 @@ export default defineComponent({
       });
     },
 
-    /* -------------------- ADD PLANT -------------------- */
     openAddModal() {
       this.showAddingModal = true;
     },
@@ -222,9 +216,7 @@ export default defineComponent({
       try {
         this.isAddingLoading = true;
 
-        // Optimistic: the plant is already painted into the store and the
-        // list has re-rendered. The resolved value is the reconciled server
-        // plant, carrying the real id for the upload.
+        // The plant is already in the list; the resolved value carries the real id the upload needs.
         const plant = await this.addPlantToStore(plantData);
 
         if (plantData.image) {
@@ -242,8 +234,6 @@ export default defineComponent({
 
         this.closeAddModal();
       } catch (error) {
-        // handleRequest has shown the error toast; the optimistic
-        // wrapper has rolled the store back. Keep the modal open for retry.
         console.error("Add plant failed:", error);
       } finally {
         this.isAddingLoading = false;

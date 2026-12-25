@@ -1,5 +1,3 @@
-/* Global typography, surfaces and browser details. Tokens live in variables.css. */
-
 body {
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -49,7 +47,6 @@ ion-toolbar {
   --border-color: var(--line);
 }
 
-/* Browser surfaces that would otherwise keep defaults */
 ::selection {
   background: rgba(var(--ion-color-primary-rgb), 0.28);
   color: inherit;
@@ -113,7 +110,6 @@ ion-select::part(icon) {
   opacity: 1;
 }
 
-/* Controls */
 ion-button {
   --border-radius: var(--radius-md);
   --box-shadow: none;
@@ -204,7 +200,6 @@ ion-toast::part(button) {
   font-weight: 650;
 }
 
-/* Layout helpers */
 .align-middle {
   max-width: var(--content-max);
   margin: var(--space-3) auto;
@@ -257,7 +252,6 @@ ion-toast::part(button) {
   }
 }
 
-/* Watering state pill used by the round list and the snap sheet */
 .tone-chip {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);

@@ -8,7 +8,6 @@ let userId: number | null = null;
 let loaded = false;
 let loading: Promise<string | null> | null = null;
 
-/** The claims of a JWT, decoded as UTF-8; throws on a malformed token. */
 export const decodeJwtPayload = (token: string): Record<string, unknown> => {
   const bytes = Uint8Array.from(
     atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
@@ -27,10 +26,8 @@ const decodeClaims = (value: string | null): Record<string, unknown> | null => {
 };
 
 /**
- * A freshly received token is anchored to the local clock (receipt time plus
- * its lifetime) so a skewed device clock cannot make it look expired or
- * fresh. A token read back from storage has no receipt time, so its raw `exp`
- * is used.
+ * A new token is anchored to receipt time plus lifetime, so a skewed device clock cannot misjudge it.
+ * A stored token has no receipt time and uses `exp`.
  */
 const expiryOf = (claims: Record<string, unknown> | null, receivedNow: boolean): number | null => {
   if (!claims) return null;
@@ -48,31 +45,24 @@ const remember = (value: string | null, receivedNow: boolean): void => {
   loaded = true;
 };
 
-/**
- * The access token lives in memory; storage is touched only on hydrate, set
- * and clear, never per request.
- */
+/** Storage is touched only on hydrate, set and clear, never per request. */
 const TokenUtils = {
   isLoaded(): boolean {
     return loaded;
   },
 
-  /** Synchronous read for the request path; null until `load` or `setToken` ran. */
   getTokenSync(): string | null {
     return token;
   },
 
-  /** Epoch millis from the token's `exp` claim (decoded once per token), or null. */
   expiresAt(): number | null {
     return expiresAtMs;
   },
 
-  /** The user id claim of the current token, or null when signed out or unreadable. */
   userIdSync(): number | null {
     return userId;
   },
 
-  /** Reads storage once; later calls answer from memory. */
   load(): Promise<string | null> {
     if (loaded) return Promise.resolve(token);
     loading ??= storageService
@@ -97,7 +87,6 @@ const TokenUtils = {
     await storageService.remove(TOKEN_KEY);
   },
 
-  /** Drops the in-memory copy so the next `load` reads storage again. */
   forget(): void {
     token = null;
     expiresAtMs = null;

@@ -107,7 +107,6 @@ export default defineComponent({
     return {
       showEditingModal: false,
       isEditing: false,
-      /** Kept while the component is deleted so the open modal can finish closing. */
       deletedComponent: null as ComponentView | null,
       phase: "loading" as LoadPhase,
     };
@@ -132,7 +131,6 @@ export default defineComponent({
     usingSubstrates(): readonly UsedInSubstrate[] {
       return this.usedIn[this.componentId] ?? [];
     },
-    /** This page's component, straight from the store so every update repaints it. */
     component(): ComponentView | null {
       return this.byId(this.componentId) ?? null;
     },

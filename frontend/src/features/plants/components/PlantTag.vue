@@ -13,7 +13,6 @@ import { defineComponent, PropType } from "vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import VisibilityChip from "@/shared/components/ui/VisibilityChip.vue";
 
-/** The plant's painted tag: name in the display face, species and visibility. */
 export default defineComponent({
   name: "PlantTag",
   components: { VisibilityChip },
