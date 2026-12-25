@@ -2,11 +2,7 @@
   <p :id="labelId" class="chips-label">
     {{ t("water.fertilizer_prompt") }}
   </p>
-  <div
-    class="chips chips-group"
-    role="group"
-    :aria-labelledby="labelId"
-  >
+  <div class="chips chips-group" role="group" :aria-labelledby="labelId">
     <button
       v-for="type in fertilizerTypes"
       :key="type.id"

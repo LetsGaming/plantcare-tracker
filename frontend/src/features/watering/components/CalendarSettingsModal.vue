@@ -67,75 +67,7 @@
           <p class="settings-note">{{ t("calendar.settings.watering_categories_info") }}</p>
         </section>
 
-        <section class="settings-card">
-          <h2 class="settings-heading">{{ t("modal2.reminder_categories") }}</h2>
-
-          <p v-if="localCategories.length === 0" class="settings-note">
-            {{ t("modal2.no_reminder_categories") }}
-          </p>
-
-          <ion-list v-if="localCategories.length > 0">
-            <div v-for="(category, index) in localCategories" :key="index" class="category-row">
-              <ion-item lines="full">
-                <ion-input
-                  v-model="category.name"
-                  :aria-label="t('calendar2.category_name')"
-                  :placeholder="t('calendar.category.name_placeholder')"
-                  autocapitalize="words"
-                  autocorrect="off"
-                  :aria-invalid="nameErrors[index] ? 'true' : undefined"
-                  @ionInput="onNameInput(index)"
-                />
-                <input
-                  v-model="category.backgroundColor"
-                  type="color"
-                  class="color-input"
-                  :aria-label="t('calendar2.color_for', { name: category.name })"
-                  @input="debouncedUpdateCategories(index)"
-                />
-                <icon-button
-                  :icon="trashOutline"
-                  :label="t('calendar2.delete_category', { name: category.name })"
-                  color="danger"
-                  @press="askDelete(index)"
-                />
-              </ion-item>
-              <p v-if="nameErrors[index]" class="item-error" role="alert">
-                {{ nameErrors[index] }}
-              </p>
-            </div>
-          </ion-list>
-
-          <form class="new-category" novalidate @submit.prevent="addCategory">
-            <label class="new-category-label" for="new-category-name">
-              {{ t("final2.category_name_label") }}
-            </label>
-            <ion-item>
-              <ion-input
-                id="new-category-name"
-                v-model="newCategory.name"
-                :aria-label="t('final2.category_name_label')"
-                :placeholder="t('calendar.category.new_placeholder')"
-                autocapitalize="words"
-                autocorrect="off"
-                enterkeyhint="done"
-                :aria-invalid="newCategoryError ? 'true' : undefined"
-                @ionInput="newCategoryError = ''"
-              />
-              <input
-                v-model="newCategory.backgroundColor"
-                type="color"
-                class="color-input"
-                :aria-label="t('final2.pick_color')"
-                :title="t('final2.pick_color')"
-              />
-            </ion-item>
-            <p v-if="newCategoryError" class="item-error" role="alert">{{ newCategoryError }}</p>
-            <ion-button type="submit" expand="block" fill="outline">
-              {{ t("calendar.category.add_button") }}
-            </ion-button>
-          </form>
-        </section>
+        <reminder-categories :is-open="isOpen" @delete="pendingDelete = $event" />
       </div>
     </ion-content>
   </ion-modal>
@@ -151,7 +83,7 @@
 
   <confirm-dialog
     :is-open="pendingDelete !== null"
-    :title="t('calendar2.delete_title', { name: pendingDeleteName })"
+    :title="t('calendar2.delete_title', { name: pendingDelete?.name ?? '' })"
     :message="t('calendar2.delete_message')"
     :confirm-label="t('modal.delete')"
     danger
@@ -171,34 +103,21 @@ import {
   IonSelectOption,
   IonToggle,
   IonList,
-  IonInput,
   IonButton,
   IonLabel,
   IonIcon,
 } from "@ionic/vue";
-import { trashOutline, refreshOutline } from "ionicons/icons";
+import { refreshOutline } from "ionicons/icons";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
-import IconButton from "@/shared/components/ui/IconButton.vue";
+import ReminderCategories from "@/features/watering/components/ReminderCategories.vue";
+import { copyCategories } from "@/features/watering/utils/copyCategories";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
-import {
-  DEFAULT_WATERING_TOKENS,
-  categoryNameProblem,
-} from "@/features/watering/utils/categoryColors";
+import { DEFAULT_WATERING_TOKENS } from "@/features/watering/utils/categoryColors";
 import { readCssColor } from "@/features/watering/utils/themeColors";
-
 import Utils from "@/shared/utils/utils";
-
-const copyCategories = (list: readonly Category[]): Category[] =>
-  list.map((category) => ({ ...category }));
-
-const blankCategory = (): Category => ({
-  name: "",
-  textColor: "",
-  backgroundColor: readCssColor("--ink-soft", "#666666"),
-});
 
 export default defineComponent({
   name: "CalendarSettingsModal",
@@ -210,13 +129,12 @@ export default defineComponent({
     IonSelectOption,
     IonToggle,
     IonList,
-    IonInput,
     IonButton,
     IonLabel,
     IonIcon,
     ModalHeader,
     ConfirmDialog,
-    IconButton,
+    ReminderCategories,
   },
   props: {
     isOpen: Boolean,
@@ -225,33 +143,19 @@ export default defineComponent({
   setup(props) {
     return {
       ...useMountWhileOpen(() => props.isOpen),
-      trashOutline,
       refreshOutline,
     };
   },
   data() {
     return {
-      localCategories: [] as Category[],
       localWatering: [] as Category[],
-      nameErrors: {} as Record<number, string>,
-      newCategory: blankCategory(),
-      newCategoryError: "",
       showResetConfirm: false,
-      pendingDelete: null as number | null,
-      debouncedUpdateCategories: (() => undefined) as (index: number) => void,
+      pendingDelete: null as { index: number; name: string } | null,
       debouncedUpdateWateringCategories: (() => undefined) as (index: number) => void,
     };
   },
   created() {
-    this.localCategories = copyCategories(this.categories);
     this.localWatering = copyCategories(this.wateringCategories);
-    this.debouncedUpdateCategories = Utils.debounce((index: number) => {
-      const category = this.localCategories[index];
-      if (!category) return;
-      category.textColor = "";
-      this.emitCategories();
-    }, 300);
-
     this.debouncedUpdateWateringCategories = Utils.debounce((index: number) => {
       const category = this.localWatering[index];
       if (!category) return;
@@ -276,19 +180,10 @@ export default defineComponent({
         return { value: i, label: fmt.format(d) };
       });
     },
-    pendingDeleteName(): string {
-      return this.pendingDelete === null
-        ? ""
-        : (this.localCategories[this.pendingDelete]?.name ?? "");
-    },
   },
   watch: {
     isOpen(open: boolean) {
-      if (open) this.syncFromProps();
-    },
-    "categories.length"() {
-      this.localCategories = copyCategories(this.categories);
-      this.nameErrors = {};
+      if (open) this.localWatering = copyCategories(this.wateringCategories);
     },
     wateringCategories() {
       this.localWatering = copyCategories(this.wateringCategories);
@@ -309,13 +204,6 @@ export default defineComponent({
       this.$emit("close");
       this.release();
     },
-    syncFromProps() {
-      this.localCategories = copyCategories(this.categories);
-      this.localWatering = copyCategories(this.wateringCategories);
-      this.nameErrors = {};
-      this.newCategory = blankCategory();
-      this.newCategoryError = "";
-    },
     wateringColor(category: Category): string {
       if (category.backgroundColor) return category.backgroundColor;
       const token = DEFAULT_WATERING_TOKENS[category.name];
@@ -328,47 +216,9 @@ export default defineComponent({
       category.backgroundColor = (event.target as HTMLInputElement).value;
       this.debouncedUpdateWateringCategories(index);
     },
-    problemText(problem: "empty" | "duplicate" | null): string {
-      if (problem === "empty") return this.t("calendar2.name_required");
-      if (problem === "duplicate") return this.t("calendar2.name_taken");
-      return "";
-    },
-    otherNames(index: number): string[] {
-      return this.localCategories.filter((_, i) => i !== index).map((c) => c.name);
-    },
-    emitCategories() {
-      if (Object.values(this.nameErrors).some(Boolean)) return;
-      this.saveCategories(copyCategories(this.localCategories));
-    },
-    onNameInput(index: number) {
-      const problem = categoryNameProblem(
-        this.localCategories[index]?.name ?? "",
-        this.otherNames(index),
-      );
-      this.nameErrors = { ...this.nameErrors, [index]: this.problemText(problem) };
-      this.emitCategories();
-    },
-    addCategory() {
-      const problem = categoryNameProblem(
-        this.newCategory.name,
-        this.localCategories.map((c) => c.name),
-      );
-      if (problem) {
-        this.newCategoryError = this.problemText(problem);
-        return;
-      }
-      this.newCategory.name = this.newCategory.name.trim();
-      this.newCategory.textColor = "";
-      this.saveCategories([...this.categories, { ...this.newCategory }]);
-      this.newCategory = blankCategory();
-      this.newCategoryError = "";
-    },
-    askDelete(index: number) {
-      this.pendingDelete = index;
-    },
     confirmDelete() {
-      const index = this.pendingDelete;
-      if (index !== null) this.saveCategories(this.categories.filter((_, i) => i !== index));
+      const index = this.pendingDelete?.index;
+      if (index !== undefined) this.saveCategories(this.categories.filter((_, i) => i !== index));
       this.pendingDelete = null;
     },
     confirmReset() {
@@ -378,6 +228,8 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped src="./settingsCard.css"></style>
 
 <style scoped>
 .settings-column {
@@ -389,56 +241,10 @@ export default defineComponent({
   box-sizing: border-box;
 }
 
-.settings-card {
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-card);
-}
-
-.settings-heading {
-  font-size: var(--text-md);
-}
-
 .settings-heading-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-}
-
-.settings-note {
-  margin: var(--space-2) 0 0;
-  color: var(--ink-soft);
-  font-size: var(--text-xs);
-}
-
-.color-input {
-  width: var(--tap-min);
-  height: var(--tap-min);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
-}
-
-.item-error {
-  margin: var(--space-1) 0 0;
-  color: var(--ion-color-danger);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.new-category-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ion-text-color);
-}
-
-.new-category {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 </style>
