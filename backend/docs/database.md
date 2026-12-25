@@ -19,8 +19,8 @@ sessions (users)
 
 ## Migrations
 
-Migrations are TypeScript files registered in `migrations/index.ts` and applied in order at startup by
-`initDatabase()`. Kysely records applied names in its `kysely_migration` table, so each runs once.
+Every `NNNN_name.ts` file in `migrations/` is a migration. They are applied in name order at startup by
+`initDatabase()`, so adding one needs no registration. Kysely records applied names in its `kysely_migration` table, so each runs once.
 
 | Migration | What it does |
 |-----------|--------------|
