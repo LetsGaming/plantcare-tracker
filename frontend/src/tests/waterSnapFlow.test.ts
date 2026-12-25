@@ -97,7 +97,7 @@ const mountRound = async ({
     global: {
       plugins: [pinia],
       renderStubDefaultSlot: true,
-      stubs: { SnapButton: SnapButtonStub },
+      stubs: { SnapButton: SnapButtonStub, RoundFooter: false },
     },
   });
   await flushPromises();

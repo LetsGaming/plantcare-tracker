@@ -203,6 +203,7 @@ describe("WaterRound round fertilizer segment", () => {
         plugins: [pinia],
         renderStubDefaultSlot: true,
         mocks: { $router: { push: vi.fn() } },
+        stubs: { RoundFertilizer: false },
       },
     });
     await flushPromises();

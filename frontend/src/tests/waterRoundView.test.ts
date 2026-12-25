@@ -66,6 +66,7 @@ const defaultPlants = () => [
 type Vm = { save(): Promise<void>; saveLabel: string };
 
 const push = vi.fn();
+const roundParts = { RoundFertilizer: false, LastRoundBanner: false, RoundFooter: false };
 
 const mountRound = ({
   guest = false,
@@ -90,7 +91,12 @@ const mountRound = ({
   vi.mocked(watering.addBatch).mockResolvedValue([11, 12]);
   prepare?.(watering, plants);
   const wrapper = shallowMount(WaterRound, {
-    global: { plugins: [pinia], renderStubDefaultSlot: true, mocks: { $router: { push } } },
+    global: {
+      plugins: [pinia],
+      renderStubDefaultSlot: true,
+      mocks: { $router: { push } },
+      stubs: roundParts,
+    },
   });
   return { wrapper, watering, plants, session, vm: wrapper.vm as unknown as Vm };
 };
@@ -551,7 +557,7 @@ describe("WaterRound with the real stores", () => {
       plant(3, "Parched", 30, 14),
     ]) as PlantView[];
     const wrapper = shallowMount(WaterRound, {
-      global: { plugins: [pinia], renderStubDefaultSlot: true },
+      global: { plugins: [pinia], renderStubDefaultSlot: true, stubs: roundParts },
     });
     await flushPromises();
     return { wrapper, plants, watering };
