@@ -14,7 +14,7 @@ import {
 } from '../../images/infrastructure/LocalImageStorage';
 import { SQLiteImageRepository } from '../../images/infrastructure/SQLiteImageRepository';
 import { MULTIPART_LIMITS, translateUploadError } from '../../images/presentation/uploadErrors';
-import { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
+import { wateringUseCases } from '../../watering/application/WateringUseCases';
 import { SQLiteWateringRepository } from '../../watering/infrastructure/SQLiteWateringRepository';
 import { ConfirmSnapshotUseCase } from '../application/ConfirmSnapshot';
 import { MatchSnapshotUseCase } from '../application/MatchSnapshot';
@@ -59,7 +59,7 @@ export const recognitionRoutes =
             runInUploadSlot,
           ),
           confirm: new ConfirmSnapshotUseCase(
-            new CreateWateringRecordUseCase(new SQLiteWateringRepository()),
+            wateringUseCases(new SQLiteWateringRepository()).create,
             new SQLiteImageRepository(),
             ctx.embeddings,
             snapshots,

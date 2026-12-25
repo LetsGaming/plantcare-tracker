@@ -9,7 +9,7 @@ import type {
   SnapshotStore,
 } from '../../../src/modules/recognition/domain/Recognition';
 import type { ImageRepository, ImageVariantMeta } from '../../../src/modules/images/domain/Image';
-import type { CreateWateringRecordUseCase } from '../../../src/modules/watering/application/WateringUseCases';
+import type { wateringUseCases } from '../../../src/modules/watering/application/WateringUseCases';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -62,9 +62,9 @@ const setup = async (opts: Opts = {}) => {
       if (opts.saveEmbedding) await opts.saveEmbedding();
     },
   } as unknown as EmbeddingRepository;
-  const watering = {
-    execute: async () => ({ record: { id: 7 } }),
-  } as unknown as CreateWateringRecordUseCase;
+  const watering = (async () => ({ record: { id: 7 } })) as unknown as ReturnType<
+    typeof wateringUseCases
+  >['create'];
   const log = { warn: vi.fn(), info: vi.fn() };
   const useCase = new ConfirmSnapshotUseCase(
     watering,

@@ -10,16 +10,7 @@ import type {
   WateringRecordRow,
 } from '../../../src/modules/watering/domain/WateringRecord';
 import type { WateringSummary } from '../../../src/modules/watering/domain/wateringSummary';
-import {
-  GetFertilizerTypesUseCase,
-  GetWateringHistoryUseCase,
-  GetWateringRecordUseCase,
-  CreateWateringRecordUseCase,
-  UpdateWateringRecordUseCase,
-  DeleteWateringRecordUseCase,
-  CreateWateringBatchUseCase,
-  DeleteWateringBatchUseCase,
-} from '../../../src/modules/watering/application/WateringUseCases';
+import { wateringUseCases } from '../../../src/modules/watering/application/WateringUseCases';
 import { decodeCursor } from '../../../src/core/pagination';
 import { NotFoundError, ValidationError } from '../../../src/core/errors';
 
@@ -58,33 +49,33 @@ const makeMockRepo = (): WateringRepository => ({
 
 const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeof vi.fn>;
 
-// ── GetFertilizerTypesUseCase ─────────────────────────────────────────────────
+// ── wateringUseCases.fertilizerTypes ─────────────────────────────────────────
 
-describe('GetFertilizerTypesUseCase', () => {
+describe('wateringUseCases.fertilizerTypes', () => {
   it('returns the fertilizer type catalogue and reads it from the database once', async () => {
     const repo = makeMockRepo();
     asMock(repo.findFertilizerTypes).mockResolvedValue([
       { fertilizer_id: 1, fertilizer_name: 'NPK' },
     ]);
 
-    const useCase = new GetFertilizerTypesUseCase(repo);
-    expect(await useCase.execute()).toHaveLength(1);
-    expect(await useCase.execute()).toHaveLength(1);
+    const useCase = wateringUseCases(repo).fertilizerTypes;
+    expect(await useCase()).toHaveLength(1);
+    expect(await useCase()).toHaveLength(1);
     expect(repo.findFertilizerTypes).toHaveBeenCalledTimes(1);
   });
 
   it('throws NotFoundError when the catalogue is empty (missing seed data) and retries next time', async () => {
     const repo = makeMockRepo();
-    const useCase = new GetFertilizerTypesUseCase(repo);
-    await expect(useCase.execute()).rejects.toThrow(NotFoundError);
-    await expect(useCase.execute()).rejects.toThrow(NotFoundError);
+    const useCase = wateringUseCases(repo).fertilizerTypes;
+    await expect(useCase()).rejects.toThrow(NotFoundError);
+    await expect(useCase()).rejects.toThrow(NotFoundError);
     expect(repo.findFertilizerTypes).toHaveBeenCalledTimes(2);
   });
 });
 
-// ── GetWateringHistoryUseCase ─────────────────────────────────────────────────
+// ── wateringUseCases.history ─────────────────────────────────────────────────
 
-describe('GetWateringHistoryUseCase', () => {
+describe('wateringUseCases.history', () => {
   const rowsOf = (count: number): WateringRecordRow[] =>
     Array.from({ length: count }, (_, i) =>
       makeRow({ id: 100 - i, date: 1_700_000_000 - Math.floor(i / 2) }),
@@ -93,7 +84,7 @@ describe('GetWateringHistoryUseCase', () => {
   it('answers an empty first page with total 0 (no history is valid)', async () => {
     const repo = makeMockRepo();
     asMock(repo.findHistory).mockResolvedValue({ rows: [], total: 0 });
-    const page = await new GetWateringHistoryUseCase(repo).execute(1, 2, {
+    const page = await wateringUseCases(repo).history(1, 2, {
       limit: 50,
       cursor: null,
     });
@@ -108,7 +99,7 @@ describe('GetWateringHistoryUseCase', () => {
   it('trims the probe row, issues a cursor on the raw seconds and converts dates to ms', async () => {
     const repo = makeMockRepo();
     asMock(repo.findHistory).mockResolvedValue({ rows: rowsOf(4), total: 4 });
-    const page = await new GetWateringHistoryUseCase(repo).execute(1, 2, {
+    const page = await wateringUseCases(repo).history(1, 2, {
       limit: 3,
       cursor: null,
     });
@@ -126,7 +117,7 @@ describe('GetWateringHistoryUseCase', () => {
   it('asks for the total on the first page only', async () => {
     const repo = makeMockRepo();
     const cursor = { s: 'date', v: 5, id: 9 };
-    const page = await new GetWateringHistoryUseCase(repo).execute(1, 2, { limit: 50, cursor });
+    const page = await wateringUseCases(repo).history(1, 2, { limit: 50, cursor });
     expect(repo.findHistory).toHaveBeenCalledWith(1, 2, { limit: 50, cursor, withTotal: false });
     expect(page).not.toHaveProperty('total');
   });
@@ -134,19 +125,19 @@ describe('GetWateringHistoryUseCase', () => {
   it("throws NotFoundError when the plant is not the caller's", async () => {
     const repo = makeMockRepo();
     asMock(repo.findHistory).mockResolvedValue(null);
-    await expect(
-      new GetWateringHistoryUseCase(repo).execute(1, 2, { limit: 50, cursor: null }),
-    ).rejects.toThrow(NotFoundError);
+    await expect(wateringUseCases(repo).history(1, 2, { limit: 50, cursor: null })).rejects.toThrow(
+      NotFoundError,
+    );
   });
 });
 
-// ── GetWateringRecordUseCase ──────────────────────────────────────────────────
+// ── wateringUseCases.get ─────────────────────────────────────────────────────
 
-describe('GetWateringRecordUseCase', () => {
+describe('wateringUseCases.get', () => {
   it('returns the record as a wire item when found', async () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeRow());
-    const record = await new GetWateringRecordUseCase(repo).execute(7, 2);
+    const record = await wateringUseCases(repo).get(7, 2);
     expect(record).toEqual({
       id: 7,
       plant_id: 1,
@@ -158,17 +149,17 @@ describe('GetWateringRecordUseCase', () => {
 
   it('throws NotFoundError when the record does not exist or is foreign', async () => {
     const repo = makeMockRepo();
-    await expect(new GetWateringRecordUseCase(repo).execute(999, 2)).rejects.toThrow(NotFoundError);
+    await expect(wateringUseCases(repo).get(999, 2)).rejects.toThrow(NotFoundError);
   });
 });
 
-// ── CreateWateringRecordUseCase ───────────────────────────────────────────────
+// ── wateringUseCases.create ──────────────────────────────────────────────────
 
-describe('CreateWateringRecordUseCase', () => {
+describe('wateringUseCases.create', () => {
   it('creates a record and answers it with the plant summary without reading it back', async () => {
     const repo = makeMockRepo();
 
-    const result = await new CreateWateringRecordUseCase(repo).execute(1, 2, {
+    const result = await wateringUseCases(repo).create(1, 2, {
       date: '2024-06-01T10:00:00.000Z',
       usedFertilizer: true,
       fertilizerTypeId: 3,
@@ -189,7 +180,7 @@ describe('CreateWateringRecordUseCase', () => {
     const repo = makeMockRepo();
     const before = Math.floor(Date.now() / 1000);
 
-    await new CreateWateringRecordUseCase(repo).execute(1, 2, {});
+    await wateringUseCases(repo).create(1, 2, {});
 
     const dto = asMock(repo.create).mock.calls[0][0];
     expect(dto.usedFertilizer).toBe(false);
@@ -201,7 +192,7 @@ describe('CreateWateringRecordUseCase', () => {
   it('throws a field-scoped ValidationError for an invalid date', async () => {
     const repo = makeMockRepo();
     try {
-      await new CreateWateringRecordUseCase(repo).execute(1, 2, { date: 'garbage' });
+      await wateringUseCases(repo).create(1, 2, { date: 'garbage' });
       expect.unreachable('should have thrown');
     } catch (err) {
       expect(err).toBeInstanceOf(ValidationError);
@@ -211,37 +202,35 @@ describe('CreateWateringRecordUseCase', () => {
 
   it('rejects an invalid tz_offset before writing anything', async () => {
     const repo = makeMockRepo();
-    await expect(
-      new CreateWateringRecordUseCase(repo).execute(1, 2, { tz_offset: 9999 }),
-    ).rejects.toThrow(ValidationError);
+    await expect(wateringUseCases(repo).create(1, 2, { tz_offset: 9999 })).rejects.toThrow(
+      ValidationError,
+    );
     expect(repo.create).not.toHaveBeenCalled();
   });
 
   it('throws ValidationError for a malformed body', async () => {
     const repo = makeMockRepo();
-    await expect(
-      new CreateWateringRecordUseCase(repo).execute(1, 2, { usedFertilizer: 'yes' }),
-    ).rejects.toThrow(ValidationError);
+    await expect(wateringUseCases(repo).create(1, 2, { usedFertilizer: 'yes' })).rejects.toThrow(
+      ValidationError,
+    );
   });
 
   it('throws NotFoundError(Plant) when the insert matched no owned plant', async () => {
     const repo = makeMockRepo();
     asMock(repo.create).mockResolvedValue(null);
-    await expect(new CreateWateringRecordUseCase(repo).execute(999, 2, {})).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(wateringUseCases(repo).create(999, 2, {})).rejects.toThrow(NotFoundError);
     expect(repo.summariesFor).not.toHaveBeenCalled();
   });
 });
 
-// ── UpdateWateringRecordUseCase ───────────────────────────────────────────────
+// ── wateringUseCases.update ──────────────────────────────────────────────────
 
-describe('UpdateWateringRecordUseCase', () => {
+describe('wateringUseCases.update', () => {
   it('updates and answers the record with the summary of its plant', async () => {
     const repo = makeMockRepo();
     asMock(repo.update).mockResolvedValue(makeRow({ used_fertilizer: true, plant_id: 1 }));
 
-    const result = await new UpdateWateringRecordUseCase(repo).execute(7, 2, {
+    const result = await wateringUseCases(repo).update(7, 2, {
       usedFertilizer: true,
       tz_offset: -60,
     });
@@ -259,7 +248,7 @@ describe('UpdateWateringRecordUseCase', () => {
   it('normalises a provided date to epoch seconds', async () => {
     const repo = makeMockRepo();
 
-    await new UpdateWateringRecordUseCase(repo).execute(7, 2, {
+    await wateringUseCases(repo).update(7, 2, {
       date: '2024-06-01T10:00:00.000Z',
     });
 
@@ -268,29 +257,27 @@ describe('UpdateWateringRecordUseCase', () => {
 
   it('throws ValidationError when no fields are provided', async () => {
     const repo = makeMockRepo();
-    await expect(new UpdateWateringRecordUseCase(repo).execute(7, 2, {})).rejects.toThrow(
+    await expect(wateringUseCases(repo).update(7, 2, {})).rejects.toThrow(ValidationError);
+    await expect(wateringUseCases(repo).update(7, 2, { tz_offset: 0 })).rejects.toThrow(
       ValidationError,
     );
-    await expect(
-      new UpdateWateringRecordUseCase(repo).execute(7, 2, { tz_offset: 0 }),
-    ).rejects.toThrow(ValidationError);
   });
 
   it('throws NotFoundError when the update matched nothing', async () => {
     const repo = makeMockRepo();
     asMock(repo.update).mockResolvedValue(null);
-    await expect(
-      new UpdateWateringRecordUseCase(repo).execute(999, 2, { usedFertilizer: false }),
-    ).rejects.toThrow(NotFoundError);
+    await expect(wateringUseCases(repo).update(999, 2, { usedFertilizer: false })).rejects.toThrow(
+      NotFoundError,
+    );
   });
 });
 
-// ── DeleteWateringRecordUseCase ───────────────────────────────────────────────
+// ── wateringUseCases.remove ──────────────────────────────────────────────────
 
-describe('DeleteWateringRecordUseCase', () => {
+describe('wateringUseCases.remove', () => {
   it('deletes a record and answers the summary of its plant', async () => {
     const repo = makeMockRepo();
-    const result = await new DeleteWateringRecordUseCase(repo).execute(7, 2, '30');
+    const result = await wateringUseCases(repo).remove(7, 2, '30');
     expect(repo.delete).toHaveBeenCalledWith(7, 2);
     expect(repo.summariesFor).toHaveBeenCalledWith([1], 30);
     expect(result).toEqual({ summary: makeSummary() });
@@ -298,24 +285,20 @@ describe('DeleteWateringRecordUseCase', () => {
 
   it('rejects an invalid tz_offset before deleting', async () => {
     const repo = makeMockRepo();
-    await expect(new DeleteWateringRecordUseCase(repo).execute(7, 2, 'abc')).rejects.toThrow(
-      ValidationError,
-    );
+    await expect(wateringUseCases(repo).remove(7, 2, 'abc')).rejects.toThrow(ValidationError);
     expect(repo.delete).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundError when nothing was deleted', async () => {
     const repo = makeMockRepo();
     asMock(repo.delete).mockResolvedValue(null);
-    await expect(new DeleteWateringRecordUseCase(repo).execute(999, 2, undefined)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(wateringUseCases(repo).remove(999, 2, undefined)).rejects.toThrow(NotFoundError);
   });
 });
 
 // ── Batches ───────────────────────────────────────────────────────────────────
 
-describe('CreateWateringBatchUseCase', () => {
+describe('wateringUseCases.createBatch', () => {
   it('answers the inserted records and a summary per plant', async () => {
     const repo = makeMockRepo();
     asMock(repo.createMany).mockResolvedValue({
@@ -326,7 +309,7 @@ describe('CreateWateringBatchUseCase', () => {
       ]),
     });
 
-    const result = await new CreateWateringBatchUseCase(repo).execute(2, {
+    const result = await wateringUseCases(repo).createBatch(2, {
       entries: [
         { plantId: 1, usedFertilizer: false },
         { plantId: 5, usedFertilizer: true, fertilizerTypeId: 1 },
@@ -344,7 +327,7 @@ describe('CreateWateringBatchUseCase', () => {
     const repo = makeMockRepo();
     asMock(repo.createMany).mockResolvedValue(null);
     await expect(
-      new CreateWateringBatchUseCase(repo).execute(2, {
+      wateringUseCases(repo).createBatch(2, {
         entries: [{ plantId: 1, usedFertilizer: false }],
       }),
     ).rejects.toThrow(NotFoundError);
@@ -353,12 +336,12 @@ describe('CreateWateringBatchUseCase', () => {
 
   it('rejects duplicates, empty and oversized batches', async () => {
     const repo = makeMockRepo();
-    const useCase = new CreateWateringBatchUseCase(repo);
+    const useCase = wateringUseCases(repo).createBatch;
     const entry = { plantId: 1, usedFertilizer: false };
-    await expect(useCase.execute(2, { entries: [entry, entry] })).rejects.toThrow(ValidationError);
-    await expect(useCase.execute(2, { entries: [] })).rejects.toThrow(ValidationError);
+    await expect(useCase(2, { entries: [entry, entry] })).rejects.toThrow(ValidationError);
+    await expect(useCase(2, { entries: [] })).rejects.toThrow(ValidationError);
     await expect(
-      useCase.execute(2, {
+      useCase(2, {
         entries: Array.from({ length: 201 }, (_, i) => ({ plantId: i + 1, usedFertilizer: false })),
       }),
     ).rejects.toThrow(ValidationError);
@@ -366,7 +349,7 @@ describe('CreateWateringBatchUseCase', () => {
   });
 });
 
-describe('DeleteWateringBatchUseCase', () => {
+describe('wateringUseCases.removeBatch', () => {
   it('answers the summaries of the plants whose records were deleted', async () => {
     const repo = makeMockRepo();
     asMock(repo.deleteMany).mockResolvedValue(
@@ -376,7 +359,7 @@ describe('DeleteWateringBatchUseCase', () => {
       ]),
     );
 
-    const result = await new DeleteWateringBatchUseCase(repo).execute(2, { ids: [10, 11] });
+    const result = await wateringUseCases(repo).removeBatch(2, { ids: [10, 11] });
 
     expect(repo.deleteMany).toHaveBeenCalledWith(2, [10, 11], 0);
     expect(repo.summariesFor).not.toHaveBeenCalled();
@@ -386,7 +369,7 @@ describe('DeleteWateringBatchUseCase', () => {
   it('throws NotFoundError when any id is foreign', async () => {
     const repo = makeMockRepo();
     asMock(repo.deleteMany).mockResolvedValue(null);
-    await expect(new DeleteWateringBatchUseCase(repo).execute(2, { ids: [10] })).rejects.toThrow(
+    await expect(wateringUseCases(repo).removeBatch(2, { ids: [10] })).rejects.toThrow(
       NotFoundError,
     );
   });

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { ImageRepository, ImageVariantMeta } from '../../images/domain/Image';
 import { MAX_IMAGES_PER_ENTITY } from '../../images/domain/Image';
-import type { CreateWateringRecordUseCase } from '../../watering/application/WateringUseCases';
+import type { wateringUseCases } from '../../watering/application/WateringUseCases';
 import { GENERATED_VARIANT_WIDTHS, toStoredImagePath, variantName } from '../../../core/config';
 import { NotFoundError } from '../../../core/errors';
 import { parseOrThrow } from '../../../core/validation';
@@ -15,6 +15,8 @@ import type {
   RecognitionLogger,
   SnapshotStore,
 } from '../domain/Recognition';
+
+type CreateWatering = ReturnType<typeof wateringUseCases>['create'];
 
 const ConfirmSchema = z.object({
   plantId: z.number().int().positive(),
@@ -30,7 +32,7 @@ export interface ConfirmResult {
 
 export class ConfirmSnapshotUseCase {
   constructor(
-    private readonly createWatering: CreateWateringRecordUseCase,
+    private readonly createWatering: CreateWatering,
     private readonly images: ImageRepository,
     private readonly embeddings: EmbeddingRepository,
     private readonly snapshots: SnapshotStore,
@@ -47,7 +49,7 @@ export class ConfirmSnapshotUseCase {
     const snap = this.snapshots.take(snapshotId, userId);
     if (!snap) throw new NotFoundError('Snapshot');
     try {
-      const { record } = await this.createWatering.execute(data.plantId, userId, {
+      const { record } = await this.createWatering(data.plantId, userId, {
         usedFertilizer: data.usedFertilizer,
         fertilizerTypeId: data.fertilizerTypeId,
       });

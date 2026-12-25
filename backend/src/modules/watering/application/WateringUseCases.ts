@@ -116,143 +116,126 @@ export interface WateringHistoryPage extends Page<WateringItem> {
 
 // ── Use Cases ─────────────────────────────────────────────────────────────────
 
-export class GetFertilizerTypesUseCase {
-  private cached: FertilizerType[] | null = null;
+export const wateringUseCases = (repo: WateringRepository) => {
+  let fertilizerTypeCache: FertilizerType[] | null = null;
 
-  constructor(private readonly repo: WateringRepository) {}
+  return {
+    /** The catalogue is static seed data, so it is read once per process. */
+    fertilizerTypes: async (): Promise<FertilizerType[]> => {
+      if (fertilizerTypeCache) return fertilizerTypeCache;
+      const types = await repo.findFertilizerTypes();
+      // An empty catalogue means the seed data is missing, surfaced as
+      // 404 so the client can distinguish it from "no records yet".
+      if (!types.length) throw new NotFoundError('Fertilizer types');
+      fertilizerTypeCache = types;
+      return types;
+    },
 
-  /** The catalogue is static seed data, so it is read once per process. */
-  async execute(): Promise<FertilizerType[]> {
-    if (this.cached) return this.cached;
-    const types = await this.repo.findFertilizerTypes();
-    // An empty catalogue means the seed data is missing, surfaced as
-    // 404 so the client can distinguish it from "no records yet".
-    if (!types.length) throw new NotFoundError('Fertilizer types');
-    this.cached = types;
-    return types;
-  }
-}
+    history: async (
+      plantId: number,
+      userId: number,
+      query: { limit: number; cursor: Cursor | null },
+    ): Promise<WateringHistoryPage> => {
+      const found = await repo.findHistory(plantId, userId, {
+        limit: query.limit,
+        cursor: query.cursor,
+        withTotal: query.cursor === null,
+      });
+      if (!found) throw new NotFoundError('Plant');
+      const page = toPage(found.rows, {
+        limit: query.limit,
+        sort: 'date',
+        key: (row) => ({ v: row.date, id: row.id }),
+      });
+      return {
+        items: page.items.map(toWateringItem),
+        nextCursor: page.nextCursor,
+        ...(found.total === undefined ? {} : { total: found.total }),
+      };
+    },
 
-export class GetWateringHistoryUseCase {
-  constructor(private readonly repo: WateringRepository) {}
+    get: async (recordId: number, userId: number): Promise<WateringItem> => {
+      const record = await repo.findById(recordId, userId);
+      if (!record) throw new NotFoundError('Watering record');
+      return toWateringItem(record);
+    },
 
-  async execute(
-    plantId: number,
-    userId: number,
-    query: { limit: number; cursor: Cursor | null },
-  ): Promise<WateringHistoryPage> {
-    const found = await this.repo.findHistory(plantId, userId, {
-      limit: query.limit,
-      cursor: query.cursor,
-      withTotal: query.cursor === null,
-    });
-    if (!found) throw new NotFoundError('Plant');
-    const page = toPage(found.rows, {
-      limit: query.limit,
-      sort: 'date',
-      key: (row) => ({ v: row.date, id: row.id }),
-    });
-    return {
-      items: page.items.map(toWateringItem),
-      nextCursor: page.nextCursor,
-      ...(found.total === undefined ? {} : { total: found.total }),
-    };
-  }
-}
+    create: async (
+      plantId: number,
+      userId: number,
+      input: unknown,
+    ): Promise<WateringWriteResult> => {
+      const data = parseOrThrow(CreateWateringSchema, input, 'Invalid watering data');
+      const tz = parseTzOffset(data.tz_offset);
+      const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
 
-export class GetWateringRecordUseCase {
-  constructor(private readonly repo: WateringRepository) {}
+      // The repository inserts via "... WHERE EXISTS (plant owned by user)";
+      // no row back means the plant does not exist or is not the caller's.
+      const row = await repo.create(
+        {
+          plantId,
+          date: epochSeconds,
+          usedFertilizer: data.usedFertilizer,
+          fertilizerTypeId: data.fertilizerTypeId ?? null,
+        },
+        userId,
+      );
+      if (!row) throw new NotFoundError('Plant');
 
-  async execute(recordId: number, userId: number): Promise<WateringItem> {
-    const record = await this.repo.findById(recordId, userId);
-    if (!record) throw new NotFoundError('Watering record');
-    return toWateringItem(record);
-  }
-}
+      return { record: toWateringItem(row), summary: await summaryOf(repo, plantId, tz) };
+    },
 
-export class CreateWateringRecordUseCase {
-  constructor(private readonly repo: WateringRepository) {}
+    update: async (
+      recordId: number,
+      userId: number,
+      input: unknown,
+    ): Promise<WateringWriteResult> => {
+      const data = parseOrThrow(UpdateWateringSchema, input, 'Invalid watering data');
+      const tz = parseTzOffset(data.tz_offset);
+      const dateSeconds = data.date !== undefined ? requireEpochSeconds(data.date) : undefined;
 
-  async execute(plantId: number, userId: number, input: unknown): Promise<WateringWriteResult> {
-    const data = parseOrThrow(CreateWateringSchema, input, 'Invalid watering data');
-    const tz = parseTzOffset(data.tz_offset);
-    const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
-
-    // The repository inserts via "... WHERE EXISTS (plant owned by user)";
-    // no row back means the plant does not exist or is not the caller's.
-    const row = await this.repo.create(
-      {
-        plantId,
-        date: epochSeconds,
+      const row = await repo.update(recordId, userId, {
+        date: dateSeconds,
         usedFertilizer: data.usedFertilizer,
-        fertilizerTypeId: data.fertilizerTypeId ?? null,
-      },
-      userId,
-    );
-    if (!row) throw new NotFoundError('Plant');
+        fertilizerTypeId: data.fertilizerTypeId,
+      });
+      if (!row) throw new NotFoundError('Watering record');
 
-    return { record: toWateringItem(row), summary: await summaryOf(this.repo, plantId, tz) };
-  }
-}
+      return { record: toWateringItem(row), summary: await summaryOf(repo, row.plant_id, tz) };
+    },
 
-export class UpdateWateringRecordUseCase {
-  constructor(private readonly repo: WateringRepository) {}
+    remove: async (
+      recordId: number,
+      userId: number,
+      rawTzOffset: unknown,
+    ): Promise<{ summary: WateringSummary }> => {
+      const tz = parseTzOffset(rawTzOffset);
+      const plantId = await repo.delete(recordId, userId);
+      if (plantId === null) throw new NotFoundError('Watering record');
+      return { summary: await summaryOf(repo, plantId, tz) };
+    },
 
-  async execute(recordId: number, userId: number, input: unknown): Promise<WateringWriteResult> {
-    const data = parseOrThrow(UpdateWateringSchema, input, 'Invalid watering data');
-    const tz = parseTzOffset(data.tz_offset);
-    const dateSeconds = data.date !== undefined ? requireEpochSeconds(data.date) : undefined;
+    createBatch: async (userId: number, input: unknown): Promise<WateringBatchResult> => {
+      const data = parseOrThrow(CreateWateringBatchSchema, input, 'Invalid watering batch');
+      const tz = parseTzOffset(data.tz_offset);
+      const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
+      const created = await repo.createMany(userId, data.entries, epochSeconds, tz);
+      if (!created) throw new NotFoundError('Plant');
+      return {
+        records: created.records.map(toWateringItem),
+        summaries: Object.fromEntries(created.summaries),
+      };
+    },
 
-    const row = await this.repo.update(recordId, userId, {
-      date: dateSeconds,
-      usedFertilizer: data.usedFertilizer,
-      fertilizerTypeId: data.fertilizerTypeId,
-    });
-    if (!row) throw new NotFoundError('Watering record');
-
-    return { record: toWateringItem(row), summary: await summaryOf(this.repo, row.plant_id, tz) };
-  }
-}
-
-export class DeleteWateringRecordUseCase {
-  constructor(private readonly repo: WateringRepository) {}
-
-  async execute(
-    recordId: number,
-    userId: number,
-    rawTzOffset: unknown,
-  ): Promise<{ summary: WateringSummary }> {
-    const tz = parseTzOffset(rawTzOffset);
-    const plantId = await this.repo.delete(recordId, userId);
-    if (plantId === null) throw new NotFoundError('Watering record');
-    return { summary: await summaryOf(this.repo, plantId, tz) };
-  }
-}
-
-export class CreateWateringBatchUseCase {
-  constructor(private readonly repo: WateringRepository) {}
-
-  async execute(userId: number, input: unknown): Promise<WateringBatchResult> {
-    const data = parseOrThrow(CreateWateringBatchSchema, input, 'Invalid watering batch');
-    const tz = parseTzOffset(data.tz_offset);
-    const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
-    const created = await this.repo.createMany(userId, data.entries, epochSeconds, tz);
-    if (!created) throw new NotFoundError('Plant');
-    return {
-      records: created.records.map(toWateringItem),
-      summaries: Object.fromEntries(created.summaries),
-    };
-  }
-}
-
-export class DeleteWateringBatchUseCase {
-  constructor(private readonly repo: WateringRepository) {}
-
-  async execute(userId: number, input: unknown): Promise<{ summaries: WateringSummaries }> {
-    const data = parseOrThrow(DeleteWateringBatchSchema, input, 'Invalid watering batch');
-    const tz = parseTzOffset(data.tz_offset);
-    const summaries = await this.repo.deleteMany(userId, data.ids, tz);
-    if (!summaries) throw new NotFoundError('Watering record');
-    return { summaries: Object.fromEntries(summaries) };
-  }
-}
+    removeBatch: async (
+      userId: number,
+      input: unknown,
+    ): Promise<{ summaries: WateringSummaries }> => {
+      const data = parseOrThrow(DeleteWateringBatchSchema, input, 'Invalid watering batch');
+      const tz = parseTzOffset(data.tz_offset);
+      const summaries = await repo.deleteMany(userId, data.ids, tz);
+      if (!summaries) throw new NotFoundError('Watering record');
+      return { summaries: Object.fromEntries(summaries) };
+    },
+  };
+};
