@@ -52,26 +52,22 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, ref } from "vue";
 import { mapActions, mapState } from "pinia";
 import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { add } from "ionicons/icons";
 
 import Calendar from "@/features/watering/components/Calendar.vue";
-import WateringRecordModal, {
-  WateringDraft,
-} from "@/features/watering/components/WateringRecordModal.vue";
+import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
 
 import { useSessionStore } from "@/features/account/stores/session";
-import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import { useWateringStore } from "@/features/watering/stores/watering";
-import ToastService from "@/shared/services/general/ToastService";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { formatDisplayDate, toDayKey } from "@/shared/utils/localDate";
+import { toDayKey } from "@/shared/utils/localDate";
+import { fertilizerUsage, recordDetails } from "@/features/watering/utils/recordDisplay";
+import { useRecordWrites } from "@/features/watering/utils/useRecordWrites";
 import { fertilizerLabel } from "@/shared/utils/enumLabels";
 import { recordCategory } from "@/features/watering/utils/wateringCategories";
-
-const TOAST_MS = 6000;
 
 let recordsCount = 0;
 
@@ -89,19 +85,23 @@ export default defineComponent({
     showAddButton: { type: Boolean, default: true },
     showEditButton: { type: Boolean, default: true },
   },
-  setup() {
-    return { add };
+  setup(props) {
+    const selectedRecord = ref<WateringEntry | null>(null);
+    const showModal = ref(false);
+    const modalMode = ref<"add" | "edit">("add");
+    const writes = useRecordWrites({
+      plantId: () => props.plantId,
+      showModal,
+      modalMode,
+      selectedRecord,
+    });
+    return { add, selectedRecord, showModal, modalMode, ...writes };
   },
   data() {
     return {
       selectedDate: null as string | null,
-      selectedRecord: null as WateringEntry | null,
-
       showPopover: false,
-      showModal: false,
-      modalMode: "add" as "add" | "edit",
       modalDay: "",
-      isSaving: false,
       loadingOlder: false,
       headingId: `watering-records-${++recordsCount}`,
     };
@@ -150,41 +150,11 @@ export default defineComponent({
       ];
     },
     popoverInfo(): PopoverItem | undefined {
-      if (!this.selectedRecord) return;
-
       const record = this.selectedRecord;
-      const fields: PopoverField[] = [
-        {
-          label: this.t("watering.records.date"),
-          value: formatDisplayDate(record.date, localizationService.getLocale()),
-        },
-        {
-          label: this.t("watering.records.fertilizer_used"),
-          value: record.usedFertilizer ? this.t("common.yes") : this.t("common.no"),
-        },
-      ];
-
-      const typeName = this.typeName(record.fertilizerTypeId);
-      if (record.usedFertilizer && typeName) {
-        fields.push({
-          label: this.t("watering.records.fertilizer_type"),
-          value: fertilizerLabel(typeName),
-        });
-      }
-
-      return { title: this.t("watering.records.details"), fields };
+      return record ? recordDetails(record, this.typeName(record.fertilizerTypeId)) : undefined;
     },
     averageFertilizerUsage(): string {
-      if (!this.records.length) return this.t("watering.records.no_data");
-
-      const ratio = this.records.filter((r) => r.usedFertilizer).length / this.records.length;
-
-      if (ratio === 1) return this.t("watering.records.fertilizer_usage.every_time");
-      if (ratio >= 0.75) return this.t("watering.records.fertilizer_usage.mostly");
-      if (ratio >= 0.5) return this.t("watering.records.fertilizer_usage.about_every_second");
-      if (ratio >= 0.25) return this.t("watering.records.fertilizer_usage.occasional");
-      if (ratio > 0) return this.t("watering.records.fertilizer_usage.rarely");
-      return this.t("watering.records.fertilizer_usage.never");
+      return fertilizerUsage(this.records);
     },
   },
   methods: {
@@ -192,9 +162,6 @@ export default defineComponent({
       ensureRecords: "ensureRecords",
       loadOlder: "loadOlder",
       ensureFertilizerTypes: "ensureFertilizerTypes",
-      createRecord: "addRecord",
-      updateRecord: "editRecord",
-      removeRecord: "deleteRecord",
     }),
     t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars, key);
@@ -239,97 +206,6 @@ export default defineComponent({
       if (!this.selectedRecord) this.openAdd(day);
 
       this.selectedDate = day;
-    },
-
-    toPayload(draft: WateringDraft): AddWateringRecord {
-      return {
-        date: draft.date,
-        usedFertilizer: draft.fertilizerTypeId !== undefined,
-        fertilizerTypeId: draft.fertilizerTypeId,
-      };
-    },
-
-    async submitDraft(draft: WateringDraft) {
-      if (this.isSaving) return;
-      const payload = this.toPayload(draft);
-      const editing = this.modalMode === "edit" ? this.selectedRecord : null;
-
-      this.isSaving = true;
-      try {
-        if (editing) {
-          await this.updateRecord(this.plantId, editing.id, payload);
-          ToastService.showSuccess({ key: "plantdetail.record_updated" });
-        } else {
-          const created = await this.createRecord(this.plantId, payload);
-          ToastService.showToastWithAction(
-            { key: "plantdetail.record_saved" },
-            this.t("plantdetail.undo"),
-            () => void this.undoCreate(created.id),
-            UNDO_TOAST_MS,
-          );
-        }
-        this.isSaving = false;
-        this.showModal = false;
-      } catch (error) {
-        console.error("Saving the watering failed:", error);
-        this.isSaving = false;
-        ToastService.showToastWithAction(
-          { key: "plantdetail.save_failed" },
-          this.t("toast.retry"),
-          () => void this.submitDraft(draft),
-          TOAST_MS,
-        );
-      }
-    },
-
-    async undoCreate(recordId: number) {
-      try {
-        await this.removeRecord(this.plantId, recordId);
-        ToastService.showSuccess({ key: "plantdetail.undone" });
-      } catch (error) {
-        console.error("Undo watering failed:", error);
-      }
-    },
-
-    async deleteSelected() {
-      const record = this.selectedRecord;
-      if (!record || this.isSaving) return;
-
-      this.isSaving = true;
-      try {
-        await this.removeRecord(this.plantId, record.id);
-        this.isSaving = false;
-        this.showModal = false;
-        this.selectedRecord = null;
-        ToastService.showToastWithAction(
-          { key: "plantdetail.record_deleted" },
-          this.t("plantdetail.undo"),
-          () => void this.restore(record),
-          UNDO_TOAST_MS,
-        );
-      } catch (error) {
-        console.error("Deleting the watering failed:", error);
-        this.isSaving = false;
-        ToastService.showToastWithAction(
-          { key: "plantdetail.delete_failed" },
-          this.t("toast.retry"),
-          () => void this.deleteSelected(),
-          TOAST_MS,
-        );
-      }
-    },
-
-    async restore(record: WateringEntry) {
-      try {
-        await this.createRecord(this.plantId, {
-          date: record.date,
-          usedFertilizer: record.usedFertilizer,
-          fertilizerTypeId: record.fertilizerTypeId,
-        });
-        ToastService.showSuccess({ key: "plantdetail.record_restored" });
-      } catch (error) {
-        console.error("Restoring the watering failed:", error);
-      }
     },
   },
 });
