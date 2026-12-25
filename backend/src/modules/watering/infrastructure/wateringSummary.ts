@@ -9,11 +9,7 @@ import {
   type WateringSummary,
 } from '../domain/wateringSummary';
 
-/**
- * Programmer error, not a client error: callers validate request input with
- * parseTzOffset. A NaN or fractional offset would make SQLite's date() return
- * NULL and silently drop the average.
- */
+/** A NaN or fractional offset makes SQLite's date() return NULL and silently drops the average. */
 const assertTzMinutes = (tzMinutes: number): void => {
   if (!Number.isInteger(tzMinutes) || tzMinutes < TZ_OFFSET_MIN || tzMinutes > TZ_OFFSET_MAX) {
     throw new Error(
@@ -22,7 +18,6 @@ const assertTzMinutes = (tzMinutes: number): void => {
   }
 };
 
-/** SQLite date modifier for a local day boundary, e.g. '+120 minutes'. */
 export const tzModifier = (tzMinutes: number): string => {
   assertTzMinutes(tzMinutes);
   return `${tzMinutes < 0 ? '-' : '+'}${Math.abs(tzMinutes)} minutes`;
@@ -35,12 +30,7 @@ export interface SummaryColumns {
   distinct_local_days: RawBuilder<number>;
 }
 
-/**
- * Correlated scalar subqueries over `plantIdRef` (e.g. 'p.id'). Each is served
- * by idx_watering_history(plant_id, date DESC, id DESC): MAX and MIN read one index
- * entry, the fertilizer MAX stops at the first fertilized entry, the day count
- * walks only that plant's entries.
- */
+/** Each subquery is served by idx_watering_history without a full scan of the history. */
 export const summaryColumns = (plantIdRef: string, tzMinutes: number): SummaryColumns => {
   assertTzMinutes(tzMinutes);
   const plantId = sql.ref(plantIdRef);
@@ -76,11 +66,7 @@ export const summaryFromRow = (row: SummaryRow, tzMinutes: number): WateringSumm
   return toWateringSummary(aggregates, tzMinutes);
 };
 
-/**
- * Summaries for the given plants in one query; ids that do not exist are absent from the map.
- * Inside a transaction pass it as `db`: the transaction holds the single connection, so
- * reading through getKysely() there would deadlock.
- */
+/** Inside a transaction, pass it as `db`: it holds the only connection, so getKysely() would deadlock. */
 export const loadSummaries = async (
   plantIds: readonly number[],
   tzMinutes: number,

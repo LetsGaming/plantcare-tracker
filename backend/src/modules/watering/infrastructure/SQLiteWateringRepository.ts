@@ -28,10 +28,6 @@ const RECORD_COLUMNS = ['id', 'plant_id', 'date', 'used_fertilizer', 'fertilizer
 const ownedPlantIds = (userId: number) =>
   getKysely().selectFrom('plants').select('id').where('user_id', '=', userId);
 
-/**
- * Keyset page of one plant's history, newest first, read straight from
- * idx_watering_history(plant_id, date DESC, id DESC) without a sort.
- */
 export const historyPageQuery = (plantId: number, query: WateringHistoryQuery) =>
   applyKeyset(
     getKysely()

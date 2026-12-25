@@ -1,9 +1,3 @@
-/**
- * Use cases for watering records and fertilizer types. Writes answer with
- * what changed (the records plus the watering summaries of the affected
- * plants) so clients never re-read histories after a write.
- */
-
 import { z } from 'zod';
 import { toPage, type Cursor, type Page } from '../../../core/pagination';
 import {
@@ -66,7 +60,6 @@ export const UpdateWateringSchema = z
 const MIN_WATERING_SEC = Date.UTC(2000, 0, 1) / 1000;
 const MAX_FUTURE_SEC = 24 * 60 * 60;
 
-/** Shared guard: normalise or throw the field-scoped ValidationError. */
 const requireEpochSeconds = (date: string | number, nowSec = Date.now() / 1000): number => {
   const seconds = toEpochSeconds(date);
   if (seconds === null) {
@@ -110,12 +103,10 @@ export const wateringUseCases = (repo: WateringRepository) => {
   let fertilizerTypeCache: FertilizerType[] | null = null;
 
   return {
-    /** The catalogue is static seed data, so it is read once per process. */
     fertilizerTypes: async (): Promise<FertilizerType[]> => {
       if (fertilizerTypeCache) return fertilizerTypeCache;
       const types = await repo.findFertilizerTypes();
-      // An empty catalogue means the seed data is missing, surfaced as
-      // 404 so the client can distinguish it from "no records yet".
+      // An empty catalogue means missing seed data; 404 keeps it apart from "no records yet".
       if (!types.length) throw new NotFoundError('Fertilizer types');
       fertilizerTypeCache = types;
       return types;
@@ -159,8 +150,6 @@ export const wateringUseCases = (repo: WateringRepository) => {
       const tz = parseTzOffset(data.tz_offset);
       const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
 
-      // The repository inserts via "... WHERE EXISTS (plant owned by user)";
-      // no row back means the plant does not exist or is not the caller's.
       const row = await repo.create(
         {
           plantId,

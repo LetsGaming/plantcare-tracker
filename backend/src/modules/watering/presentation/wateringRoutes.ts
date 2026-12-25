@@ -1,9 +1,3 @@
-/**
- * Composition root for the watering module.
- *
- * Guest read-only access is enforced once for the whole API (guestReadOnly).
- */
-
 import type { FastifyPluginAsync } from 'fastify';
 import { SQLiteWateringRepository } from '../infrastructure/SQLiteWateringRepository';
 import { createWateringController } from './wateringController';

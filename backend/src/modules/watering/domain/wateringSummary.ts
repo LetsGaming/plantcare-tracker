@@ -1,14 +1,13 @@
 import { ValidationError } from '../../../core/errors';
 
-/** Epoch milliseconds, or null when there is nothing to report. */
 export interface WateringSummary {
   last_watered_at: number | null;
   last_fertilized_at: number | null;
-  /** Mean gap in local calendar days between distinct watering days; null with fewer than two. */
+  /** Mean gap in local calendar days between watering days; null with fewer than two. */
   avg_interval_days: number | null;
 }
 
-/** Aggregates over one plant's watering records; dates are epoch seconds as stored. */
+/** Dates are epoch seconds. */
 export interface WateringAggregates {
   lastWateredSec: number | null;
   lastFertilizedSec: number | null;
@@ -21,7 +20,7 @@ export const TZ_OFFSET_MAX = 840;
 const SECONDS_PER_DAY = 86400;
 const SECONDS_PER_MINUTE = 60;
 
-/** Minutes east of UTC (the negated Date#getTimezoneOffset); absent means UTC. */
+/** Minutes east of UTC (the negated Date#getTimezoneOffset). */
 export const parseTzOffset = (raw: unknown): number => {
   if (raw === undefined || raw === '') return 0;
   if (typeof raw !== 'string' && typeof raw !== 'number') {
@@ -42,10 +41,7 @@ const localDayNumber = (epochSec: number, tzMinutes: number): number =>
 
 const toMillis = (sec: number | null): number | null => (sec === null ? null : sec * 1000);
 
-/**
- * Mirrors frontend averageIntervalDays: whole local calendar days between the
- * first and last watering day divided by (distinct days - 1), unrounded.
- */
+/** Must match averageIntervalDays in the frontend. */
 export const toWateringSummary = (agg: WateringAggregates, tzMinutes: number): WateringSummary => {
   let avg: number | null = null;
   if (agg.distinctLocalDays >= 2 && agg.firstWateredSec !== null && agg.lastWateredSec !== null) {
