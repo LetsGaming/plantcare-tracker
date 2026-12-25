@@ -76,6 +76,7 @@ export default tseslint.config(
     files: ['tests/**', 'vitest.config.ts'],
     rules: { '@typescript-eslint/no-explicit-any': 'off', 'no-restricted-imports': 'off' },
   },
+  { files: ['src/**'], rules: { 'max-lines': ['error', 300] } },
   { files: ['**/*.{js,mjs,cjs}'], ...tseslint.configs.disableTypeChecked },
   prettier,
 );
