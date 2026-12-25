@@ -80,6 +80,12 @@ describe('recognition readiness', () => {
     expect(createRecognition({ embedder }, log).ready).toBe(true);
     expect(createRecognition({ embedder: null }, log).ready).toBe(true);
   });
+
+  it('keeps an injected embedder when load runs', async () => {
+    const recognition = createRecognition({ embedder }, log);
+    await recognition.load();
+    expect(recognition.embedder).toBe(embedder);
+  });
 });
 
 describe('lazy idle browser', () => {

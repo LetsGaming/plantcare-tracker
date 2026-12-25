@@ -56,11 +56,13 @@ export const createRecognition = (
 
   const load = (): Promise<void> => {
     loading ??= (async () => {
-      try {
-        install(await loader());
-      } catch (err) {
-        log.warn({ err }, 'plant recognition failed to load');
-        install(null);
+      if (deps.embedder === undefined) {
+        try {
+          install(await loader());
+        } catch (err) {
+          log.warn({ err }, 'plant recognition failed to load');
+          install(null);
+        }
       }
       embedImages?.backfill().catch((err) => log.warn({ err }, 'embedding backfill failed'));
     })();
