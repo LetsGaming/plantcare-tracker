@@ -189,7 +189,7 @@ describe("Calendar marker styles", () => {
   };
 
   it("draws organic as a solid ring and mineral as a dashed ring", () => {
-    const calendar = source("features/watering/components/Calendar.vue");
+    const calendar = source("features/watering/components/CalendarGrid.vue");
     expect(ruleBody(calendar, ".is-water .day-number")).toMatch(/background:\s*var\(--marker-bg\)/);
     expect(ruleBody(calendar, ".is-organic .day-number")).toMatch(
       /border:\s*3px solid var\(--marker-bg\)/,

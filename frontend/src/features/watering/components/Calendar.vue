@@ -17,37 +17,15 @@
       <icon-button :icon="chevronForward" :label="t('a11y.next_month')" @press="goToMonth(1)" />
     </div>
 
-    <table class="calendar-grid" role="grid" :aria-label="monthLabel">
-      <thead>
-        <tr>
-          <th v-for="weekday in weekdays" :key="weekday.index" scope="col" :abbr="weekday.long">
-            {{ weekday.short }}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(week, weekIndex) in weeks" :key="weekIndex">
-          <td v-for="(cell, cellIndex) in week" :key="cellIndex">
-            <button
-              v-if="cell"
-              type="button"
-              class="day"
-              :class="cell.classes"
-              :style="cell.style"
-              :data-day="cell.key"
-              :tabindex="cell.key === focusKey ? 0 : -1"
-              :aria-label="cell.label"
-              :aria-pressed="cell.key === selectedDate"
-              :aria-current="cell.isToday ? 'date' : undefined"
-              @click="selectDay(cell.key, $event)"
-              @keydown="onKeydown($event, cell.key)"
-            >
-              <span class="day-number">{{ cell.day }}</span>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <calendar-grid
+      :label="monthLabel"
+      :weekdays="weekdays"
+      :weeks="weeks"
+      :focus-key="focusKey"
+      :selected-date="selectedDate"
+      @select="selectDay"
+      @day-keydown="onKeydown"
+    />
 
     <calendar-legend v-if="legendItems.length > 0" :legend-items="legendItems" />
 
@@ -80,45 +58,28 @@ import Popover from "@/features/watering/components/Popover.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import CalendarLegend from "./CalendarLegend.vue";
+import CalendarGrid from "@/features/watering/components/CalendarGrid.vue";
+import {
+  buildDayCell,
+  keyboardTarget,
+  legendFor,
+  monthWeeks,
+  resolveWateringColors,
+  weekdayHeaders,
+  type DayCell,
+  type LegendItem,
+  type MarkerMode,
+  type Weekday,
+} from "@/features/watering/utils/calendarCells";
 import localizationService from "@/shared/services/general/LocalizationService";
 import {
-  DEFAULT_WATERING_TOKENS,
   ResolvedCategoryColors,
   resolveCategoryColors,
 } from "@/features/watering/utils/categoryColors";
 import { dayTick } from "@/shared/utils/dayTick";
 import { readCssColor, watchTheme } from "@/features/watering/utils/themeColors";
 import { formatDisplayDate, parseDayKey, toDayKey } from "@/shared/utils/localDate";
-import {
-  markerKind,
-  type MarkerKind,
-  MINERAL_CATEGORY,
-  NO_FERTILIZER_CATEGORY,
-  ORGANIC_CATEGORY,
-} from "@/features/watering/utils/wateringCategories";
-
-type CellKind = MarkerKind | "custom";
-
-const DAY_LABEL: Record<MarkerKind, string> = {
-  water: "plantdetail.day_watered",
-  organic: "plantdetail.day_organic",
-  mineral: "plantdetail.day_mineral",
-};
-
-interface LegendItem {
-  label: string;
-  color: string;
-  shape: "fill" | "ring" | "dashed" | "today";
-}
-
-interface DayCell {
-  key: string;
-  day: number;
-  isToday: boolean;
-  label: string;
-  classes: Record<string, boolean>;
-  style: Record<string, string> | undefined;
-}
+import type { MarkerKind } from "@/features/watering/utils/wateringCategories";
 
 export default defineComponent({
   name: "Calendar",
@@ -128,6 +89,7 @@ export default defineComponent({
     Popover,
     IconButton,
     CalendarLegend,
+    CalendarGrid,
   },
   props: {
     title: {
@@ -160,7 +122,7 @@ export default defineComponent({
      * category color; "category" paints each day in its category's own colors.
      */
     markerMode: {
-      type: String as PropType<"category" | "watering">,
+      type: String as PropType<MarkerMode>,
       default: "category",
     },
   },
@@ -199,23 +161,7 @@ export default defineComponent({
     },
     wateringColors(): Record<MarkerKind, ResolvedCategoryColors> {
       void this.themeVersion;
-      const resolve = (name: string) => {
-        const category = this.wateringCategories.find((c) => c.name === name) ?? {
-          name,
-          textColor: "",
-          backgroundColor: "",
-        };
-        return resolveCategoryColors(category, {
-          fallback: readCssColor(DEFAULT_WATERING_TOKENS[name]),
-          page: this.pageColor,
-          surface: this.surfaceColor,
-        });
-      };
-      return {
-        water: resolve(NO_FERTILIZER_CATEGORY),
-        organic: resolve(ORGANIC_CATEGORY),
-        mineral: resolve(MINERAL_CATEGORY),
-      };
+      return resolveWateringColors(this.wateringCategories, this.pageColor, this.surfaceColor);
     },
     locale(): string {
       return localizationService.getLocale();
@@ -228,15 +174,8 @@ export default defineComponent({
         new Date(this.viewYear, this.viewMonth, 1),
       );
     },
-    weekdays(): { index: number; short: string; long: string }[] {
-      const short = new Intl.DateTimeFormat(this.locale, { weekday: "short" });
-      const long = new Intl.DateTimeFormat(this.locale, { weekday: "long" });
-      // 2024-01-07 is a Sunday
-      return Array.from({ length: 7 }, (_, offset) => {
-        const index = (this.firstDayOfWeek + offset) % 7;
-        const reference = new Date(2024, 0, 7 + index);
-        return { index, short: short.format(reference), long: long.format(reference) };
-      });
+    weekdays(): Weekday[] {
+      return weekdayHeaders(this.locale, this.firstDayOfWeek);
     },
     datesByDay(): Map<string, CalendarDates[]> {
       const byDay = new Map<string, CalendarDates[]>();
@@ -256,97 +195,31 @@ export default defineComponent({
       return toDayKey(new Date(this.viewYear, this.viewMonth, 1));
     },
     weeks(): (DayCell | null)[][] {
-      const first = new Date(this.viewYear, this.viewMonth, 1);
-      const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
-      const lead = (first.getDay() - this.firstDayOfWeek + 7) % 7;
       const dateLabel = new Intl.DateTimeFormat(this.locale, { dateStyle: "full" });
-
-      const cells: (DayCell | null)[] = Array.from({ length: lead }, () => null);
-      for (let day = 1; day <= daysInMonth; day++) {
-        const date = new Date(this.viewYear, this.viewMonth, day);
-        cells.push(this.buildCell(toDayKey(date), day, dateLabel.format(date)));
-      }
-      while (cells.length % 7 !== 0) cells.push(null);
-
-      const weeks: (DayCell | null)[][] = [];
-      for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-      return weeks;
+      return monthWeeks(this.viewYear, this.viewMonth, this.firstDayOfWeek, (date, day) => {
+        const key = toDayKey(date);
+        return buildDayCell(key, day, dateLabel.format(date), {
+          entries: this.datesByDay.get(key) ?? [],
+          isToday: key === this.todayKey,
+          isSelected: key === this.selectedDate,
+          markerMode: this.markerMode,
+          wateringColors: this.wateringColors,
+          customColors: this.customColors,
+        });
+      });
     },
     legendItems(): LegendItem[] {
-      if (this.markerMode === "watering") {
-        const colors = this.wateringColors;
-        return [
-          { label: "plantdetail.legend_watered", color: colors.water.background, shape: "fill" },
-          { label: "plantdetail.legend_organic", color: colors.organic.background, shape: "ring" },
-          {
-            label: "plantdetail.legend_mineral",
-            color: colors.mineral.background,
-            shape: "dashed",
-          },
-          { label: "plantdetail.legend_today", color: "var(--ion-text-color)", shape: "today" },
-        ];
-      }
-
-      const seen = new Set<string>();
-      const items: LegendItem[] = [];
-      for (const entry of this.dates) {
-        if (seen.has(entry.category.name)) continue;
-        seen.add(entry.category.name);
-        items.push({
-          label: entry.category.name,
-          color: this.customColors(entry.category).background,
-          shape: "fill",
-        });
-      }
-      return items;
+      return legendFor(this.dates, {
+        markerMode: this.markerMode,
+        wateringColors: this.wateringColors,
+        customColors: this.customColors,
+      });
     },
   },
   methods: {
     ...mapActions(useCalendarStore, { ensureCalendarLoaded: "ensureLoaded" }),
     t(key: string) {
       return localizationService.t(key, undefined, key);
-    },
-    cellKind(entries: CalendarDates[]): CellKind | null {
-      if (entries.length === 0) return null;
-      if (this.markerMode !== "watering") return "custom";
-      return markerKind(entries.map((entry) => entry.category.name));
-    },
-    buildCell(key: string, day: number, dateText: string): DayCell {
-      const entries = this.datesByDay.get(key) ?? [];
-      const kind = this.cellKind(entries);
-      const isToday = key === this.todayKey;
-      const custom = kind === "custom" ? entries[0].category : null;
-
-      let label = dateText;
-      let colors: ResolvedCategoryColors | null = null;
-      if (kind && kind !== "custom") {
-        label = this.tVars(DAY_LABEL[kind], { date: dateText });
-        colors = this.wateringColors[kind];
-      } else if (custom) {
-        colors = this.customColors(custom);
-        label = this.tVars("plantdetail.day_marked", {
-          date: dateText,
-          label: this.t(custom.name),
-        });
-      } else if (isToday) label = this.tVars("plantdetail.day_today", { date: dateText });
-
-      return {
-        key,
-        day,
-        isToday,
-        label,
-        classes: {
-          "is-today": isToday,
-          "is-selected": key === this.selectedDate,
-          "is-water": kind === "water",
-          "is-organic": kind === "organic",
-          "is-mineral": kind === "mineral",
-          "is-custom": kind === "custom",
-        },
-        style: colors
-          ? { "--marker-bg": colors.background, "--marker-fg": colors.text }
-          : undefined,
-      };
     },
     customColors(category: Category): ResolvedCategoryColors {
       void this.themeVersion;
@@ -355,9 +228,6 @@ export default defineComponent({
         page: this.pageColor,
         surface: this.surfaceColor,
       });
-    },
-    tVars(key: string, vars: Record<string, string>) {
-      return localizationService.t(key, vars, key);
     },
     goToMonth(delta: number) {
       const target = new Date(this.viewYear, this.viewMonth + delta, 1);
@@ -370,22 +240,7 @@ export default defineComponent({
       this.$emit("update-date", key);
     },
     onKeydown(event: KeyboardEvent, key: string) {
-      const steps: Record<string, number> = {
-        ArrowLeft: -1,
-        ArrowRight: 1,
-        ArrowUp: -7,
-        ArrowDown: 7,
-      };
-      const parts = parseDayKey(key);
-      if (!parts) return;
-
-      let target: Date | null = null;
-      if (event.key in steps) {
-        target = new Date(parts.year, parts.month - 1, parts.day + steps[event.key]);
-      } else if (event.key === "PageUp" || event.key === "PageDown") {
-        const delta = event.key === "PageUp" ? -1 : 1;
-        target = new Date(parts.year, parts.month - 1 + delta, parts.day);
-      }
+      const target = keyboardTarget(event.key, key);
       if (!target) return;
 
       event.preventDefault();
@@ -428,84 +283,5 @@ export default defineComponent({
   font-size: var(--text-lg);
   text-transform: capitalize;
   text-align: center;
-}
-
-.calendar-grid {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-.calendar-grid th {
-  padding: var(--space-1) 0 var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-align: center;
-}
-
-.calendar-grid td {
-  padding: 0;
-  text-align: center;
-}
-
-.day {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: var(--tap-min);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--ion-text-color);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.day:hover {
-  background: var(--surface-sunken);
-}
-
-.day.is-selected {
-  background: var(--surface-sunken);
-}
-
-.day.is-today {
-  box-shadow: inset 0 0 0 2px var(--ion-text-color);
-  font-weight: 700;
-}
-
-.day-number {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  font-variant-numeric: tabular-nums;
-}
-
-.is-water .day-number {
-  background: var(--marker-bg);
-  color: var(--marker-fg);
-  font-weight: 700;
-}
-
-.is-custom .day-number {
-  background: var(--marker-bg);
-  color: var(--marker-fg);
-  font-weight: 700;
-}
-
-.is-organic .day-number {
-  border: 3px solid var(--marker-bg);
-  font-weight: 700;
-}
-
-.is-mineral .day-number {
-  border: 3px dashed var(--marker-bg);
-  font-weight: 700;
 }
 </style>
