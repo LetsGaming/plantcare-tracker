@@ -9,7 +9,7 @@
  * Details (GET /substrates/:id, POST/PATCH): APISubstrateDetail with the
  * legacy substrate_* field names, images and components.
  */
-import ComponentMapper from "@/mapping/ComponentMapping";
+import ComponentMapper from "@/features/components/mapping/ComponentMapping";
 import { toCoverView, toImageViews } from "@/mapping/ImageMapping";
 
 export default class SubstrateMapper {

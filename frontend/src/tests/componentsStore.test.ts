@@ -36,7 +36,7 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 import ImageService from "@/services/ImageService";
 import storageService from "@/services/general/StorageService";
 import { epoch, isStale } from "@/stores/resource";
-import { useComponentsStore } from "@/stores/components";
+import { useComponentsStore } from "@/features/components/stores/components";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 
 const page = (items: APIComponentListItem[], next: string | null = null) =>

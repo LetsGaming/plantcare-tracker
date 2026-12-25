@@ -9,7 +9,7 @@
  * component_name, component_fineness, component_parts) carry no fineness id;
  * the fineness name doubles as the description.
  */
-import { toCoverView, toImageViews } from "./ImageMapping";
+import { toCoverView, toImageViews } from "@/mapping/ImageMapping";
 
 const toComponentView = (
   component: APIComponentListItem,

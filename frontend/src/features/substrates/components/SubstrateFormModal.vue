@@ -97,7 +97,7 @@ import ModalHeader from "@/components/modal/ModalHeader.vue";
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import FormComponent from "@/components/formcomponent/FormComponent.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
-import { useComponentsStore } from "@/stores/components";
+import { useComponentsStore } from "@/features/components/stores/components";
 import localizationService from "@/services/general/LocalizationService";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import { formSnapshot } from "@/utils/formState";

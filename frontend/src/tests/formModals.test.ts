@@ -19,9 +19,9 @@ import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import UploadField from "@/components/formcomponent/fields/UploadField.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
-import ComponentEditingModal from "@/components/components/ComponentEditingModal.vue";
+import ComponentEditingModal from "@/features/components/components/ComponentEditingModal.vue";
 import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import { useComponentsStore } from "@/stores/components";
+import { useComponentsStore } from "@/features/components/stores/components";
 
 const passthrough = (tag = "div") =>
   defineComponent({

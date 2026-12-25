@@ -27,18 +27,18 @@
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
 import ApiUtils from "@/utils/apiUtils";
-import ComponentMapper from "@/mapping/ComponentMapping";
+import ComponentMapper from "@/features/components/mapping/ComponentMapping";
 import ImageService from "@/services/ImageService";
 import localizationService from "@/services/general/LocalizationService";
 import { compareText } from "@/utils/intlCache";
 import { finenessLabel } from "@/utils/enumLabels";
 import { handleRequest } from "@/utils/requestFeedback";
-import { coalesced, epoch, isStale } from "./resource";
-import { idIndexOf, removeItem, upsertItem } from "./optimistic";
-import { commitTracked } from "./journal";
-import { ensureList, pagedFetcher, replayOwned } from "./scopedLists";
+import { coalesced, epoch, isStale } from "@/stores/resource";
+import { idIndexOf, removeItem, upsertItem } from "@/stores/optimistic";
+import { commitTracked } from "@/stores/journal";
+import { ensureList, pagedFetcher, replayOwned } from "@/stores/scopedLists";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
-import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "./paged";
+import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "@/stores/paged";
 
 const ENDPOINT = "/components";
 const RESOURCE_NAME = "components.title";

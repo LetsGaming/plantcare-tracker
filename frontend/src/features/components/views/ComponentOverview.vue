@@ -40,15 +40,15 @@ import { icons } from "@/theme/icons";
 
 import OverviewHeader from "@/components/overview/OverviewHeader.vue";
 import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
-import ComponentAddingModal from "@/components/components/ComponentAddingModal.vue";
+import ComponentAddingModal from "@/features/components/components/ComponentAddingModal.vue";
 
 import { mapActions, mapState } from "pinia";
-import { useComponentsStore } from "@/stores/components";
+import { useComponentsStore } from "@/features/components/stores/components";
 import { useSessionStore } from "@/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { finenessLabel } from "@/utils/enumLabels";
-import ComponentMapper from "@/mapping/ComponentMapping";
+import ComponentMapper from "@/features/components/mapping/ComponentMapping";
 import { pageActive } from "@/utils/pageActive";
 
 const itemCache = new WeakMap<ComponentView, { locale: string; item: OverviewItem }>();

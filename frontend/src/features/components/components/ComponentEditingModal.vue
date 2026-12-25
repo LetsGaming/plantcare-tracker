@@ -18,9 +18,9 @@
 <script lang="ts">
 import { NAME_MAX_LENGTH } from "@/utils/formLimits";
 import { defineComponent, PropType } from "vue";
-import BaseFormModal from "../modal/BaseFormModal.vue";
+import BaseFormModal from "@/components/modal/BaseFormModal.vue";
 import { mapActions, mapState } from "pinia";
-import { useComponentsStore } from "@/stores/components";
+import { useComponentsStore } from "@/features/components/stores/components";
 import { finenessLabel } from "@/utils/enumLabels";
 import localizationService from "@/services/general/LocalizationService";
 
