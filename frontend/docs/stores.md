@@ -1,6 +1,6 @@
 # Stores
 
-State is held in Pinia stores (`src/stores/`), written in the Options style. This page lists
+State is held in Pinia stores (`src/features/*/stores/` and `src/shared/stores/`), written in the Options style. This page lists
 each store, its persisted entries and its actions. See [Architecture](./architecture.md) for the
 patterns they share.
 
@@ -18,7 +18,7 @@ patterns they share.
 ### Rules every store follows
 
 - **State changes only inside actions.** Components and views read through getters and call
-  actions; a test (`tests/conventions.test.ts`) fails when any source outside `stores/` assigns to a store
+  actions; a test (`tests/conventions.test.ts`) fails when any source outside a `stores/` folder assigns to a store
   property (including `+=` and `++`) or calls a mutating array method (`push`, `splice`, `sort`, ...) on it. A change a view needs becomes an
   action.
 - **Collections are immutable values.** Items are frozen view models (`mapping/`), the array is

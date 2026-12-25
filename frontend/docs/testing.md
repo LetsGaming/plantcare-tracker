@@ -56,10 +56,10 @@ src/tests/
 **Store tests** mock `ApiUtils` (and any service the store calls) and use an in-memory map for storage:
 
 ```typescript
-vi.mock("@/services/general/StorageService", async () =>
+vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
-vi.mock("@/utils/apiUtils", () => ({ default: { get: vi.fn(), post: vi.fn() /* ... */ } }));
+vi.mock("@/shared/utils/apiUtils", () => ({ default: { get: vi.fn(), post: vi.fn() /* ... */ } }));
 
 const store = (await createInstalledPinia(), usePlantsStore());
 await store.ensureLoaded();
@@ -71,8 +71,8 @@ calls `vi.useFakeTimers()` before creating the store, advances with
 `await vi.advanceTimersByTimeAsync(500)` and restores real timers in `afterEach`. Never size a real
 `setTimeout` wait against the debounce. Writes still pending when a test ends are cancelled by the
 global `afterEach` in `setup.ts` (`cancelPendingPersistence()`), so they cannot land in a later
-test's `memoryStore`. A store test file that does not import a store depending on `@/utils/utils`
-adds `import "@/stores/pinia";`, so `@ionic/vue` loads during collection rather than inside the
+test's `memoryStore`. A store test file that does not import a store depending on `@/shared/utils/utils`
+adds `import "@/shared/stores/pinia";`, so `@ionic/vue` loads during collection rather than inside the
 first test's 5 s timeout.
 
 **Optimistic behavior** is asserted in the middle of a request with a deferred promise: the painted

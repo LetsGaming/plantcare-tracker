@@ -27,19 +27,50 @@ server data.
 Visual language, tokens, shared components and screen states are described in the
 [design system](./design-system.md); this page covers data flow.
 
+## Folder layout
+
+```
+src/
+  features/<name>/   one feature: views, components, stores, mapping, types, utils, locales, index.ts
+  features/index.ts  the list of features, one line each
+  shared/            code used by more than one feature
+  router/            builds the route table and the tab destinations from the features
+  locales/           shared texts; merges every features/*/locales at build time
+  App.vue, main.ts, components/SideMenu.vue, views/TabsPage.vue   app shell
+```
+
+Features: `plants` (with the care guide, `moreInfo`), `watering` (records, calendar, watering round,
+recognition), `substrates`, `components` (substrate component catalogue), `sales`, `admin`,
+`account`.
+
+## Adding a feature
+
+1. Create `features/<name>/index.ts`. It exports a `FeatureManifest` (`shared/feature.ts`): `tabRoutes`
+   (children of `/tabs`), `routes` (outside the tab shell) and `nav` for a tab bar and side menu entry.
+2. Put views and stores in the feature folder, and texts in `locales/en.ts` and `locales/de.ts`
+   (`export default { ... }`).
+3. Import the manifest in `features/index.ts` and add it to `features`.
+4. A new tab also needs its icon pair in `navIcons` and its name in `NavDestination`
+   (`shared/theme/icons.ts`).
+
+The side menu's profile and admin entries and the sales badge are written by hand in `SideMenu.vue`
+and `TabsPage.vue`.
+
 ## Layer Responsibilities
 
-| Layer | Files | Responsibility |
-|-------|-------|----------------|
-| Views | `src/views/**/*.vue` | Page-level routing and layout |
-| Components | `src/components/**/*.vue` | Reusable UI components |
-| Stores | `src/stores/*.ts` | Data fetching, caching, mutations (see [Stores](./stores.md)) |
-| Store infrastructure | `src/stores/{pinia,persistence,optimistic,resource}.ts` | App pinia, L2 persistence plugin, optimistic helper, loading state and request coalescing |
-| Services | `src/services/**` | Stateless helpers: `ImageService`, `StorageService` (L2 driver), `ToastService`, `LocalizationService` |
-| Mappers | `src/mapping/*.ts` | Transform V2 API responses to frontend types |
-| Types | `src/types/*.d.ts` | TypeScript interfaces for both API and frontend |
-| ApiUtils | `src/shared/utils/apiUtils.ts` | Fetch wrapper, error handling, SSE streams |
-| Utils | `src/utils/*.ts` | Dates, search, config, `requestFeedback` (error toast wrapper), `markdown` (guide renderer) |
+Each layer is a folder inside a feature, and inside `shared/` when several features use it.
+
+| Layer | Folder | Responsibility |
+|-------|--------|----------------|
+| Views | `views/` | Page-level routing and layout |
+| Components | `components/` | Reusable UI components |
+| Stores | `stores/` | Data fetching, caching, mutations (see [Stores](./stores.md)) |
+| Store infrastructure | `shared/stores/{pinia,persistence,optimistic,resource}.ts` | App pinia, L2 persistence plugin, optimistic helper, loading state and request coalescing |
+| Services | `services/` | Stateless helpers: `ImageService`, `StorageService` (L2 driver), `ToastService`, `LocalizationService` |
+| Mappers | `mapping/` | Transform V2 API responses to frontend types |
+| Types | `types/*.d.ts` | TypeScript interfaces for both API and frontend |
+| ApiUtils | `shared/utils/apiUtils.ts` | Fetch wrapper, error handling, SSE streams |
+| Utils | `utils/` | Dates, search, config, `requestFeedback` (error toast wrapper), `markdown` (guide renderer) |
 
 Dependencies point downwards only. The transport (`ApiUtils`) never imports a store: the
 session store hands it a refresh/teardown bridge at startup (`ApiUtils.configureAuth`).
@@ -80,11 +111,11 @@ views never refetch after a mutation.
 
 | Strategy | Used by | Behaviour |
 |----------|---------|-----------|
-| **Optimistic** | Plants and watering (create/edit/delete) | The expected outcome is painted into the store at once (creates use a temporary **negative id**). The request runs; on success the item is swapped in place for the server resource, on failure only that item is restored. Implemented once in `stores/optimistic.ts`. |
+| **Optimistic** | Plants and watering (create/edit/delete) | The expected outcome is painted into the store at once (creates use a temporary **negative id**). The request runs; on success the item is swapped in place for the server resource, on failure only that item is restored. Implemented once in `shared/stores/optimistic.ts`. |
 | **Pessimistic** | Substrates, admin components, profile | The request runs first; the server-confirmed resource is then upserted. |
 
 The V2 backend returns the **full resource** from every mutation, so no follow-up fetch
-is needed. `handleRequest` (`utils/requestFeedback.ts`) owns the single error toast for a
+is needed. `handleRequest` (`shared/utils/requestFeedback.ts`) owns the single error toast for a
 failed request; views never add a second one.
 
 ## Two-tier cache
@@ -108,7 +139,7 @@ Component ── getter ──▶ Pinia state (L1, reactive, in memory)
 
 ## Session
 
-`stores/session.ts` owns the access token, the identity getters (`isAdmin`, `isGuest`,
+`features/account/stores/session.ts` owns the access token, the identity getters (`isAdmin`, `isGuest`,
 `username`, `userId`), login, guest login, logout, profile changes and `refresh`. Refresh is
 **single flight**: concurrent 401s share one request. A 401 from the refresh endpoint is final;
 other failures are retried three times. The router guard reads the store and tears the local
@@ -130,7 +161,7 @@ MoreInfo follows the same pattern with `{ type: "link"|"ai_chunk", value }` even
 event with `{ status: "completed" }`. The stores accumulate a **draft** while a stream runs
 (`incoming` for sales, `drafts` for more-info) and commit it on `done`. A failed stream leaves the
 previous data untouched and never persists partial results. AI text is HTML-escaped by
-`utils/markdown.ts` before it is rendered.
+`features/plants/utils/markdown.ts` before it is rendered.
 
 ## Error Handling
 

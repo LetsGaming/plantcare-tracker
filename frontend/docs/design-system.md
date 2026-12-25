@@ -15,7 +15,7 @@ screens read:
 | Semantic roles | `--water`, `--feed-organic` and `--feed-mineral` (fertilizer kinds, each with a `-contrast` ink), `--new` with `--new-ink` (the "new" pill), `--overdue-ink`, `--z-banner` |
 | Placeholder tints | `--tint-1` to `--tint-5`, `--tint-ink` |
 | Charts | `--series-1` to `--series-5` (non-role series, 4.3:1 on `--surface-raised`), `--chart-text-color`, `--chart-grid-color`, `--chart-line-color`, `--chart-fill-color` |
-| Type | `--font-display` (Bricolage Grotesque), `--font-body` (Figtree), `--text-xs` to `--text-2xl`; fonts are self-hosted through `@fontsource-variable` (`theme/fonts.ts`) |
+| Type | `--font-display` (Bricolage Grotesque), `--font-body` (Figtree), `--text-xs` to `--text-2xl`; fonts are self-hosted through `@fontsource-variable` (`shared/theme/fonts.ts`) |
 | Space and shape | `--space-1` to `--space-7`, `--radius-sm|md|lg|pill`, `--shadow-card`, `--shadow-lift`, `--tap-min` (44px), `--content-max`, `--ease-out` |
 
 Use tokens only: no hex colors or inline style attributes in components. `custom.css` carries the global
@@ -55,14 +55,14 @@ against a teal fill. `tests/themeCss.test.ts` asserts each control is covered.
 
 Text pairs meet 4.5:1 and UI parts (control edges, focus ring, marker rings, chart series) meet 3:1 in
 both themes. `tests/themeTokens.test.ts` asserts the measured ratios of the semantic pairs for light and
-dark, so a token change that breaks a pair fails the test. `utils/contrast.ts` provides `contrastRatio`,
+dark, so a token change that breaks a pair fails the test. `features/watering/utils/contrast.ts` provides `contrastRatio`,
 `readableInk` and `ensureContrast` for colors only known at runtime. Controls use `--control-border`
 (3:1) instead of `--line`; `--nav-idle` is the idle navigation ink.
 
 ### User-picked colors
 
 Category colors are chosen by the user and may fail contrast. They are corrected when drawn, never when
-stored: `resolveCategoryColors(category, { fallback, page })` in `utils/categoryColors.ts` lifts the
+stored: `resolveCategoryColors(category, { fallback, page })` in `features/watering/utils/categoryColors.ts` lifts the
 background to 3:1 against the page (`ensureContrast`) and derives the ink with `contrastTextColor`; a
 stored `textColor` is ignored. An empty background resolves to the role token passed as `fallback`. The
 calendar and its legend resolve on every render and when the theme changes.
@@ -76,11 +76,11 @@ so the browser chrome matches the header.
 ## Dark mode
 
 Dark mode is the `ion-palette-dark` class on `<html>` and nothing else (no `prefers-color-scheme` rules in
-the CSS). `theme/darkMode.ts` applies the stored choice, or the system setting when there is none, before
+the CSS). `shared/theme/darkMode.ts` applies the stored choice, or the system setting when there is none, before
 the app mounts, and `setDarkMode()` is the single place that switches it (also updates `theme-color`).
 The dark token block uses the selector `:root.ion-palette-dark` so it outranks Ionic's own dark palette.
 
-## Shared components (`src/components/ui`)
+## Shared components (`src/shared/components/ui`)
 
 | Component | Use |
 |-----------|-----|
@@ -109,25 +109,25 @@ deletion), `FieldError` and `RequiredMark` (form fields).
 
 The container takes its `aspect-ratio` from `width` / `height` (4 / 3 without them), so the layout does not shift when the file arrives. A load error removes the `<img>` and leaves the labelled placeholder.
 
-**Placeholder classes.** `PlantPlaceholder` is one childless element. Without an image colour it takes the class `ph-<kind>-<variant>-<tint>`; the rule for each combination is injected once and draws the botanical glyph (light and dark art as data URIs in `--art-light` and `--art-dark`) on the `--tint-N` colour. The dark palette switches through `:global(.ion-palette-dark)`, so a runtime toggle needs no script. With the image's dominant `placeholder` colour it shows that flat colour without art, which doubles as the loading background of the photo. The art's hex values in `components/ui/placeholderArt.ts` mirror `theme/variables.css`; update both when a tint changes. The photo fades in unless `prefers-reduced-motion` is set.
+**Placeholder classes.** `PlantPlaceholder` is one childless element. Without an image colour it takes the class `ph-<kind>-<variant>-<tint>`; the rule for each combination is injected once and draws the botanical glyph (light and dark art as data URIs in `--art-light` and `--art-dark`) on the `--tint-N` colour. The dark palette switches through `:global(.ion-palette-dark)`, so a runtime toggle needs no script. With the image's dominant `placeholder` colour it shows that flat colour without art, which doubles as the loading background of the photo. The art's hex values in `shared/components/ui/placeholderArt.ts` mirror `shared/theme/variables.css`; update both when a tint changes. The photo fades in unless `prefers-reduced-motion` is set.
 
 ## Lists
 
 - **Windowed rendering.** `ItemsOverview` mounts 40 cards and adds 40 per `ionInfinite`; at the end of the loaded items with `hasMore` it emits `load-more`. The card grid is its own component (`ItemsGrid`, cards are `OverviewCard` with `content-visibility: auto`), so shell state changes never re-render cards. Pass frozen view models and keep the `items` array reference stable (a computed).
 - **Client versus server search.** Lists the user owns and the component catalogue are complete in memory and filtered locally on a precomputed lowercase `searchText`. Public scopes (public plants and substrates) are unbounded: set `serverSearch`, the list then does no local filtering or sorting, and `query-change` (`{ q }`, debounced 150 ms, trimmed, at most 100 characters) drives `setPublicQuery`, which resets paging. Pass `total` so the count line is right while only some pages are loaded, and `loading-more` while a `load-more` request runs.
 - **`listKey`.** A string identifying the list shown (the segment value, or a sort and filter signature). When it changes the window resets to 40 cards; without it, switching segments would keep an 80-card window over the new items.
-- **`active` and `pageActive`.** Ionic keeps tab pages mounted while hidden. Pages add `mixins: [pageActive]` (`utils/pageActive.ts`, flips on `ionViewWillEnter` and `ionViewDidLeave`), bind `:active="pageActive"` on `items-overview` and return the last result from expensive computeds with `if (!isActive(this)) return cached`. An inactive list does no sorting, filtering or grid updates and catches up on re-entry. The mixin registers composition hooks, which run after the page's own `ionViewWillEnter` option, so inside that option `pageActive` is still false on re-entry.
+- **`active` and `pageActive`.** Ionic keeps tab pages mounted while hidden. Pages add `mixins: [pageActive]` (`shared/utils/pageActive.ts`, flips on `ionViewWillEnter` and `ionViewDidLeave`), bind `:active="pageActive"` on `items-overview` and return the last result from expensive computeds with `if (!isActive(this)) return cached`. An inactive list does no sorting, filtering or grid updates and catches up on re-entry. The mixin registers composition hooks, which run after the page's own `ionViewWillEnter` option, so inside that option `pageActive` is still false on re-entry.
 
 ## State rules for screens
 
-- **No direct store writes.** Views and components read getters and call actions. Assigning to a store property, `+=`, `++` or a mutating array method on store state outside `stores/` fails `tests/conventions.test.ts`. A change a screen needs becomes a store action.
-- Options API only, tokens only, icons from `theme/icons.ts`, `utils/intlCache.ts` instead of new `Intl` objects.
+- **No direct store writes.** Views and components read getters and call actions. Assigning to a store property, `+=`, `++` or a mutating array method on store state outside a `stores/` folder fails `tests/conventions.test.ts`. A change a screen needs becomes a store action.
+- Options API only, tokens only, icons from `shared/theme/icons.ts`, `shared/utils/intlCache.ts` instead of new `Intl` objects.
 - Overview items are cached per frozen view model (a `WeakMap` keyed by the model plus locale), so an unchanged entry keeps its identity and its card does not update.
 
 ## Screen states
 
 Every list and detail screen has four states: loading (skeleton), empty (what is missing and the next
-action), error (retry) and not found (back to the list). `utils/loadPhase.ts` maps a failed load to
+action), error (retry) and not found (back to the list). `shared/utils/loadPhase.ts` maps a failed load to
 `not-found` for a 404 and `error` otherwise. Detail screens start in `loading`, refetch in
 `ionViewWillEnter` while keeping cached data visible, and support pull to refresh.
 
@@ -165,6 +165,6 @@ scrolling sideways, and the whole cell stays the tap target.
 
 ## Undo
 
-Undo toasts last `UNDO_TOAST_MS` (10 seconds, `utils/undo.ts`). Persistent toasts are not used: a toast
+Undo toasts last `UNDO_TOAST_MS` (10 seconds, `features/watering/utils/undo.ts`). Persistent toasts are not used: a toast
 that never closes blocks the global toast queue, so errors and confirmations would wait behind it. A whole
 watering round can still be reverted for five minutes from the "last round" row on the water screen.
