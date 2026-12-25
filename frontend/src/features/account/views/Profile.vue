@@ -49,10 +49,10 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { IonPage, IonContent, IonButton, IonCard, IonCardContent } from "@ionic/vue";
-import ProfileEditingModal from "@/components/profile/ProfileEditingModal.vue";
+import ProfileEditingModal from "@/features/account/components/ProfileEditingModal.vue";
 import AdminHeader from "@/components/admin/AdminHeader.vue";
 import { mapActions, mapState } from "pinia";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import Utils from "@/utils/utils";

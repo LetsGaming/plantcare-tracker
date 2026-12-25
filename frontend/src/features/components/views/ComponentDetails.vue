@@ -97,7 +97,7 @@ import ComponentEditingModal from "@/features/components/components/ComponentEdi
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
 import { useSubstratesStore, type UsedInSubstrate } from "@/features/substrates/stores/substrates";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { finenessLabel } from "@/utils/enumLabels";

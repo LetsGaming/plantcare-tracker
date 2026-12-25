@@ -81,7 +81,7 @@ import { defineComponent } from "vue";
 import { IonPage, IonContent, IonButton, IonSpinner } from "@ionic/vue";
 
 import { mapActions } from "pinia";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import InputFieldComponent from "@/components/formcomponent/fields/InputField.vue";
 import PasswordFieldComponent from "@/components/formcomponent/fields/PasswordField.vue";
 import PlantPlaceholder from "@/components/ui/PlantPlaceholder.vue";

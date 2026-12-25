@@ -136,7 +136,7 @@ import { defineComponent } from "vue";
 import { mapActions, mapState } from "pinia";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";

@@ -24,7 +24,7 @@
       "count": 1
     }
   },
-  "src/views/Login.vue": {
+  "src/features/account/views/Login.vue": {
     "vue/multi-word-component-names": {
       "count": 1
     }

@@ -43,7 +43,7 @@ import { mapState } from "pinia";
 import ImageModal from "@/features/plants/components/ImageModal.vue";
 import GalleryTile from "./GalleryTile.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import localizationService from "@/services/general/LocalizationService";
 import { formatDisplayDate } from "@/utils/localDate";
 

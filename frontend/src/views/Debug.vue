@@ -184,7 +184,7 @@ import {
 } from "ionicons/icons";
 
 import ToastService from "@/services/general/ToastService";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import StorageService from "@/services/general/StorageService";
 

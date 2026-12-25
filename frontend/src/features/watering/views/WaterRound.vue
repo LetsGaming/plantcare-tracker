@@ -165,7 +165,7 @@ import { nextFieldId } from "@/components/formcomponent/fieldShared";
 import { icons } from "@/theme/icons";
 import { fertilizerKind, fertilizerLabel } from "@/utils/enumLabels";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import RecognitionService from "@/features/watering/services/RecognitionService";

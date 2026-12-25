@@ -1,5 +1,5 @@
 import localizationService from "@/services/general/LocalizationService";
-import { presentConfirm } from "@/utils/presentConfirm";
+import { presentConfirm } from "@/features/account/utils/presentConfirm";
 
 /** Asks before signing out; `logout` runs only when the user confirms. */
 export const confirmLogout = async (logout: () => Promise<void> | void): Promise<void> => {

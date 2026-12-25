@@ -9,7 +9,7 @@ import { describe, it, expect, vi } from "vitest";
 import { mount, shallowMount, flushPromises } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 
-vi.mock("@/stores/session", () => ({
+vi.mock("@/features/account/stores/session", () => ({
   useSessionStore: () => ({ isGuest: false, userId: 1 }),
 }));
 

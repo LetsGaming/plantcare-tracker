@@ -27,7 +27,7 @@ import ApiUtils from "@/utils/apiUtils";
 import TokenUtils from "@/utils/tokenUtils";
 import storageService from "@/services/general/StorageService";
 import { coalesced, epoch, requestScope } from "@/stores/resource";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;

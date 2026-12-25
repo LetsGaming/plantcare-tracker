@@ -11,7 +11,7 @@ const session = vi.hoisted(() => ({
   isAdmin: false,
 }));
 
-vi.mock("@/stores/session", () => ({ useSessionStore: () => session }));
+vi.mock("@/features/account/stores/session", () => ({ useSessionStore: () => session }));
 import { modalController } from "@ionic/vue";
 import Utils from "@/utils/utils";
 import ToastService from "@/services/general/ToastService";

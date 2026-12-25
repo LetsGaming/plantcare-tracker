@@ -29,7 +29,7 @@ import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
 import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import ToastService from "@/services/general/ToastService";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";

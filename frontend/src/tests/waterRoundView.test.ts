@@ -35,7 +35,7 @@ import SnapButton from "@/features/watering/components/SnapButton.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiPlantListItem, apiWateringSummary } from "@/tests/helpers";

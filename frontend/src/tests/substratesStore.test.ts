@@ -38,7 +38,7 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 import ImageService from "@/services/ImageService";
 import storageService from "@/services/general/StorageService";
 import { epoch, isStale } from "@/stores/resource";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 

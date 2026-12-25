@@ -7,7 +7,7 @@ const session = vi.hoisted(() => ({
   isAdmin: false,
 }));
 
-vi.mock("@/stores/session", () => ({ useSessionStore: () => session }));
+vi.mock("@/features/account/stores/session", () => ({ useSessionStore: () => session }));
 import Utils from "@/utils/utils";
 import router from "@/router";
 import de from "@/locales/de";

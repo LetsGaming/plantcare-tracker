@@ -4,7 +4,7 @@ import { createTestingPinia } from "@pinia/testing";
 
 const session = vi.hoisted(() => ({ role: "user", userId: 1 }));
 
-vi.mock("@/stores/session", () => ({
+vi.mock("@/features/account/stores/session", () => ({
   useSessionStore: () => ({
     get isGuest() {
       return session.role === "guest";

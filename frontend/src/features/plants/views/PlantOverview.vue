@@ -75,7 +75,7 @@ import PlantAddingModal from "@/features/plants/components/PlantAddingModal.vue"
 import { mapActions, mapState } from "pinia";
 import { segmentedList } from "@/utils/segmentedList";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { dayTick } from "@/utils/dayTick";
 import { isActive, pageActive } from "@/utils/pageActive";
 import { relativeDaysText, wateringStatus } from "@/utils/wateringStats";

@@ -3,15 +3,15 @@ import { RouteRecordRaw } from "vue-router";
 
 import Utils from "@/utils/utils";
 import { pinia } from "@/stores/pinia";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/services/general/ToastService";
 import { resolveAccess } from "./guards";
 import { updateDocumentTitle } from "@/utils/pageTitle";
 
 // Dynamic imports for lazy loading
-const Login = () => import("@/views/Login.vue");
+const Login = () => import("@/features/account/views/Login.vue");
 const TabsPage = () => import("@/views/TabsPage.vue");
-const Profile = () => import("@/views/Profile.vue");
+const Profile = () => import("@/features/account/views/Profile.vue");
 const NotFound = () => import("@/views/NotFound.vue");
 
 const PlantOverview = () => import("@/features/plants/views/PlantOverview.vue");

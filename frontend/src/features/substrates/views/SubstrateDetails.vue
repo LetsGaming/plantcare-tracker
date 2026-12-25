@@ -81,7 +81,7 @@ import { defineComponent } from "vue";
 import { IonPage, IonContent } from "@ionic/vue";
 import { mapActions, mapState } from "pinia";
 import { useSubstratesStore, type SubstrateWrite } from "@/features/substrates/stores/substrates";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { dateTimeFormat } from "@/utils/intlCache";

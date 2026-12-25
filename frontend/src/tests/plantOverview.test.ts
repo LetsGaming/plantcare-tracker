@@ -54,7 +54,7 @@ vi.mock("@/utils/wateringStats", async (importOriginal) => {
 import ApiUtils from "@/utils/apiUtils";
 import { wateringStatus } from "@/utils/wateringStats";
 import { epoch } from "@/stores/resource";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";

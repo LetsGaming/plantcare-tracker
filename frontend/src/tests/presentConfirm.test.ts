@@ -19,7 +19,7 @@ vi.mock("@/components/modal/ConfirmDialog.vue", () => ({
   }),
 }));
 
-import { presentConfirm } from "@/utils/presentConfirm";
+import { presentConfirm } from "@/features/account/utils/presentConfirm";
 
 const click = async (selector: string) => {
   (document.body.querySelector(selector) as HTMLElement).click();

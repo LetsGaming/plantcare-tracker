@@ -7,8 +7,8 @@ import ToastService from "@/services/general/ToastService";
 import { RefreshError } from "@/utils/requestErrors";
 import { handleRequest } from "@/utils/requestFeedback";
 import { clearRuntimeCaches } from "@/pwa";
-import { pinia as appPinia, resetAllStores } from "./pinia";
-import { epoch, requestScope } from "./resource";
+import { pinia as appPinia, resetAllStores } from "@/stores/pinia";
+import { epoch, requestScope } from "@/stores/resource";
 
 const ROLE = { admin: "admin", guest: "guest" } as const satisfies Record<string, UserRole>;
 const BASE_ENDPOINT = "/auth";

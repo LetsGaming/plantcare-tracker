@@ -44,7 +44,7 @@ import ComponentAddingModal from "@/features/components/components/ComponentAddi
 
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/features/components/stores/components";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { finenessLabel } from "@/utils/enumLabels";

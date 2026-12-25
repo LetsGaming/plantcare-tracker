@@ -31,7 +31,7 @@ import ImageService from "@/services/ImageService";
 import localizationService from "@/services/general/LocalizationService";
 import { compareText } from "@/utils/intlCache";
 import { handleRequest } from "@/utils/requestFeedback";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { epoch, isStale } from "@/stores/resource";
 import { commitList, idIndexOf, upsertItem } from "@/stores/optimistic";

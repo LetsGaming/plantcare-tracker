@@ -43,7 +43,7 @@ vi.mock("@/utils/apiUtils", () => ({
 
 import ApiUtils from "@/utils/apiUtils";
 import localizationService from "@/services/general/LocalizationService";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import SubstrateOverview from "@/features/substrates/views/SubstrateOverview.vue";
 import ItemsOverview from "@/components/overview/ItemsOverview.vue";

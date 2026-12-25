@@ -32,7 +32,7 @@ import ImageService from "@/services/ImageService";
 import { handleRequest } from "@/utils/requestFeedback";
 import { tzOffsetMinutes } from "@/utils/localDate";
 import { stripUrlQuery } from "@/features/plants/utils/stripUrlQuery";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import { commitList, idIndexOf, optimisticRemove, optimisticUpsert } from "@/stores/optimistic";

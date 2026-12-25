@@ -216,13 +216,13 @@ import { isDarkMode, setDarkMode } from "@/theme/darkMode";
 import localizationService from "@/services/general/LocalizationService";
 import { mapActions, mapState } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { useLayoutStore } from "@/stores/layout";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 import { isDevelopment } from "@/utils/devMode";
-import { confirmLogout } from "@/utils/confirmLogout";
+import { confirmLogout } from "@/features/account/utils/confirmLogout";
 import { statusIonColor } from "@/features/admin/utils/sourceStatus";
 import type { RouteLocationRaw } from "vue-router";
 

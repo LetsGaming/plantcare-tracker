@@ -62,7 +62,7 @@ import WateringRecordModal, {
   WateringDraft,
 } from "@/features/watering/components/WateringRecordModal.vue";
 
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import ToastService from "@/services/general/ToastService";

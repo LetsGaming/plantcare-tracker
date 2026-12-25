@@ -9,11 +9,11 @@ vi.mock("@/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-import Profile from "@/views/Profile.vue";
-import ProfileEditingModal from "@/components/profile/ProfileEditingModal.vue";
+import Profile from "@/features/account/views/Profile.vue";
+import ProfileEditingModal from "@/features/account/components/ProfileEditingModal.vue";
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import { ApiError } from "@/utils/apiUtils";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 
 const passthrough = (tag = "div") =>
   defineComponent({

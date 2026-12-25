@@ -5,7 +5,7 @@ import router from "./router";
 import { reloadOnExternalHashChange } from "./utils/externalNavigation";
 import { IonicVue } from "@ionic/vue";
 import { pinia } from "./stores/pinia";
-import { connectSessionToTransport, setLoginRedirect } from "./stores/session";
+import { connectSessionToTransport, setLoginRedirect } from "@/features/account/stores/session";
 
 /* Ionic & Theme CSS */
 import "@ionic/vue/css/core.css";

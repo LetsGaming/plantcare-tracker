@@ -1,6 +1,6 @@
 import { defineComponent } from "vue";
 import { icons } from "@/theme/icons";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/features/account/stores/session";
 import localizationService from "@/services/general/LocalizationService";
 import type { PagedState } from "@/stores/paged";
 

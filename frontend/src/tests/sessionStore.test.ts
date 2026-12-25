@@ -36,7 +36,11 @@ import storageService from "@/services/general/StorageService";
 import { resetAllStores } from "@/stores/pinia";
 import { epoch } from "@/stores/resource";
 import ToastService from "@/services/general/ToastService";
-import { connectSessionToTransport, setLoginRedirect, useSessionStore } from "@/stores/session";
+import {
+  connectSessionToTransport,
+  setLoginRedirect,
+  useSessionStore,
+} from "@/features/account/stores/session";
 import type { AuthBridge } from "@/utils/apiUtils";
 
 const redirect = vi.fn(async () => undefined);

@@ -24,7 +24,7 @@ vi.mock("@/features/watering/services/RecognitionService", () => ({
 
 import { syncNativeInvalid } from "@/components/formcomponent/fieldShared";
 import InputField from "@/components/formcomponent/fields/InputField.vue";
-import Login from "@/views/Login.vue";
+import Login from "@/features/account/views/Login.vue";
 import WaterRound from "@/features/watering/views/WaterRound.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useWateringStore } from "@/features/watering/stores/watering";
@@ -158,7 +158,7 @@ describe("Login", () => {
   });
 
   it("does not render a nested main landmark", () => {
-    const source = readFileSync(resolve(__dirname, "../views/Login.vue"), "utf8");
+    const source = readFileSync(resolve(__dirname, "../features/account/views/Login.vue"), "utf8");
     expect(source).not.toContain("<main");
     expect(source).toContain('class="login-shell"');
   });
