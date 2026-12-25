@@ -85,92 +85,71 @@ function parseComponentFilter(raw: unknown): number | null {
 
 export type SubstrateViewer = Viewer;
 
-export class ListSubstratesUseCase {
-  constructor(private readonly repo: SubstrateRepository) {}
-
-  async execute(query: unknown, viewer: SubstrateViewer): Promise<SubstratePage> {
-    const parsed = parseListQuery<SubstrateSort, 'mine' | 'public'>(query, {
-      sorts: CREATED_OR_NAME_SORTS,
-      defaultSort: 'created',
-      scopes: ['mine', 'public'],
-      defaultScope: viewer.isGuest ? 'public' : 'mine',
-    });
-    const params: SubstrateListParams = {
-      limit: parsed.limit,
-      cursor: parsed.cursor,
-      sort: parsed.sort,
-      q: parsed.q,
-      componentId: parseComponentFilter(
-        (query as Record<string, unknown> | undefined)?.component_id,
-      ),
-    };
-
-    if (parsed.scope === 'public') return this.repo.listPublic(params);
-    if (viewer.isGuest) return emptyPage(params.cursor);
-    return this.repo.listMine(viewer.id, params);
-  }
-}
-
-export class GetSubstrateUseCase {
-  constructor(private readonly repo: SubstrateRepository) {}
-
-  async execute(id: number, userId: number | null): Promise<SubstrateData> {
-    const substrate = await this.repo.findById(id);
-    if (!substrate || !isSubstrateVisibleTo(substrate, userId)) {
-      throw new NotFoundError('Substrate');
-    }
-    return substrate;
-  }
-}
-
-export class CreateSubstrateUseCase {
-  constructor(private readonly repo: SubstrateRepository) {}
-
-  async execute(input: unknown, userId: number): Promise<SubstrateData> {
-    const data = parseOrThrow(
-      CreateSubstrateSchema,
-      withComponentsArray(input),
-      'Invalid substrate data',
-    );
-
-    const id = await this.repo.create(data.name, userId, data.isPublic, data.components);
-
-    const substrate = await this.repo.findById(id);
-    if (!substrate) throw new InternalError('Created substrate could not be read back');
-    return substrate;
-  }
-}
-
-export class UpdateSubstrateUseCase {
-  constructor(private readonly repo: SubstrateRepository) {}
-
-  async execute(id: number, userId: number, input: unknown): Promise<SubstrateData> {
-    const data = parseOrThrow(
-      UpdateSubstrateSchema,
-      withComponentsArray(input),
-      'Invalid substrate data',
-    );
-
-    const updated = await this.repo.update(id, userId, data);
-    if (!updated) throw new NotFoundError('Substrate');
-
-    const substrate = await this.repo.findById(id);
+export const substrateUseCases = (repo: SubstrateRepository, images: EntityImageCleanup) => {
+  const readBack = async (id: number): Promise<SubstrateData> => {
+    const substrate = await repo.findById(id);
     if (!substrate) throw new NotFoundError('Substrate');
     return substrate;
-  }
-}
+  };
 
-export class DeleteSubstrateUseCase {
-  constructor(
-    private readonly repo: SubstrateRepository,
-    private readonly images: EntityImageCleanup,
-  ) {}
+  return {
+    list: async (query: unknown, viewer: SubstrateViewer): Promise<SubstratePage> => {
+      const parsed = parseListQuery<SubstrateSort, 'mine' | 'public'>(query, {
+        sorts: CREATED_OR_NAME_SORTS,
+        defaultSort: 'created',
+        scopes: ['mine', 'public'],
+        defaultScope: viewer.isGuest ? 'public' : 'mine',
+      });
+      const params: SubstrateListParams = {
+        limit: parsed.limit,
+        cursor: parsed.cursor,
+        sort: parsed.sort,
+        q: parsed.q,
+        componentId: parseComponentFilter(
+          (query as Record<string, unknown> | undefined)?.component_id,
+        ),
+      };
 
-  async execute(id: number, userId: number): Promise<void> {
-    // The repository scopes the DELETE by user_id, so "not found" and
-    // "not yours" both come back as false and are answered uniformly as 404.
-    const deleted = await this.repo.delete(id, userId);
-    if (!deleted) throw new NotFoundError('Substrate');
-    await this.images.removeAll('substrate', id);
-  }
-}
+      if (parsed.scope === 'public') return repo.listPublic(params);
+      if (viewer.isGuest) return emptyPage(params.cursor);
+      return repo.listMine(viewer.id, params);
+    },
+
+    get: async (id: number, userId: number | null): Promise<SubstrateData> => {
+      const substrate = await repo.findById(id);
+      if (!substrate || !isSubstrateVisibleTo(substrate, userId)) {
+        throw new NotFoundError('Substrate');
+      }
+      return substrate;
+    },
+
+    create: async (input: unknown, userId: number): Promise<SubstrateData> => {
+      const data = parseOrThrow(
+        CreateSubstrateSchema,
+        withComponentsArray(input),
+        'Invalid substrate data',
+      );
+      const id = await repo.create(data.name, userId, data.isPublic, data.components);
+      const substrate = await repo.findById(id);
+      if (!substrate) throw new InternalError('Created substrate could not be read back');
+      return substrate;
+    },
+
+    update: async (id: number, userId: number, input: unknown): Promise<SubstrateData> => {
+      const data = parseOrThrow(
+        UpdateSubstrateSchema,
+        withComponentsArray(input),
+        'Invalid substrate data',
+      );
+      if (!(await repo.update(id, userId, data))) throw new NotFoundError('Substrate');
+      return readBack(id);
+    },
+
+    remove: async (id: number, userId: number): Promise<void> => {
+      // The repository scopes the DELETE by user_id, so "not found" and
+      // "not yours" both come back as false and are answered uniformly as 404.
+      if (!(await repo.delete(id, userId))) throw new NotFoundError('Substrate');
+      await images.removeAll('substrate', id);
+    },
+  };
+};

@@ -12,14 +12,12 @@ import type {
   SubstrateRepository,
   SubstrateData,
 } from '../../../src/modules/substrate/domain/Substrate';
-import {
-  ListSubstratesUseCase,
-  GetSubstrateUseCase,
-  CreateSubstrateUseCase,
-  UpdateSubstrateUseCase,
-  DeleteSubstrateUseCase,
-} from '../../../src/modules/substrate/application/SubstrateUseCases';
+import { substrateUseCases } from '../../../src/modules/substrate/application/SubstrateUseCases';
+import type { EntityImageCleanup } from '../../../src/modules/images/domain/Image';
 import { NotFoundError, ValidationError, InternalError } from '../../../src/core/errors';
+
+const useCases = (repo: SubstrateRepository, images: EntityImageCleanup = { removeAll: vi.fn() }) =>
+  substrateUseCases(repo, images);
 
 // ── Test fixtures ─────────────────────────────────────────────────────────────
 
@@ -46,15 +44,15 @@ const makeMockRepo = (): SubstrateRepository => ({
 
 const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeof vi.fn>;
 
-// ── ListSubstratesUseCase ─────────────────────────────────────────────────────
+// ── substrateUseCases.list ───────────────────────────────────────────────────
 
-describe('ListSubstratesUseCase', () => {
+describe('substrateUseCases.list', () => {
   const user = { id: 2, isGuest: false };
   const guest = { id: 9, isGuest: true };
 
   it('lists the caller own substrates by default with the default sort and limit', async () => {
     const repo = makeMockRepo();
-    await new ListSubstratesUseCase(repo).execute({}, user);
+    await useCases(repo).list({}, user);
     expect(repo.listMine).toHaveBeenCalledWith(2, {
       limit: 30,
       cursor: null,
@@ -67,7 +65,7 @@ describe('ListSubstratesUseCase', () => {
 
   it('passes scope, q, sort, limit and the used-in component through', async () => {
     const repo = makeMockRepo();
-    await new ListSubstratesUseCase(repo).execute(
+    await useCases(repo).list(
       { scope: 'public', q: ' coir ', sort: 'name', limit: '5', component_id: '7' },
       user,
     );
@@ -83,19 +81,19 @@ describe('ListSubstratesUseCase', () => {
 
   it('answers an empty page for a guest asking for mine and defaults guests to public', async () => {
     const repo = makeMockRepo();
-    const useCase = new ListSubstratesUseCase(repo);
-    expect(await useCase.execute({ scope: 'mine' }, guest)).toEqual({
+    const useCase = useCases(repo).list;
+    expect(await useCase({ scope: 'mine' }, guest)).toEqual({
       items: [],
       nextCursor: null,
       total: 0,
     });
-    await useCase.execute({}, guest);
+    await useCase({}, guest);
     expect(repo.listMine).not.toHaveBeenCalled();
     expect(repo.listPublic).toHaveBeenCalledTimes(1);
   });
 
   it('rejects an invalid scope, sort, cursor and component id with ValidationError', async () => {
-    const useCase = new ListSubstratesUseCase(makeMockRepo());
+    const useCase = useCases(makeMockRepo()).list;
     for (const query of [
       { scope: 'all' },
       { sort: 'oldest' },
@@ -104,32 +102,29 @@ describe('ListSubstratesUseCase', () => {
       { component_id: '0' },
       { q: 'x'.repeat(101) },
     ]) {
-      await expect(useCase.execute(query, user)).rejects.toThrow(ValidationError);
+      await expect(useCase(query, user)).rejects.toThrow(ValidationError);
     }
   });
 });
 
-// ── GetSubstrateUseCase ───────────────────────────────────────────────────────
+// ── substrateUseCases.get ────────────────────────────────────────────────────
 
-describe('GetSubstrateUseCase', () => {
+describe('substrateUseCases.get', () => {
   it('throws NotFoundError for a missing substrate', async () => {
     const repo = makeMockRepo();
-    await expect(new GetSubstrateUseCase(repo).execute(999, null)).rejects.toThrow(NotFoundError);
+    await expect(useCases(repo).get(999, null)).rejects.toThrow(NotFoundError);
   });
 });
 
-// ── CreateSubstrateUseCase ────────────────────────────────────────────────────
+// ── substrateUseCases.create ─────────────────────────────────────────────────
 
-describe('CreateSubstrateUseCase', () => {
+describe('substrateUseCases.create', () => {
   it('creates and returns the full read-back resource', async () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeSubstrate({ substrate_id: 5 }));
     asMock(repo.create).mockResolvedValue(5);
 
-    const substrate = await new CreateSubstrateUseCase(repo).execute(
-      { name: 'Cactus Mix', isPublic: true },
-      2,
-    );
+    const substrate = await useCases(repo).create({ name: 'Cactus Mix', isPublic: true }, 2);
 
     expect(substrate.substrate_id).toBe(5);
     expect(repo.create).toHaveBeenCalledWith('Cactus Mix', 2, true, undefined);
@@ -140,7 +135,7 @@ describe('CreateSubstrateUseCase', () => {
     asMock(repo.findById).mockResolvedValue(makeSubstrate({ substrate_id: 5 }));
     asMock(repo.create).mockResolvedValue(5);
 
-    await new CreateSubstrateUseCase(repo).execute(
+    await useCases(repo).create(
       { name: 'Mix', components: { 0: { componentId: 3, parts: '2' } } },
       2,
     );
@@ -150,9 +145,9 @@ describe('CreateSubstrateUseCase', () => {
 
   it('rejects duplicate components and non-positive parts on create', async () => {
     const repo = makeMockRepo();
-    const useCase = new CreateSubstrateUseCase(repo);
+    const useCase = useCases(repo).create;
     await expect(
-      useCase.execute(
+      useCase(
         {
           name: 'x',
           components: [
@@ -164,7 +159,7 @@ describe('CreateSubstrateUseCase', () => {
       ),
     ).rejects.toThrow(ValidationError);
     await expect(
-      useCase.execute({ name: 'x', components: [{ componentId: 3, parts: 0 }] }, 2),
+      useCase({ name: 'x', components: [{ componentId: 3, parts: 0 }] }, 2),
     ).rejects.toThrow(ValidationError);
     expect(repo.create).not.toHaveBeenCalled();
   });
@@ -173,10 +168,10 @@ describe('CreateSubstrateUseCase', () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeSubstrate({ substrate_id: 5 }));
     asMock(repo.create).mockResolvedValue(5);
-    const useCase = new CreateSubstrateUseCase(repo);
-    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: 0.005 }] }, 2);
-    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: 1000 }] }, 2);
-    await useCase.execute({ name: 'x', components: [{ componentId: 3, parts: '2.456' }] }, 2);
+    const useCase = useCases(repo).create;
+    await useCase({ name: 'x', components: [{ componentId: 3, parts: 0.005 }] }, 2);
+    await useCase({ name: 'x', components: [{ componentId: 3, parts: 1000 }] }, 2);
+    await useCase({ name: 'x', components: [{ componentId: 3, parts: '2.456' }] }, 2);
     expect(repo.create).toHaveBeenNthCalledWith(1, 'x', 2, false, [
       { componentId: 3, parts: 0.01 },
     ]);
@@ -190,34 +185,28 @@ describe('CreateSubstrateUseCase', () => {
 
   it('throws ValidationError for a missing name', async () => {
     const repo = makeMockRepo();
-    await expect(new CreateSubstrateUseCase(repo).execute({}, 2)).rejects.toThrow(ValidationError);
+    await expect(useCases(repo).create({}, 2)).rejects.toThrow(ValidationError);
   });
 
   it('throws InternalError when the created substrate cannot be read back', async () => {
     const repo = makeMockRepo();
-    await expect(new CreateSubstrateUseCase(repo).execute({ name: 'x' }, 2)).rejects.toThrow(
-      InternalError,
-    );
+    await expect(useCases(repo).create({ name: 'x' }, 2)).rejects.toThrow(InternalError);
   });
 });
 
-// ── UpdateSubstrateUseCase ────────────────────────────────────────────────────
+// ── substrateUseCases.update ─────────────────────────────────────────────────
 
-describe('UpdateSubstrateUseCase', () => {
+describe('substrateUseCases.update', () => {
   it('throws NotFoundError when the repository reports nothing was updated', async () => {
     const repo = makeMockRepo();
     asMock(repo.update).mockResolvedValue(false);
-    await expect(new UpdateSubstrateUseCase(repo).execute(999, 2, { name: 'x' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo).update(999, 2, { name: 'x' })).rejects.toThrow(NotFoundError);
     expect(repo.findById).not.toHaveBeenCalled();
   });
 
   it('throws ValidationError when no fields are provided', async () => {
     const repo = makeMockRepo();
-    await expect(new UpdateSubstrateUseCase(repo).execute(1, 2, {})).rejects.toThrow(
-      ValidationError,
-    );
+    await expect(useCases(repo).update(1, 2, {})).rejects.toThrow(ValidationError);
     expect(repo.update).not.toHaveBeenCalled();
   });
 
@@ -225,7 +214,7 @@ describe('UpdateSubstrateUseCase', () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeSubstrate());
 
-    await new UpdateSubstrateUseCase(repo).execute(1, 2, {
+    await useCases(repo).update(1, 2, {
       name: 'Renamed',
       components: [{ componentId: 3, parts: '1.5' }],
     });
@@ -240,10 +229,10 @@ describe('UpdateSubstrateUseCase', () => {
   it('accepts an empty components list as a clear and rejects a null one', async () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeSubstrate());
-    const useCase = new UpdateSubstrateUseCase(repo);
-    await useCase.execute(1, 2, { components: [] });
+    const useCase = useCases(repo).update;
+    await useCase(1, 2, { components: [] });
     expect(repo.update).toHaveBeenCalledWith(1, 2, { components: [] });
-    await expect(useCase.execute(1, 2, { components: null })).rejects.toThrow(ValidationError);
+    await expect(useCase(1, 2, { components: null })).rejects.toThrow(ValidationError);
   });
 
   it.each([0, -1, 0.004, 1000.01, Infinity, Number.NaN])(
@@ -251,7 +240,7 @@ describe('UpdateSubstrateUseCase', () => {
     async (parts) => {
       const repo = makeMockRepo();
       await expect(
-        new UpdateSubstrateUseCase(repo).execute(1, 2, { components: [{ componentId: 3, parts }] }),
+        useCases(repo).update(1, 2, { components: [{ componentId: 3, parts }] }),
       ).rejects.toThrow(ValidationError);
       expect(repo.update).not.toHaveBeenCalled();
     },
@@ -266,15 +255,15 @@ describe('component list cap', () => {
     const repo = makeMockRepo();
     asMock(repo.findById).mockResolvedValue(makeSubstrate());
 
-    await new CreateSubstrateUseCase(repo).execute({ name: 'x', components: mix(100) }, 2);
-    await new UpdateSubstrateUseCase(repo).execute(1, 2, { components: mix(100) });
+    await useCases(repo).create({ name: 'x', components: mix(100) }, 2);
+    await useCases(repo).update(1, 2, { components: mix(100) });
 
-    await expect(
-      new CreateSubstrateUseCase(repo).execute({ name: 'x', components: mix(101) }, 2),
-    ).rejects.toThrow(ValidationError);
-    await expect(
-      new UpdateSubstrateUseCase(repo).execute(1, 2, { components: mix(101) }),
-    ).rejects.toThrow(ValidationError);
+    await expect(useCases(repo).create({ name: 'x', components: mix(101) }, 2)).rejects.toThrow(
+      ValidationError,
+    );
+    await expect(useCases(repo).update(1, 2, { components: mix(101) })).rejects.toThrow(
+      ValidationError,
+    );
   });
 });
 
@@ -359,25 +348,23 @@ describe('SQLiteSubstrateRepository mix replacement', () => {
   });
 });
 
-// ── DeleteSubstrateUseCase ────────────────────────────────────────────────────
+// ── substrateUseCases.remove ─────────────────────────────────────────────────
 
-describe('DeleteSubstrateUseCase', () => {
+describe('substrateUseCases.remove', () => {
   const images = { removeAll: vi.fn().mockResolvedValue(undefined) };
   beforeEach(() => images.removeAll.mockClear());
 
   it('answers missing and foreign substrates uniformly with NotFoundError', async () => {
     const repo = makeMockRepo();
     asMock(repo.delete).mockResolvedValue(false);
-    await expect(new DeleteSubstrateUseCase(repo, images).execute(1, 2)).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(useCases(repo, images).remove(1, 2)).rejects.toThrow(NotFoundError);
     expect(images.removeAll).not.toHaveBeenCalled();
   });
 
   it('removes the images of a deleted substrate', async () => {
     const repo = makeMockRepo();
     asMock(repo.delete).mockResolvedValue(true);
-    await new DeleteSubstrateUseCase(repo, images).execute(3, 2);
+    await useCases(repo, images).remove(3, 2);
     expect(images.removeAll).toHaveBeenCalledWith('substrate', 3);
   });
 });

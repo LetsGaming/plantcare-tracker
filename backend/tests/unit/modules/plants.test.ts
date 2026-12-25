@@ -86,7 +86,7 @@ describe('Plant entity', () => {
   });
 });
 
-// ── ListPlantsUseCase ─────────────────────────────────────────────────────────
+// ── plantUseCases.list ───────────────────────────────────────────────────────
 
 describe('plantUseCases.list', () => {
   it('lists the viewer own plants for scope mine with the timezone', async () => {
@@ -196,7 +196,7 @@ describe('parseTzOffset', () => {
   });
 });
 
-// ── GetPlantUseCase ───────────────────────────────────────────────────────────
+// ── plantUseCases.get ────────────────────────────────────────────────────────
 
 describe('plantUseCases.get', () => {
   it('returns plant when found', async () => {
@@ -224,7 +224,7 @@ describe('plantUseCases.get', () => {
   });
 });
 
-// ── CreatePlantUseCase ────────────────────────────────────────────────────────
+// ── plantUseCases.create ─────────────────────────────────────────────────────
 
 describe('plantUseCases.create', () => {
   const validInput = {
@@ -303,7 +303,7 @@ describe('plantUseCases.create', () => {
   });
 });
 
-// ── UpdatePlantUseCase ────────────────────────────────────────────────────────
+// ── plantUseCases.update ─────────────────────────────────────────────────────
 
 describe('plantUseCases.update', () => {
   it('updates plant and returns the full read-back resource', async () => {
@@ -368,7 +368,7 @@ describe('plantUseCases.update', () => {
   });
 });
 
-// ── DeletePlantUseCase ────────────────────────────────────────────────────────
+// ── plantUseCases.remove ─────────────────────────────────────────────────────
 
 describe('plantUseCases.remove', () => {
   const images = { removeAll: vi.fn().mockResolvedValue(undefined) };

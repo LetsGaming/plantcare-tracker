@@ -124,7 +124,7 @@ describe('componentUseCases.usage', () => {
   });
 });
 
-// ── CreateComponentUseCase ────────────────────────────────────────────────────
+// ── componentUseCases.create ─────────────────────────────────────────────────
 
 describe('componentUseCases.create', () => {
   it('creates and returns the full read-back resource, coercing fineness', async () => {
@@ -151,7 +151,7 @@ describe('componentUseCases.create', () => {
   });
 });
 
-// ── UpdateComponentUseCase ────────────────────────────────────────────────────
+// ── componentUseCases.update ─────────────────────────────────────────────────
 
 describe('componentUseCases.update', () => {
   it('updates and returns the full read-back resource', async () => {
@@ -175,7 +175,7 @@ describe('componentUseCases.update', () => {
   });
 });
 
-// ── DeleteComponentUseCase ────────────────────────────────────────────────────
+// ── componentUseCases.remove ─────────────────────────────────────────────────
 
 describe('componentUseCases.remove', () => {
   const images = { removeAll: vi.fn().mockResolvedValue(undefined) };
