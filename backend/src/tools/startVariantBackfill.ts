@@ -4,16 +4,11 @@ import { runVariantBackfill } from './backfillImageVariants';
 
 const log = createModuleLogger('ImageVariantBackfill');
 
-/** The slice of the Fastify instance the backfill needs; keeps framework types out of this file. */
 interface HookHost {
   addHook(name: 'onListen', fn: () => Promise<void>): unknown;
   addHook(name: 'onClose', fn: () => Promise<void>): unknown;
 }
 
-/**
- * Runs the variant backfill in the background after the server starts
- * listening when IMAGE_BACKFILL_ON_START is set; closing the server stops it.
- */
 export const startVariantBackfill = (app: HookHost): void => {
   if (!getConfig().imageBackfillOnStart) return;
   const abort = new AbortController();

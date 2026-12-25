@@ -1,11 +1,4 @@
-/**
- * Local development server with deterministic stand-ins for the network-bound
- * features: shop scrapers (sales), the AI care guide and the plant link
- * searchers. Everything else is the real application on a real SQLite file.
- *
- * Configured only through environment variables (see core/config); it never
- * reads a `.env` file. Started by `scripts/dev-up.mjs`.
- */
+/** Started by `scripts/dev-up.mjs`. Never reads a `.env` file. */
 
 import { initDatabase, closeDb } from '../core/database/db';
 import { buildApp } from '../app';
@@ -23,7 +16,7 @@ const shutdown = (): void => {
   else finish();
 };
 
-// Many sessions and agents sign in from one IP during development, so the sign-in limits are lifted.
+// Everyone signs in from one IP in development, so the sign-in limits are lifted.
 const authLimits = AUTH_RATE_LIMIT as { -readonly [K in keyof typeof AUTH_RATE_LIMIT]: number };
 
 const start = async (): Promise<void> => {

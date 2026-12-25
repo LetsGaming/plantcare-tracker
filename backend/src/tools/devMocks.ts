@@ -36,7 +36,7 @@ const leafImage = (index: number, label: string): string => {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 };
 
-/** Every fetch lowers the price of some items a little, so repeated refreshes build a price history. */
+/** Prices drop on each fetch so that refreshes build a price history. */
 const catalogue = (seller: string, offset: number, fetches: number): RawSaleItem[] =>
   SHOP_PLANTS.map((name, index) => {
     const base = 12 + ((index * 7 + offset) % 40);
@@ -51,7 +51,6 @@ const catalogue = (seller: string, offset: number, fetches: number): RawSaleItem
     };
   });
 
-/** Milliseconds every mock sales page waits before answering, from DEV_MOCK_SALES_DELAY_MS (default 0). */
 const mockSalesDelayMs = (): number => {
   const value = Number.parseInt(process.env.DEV_MOCK_SALES_DELAY_MS ?? '', 10);
   return Number.isFinite(value) && value > 0 ? value : 0;
@@ -179,6 +178,5 @@ const linkSearchers: PlantLinkSearcher[] = [
 
 export const createMockMoreInfo = (): MoreInfoRouterDeps => ({ guideStreamer, linkSearchers });
 
-/** A model-free embedder keeps recognition available offline; a configured model path uses the real one. */
 export const createMockRecognition = (): RecognitionDeps =>
   process.env.RECOGNITION_MODEL_PATH ? {} : { embedder: createPixelEmbedder() };

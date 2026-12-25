@@ -1,8 +1,6 @@
 /**
  * Usage: pnpm run db:vacuum
- *
- * Rebuilds the database file to reclaim free pages. Stop the server first:
- * VACUUM needs exclusive access and temporary space as large as the database.
+ * Stop the server first: VACUUM needs exclusive access and free space as large as the database.
  */
 
 import dotenv from 'dotenv';

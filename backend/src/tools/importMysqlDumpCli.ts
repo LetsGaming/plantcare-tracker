@@ -1,8 +1,6 @@
 /**
  * Usage: pnpm run db:import -- <path-to-mysql-dump.sql>
- *
- * Writes to DB_PATH (default ./data/plantcare.db). Refuses to touch a
- * database that already contains users other than the seeded guest.
+ * Refuses a database that already has users other than the seeded guest.
  */
 
 import dotenv from 'dotenv';

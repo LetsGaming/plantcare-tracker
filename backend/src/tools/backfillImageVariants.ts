@@ -1,11 +1,7 @@
 /**
  * Usage: pnpm run images:backfill -- [--dry-run] [--batch 50]
- *
- * Creates the 160 and 480 px variants for images stored before variants
- * existed. Rows are selected by `variants = 0`; a row is only updated after
- * its files are written, so an interrupted run can simply be started again.
- * Rows whose file is missing or is not a webp get `variants = -1` and are
- * left alone from then on.
+ * A row is updated only after its files are written, so an interrupted run can be started again.
+ * `variants = -1` marks a missing or non-webp file, which is skipped from then on.
  */
 
 import dotenv from 'dotenv';
@@ -26,14 +22,12 @@ const VARIANTS_NONE = -1;
 export interface BackfillOptions {
   batchSize?: number;
   dryRun?: boolean;
-  /** Stops after this many images were examined; for resumable partial runs. */
   limit?: number;
   signal?: AbortSignal;
   uploadsDir?: string;
 }
 
 export interface BackfillResult {
-  /** Images that got (or, in a dry run, would get) variants. */
   processed: number;
   missing: number;
   nonWebp: number;
@@ -46,7 +40,7 @@ const ENTITY_TYPE_PATTERN = /^[a-z_]+$/;
 const MAX_BATCH_SIZE = 1000;
 const USAGE = 'Usage: images:backfill [--dry-run] [--batch <1-1000>]';
 
-/** Only a definitely absent file counts as missing; other errors are transient and rethrown. */
+/** Only an absent file counts as missing; other errors are transient. */
 const exists = async (file: string): Promise<boolean> => {
   try {
     await fs.access(file);

@@ -1,10 +1,4 @@
-/**
- * One-off import of a legacy MySQL dump into a fresh SQLite database.
- * The dump is first loaded into a scratch SQLite file after a regex
- * translation of the MySQL dialect, then copied table by table into a
- * database built by the migrations. Dump rows win over the seed rows the
- * baseline migration inserts (roles, guest user, lookup tables).
- */
+/** Dump rows win over the seed rows the baseline migration inserts. */
 
 import BetterSqlite3 from 'better-sqlite3';
 import fs from 'fs';
@@ -28,7 +22,7 @@ const MYSQL_ESCAPES: Record<string, string> = {
   _: '\\_',
 };
 
-/** Rewrites a MySQL string literal body as a SQLite one: only `''` escapes a quote there. */
+/** Only `''` escapes a quote in SQLite. */
 const toSqliteLiteral = (body: string): string => {
   let out = '';
   for (let i = 0; i < body.length; i++) {
@@ -46,12 +40,7 @@ const toSqliteLiteral = (body: string): string => {
   return `'${out}'`;
 };
 
-/**
- * Replaces every single-quoted literal by a numbered placeholder and drops
- * comments, so the structural rewrites cannot touch data. A backslash or a
- * doubled quote escapes a quote inside a literal. An unterminated literal is
- * left in place, so loading the dump fails on it.
- */
+/** Literals are masked so the structural rewrites cannot touch data. */
 const maskLiterals = (sql: string): { code: string; literals: string[] } => {
   const literals: string[] = [];
   let code = '';
@@ -123,7 +112,6 @@ const splitStatements = (sql: string): string[] => {
     .map((statement) => unmask(statement, literals));
 };
 
-/** Converts a MySQL dump into SQL that SQLite accepts; string literals are converted, never rewritten structurally. */
 export const sanitizeDump = (sql: string): string => {
   const { code, literals } = maskLiterals(sql);
   return unmask(rewriteStructure(code), literals);
@@ -179,11 +167,9 @@ const COPY_STATEMENTS = [
 ];
 
 export interface ImportResult {
-  /** Rows reported by PRAGMA foreign_key_check after the copy; empty means consistent. */
   foreignKeyViolations: unknown[];
 }
 
-/** Imports `dumpSql` into the SQLite file at `targetPath` (created if missing). */
 export const importMysqlDump = async (
   dumpSql: string,
   targetPath: string,
