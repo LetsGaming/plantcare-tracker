@@ -1,8 +1,3 @@
-/**
- * Composition root for the components module. The catalogue is global,
- * so all mutations are admin-only.
- */
-
 import type { FastifyPluginAsync } from 'fastify';
 import { SQLiteComponentRepository } from '../infrastructure/SQLiteComponentRepository';
 import { createComponentController } from './componentController';

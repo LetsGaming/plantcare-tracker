@@ -37,6 +37,6 @@ export interface ComponentRepository {
   create(name: string, finenessId: number): Promise<number>;
   update(id: number, fields: { name?: string; fineness?: number }): Promise<boolean>;
   delete(id: number): Promise<boolean>;
-  /** Distinct substrates of any owner whose mix contains the component. */
+  /** Counts substrates of every owner. */
   countSubstratesUsing(id: number): Promise<number>;
 }

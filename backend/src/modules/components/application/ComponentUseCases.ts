@@ -1,8 +1,3 @@
-/**
- * Use cases for the (admin-managed) substrate component catalogue: validation and the
- * create/update read-back.
- */
-
 import { z } from 'zod';
 import type {
   ComponentRepository,
@@ -34,7 +29,6 @@ export const UpdateComponentSchema = z
 
 export interface ComponentListResult {
   page: Page<ComponentListItem>;
-  /** Present on the first page only. */
   total?: number;
 }
 
@@ -60,7 +54,6 @@ export const componentUseCases = (
       return { page, total: await repo.count(query.q) };
     },
 
-    /** The levels are seeded lookup data, so they are kept in memory for an hour. */
     finenessLevels: async (): Promise<FinenessLevel[]> => {
       const time = now();
       if (levelCache && levelCache.expiresAt > time) return levelCache.levels;
