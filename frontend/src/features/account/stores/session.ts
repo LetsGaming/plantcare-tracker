@@ -1,21 +1,18 @@
 import { defineStore, type Pinia } from "pinia";
 import ApiUtils from "@/shared/utils/apiUtils";
 import TokenUtils, { decodeJwtPayload } from "@/shared/utils/tokenUtils";
-import Utils from "@/shared/utils/utils";
 import storageService from "@/shared/services/general/StorageService";
 import ToastService from "@/shared/services/general/ToastService";
-import { RefreshError } from "@/shared/utils/requestErrors";
 import { handleRequest } from "@/shared/utils/requestFeedback";
 import { clearRuntimeCaches } from "@/pwa";
 import { pinia as appPinia, resetAllStores } from "@/shared/stores/pinia";
-import { epoch, requestScope } from "@/shared/stores/resource";
+import { epoch } from "@/shared/stores/resource";
+import { requestAccessToken } from "@/features/account/stores/refreshRequest";
 
 const ROLE = { admin: "admin", guest: "guest" } as const satisfies Record<string, UserRole>;
 const BASE_ENDPOINT = "/auth";
 const LOGGED_OUT_KEY = "logged_out";
 const RESOURCE_KEY = "auth.title";
-const REFRESH_RETRY_DELAY_MS = 1000;
-const REFRESH_TIMEOUT_MS = 20_000;
 const SESSION_SIGNAL_KEY = "plantcare.session";
 
 const decodeToken = (token: string | null): AuthToken | null => {
@@ -201,54 +198,10 @@ export const useSessionStore = defineStore("session", {
       return promise;
     },
 
-    async requestNewToken(retryCount: number): Promise<string> {
-      const url = `${Utils.getApiBaseUrl()}${BASE_ENDPOINT}/refresh-token`;
-      const startEpoch = epoch.current();
-
-      for (let attempt = 1; attempt <= retryCount; attempt++) {
-        const scope = requestScope(REFRESH_TIMEOUT_MS);
-        try {
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            signal: scope.signal,
-          });
-
-          if (response.status === 401) throw new RefreshError("Refresh token expired", true);
-
-          if (!response.ok) {
-            let message = `HTTP ${response.status}`;
-            try {
-              const body = await response.json();
-              message =
-                body?.error?.message ||
-                (typeof body?.error === "string" ? body.error : undefined) ||
-                body?.message ||
-                message;
-            } catch {
-              // Non-JSON body: keep the HTTP status message
-            }
-            throw new RefreshError(message);
-          }
-
-          const accessToken = (await response.json()).data?.accessToken;
-          if (!accessToken) throw new RefreshError("Invalid response structure");
-
-          if (epoch.isStale(startEpoch))
-            throw new DOMException("Refresh superseded.", "AbortError");
-          await this.storeToken(accessToken);
-          return accessToken;
-        } catch (error) {
-          const final = attempt === retryCount || (error instanceof RefreshError && error.rejected);
-          if (final || epoch.isStale(startEpoch)) throw error;
-          await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY_MS));
-          if (epoch.isStale(startEpoch)) throw error;
-        } finally {
-          scope.dispose();
-        }
-      }
-      throw new RefreshError("Refresh failed");
+    requestNewToken(retryCount: number): Promise<string> {
+      return requestAccessToken(`${BASE_ENDPOINT}/refresh-token`, retryCount, (token) =>
+        this.storeToken(token),
+      );
     },
 
     /** True when a token exists or one can be obtained from the refresh cookie. */
