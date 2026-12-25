@@ -1,9 +1,4 @@
-/**
- * Builds the Fastify application: plugins, hooks, routes, health probes and
- * the error pipeline. It performs no I/O at import time and does not listen;
- * server.ts owns process concerns (env loading, database open, listen,
- * shutdown) so tests can build the same app and drive it with `inject`.
- */
+/** No I/O at import time and no listen, so tests can build the same app and drive it with `inject`. */
 
 import fs from 'fs';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
@@ -49,13 +44,10 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
   const { isDevelopment, allowedOrigins, trustProxyHops } = getConfig();
 
   const app = Fastify({
-    // Trust exactly the configured number of upstream proxies: `true` would
-    // trust all hops and let clients spoof X-Forwarded-For, bypassing IP rate
-    // limits. A plain number is not used because Fastify treats it as "trust
-    // nothing".
+    // `true` would trust every hop and let clients spoof X-Forwarded-For past the IP rate limits.
+    // A plain number is not used: Fastify treats it as "trust nothing".
     trustProxy: trustProxyHops > 0 ? (_address, hop) => hop < trustProxyHops : false,
     genReqId: generateRequestId,
-    // The router is case- and trailing-slash-insensitive, like Express was.
     routerOptions: { caseSensitive: false, ignoreTrailingSlash: true },
     bodyLimit: JSON_BODY_LIMIT_BYTES,
   });
@@ -63,8 +55,7 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
   app.setErrorHandler(globalErrorHandler);
   app.setNotFoundHandler(notFoundHandler);
 
-  // An empty or `null` JSON body counts as no body, so bodyless POSTs that
-  // declare application/json (what the UI sends) reach their handler.
+  // The UI declares application/json on bodyless POSTs, so an empty or `null` body counts as none.
   app.addContentTypeParser(
     'application/json',
     { parseAs: 'string', bodyLimit: JSON_BODY_LIMIT_BYTES },
@@ -78,7 +69,6 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
       }
     },
   );
-  // Any other content type carries no usable body.
   app.addContentTypeParser('*', (_request, _payload, done) => done(null, undefined));
 
   await app.register(cors, {
@@ -91,9 +81,7 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     maxAge: CORS_PREFLIGHT_MAX_AGE_S,
   });
-  // etag must hash the uncompressed body, so its onSend hook is registered
-  // before compress. SSE replies are hijacked and never pass onSend; the
-  // default compressible types also exclude text/event-stream.
+  // Register etag before compress: it must hash the uncompressed body.
   await app.register(etag, { weak: true });
   await app.register(compress, {
     global: true,
@@ -108,12 +96,9 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
   fs.mkdirSync(getUploadsDirectory(), { recursive: true });
   await app.register(uploadRoutes);
 
-  // API version prefix (/api/vX) resolved once in core/config: the auth
-  // module uses the same resolver to scope its refresh-token cookie.
   const versionPath = getApiVersionPath();
   const V = getApiBasePath();
 
-  // Guests are read-only everywhere: one rule on the prefix, not one per route.
   app.addHook('onRequest', makeGuestReadOnly(V));
 
   const recognition = createRecognition(deps.recognition ?? {}, recognitionLogger);
@@ -127,7 +112,6 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
 
   startVariantBackfill(app);
 
-  // Heavy services start once the port is open, so the app serves while they warm up.
   app.addHook('onListen', async () => {
     void recognition.load();
   });
@@ -152,7 +136,6 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
 
   app.get(`${V}/health`, async (_request, reply) => {
     try {
-      // Synchronous ping: better-sqlite3 throws immediately if the DB is closed
       getSqlite().prepare('SELECT 1').get();
       return { status: 'ok', db: 'connected' };
     } catch (err) {
