@@ -32,8 +32,6 @@ const toWire = (record: ImageRecord) => ({
   entityType: record.entityType,
 });
 
-// ── HTTP input helpers ────────────────────────────────────────────────────────
-
 const entityTypeParam = (req: FastifyRequest): EntityType =>
   (req.params as { entityType: string }).entityType as EntityType; // validated by the entity type hook
 

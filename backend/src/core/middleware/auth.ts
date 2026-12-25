@@ -53,7 +53,6 @@ export const optionalAuthenticateToken: Hook = async (request) => {
   }
 };
 
-// ── SSE ticket auth ───────────────────────────────────────────────────────────
 //
 // EventSource cannot send an Authorization header, so SSE endpoints
 // authenticate via a one-time ticket (POST /auth/ticket → ?ticket=…).
@@ -100,8 +99,6 @@ export const makeAuthenticateSSE =
 /** The signed-in viewer of a request, or null for an anonymous one. */
 export const viewerOf = (request: FastifyRequest): Viewer | null =>
   request.user ? { id: request.user.id, isGuest: isGuestRole(request.user.role) } : null;
-
-// ── Role guards ───────────────────────────────────────────────────────────────
 
 export const isAdmin: Hook = async (request) => {
   if (!isAdminRole(request.user?.role)) {

@@ -13,8 +13,6 @@
  * No framework, SQL, or HTTP imports are allowed here.
  */
 
-// ── Request / event shapes ────────────────────────────────────────────────────
-
 export interface PlantInfoRequest {
   /** Cleaned plant name (parentheses and special characters stripped). */
   plantName: string;
@@ -29,8 +27,6 @@ export interface PlantInfoEvent {
   type: 'ai_chunk' | 'link';
   value: string;
 }
-
-// ── Ports ─────────────────────────────────────────────────────────────────────
 
 export interface PlantGuideStreamer {
   streamPlantCare(

@@ -68,7 +68,6 @@ const handleShutdown = createShutdownHandler({
   log: logger,
 });
 
-// ── Process-level error guards ────────────────────────────────────────────────
 // Catches unhandled promise rejections and unexpected thrown exceptions,
 // routing them through the structured logger instead of dumping raw
 // stack traces to stderr.

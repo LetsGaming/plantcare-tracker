@@ -11,15 +11,11 @@
  * assign directly.
  */
 
-// ── HTTP success codes (error codes live in the AppError hierarchy) ──────────
-
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,
   NO_CONTENT: 204,
 } as const;
-
-// ── Authentication & sessions ─────────────────────────────────────────────────
 
 export const AUTH = {
   /** Maximum concurrent sessions kept per regular user. */
@@ -57,8 +53,6 @@ export const USER_RATE_LIMIT = {
   MAX_RECOGNITION: 60,
 } as const;
 
-// ── List endpoints (keyset pagination) ────────────────────────────────────────
-
 export const LIST = {
   DEFAULT_LIMIT: 30,
   MAX_LIMIT: 100,
@@ -70,8 +64,6 @@ export const LIST = {
 
 /** Longest accepted name or species of a plant, substrate or component. */
 export const NAME_MAX_LENGTH = 100;
-
-// ── Server-Sent Events─────────────────────────────────────────────────────────
 
 export const SSE = {
   /** Comment-line heartbeat interval keeping proxies from closing idle streams. */

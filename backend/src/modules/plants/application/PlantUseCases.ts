@@ -17,8 +17,6 @@ import { emptyPage } from '../../../core/pagination';
 import { TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { NAME_MAX_LENGTH } from '../../../core/config/constants';
 
-// ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
 export const CreatePlantSchema = z.object({
   name: z.string().min(1, 'Name is required').max(NAME_MAX_LENGTH),
   species: z.string().max(NAME_MAX_LENGTH).nullable().optional(),
@@ -49,8 +47,6 @@ export const UpdatePlantSchema = z
       data.isPublic !== undefined,
     { message: 'At least one field must be provided for update' },
   );
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 export const plantUseCases = (
   repo: PlantRepository,

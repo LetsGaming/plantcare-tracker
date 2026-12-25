@@ -7,8 +7,6 @@ import type { HTMLElement } from 'node-html-parser';
 
 type NodeLike = HTMLElement | null | undefined;
 
-// ── Price parsing ─────────────────────────────────────────────────────────────
-
 export const parsePrice = (input: NodeLike | string | null | undefined): number | null => {
   if (!input) return null;
 
@@ -30,14 +28,10 @@ export const parsePrice = (input: NodeLike | string | null | undefined): number 
   return isNaN(number) ? null : number;
 };
 
-// ── Financial rounding (same behaviour as V1) ─────────────────────────────────
-
 export const commercialRound = (value: number | null): number | null => {
   if (value === null) return null;
   return Math.round((value + Number.EPSILON) * 100) / 100;
 };
-
-// ── Text extraction helper ────────────────────────────────────────────────────
 
 export const getText = (el: NodeLike, selector?: string): string | null => {
   const target = selector ? el?.querySelector(selector) : el;
@@ -45,8 +39,6 @@ export const getText = (el: NodeLike, selector?: string): string | null => {
 
   return target.text?.trim() || target.textContent?.trim() || null;
 };
-
-// ── Robust link resolver (restored V1 logic) ──────────────────────────────────
 
 const HTTP_LINK = /^https?:\/\//i;
 
@@ -60,8 +52,6 @@ export const resolveLink = (href: string | null | undefined, baseUrl: string): s
     return null;
   }
 };
-
-// ── Image URL extraction ──────────────────────────────────────────────────────
 
 /**
  * Turns an src or srcset value into one absolute http(s) URL, or null.
@@ -94,8 +84,6 @@ export const extractImageUrl = (imgElem: NodeLike, baseUrl: string): string | nu
   }
   return null;
 };
-
-// ── Pagination URL builder ────────────────────────────────────────────────────
 
 export const buildPageUrl = (
   baseUrl: string,

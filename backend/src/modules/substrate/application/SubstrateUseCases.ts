@@ -19,8 +19,6 @@ import { CREATED_OR_NAME_SORTS, emptyPage, parseListQuery } from '../../../core/
 import type { EntityImageCleanup } from '../../images/domain/Image';
 import { ensureArray } from '../../../core/utils';
 
-// ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
 const MIN_PARTS = 0.01;
 const MAX_PARTS = 1000;
 
@@ -58,8 +56,6 @@ export const UpdateSubstrateSchema = z
     message: 'At least one field must be provided for update',
   });
 
-// ── Input normalisation ───────────────────────────────────────────────────────
-
 /** Clients may send a single object or an index-keyed object instead of an array. */
 function withComponentsArray(input: unknown): unknown {
   if (typeof input !== 'object' || input === null) return input;
@@ -78,8 +74,6 @@ function parseComponentFilter(raw: unknown): number | null {
   }
   return value;
 }
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 export type SubstrateViewer = Viewer;
 

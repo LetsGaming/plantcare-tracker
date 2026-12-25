@@ -32,8 +32,6 @@ import { anonymizeImageName } from './uploadFileName';
 
 const log = createModuleLogger('LocalImageStorage');
 
-// ── Processing constants ──────────────────────────────────────────────────────
-
 /** webp quality for all variants. */
 const WEBP_QUALITY = 78;
 /** Uploads processed at the same time; further uploads queue. */
@@ -117,8 +115,6 @@ export interface LocalImageStorageOptions {
   maxInputPixels?: number;
 }
 
-// ── Adapter ───────────────────────────────────────────────────────────────────
-
 export class LocalImageStorage implements ImageStorage {
   private readonly rootDir: string;
   private readonly maxInputPixels: number | undefined;
@@ -144,8 +140,6 @@ export class LocalImageStorage implements ImageStorage {
       await this.unlink(variantName(main, width));
     }
   }
-
-  // ── Private ────────────────────────────────────────────────────────────────
 
   private async encode(file: UploadedFile, entityType: EntityType): Promise<ProcessedUpload> {
     const uploadPath = path.join(this.rootDir, entityType);

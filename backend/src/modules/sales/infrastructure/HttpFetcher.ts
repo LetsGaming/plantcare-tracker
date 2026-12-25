@@ -16,8 +16,6 @@ dns.setDefaultResultOrder('ipv4first');
 
 const log = createModuleLogger('HttpFetcher');
 
-// ── Browser singleton ─────────────────────────────────────────────────────────
-
 export const BROWSER_IDLE_MS = 10 * 60 * 1000;
 
 let browserPromise: Promise<Browser> | null = null;
@@ -84,8 +82,6 @@ const withBrowser = async <T>(use: (browser: Browser) => Promise<T>): Promise<T>
   }
 };
 
-// ── Axios fetch with retry ────────────────────────────────────────────────────
-
 const HTML_ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
 const JSON_ACCEPT = 'application/json,text/plain;q=0.9,*/*;q=0.8';
 
@@ -141,8 +137,6 @@ const fetchWithAxios = async (url: string): Promise<FetchedDocument | null> => {
   return { html: res.data, finalUrl: res.finalUrl };
 };
 
-// ── Chromium fetch ────────────────────────────────────────────────────────────
-
 const fetchWithChromium = (url: string): Promise<FetchedDocument | null> =>
   withBrowser((browser) => fetchPage(browser, url));
 
@@ -177,8 +171,6 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
     });
   }
 };
-
-// ── Public API ────────────────────────────────────────────────────────────────
 
 export const fetchDocument = async (
   url: string,

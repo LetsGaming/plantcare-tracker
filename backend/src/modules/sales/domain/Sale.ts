@@ -142,8 +142,6 @@ export class Sale {
     };
   }
 
-  // ── Private helpers ──────────────────────────────────────────────────────
-
   private static normalizeUrl(url: string): string {
     try {
       const u = new URL(url);

@@ -114,8 +114,6 @@ export class SseManager {
     openStreams.delete(this);
   }
 
-  // ── Private ──────────────────────────────────────────────────────────────
-
   /**
    * Each item is serialized once; a frame's JSON array (brackets and commas
    * included) stays within maxChunkSize unless a single item exceeds it.

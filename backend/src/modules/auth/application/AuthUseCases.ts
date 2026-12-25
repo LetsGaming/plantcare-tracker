@@ -27,8 +27,6 @@ import {
 
 const log = createModuleLogger('Auth');
 
-// ── Schemas ───────────────────────────────────────────────────────────────────
-
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 64;
 const PASSWORD_MIN = 8;
@@ -81,8 +79,6 @@ export const UpdateOwnProfileSchema = z
   .refine(hasProfileChange, { message: 'No fields provided' });
 
 const DeleteOwnAccountSchema = z.object({ currentPassword: currentPasswordRule });
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 let dummyHashPromise: Promise<string> | undefined;
 /** Verified when the user is unknown so response time does not reveal which usernames exist. */

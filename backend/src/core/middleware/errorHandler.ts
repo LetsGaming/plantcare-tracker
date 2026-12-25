@@ -97,7 +97,6 @@ export const globalErrorHandler = (
     return;
   }
 
-  // ── Unknown / programming errors ────────────────────────────────────────────
   const errData = serializeError(err);
 
   logger.error(`Unhandled error on ${request.method} ${pathOf(request)}`, {

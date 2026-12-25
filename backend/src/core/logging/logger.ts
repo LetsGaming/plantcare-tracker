@@ -23,8 +23,6 @@ import { AsyncLocalStorage } from 'async_hooks';
 import { isLogToStdoutEnv, isProductionEnv } from '../config/env';
 import { serializeError } from './serializeError';
 
-// ── Request-ID store ──────────────────────────────────────────────────────────
-
 export interface RequestContext {
   requestId: string;
   method?: string;
@@ -36,8 +34,6 @@ export interface RequestContext {
 }
 
 export const requestContext = new AsyncLocalStorage<RequestContext>();
-
-// ── Log directory ─────────────────────────────────────────────────────────────
 
 const logDir = path.join(process.cwd(), 'logs');
 const logToStdout = isLogToStdoutEnv();
@@ -67,8 +63,6 @@ const fileTransports = (): transports.FileTransportInstance[] =>
         }),
       ];
 
-// ── Custom format: inject requestId from AsyncLocalStorage ───────────────────
-
 const injectRequestId = format((info) => {
   const ctx = requestContext.getStore();
   if (ctx) {
@@ -85,8 +79,6 @@ const serializeErrorMeta = format((info) => {
   }
   return info;
 });
-
-// ── Human-readable console format (dev only) ──────────────────────────────────
 
 const devConsoleFormat = format.printf(
   ({
@@ -138,7 +130,6 @@ const devConsoleFormat = format.printf(
   },
 );
 
-// ── Minimal JSON console format (prod) ───────────────────────────────────────
 // One compact JSON line per entry — easy to grep, pipe into jq, or ingest
 // into a log aggregator. Intentionally omits stack traces and request bodies:
 // stacks belong in error.log only, bodies must never leave the server.
@@ -167,8 +158,6 @@ const prodConsoleFormat = format.printf(
     return JSON.stringify(entry);
   },
 );
-
-// ── Logger instance ───────────────────────────────────────────────────────────
 
 const isDev = !isProductionEnv();
 
@@ -207,8 +196,6 @@ export const logger: Logger = createLogger({
     }),
   ],
 });
-
-// ── Module-scoped child logger factory ───────────────────────────────────────
 
 /**
  * Returns a child logger that automatically tags every line with the

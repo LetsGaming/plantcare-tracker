@@ -34,8 +34,6 @@ import { ConflictError, NotFoundError, ValidationError } from '../../../core/err
 import { toEpochSeconds } from '../../../core/utils/time';
 import { signImageUrl, toPublicImageUrl, toStoredImagePath } from '../../../core/config';
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 /** Drops the internal entity reference before a record leaves the module. */
 const toRecord = ({
   id,
@@ -63,8 +61,6 @@ const pickVariantMeta = ({
   placeholder,
   variants,
 }: ImageVariantMeta): ImageVariantMeta => ({ width, height, placeholder, variants });
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 export interface UploadImageInput {
   actor: ImageActor;

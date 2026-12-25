@@ -13,8 +13,6 @@ import type { WateringSummary } from '../../watering/domain/wateringSummary';
 export type PlantSort = 'created' | 'name';
 export type PlantScope = 'mine' | 'public';
 
-// ── Value types ───────────────────────────────────────────────────────────────
-
 export interface SubstrateRef {
   substrate_id: number;
   substrate_name: string;
@@ -39,8 +37,6 @@ export interface PlantData extends PlantListItem {
   /** Oldest first. */
   images: ImageDTO[];
 }
-
-// ── Entity ────────────────────────────────────────────────────────────────────
 
 export class Plant {
   public readonly id: number;
@@ -91,8 +87,6 @@ export class Plant {
   }
 }
 
-// ── DTOs ──────────────────────────────────────────────────────────────────────
-
 export interface CreatePlantDTO {
   name: string;
   species?: string | null;
@@ -107,8 +101,6 @@ export interface UpdatePlantDTO {
   substrateId?: number | null;
   isPublic?: boolean;
 }
-
-// ── Repository interface (no framework imports allowed here) ──────────────────
 
 export interface PlantListQuery {
   limit: number;

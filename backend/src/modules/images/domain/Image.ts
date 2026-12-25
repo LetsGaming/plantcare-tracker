@@ -15,8 +15,6 @@
  * No framework, SQL, or filesystem imports are allowed here.
  */
 
-// ── Entity types an image can belong to ───────────────────────────────────────
-
 export const IMAGE_ENTITY_TYPES = ['plant', 'substrate', 'component'] as const;
 export type EntityType = (typeof IMAGE_ENTITY_TYPES)[number];
 
@@ -28,8 +26,6 @@ export const MAX_IMAGES_PER_ENTITY = 30;
 
 /** Decoded formats an upload may have, whatever its file name or content type says. */
 export const ACCEPTED_IMAGE_FORMATS: readonly string[] = ['jpeg', 'png', 'webp'];
-
-// ── Image record ──────────────────────────────────────────────────────────────
 
 /** Variant metadata persisted with every image row; variants = 1 means the 160 and 480 files exist. */
 export interface ImageVariantMeta {
@@ -52,8 +48,6 @@ export interface ImageRecord extends ImageVariantMeta {
 export interface StoredImage extends ImageRecord {
   entityId: number;
 }
-
-// ── Access ────────────────────────────────────────────────────────────────────
 
 /** The authenticated caller an image operation runs on behalf of. */
 export interface ImageActor {
@@ -91,8 +85,6 @@ export interface EntityImagePurger {
   purge(entityType: EntityType, entityId: number): Promise<void>;
 }
 
-// ── DTOs ──────────────────────────────────────────────────────────────────────
-
 export interface UpdateImageDTO extends Partial<ImageVariantMeta> {
   imageUrl?: string;
   /** Unix epoch seconds. */
@@ -104,8 +96,6 @@ export interface UploadedFile {
   buffer: Buffer;
   originalName: string;
 }
-
-// ── Ports ─────────────────────────────────────────────────────────────────────
 
 export interface ImageRepository {
   findByEntity(entityType: EntityType, entityId: number): Promise<ImageRecord[]>;

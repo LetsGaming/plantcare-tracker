@@ -22,8 +22,6 @@ import type {
 } from '../domain/PlantInfo';
 import { parseOrThrow } from '../../../core/validation';
 
-// ── Input schema ──────────────────────────────────────────────────────────────
-
 /** No real plant name exceeds this; the cap bounds per-request AI cost. */
 const MAX_PLANT_NAME_LENGTH = 100;
 /** RFC 5646 recommends 35 chars as a safe language-tag buffer size. */
@@ -78,8 +76,6 @@ export function parsePlantInfoQuery(
     language: parsed.lang ?? languageFromHeader(acceptLanguageHeader) ?? DEFAULT_LANGUAGE,
   };
 }
-
-// ── Use case ──────────────────────────────────────────────────────────────────
 
 export interface StreamPlantInfoOptions {
   request: PlantInfoRequest;

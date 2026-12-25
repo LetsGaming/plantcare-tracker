@@ -18,8 +18,6 @@ import { parseOrThrow } from '../../../core/validation';
 import { NAME_MAX_LENGTH } from '../../../core/config/constants';
 import type { EntityImageCleanup } from '../../images/domain/Image';
 
-// ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
 export const CreateComponentSchema = z.object({
   name: z.string().min(1, 'Name is required').max(NAME_MAX_LENGTH),
   fineness: z.coerce.number().int().positive('Fineness must be a valid integer'),
@@ -33,8 +31,6 @@ export const UpdateComponentSchema = z
   .refine((d) => d.name !== undefined || d.fineness !== undefined, {
     message: 'At least one of name or fineness must be provided for update',
   });
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 export interface ComponentListResult {
   page: Page<ComponentListItem>;

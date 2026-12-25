@@ -18,8 +18,6 @@ import { NotFoundError, ValidationError } from '../../../core/errors';
 import { TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { toEpochSeconds } from '../../../core/utils/time';
 
-// ── Input schemas (Zod) ───────────────────────────────────────────────────────
-
 export const BATCH_MAX = 200;
 
 export const CreateWateringSchema = z.object({
@@ -65,8 +63,6 @@ export const UpdateWateringSchema = z
     { message: 'At least one field must be provided for update' },
   );
 
-// ── Date normalisation (business rule) ────────────────────────────────────────
-
 const MIN_WATERING_SEC = Date.UTC(2000, 0, 1) / 1000;
 const MAX_FUTURE_SEC = 24 * 60 * 60;
 
@@ -96,8 +92,6 @@ const summaryOf = async (
   return summary;
 };
 
-// ── Results ───────────────────────────────────────────────────────────────────
-
 export interface WateringWriteResult {
   record: WateringItem;
   summary: WateringSummary;
@@ -111,8 +105,6 @@ export interface WateringBatchResult {
 export interface WateringHistoryPage extends Page<WateringItem> {
   total?: number;
 }
-
-// ── Use Cases ─────────────────────────────────────────────────────────────────
 
 export const wateringUseCases = (repo: WateringRepository) => {
   let fertilizerTypeCache: FertilizerType[] | null = null;
