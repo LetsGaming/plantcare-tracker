@@ -16,7 +16,7 @@
 import { defineComponent, PropType } from "vue";
 import BaseFormModal from "@/shared/components/modal/BaseFormModal.vue";
 
-const blankItem = (): AddImage => ({ date: undefined, file: undefined }) as unknown as AddImage;
+const blankItem = (): EditImage => ({ date: undefined, file: undefined });
 
 export default defineComponent({
   name: "ImageUploadModal",

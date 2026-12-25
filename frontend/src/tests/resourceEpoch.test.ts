@@ -143,7 +143,7 @@ describe("logout with a request in flight", () => {
         {
           key: "epoch_probe",
           pick: (state) => state.items,
-          apply: (state, data) => {
+          apply: (state, data: string[]) => {
             state.items = data;
           },
           dirtyOn: ["load", "loadUnguarded"],

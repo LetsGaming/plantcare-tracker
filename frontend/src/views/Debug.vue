@@ -183,7 +183,7 @@ export default defineComponent({
     };
   },
   methods: {
-    pushLog(title: string, payload: any) {
+    pushLog(title: string, payload: unknown) {
       const p = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
       this.logs.unshift({
         title,

@@ -287,7 +287,11 @@ export const usePlantsStore = defineStore("plants", {
     },
 
     /** Uploads an image, then refreshes just this plant so the gallery shows it. */
-    async uploadPlantImage(plantId: number, image: File, date?: string | Date): Promise<unknown> {
+    async uploadPlantImage(
+      plantId: number,
+      image: File,
+      date?: string | number | Date,
+    ): Promise<unknown> {
       const response = await ImageService.uploadImage(image, "plant", plantId, date);
       await this.fetchOne(plantId);
       return response;

@@ -153,8 +153,8 @@ export default defineComponent({
     t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback || key);
     },
-    handleSegmentChange(event: any) {
-      this.onSegmentChange?.(event.detail.value);
+    handleSegmentChange(event: { detail: { value?: string | number } }) {
+      this.onSegmentChange?.(event.detail.value as string);
     },
     translateTitle(value: string) {
       return localizationService.t(value, undefined, value);

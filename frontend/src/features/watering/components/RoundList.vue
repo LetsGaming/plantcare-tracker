@@ -24,7 +24,11 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
-import { IonInfiniteScroll, IonInfiniteScrollContent } from "@ionic/vue";
+import {
+  IonInfiniteScroll,
+  IonInfiniteScrollContent,
+  type InfiniteScrollCustomEvent,
+} from "@ionic/vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import RoundRow from "@/features/watering/components/RoundRow.vue";
 import type {
@@ -64,9 +68,9 @@ export default defineComponent({
     t(key: string) {
       return localizationService.t(key, undefined, key);
     },
-    onInfinite(event: CustomEvent) {
+    onInfinite(event: InfiniteScrollCustomEvent) {
       this.windowSize += ROUND_WINDOW;
-      (event.target as unknown as { complete(): void }).complete();
+      event.target.complete();
     },
     onToggle(plantId: number) {
       this.$emit("toggle", plantId);

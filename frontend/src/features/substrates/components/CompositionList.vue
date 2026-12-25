@@ -105,7 +105,7 @@ export default defineComponent({
     filterComponents(query: string) {
       this.query = query;
     },
-    t(key: string, vars?: Record<string, any>) {
+    t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars);
     },
   },

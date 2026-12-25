@@ -82,9 +82,8 @@ class LocalizationService {
    */
   private detectBrowserLocale(): string | null {
     if (typeof navigator === "undefined") return null;
-    const nav = navigator as any;
-    const languages: string[] = nav.languages ? [...nav.languages] : [];
-    if (nav.language) languages.unshift(nav.language);
+    const languages: string[] = navigator.languages ? [...navigator.languages] : [];
+    if (navigator.language) languages.unshift(navigator.language);
 
     for (const lang of languages) {
       if (lang) return this.normalizeLocale(lang);

@@ -19,7 +19,7 @@ export interface PersistEntry<S extends StateTree> {
   /** The part of the state to write. */
   pick: (state: S) => unknown;
   /** Puts a stored snapshot back into the state; `timestamp` is when it was saved. */
-  apply: (state: S, data: any, timestamp: number) => void;
+  apply(state: S, data: unknown, timestamp: number): void;
   /** Hydrate even after the cache lifetime, for settings and data that must outlive it. */
   allowExpired?: boolean;
   /** Time stored with the snapshot (when the data was fetched). Defaults to now. */

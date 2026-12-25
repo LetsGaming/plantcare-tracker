@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import type { InfiniteScrollCustomEvent } from "@ionic/vue";
 import { WINDOW_STEP } from "@/shared/components/overview/overviewList";
 
 interface InfiniteTarget {
@@ -33,8 +34,8 @@ export const useListWindow = (props: ListWindowProps, loadMore: () => void) => {
     });
   };
 
-  const onInfinite = (event: CustomEvent, available: number) => {
-    const target = event.target as unknown as InfiniteTarget;
+  const onInfinite = (event: InfiniteScrollCustomEvent, available: number) => {
+    const target = event.target;
     if (windowSize.value < available) windowSize.value += WINDOW_STEP;
     if (windowSize.value >= available && props.hasMore) {
       requestMore(target);

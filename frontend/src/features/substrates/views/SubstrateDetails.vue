@@ -41,7 +41,7 @@
 
       <ImageUploadModal
         :is-open="showUploadModal"
-        :card-title="t('image.upload.for_name', { name: substrate?.name })"
+        :card-title="t('image.upload.for_name', { name: substrate?.name ?? '' })"
         @close="showUploadModal = false"
         @submit="onImageUpload"
         :is-loading="isLoading"
@@ -82,6 +82,8 @@ import {
 import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
 import SubstrateEditingModal from "@/features/substrates/components/SubstrateEditingModal.vue";
+
+type SubstrateMeta = Pick<SubstrateView, "name" | "isPublic"> & { image?: unknown };
 
 export default defineComponent({
   name: "SubstrateDetails",
@@ -146,7 +148,7 @@ export default defineComponent({
       uploadSubstrateImage: "uploadSubstrateImage",
     }),
 
-    t(key: string, vars?: Record<string, any>, fallback?: string) {
+    t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback);
     },
 
@@ -174,7 +176,7 @@ export default defineComponent({
     },
 
     async handleSubstrateUpdate(payload: {
-      meta: any;
+      meta: SubstrateMeta;
       componentIds: number[];
       parts: Record<number, number>;
     }) {
@@ -203,7 +205,7 @@ export default defineComponent({
     },
 
     /** Check if meta data changed */
-    hasMetaChanged(meta: any): boolean {
+    hasMetaChanged(meta: SubstrateMeta): boolean {
       return (
         meta.name !== this.substrate?.name ||
         meta.isPublic !== this.substrate?.isPublic ||
@@ -215,7 +217,7 @@ export default defineComponent({
     async updateSubstrate(
       metaChanged: boolean,
       componentsChanged: boolean,
-      meta: any,
+      meta: SubstrateMeta,
       componentIds: number[],
       parts: Record<number, number>,
     ) {
@@ -254,7 +256,7 @@ export default defineComponent({
       }
     },
 
-    async onImageUpload(fileItem: any) {
+    async onImageUpload(fileItem: AddImage) {
       if (!this.substrate) return;
       try {
         this.isLoading = true;

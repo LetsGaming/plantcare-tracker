@@ -19,12 +19,11 @@ export type Journal<T> = Map<number, T | null>;
 /** An edit of a list: the new array, or null when nothing changes. */
 export type ListEdit<T> = (list: readonly T[]) => T[] | null;
 
-const journals = new WeakMap<object, Set<Map<number, unknown>>>();
+const journals = new WeakMap<object, Set<Journal<never>>>();
 
 const openJournals = <T extends WithNumericId>(
   target: PagedState<T>,
-): Set<Journal<T>> | undefined =>
-  journals.get(toRaw(target)) as unknown as Set<Journal<T>> | undefined;
+): Set<Journal<T>> | undefined => journals.get(toRaw(target)) as Set<Journal<T>> | undefined;
 
 /** Records what a local commit changed in every load of this list that is still in flight. */
 const recordChange = <T extends WithNumericId>(
@@ -66,7 +65,7 @@ export const journaled = async <T extends WithNumericId & object>(
   let open = openJournals(target);
   if (!open) {
     open = new Set();
-    journals.set(key, open as unknown as Set<Map<number, unknown>>);
+    journals.set(key, open as Set<Journal<never>>);
   }
   const journal: Journal<T> = new Map();
   open.add(journal);

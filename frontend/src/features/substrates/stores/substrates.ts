@@ -273,7 +273,7 @@ export const useSubstratesStore = defineStore("substrates", {
     async uploadSubstrateImage(
       substrateId: number,
       image: File,
-      date?: string | Date,
+      date?: string | number | Date,
       refresh = true,
     ): Promise<unknown> {
       const response = await ImageService.uploadImage(image, "substrate", substrateId, date);

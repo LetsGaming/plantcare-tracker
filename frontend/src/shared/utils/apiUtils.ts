@@ -72,7 +72,7 @@ const getHeaders = (isFileUpload: boolean = false): Record<string, string> => {
 interface RequestConfig {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   endpoint: string;
-  data?: any;
+  data?: unknown;
   isFileUpload?: boolean;
   signal?: AbortSignal;
   conditional?: boolean;
@@ -99,7 +99,11 @@ const performRequest = async <T>(config: RequestConfig): Promise<T> => {
       headers,
       signal: scope.signal,
       credentials: "include",
-      body: isFileUpload ? data : data !== undefined ? JSON.stringify(data) : undefined,
+      body: isFileUpload
+        ? (data as FormData)
+        : data !== undefined
+          ? JSON.stringify(data)
+          : undefined,
     });
   };
 
@@ -123,7 +127,7 @@ const performRequest = async <T>(config: RequestConfig): Promise<T> => {
     if (epoch.isStale(startEpoch)) throw abortError();
     if (conditional && response.status === 304) return NOT_MODIFIED as T;
 
-    const result = await handleResponse(response, scope.signal);
+    const result = (await handleResponse(response, scope.signal)) as T;
     if (epoch.isStale(startEpoch)) throw abortError();
 
     if (conditional) {
@@ -222,10 +226,10 @@ const ApiUtils = {
    * A stream closed by its cleanup function or by the session epoch ending
    * calls neither `onDone` nor `onError`, only `options.onClose`.
    */
-  async stream<T = any>(
+  async stream<T = unknown>(
     endpoint: string,
     onMessage: (data: { data: T }) => void,
-    onError?: (err: any) => void,
+    onError?: (err: unknown) => void,
     onDone?: (doneData?: StreamDone) => void,
     options: StreamOptions = {},
   ): Promise<() => void> {

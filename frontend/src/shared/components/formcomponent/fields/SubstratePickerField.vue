@@ -78,6 +78,7 @@ import {
   IonInfiniteScroll,
   IonInfiniteScrollContent,
   IonModal,
+  type InfiniteScrollCustomEvent,
 } from "@ionic/vue";
 import FieldShell from "@/shared/components/formcomponent/FieldShell.vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
@@ -93,10 +94,6 @@ import { icons } from "@/shared/theme/icons";
 
 /** Rows mounted per list at first and added per infinite-scroll event. */
 export const PICKER_WINDOW_STEP = 40;
-
-interface InfiniteTarget {
-  complete: () => unknown;
-}
 
 export default defineComponent({
   name: "SubstratePickerField",
@@ -235,8 +232,8 @@ export default defineComponent({
       this.$emit("update:modelValue", id);
       this.closePicker();
     },
-    async onInfinite(event: CustomEvent) {
-      const target = event.target as unknown as InfiniteTarget;
+    async onInfinite(event: InfiniteScrollCustomEvent) {
+      const target = event.target;
       try {
         if (this.mineWindow < this.filteredMine.length) {
           this.mineWindow += PICKER_WINDOW_STEP;

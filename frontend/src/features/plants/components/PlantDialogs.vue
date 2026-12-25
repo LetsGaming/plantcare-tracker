@@ -10,7 +10,7 @@
   />
   <ImageUploadModal
     :is-open="showUploadModal"
-    :card-title="t('image.upload.for_name', { name: plant?.name })"
+    :card-title="t('image.upload.for_name', { name: plant?.name ?? '' })"
     @close="showUploadModal = false"
     @submit="onImageUpload"
     :is-loading="isImageLoading"
@@ -79,7 +79,7 @@ export default defineComponent({
       uploadPlantImage: "uploadPlantImage",
     }),
 
-    t(key: string, vars?: Record<string, any>) {
+    t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars, key);
     },
 
@@ -132,7 +132,7 @@ export default defineComponent({
       this.showUploadModal = true;
     },
 
-    async onImageUpload(fileItem: any) {
+    async onImageUpload(fileItem: AddImage) {
       if (!this.plant) return;
 
       try {

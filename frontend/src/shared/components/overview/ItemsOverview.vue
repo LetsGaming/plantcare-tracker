@@ -81,7 +81,12 @@
 
 <script lang="ts">
 import { defineComponent, PropType, ref } from "vue";
-import { IonContent, IonRefresher, IonRefresherContent } from "@ionic/vue";
+import {
+  IonContent,
+  IonRefresher,
+  IonRefresherContent,
+  type RefresherCustomEvent,
+} from "@ionic/vue";
 import { chevronDownCircleOutline, reload } from "ionicons/icons";
 
 import SearchBar from "@/shared/components/SearchBar.vue";
@@ -101,6 +106,9 @@ export {
   filterOverviewItems,
   sortOverviewItems,
 } from "@/shared/components/overview/overviewList";
+
+/** Bivariant, so a parent can declare the id type its own items use. */
+type ItemHandler = { open(id: OverviewItem["id"]): void }["open"];
 
 export default defineComponent({
   name: "ItemsOverview",
@@ -122,7 +130,7 @@ export default defineComponent({
       required: true,
     },
     onItemClick: {
-      type: Function as PropType<(id: any) => void>,
+      type: Function as PropType<ItemHandler>,
       required: true,
     },
     onRefreshItems: {
@@ -230,7 +238,7 @@ export default defineComponent({
         await this.contentRef.$el.scrollToTop(500);
       }
     },
-    handleRefresh(event: any) {
+    handleRefresh(event: RefresherCustomEvent) {
       this.isRefreshing = true;
       this.onRefreshItems().finally(() => {
         event.target.complete();

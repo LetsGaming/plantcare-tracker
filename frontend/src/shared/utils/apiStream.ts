@@ -19,7 +19,7 @@ export interface StreamOptions {
 
 interface StreamHandlers<T> {
   onMessage: (data: { data: T }) => void;
-  onError?: (err: any) => void;
+  onError?: (err: unknown) => void;
   onDone?: (doneData?: StreamDone) => void;
 }
 

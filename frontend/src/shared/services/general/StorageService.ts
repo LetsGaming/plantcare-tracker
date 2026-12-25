@@ -75,9 +75,9 @@ class StorageService {
   /**
    * Stores a value.
    * @param {string} key
-   * @param {any} value
+   * @param {unknown} value
    */
-  async set(key: string, value: any, area: StorageArea = "kv"): Promise<void> {
+  async set(key: string, value: unknown, area: StorageArea = "kv"): Promise<void> {
     await this.ready;
     return this.area(area).set(key, value);
   }

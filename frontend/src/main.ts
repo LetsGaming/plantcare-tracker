@@ -40,7 +40,7 @@ import localizationService from "@/shared/services/general/LocalizationService";
 const localeLoaders = import.meta.glob("./locales/*.{ts,js}");
 
 for (const path in localeLoaders) {
-  const loader = localeLoaders[path] as () => Promise<any>;
+  const loader = localeLoaders[path] as () => Promise<{ default: Record<string, string> }>;
   const match = path.match(/\.\/locales\/([^\.\/]+)\./);
 
   if (match) {
@@ -75,7 +75,11 @@ async function initializeApp() {
   app.config.globalProperties.$i18n = localizationService;
 
   // We create a global helper that explicitly depends on the reactive locale
-  app.config.globalProperties.$t = (key: string, vars?: any, fallback?: string) => {
+  app.config.globalProperties.$t = (
+    key: string,
+    vars?: Record<string, string | number>,
+    fallback?: string,
+  ) => {
     // Accessing .value here registers this function in Vue's dependency tracker
     void localizationService.locale.value;
     return localizationService.t(key, vars, fallback);

@@ -134,7 +134,7 @@ export default defineComponent({
       createSubstrate: "addSubstrate",
       uploadSubstrateImage: "uploadSubstrateImage",
     }),
-    t: (k: string, v?: any) => localizationService.t(k, v),
+    t: (k: string, v?: Record<string, string | number>) => localizationService.t(k, v),
 
     openAddModal() {
       this.showAddingModal = true;

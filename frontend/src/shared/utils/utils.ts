@@ -100,9 +100,9 @@ const Utils = {
     return str[0].toUpperCase() + str.slice(1);
   },
 
-  debounce<F extends (...args: any[]) => any>(fn: F, delay: number) {
+  debounce<A extends unknown[]>(fn: (...args: A) => unknown, delay: number) {
     let timeout: number | undefined;
-    return (...args: Parameters<F>) => {
+    return (...args: A) => {
       window.clearTimeout(timeout);
       timeout = window.setTimeout(() => fn(...args), delay);
     };

@@ -63,7 +63,7 @@ export default defineComponent({
     },
   },
   methods: {
-    t(key: string | undefined, vars?: Record<string, any>, fallback?: string) {
+    t(key: string | undefined, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key || "", vars, fallback || key || "");
     },
     openSelect() {

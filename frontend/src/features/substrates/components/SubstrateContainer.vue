@@ -101,7 +101,7 @@ export default defineComponent({
     },
   },
   methods: {
-    t(key: string, vars?: Record<string, any>, fallback?: string) {
+    t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback);
     },
   },

@@ -85,7 +85,7 @@ export default defineComponent({
   },
   props: {
     item: {
-      type: Object as PropType<Record<string, any>>,
+      type: Object as PropType<Record<string, unknown>>,
       required: true,
     },
     formFields: {
@@ -101,11 +101,11 @@ export default defineComponent({
       default: "Submit",
     },
     extraContentComponent: {
-      type: Object as PropType<any>,
+      type: Object as PropType<Component>,
       default: null,
     },
     extraContentData: {
-      type: Object as PropType<Record<string, any>>,
+      type: Object as PropType<Record<string, unknown>>,
       default: () => ({}),
     },
     isLoading: {
@@ -199,7 +199,7 @@ export default defineComponent({
     },
   },
   methods: {
-    t(key: string, vars?: Record<string, any>, fallback?: string) {
+    t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback);
     },
     translateProp(value: string) {

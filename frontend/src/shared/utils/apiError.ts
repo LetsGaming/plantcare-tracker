@@ -1,6 +1,12 @@
 export const abortError = (): DOMException =>
   new DOMException("The request was aborted.", "AbortError");
 
+/** The error body of the V2 envelope, or the flat V1 one. */
+interface ErrorBody {
+  error?: { type?: string; message?: string; fields?: Record<string, string> } | string;
+  message?: string;
+}
+
 /**
  * Custom Error class for API-level failures.
  * Extends the native Error to include HTTP status codes, the V2 error type,
@@ -14,20 +20,19 @@ export class ApiError extends Error {
 
   constructor(
     public status: number,
-    public data: any,
+    public data: unknown,
     message?: string,
   ) {
-    const errorObj = data?.error ?? null;
-    const finalMessage = message || errorObj?.message || data?.message || "API error";
+    const body = data as ErrorBody | null | undefined;
+    const errorObj = typeof body?.error === "object" ? body.error : null;
+    const finalMessage = message || errorObj?.message || body?.message || "API error";
 
     super(finalMessage);
     this.name = "ApiError";
     this.errorType = errorObj?.type;
     this.fields = errorObj?.fields;
 
-    if ((Error as any).captureStackTrace) {
-      (Error as any).captureStackTrace(this, ApiError);
-    }
+    Error.captureStackTrace?.(this, ApiError);
     Object.setPrototypeOf(this, ApiError.prototype);
   }
 
@@ -53,7 +58,10 @@ export class ApiError extends Error {
  * Supports both the V2 envelope { success, data } / { error: { type, message } }
  * and the legacy V1 shape { error: string, message: string }.
  */
-export const handleResponse = async (response: Response, signal?: AbortSignal): Promise<any> => {
+export const handleResponse = async (
+  response: Response,
+  signal?: AbortSignal,
+): Promise<unknown> => {
   // 204 No Content: no body, just signal success
   if (response.status === 204) return null;
 
@@ -66,7 +74,7 @@ export const handleResponse = async (response: Response, signal?: AbortSignal): 
     rawText = "";
   }
 
-  let responseData: any;
+  let responseData: unknown;
   try {
     responseData = JSON.parse(rawText);
   } catch {
@@ -88,12 +96,12 @@ export const handleResponse = async (response: Response, signal?: AbortSignal): 
 
   // Error path: extract the best human-readable message.
   // Handles V2 { error: { message } }, V1 { error: "string" }, and { message }.
-  const errObj =
-    responseData.error && typeof responseData.error === "object" ? responseData.error : null;
+  const body = responseData as ErrorBody;
+  const errObj = body.error && typeof body.error === "object" ? body.error : null;
   const message =
     errObj?.message ||
-    (typeof responseData.error === "string" ? responseData.error : undefined) ||
-    responseData.message ||
+    (typeof body.error === "string" ? body.error : undefined) ||
+    body.message ||
     `Error: ${response.status}`;
 
   throw new ApiError(response.status, responseData, message);

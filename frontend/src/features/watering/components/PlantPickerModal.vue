@@ -28,7 +28,13 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { mapState } from "pinia";
-import { IonContent, IonInfiniteScroll, IonInfiniteScrollContent, IonModal } from "@ionic/vue";
+import {
+  IonContent,
+  IonInfiniteScroll,
+  IonInfiniteScrollContent,
+  IonModal,
+  type InfiniteScrollCustomEvent,
+} from "@ionic/vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
 import SearchBar from "@/shared/components/SearchBar.vue";
@@ -109,9 +115,9 @@ export default defineComponent({
       this.query = value;
       this.windowSize = PICKER_WINDOW;
     },
-    onInfinite(event: CustomEvent) {
+    onInfinite(event: InfiniteScrollCustomEvent) {
       this.windowSize += PICKER_WINDOW;
-      (event.target as unknown as { complete(): void }).complete();
+      event.target.complete();
     },
     onDismiss() {
       this.release();
