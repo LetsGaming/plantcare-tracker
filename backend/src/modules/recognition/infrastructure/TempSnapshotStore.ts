@@ -20,7 +20,6 @@ export class TempSnapshotStore implements SnapshotStore {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Creates a private (owner-only) directory with an unguessable name. */
   async init(): Promise<void> {
     this.dir = await mkdtemp(path.join(this.parentDir, DIR_PREFIX));
     this.sweeper = setInterval(() => void this.sweep(), SWEEP_INTERVAL_MS);
@@ -37,7 +36,7 @@ export class TempSnapshotStore implements SnapshotStore {
     return id;
   }
 
-  /** Map order is insertion order, so the first entries of a user are its oldest. */
+  /** Map order is insertion order, so the first entries of a user are the oldest. */
   private async evictOldest(userId: number): Promise<void> {
     const own = [...this.items].filter(([, snap]) => snap.userId === userId);
     for (const [id, snap] of own.slice(0, Math.max(0, own.length - MAX_PENDING_PER_USER))) {

@@ -50,7 +50,7 @@ export class EmbedImagesService {
     }
   }
 
-  /** A full queue defers the image to the backfill, which finds it again through the missing set. */
+  /** A full queue leaves the image to the backfill. */
   enqueue(imageId: number, imageUrl: string): void {
     if (this.stopped) return;
     if (this.queue.length >= MAX_QUEUE) {

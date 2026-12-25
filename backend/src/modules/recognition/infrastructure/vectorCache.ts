@@ -43,7 +43,7 @@ export const cachedVectors = (
 
 export const currentEpoch = (): number => epoch;
 
-/** Stores the vectors unless an invalidation happened since `loadedAt`, so a racing store is never cached stale. */
+/** Skips the store after an invalidation since `loadedAt`, so a race never caches stale vectors. */
 export const cacheVectors = (
   userId: number,
   model: string,
@@ -67,7 +67,6 @@ export const cacheVectors = (
   }
 };
 
-/** Keeps entries but makes every load that started earlier uncacheable. */
 export const bumpEpoch = (): void => {
   epoch++;
 };
@@ -77,7 +76,6 @@ export const invalidateVectors = (userId: number): void => {
   drop(userId);
 };
 
-/** For delete paths where the owning user is unknown. */
 export const clearVectorCache = (): void => {
   epoch++;
   entries.clear();

@@ -40,7 +40,6 @@ export class ConfirmSnapshotUseCase {
     private readonly uploadsDir: string,
     private readonly log: Pick<RecognitionLogger, 'warn'>,
     private readonly rescanEmbeddings: () => void = () => undefined,
-    /** Writes the resized variants of a stored plant image; without it the row stays pending. */
     private readonly createVariants?: (filename: string) => Promise<ImageVariantMeta>,
   ) {}
 
@@ -83,7 +82,7 @@ export class ConfirmSnapshotUseCase {
     await Promise.all(files.map((file) => rm(file, { force: true })));
   }
 
-  /** Best effort: the watering record already exists, so a photo failure never fails the request. */
+  /** The watering record already exists, so a photo failure never fails the request. */
   private async keepPhoto(snap: PendingSnapshot, plantId: number): Promise<number | null> {
     const filename = `${Date.now()}-${randomUUID()}-snapshot.webp`;
     const target = path.join(this.uploadsDir, 'plant', filename);

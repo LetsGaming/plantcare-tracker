@@ -49,7 +49,7 @@ export const toTensorData = async (
 export class OnnxEmbedder implements Embedder {
   readonly modelId = 'dinov2-small-q8';
   readonly confidentScore = 0.6;
-  /** Inference runs one at a time so a burst of uploads cannot starve a small machine. */
+  /** One inference at a time, so a burst of uploads cannot starve a small machine. */
   private tail: Promise<unknown> = Promise.resolve();
   private pending = 0;
 

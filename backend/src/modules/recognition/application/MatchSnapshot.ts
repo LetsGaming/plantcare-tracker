@@ -28,7 +28,6 @@ export class MatchSnapshotUseCase {
     private readonly embeddings: EmbeddingRepository,
     private readonly snapshots: SnapshotStore,
     private readonly limitInputPixels: number,
-    /** Bounds concurrent image decoding; the default runs the task at once. */
     private readonly runInSlot: <T>(task: () => Promise<T>) => Promise<T> = (task) => task(),
   ) {}
 

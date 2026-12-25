@@ -11,9 +11,8 @@ export { recognitionRoutes } from './presentation/recognitionRoutes';
 export { clearVectorCache, invalidateVectors } from './infrastructure/vectorCache';
 
 export interface RecognitionDeps {
-  /** Replaces the embedder; null disables recognition. Omitted: load the configured model. */
+  /** null disables recognition; omitted loads the configured model. */
   embedder?: Embedder | null;
-  /** Replaces the model loader used when no embedder is given. */
   loadEmbedder?: () => Promise<Embedder | null>;
 }
 
@@ -26,9 +25,7 @@ export interface Recognition {
 export interface RecognitionContext extends Recognition {
   readonly embeddings: EmbeddingRepository;
   readonly embedImages: EmbedImagesService | null;
-  /** False until the configured model finished loading (or failed to load). */
   readonly ready: boolean;
-  /** Loads the configured model once; resolves when recognition is usable or disabled. */
   load(): Promise<void>;
 }
 

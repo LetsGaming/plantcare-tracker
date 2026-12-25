@@ -1,7 +1,6 @@
 import { createModuleLogger } from '../../../core/logging/logger';
 import type { RecognitionLogger } from '../domain/Recognition';
 
-/** Adapts the pino-style call order `(obj, msg)` used by recognition to the Winston module logger. */
 export const createRecognitionLogger = (
   base: Pick<ReturnType<typeof createModuleLogger>, 'warn' | 'info'> = createModuleLogger(
     'Recognition',
