@@ -76,18 +76,18 @@
 import { defineComponent, PropType } from "vue";
 import { chevronBack, chevronForward, settings } from "ionicons/icons";
 import { mapActions, mapState } from "pinia";
-import Popover from "@/components/Popover.vue";
+import Popover from "@/features/watering/components/Popover.vue";
 import IconButton from "@/components/ui/IconButton.vue";
-import { useCalendarStore } from "@/stores/calendar";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
 import CalendarLegend from "./CalendarLegend.vue";
 import localizationService from "@/services/general/LocalizationService";
 import {
   DEFAULT_WATERING_TOKENS,
   ResolvedCategoryColors,
   resolveCategoryColors,
-} from "@/utils/categoryColors";
+} from "@/features/watering/utils/categoryColors";
 import { dayTick } from "@/utils/dayTick";
-import { readCssColor, watchTheme } from "@/utils/themeColors";
+import { readCssColor, watchTheme } from "@/features/watering/utils/themeColors";
 import { formatDisplayDate, parseDayKey, toDayKey } from "@/utils/localDate";
 import {
   markerKind,
@@ -95,7 +95,7 @@ import {
   MINERAL_CATEGORY,
   NO_FERTILIZER_CATEGORY,
   ORGANIC_CATEGORY,
-} from "@/utils/wateringCategories";
+} from "@/features/watering/utils/wateringCategories";
 
 type CellKind = MarkerKind | "custom";
 

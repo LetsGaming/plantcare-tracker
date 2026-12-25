@@ -177,14 +177,17 @@ import {
   IonIcon,
 } from "@ionic/vue";
 import { trashOutline, refreshOutline } from "ionicons/icons";
-import ModalHeader from "../modal/ModalHeader.vue";
-import ConfirmDialog from "../modal/ConfirmDialog.vue";
-import IconButton from "../ui/IconButton.vue";
-import { useMountWhileOpen } from "../modal/useMountWhileOpen";
+import ModalHeader from "@/components/modal/ModalHeader.vue";
+import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
+import IconButton from "@/components/ui/IconButton.vue";
+import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import localizationService from "@/services/general/LocalizationService";
-import { useCalendarStore } from "@/stores/calendar";
-import { DEFAULT_WATERING_TOKENS, categoryNameProblem } from "@/utils/categoryColors";
-import { readCssColor } from "@/utils/themeColors";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
+import {
+  DEFAULT_WATERING_TOKENS,
+  categoryNameProblem,
+} from "@/features/watering/utils/categoryColors";
+import { readCssColor } from "@/features/watering/utils/themeColors";
 
 import Utils from "@/utils/utils";
 

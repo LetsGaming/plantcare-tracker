@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import type { PersistEntry } from "./persistence";
+import type { PersistEntry } from "@/stores/persistence";
 
 const initialState = () => ({
   keepPhoto: true,

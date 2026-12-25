@@ -34,7 +34,7 @@ import { tzOffsetMinutes } from "@/utils/localDate";
 import { stripUrlQuery } from "@/features/plants/utils/stripUrlQuery";
 import { useSessionStore } from "@/stores/session";
 import { useSubstratesStore } from "@/stores/substrates";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { commitList, idIndexOf, optimisticRemove, optimisticUpsert } from "@/stores/optimistic";
 import {
   loadAll,

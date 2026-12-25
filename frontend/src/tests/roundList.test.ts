@@ -10,12 +10,12 @@ vi.mock("@/services/general/LocalizationService", () => ({
   },
 }));
 
-import RoundList from "@/components/water/RoundList.vue";
-import RoundRow from "@/components/water/RoundRow.vue";
+import RoundList from "@/features/watering/components/RoundList.vue";
+import RoundRow from "@/features/watering/components/RoundRow.vue";
 import ProgressiveImage from "@/components/ProgressiveImage.vue";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
-import type { RoundRow as RoundRowData } from "@/utils/waterRound";
+import type { RoundRow as RoundRowData } from "@/features/watering/utils/waterRound";
 
 const types = [
   { id: 1, name: "organic" },

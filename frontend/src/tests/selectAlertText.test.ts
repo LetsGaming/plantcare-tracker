@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const source = (file: string) => readFileSync(resolve(__dirname, "../components", file), "utf8");
+const source = (file: string) => readFileSync(resolve(__dirname, "..", file), "utf8");
 
 describe("select alert buttons", () => {
-  it.each(["SideMenu.vue", "calendar/CalendarSettingsModal.vue"])(
+  it.each(["components/SideMenu.vue", "features/watering/components/CalendarSettingsModal.vue"])(
     "translates cancel and ok in %s",
     (file) => {
       const select = source(file).match(/<ion-select\b[^>]*>/s)?.[0] ?? "";

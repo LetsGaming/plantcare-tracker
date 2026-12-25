@@ -22,7 +22,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
-import { useCalendarStore } from "@/stores/calendar";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useAdminHealthStore } from "@/stores/adminHealth";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
 import "@/stores/pinia";

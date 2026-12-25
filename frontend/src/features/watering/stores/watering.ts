@@ -30,14 +30,14 @@
 import { markRaw, toRaw } from "vue";
 import { defineStore } from "pinia";
 import ApiUtils from "@/utils/apiUtils";
-import WateringMapper from "@/mapping/WateringMapping";
+import WateringMapper from "@/features/watering/mapping/WateringMapping";
 import { handleRequest, withoutErrorToasts } from "@/utils/requestFeedback";
 import { tzOffsetMinutes } from "@/utils/localDate";
 import { isTimeout } from "@/utils/requestErrors";
-import { optimisticWrite } from "./optimistic";
-import { coalesced, epoch, isStale } from "./resource";
+import { optimisticWrite } from "@/stores/optimistic";
+import { coalesced, epoch, isStale } from "@/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import type { ApiPage } from "./paged";
+import type { ApiPage } from "@/stores/paged";
 
 const BASE_ENDPOINT = "/watering";
 const RESOURCE_KEY = "watering.title";

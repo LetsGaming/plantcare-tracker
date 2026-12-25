@@ -48,18 +48,18 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import Calendar from "@/components/calendar/Calendar.vue";
+import Calendar from "@/features/watering/components/Calendar.vue";
 import { IonButton, IonIcon } from "@ionic/vue";
 import BaseFormModal from "@/components/modal/BaseFormModal.vue";
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import { icons } from "@/theme/icons";
 import { mapActions, mapState } from "pinia";
-import { useCalendarStore } from "@/stores/calendar";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
-import { contrastTextColor } from "@/utils/categoryColors";
+import { contrastTextColor } from "@/features/watering/utils/categoryColors";
 import { formatDisplayDate } from "@/utils/localDate";
-import { UNDO_TOAST_MS } from "@/utils/undo";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 

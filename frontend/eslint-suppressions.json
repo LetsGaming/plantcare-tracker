@@ -1,5 +1,5 @@
 {
-  "src/components/Popover.vue": {
+  "src/features/watering/components/Popover.vue": {
     "vue/multi-word-component-names": {
       "count": 1
     }
@@ -9,7 +9,7 @@
       "count": 1
     }
   },
-  "src/components/calendar/Calendar.vue": {
+  "src/features/watering/components/Calendar.vue": {
     "vue/multi-word-component-names": {
       "count": 1
     }

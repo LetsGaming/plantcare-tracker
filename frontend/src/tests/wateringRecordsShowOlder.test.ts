@@ -9,8 +9,8 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import WateringRecords from "@/components/plants/watering/WateringRecords.vue";
-import { useWateringStore } from "@/stores/watering";
+import WateringRecords from "@/features/watering/components/WateringRecords.vue";
+import { useWateringStore } from "@/features/watering/stores/watering";
 
 const olderButton = (wrapper: ReturnType<typeof mountRecords>["wrapper"]) =>
   wrapper.find(".older button");

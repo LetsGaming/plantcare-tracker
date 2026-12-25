@@ -10,12 +10,12 @@ vi.mock("@/services/general/LocalizationService", async () =>
 );
 
 import BaseFormModal from "@/components/modal/BaseFormModal.vue";
-import WateringRecordModal from "@/components/plants/watering/WateringRecordModal.vue";
-import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
+import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
+import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
 import ImageModal from "@/features/plants/components/ImageModal.vue";
-import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
+import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
 import SalesFilterModal from "@/components/sales/SalesFilterModal.vue";
-import CalendarSettingsModal from "@/components/calendar/CalendarSettingsModal.vue";
+import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
 import SubstrateFormModal from "@/components/substrates/SubstrateFormModal.vue";
 import { defaultSalesQuery } from "@/utils/salesQuery";
 

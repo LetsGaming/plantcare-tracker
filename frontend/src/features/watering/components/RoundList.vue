@@ -26,8 +26,11 @@
 import { defineComponent, type PropType } from "vue";
 import { IonInfiniteScroll, IonInfiniteScrollContent } from "@ionic/vue";
 import localizationService from "@/services/general/LocalizationService";
-import RoundRow from "@/components/water/RoundRow.vue";
-import type { FertilizerOverrides, RoundRow as RoundRowData } from "@/utils/waterRound";
+import RoundRow from "@/features/watering/components/RoundRow.vue";
+import type {
+  FertilizerOverrides,
+  RoundRow as RoundRowData,
+} from "@/features/watering/utils/waterRound";
 
 export const ROUND_WINDOW = 40;
 

@@ -23,7 +23,7 @@ import { IonApp, IonRouterOutlet, IonSplitPane } from "@ionic/vue";
 import { mapState } from "pinia";
 import SideMenu from "./components/SideMenu.vue";
 import { useLayoutStore } from "./stores/layout";
-import { useSnapSettingsStore } from "./stores/snapSettings";
+import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import OfflineBanner from "./components/ui/OfflineBanner.vue";
 import localizationService from "./services/general/LocalizationService";
 import { updateDocumentTitle } from "./utils/pageTitle";

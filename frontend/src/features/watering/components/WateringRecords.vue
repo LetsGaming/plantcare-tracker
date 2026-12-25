@@ -57,19 +57,19 @@ import { mapActions, mapState } from "pinia";
 import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { add } from "ionicons/icons";
 
-import Calendar from "@/components/calendar/Calendar.vue";
+import Calendar from "@/features/watering/components/Calendar.vue";
 import WateringRecordModal, {
   WateringDraft,
-} from "@/components/plants/watering/WateringRecordModal.vue";
+} from "@/features/watering/components/WateringRecordModal.vue";
 
 import { useSessionStore } from "@/stores/session";
-import { UNDO_TOAST_MS } from "@/utils/undo";
-import { useWateringStore } from "@/stores/watering";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { formatDisplayDate, toDayKey } from "@/utils/localDate";
 import { fertilizerLabel } from "@/utils/enumLabels";
-import { recordCategory } from "@/utils/wateringCategories";
+import { recordCategory } from "@/features/watering/utils/wateringCategories";
 
 const TOAST_MS = 6000;
 

@@ -17,7 +17,7 @@ const NotFound = () => import("@/views/NotFound.vue");
 const PlantOverview = () => import("@/features/plants/views/PlantOverview.vue");
 const PlantDetails = () => import("@/features/plants/views/PlantDetails.vue");
 
-const WaterRound = () => import("@/views/water/WaterRound.vue");
+const WaterRound = () => import("@/features/watering/views/WaterRound.vue");
 
 const SubstrateOverview = () => import("@/views/substrates/SubstrateOverview.vue");
 const SubstrateDetails = () => import("@/views/substrates/SubstrateDetails.vue");

@@ -8,8 +8,8 @@ vi.mock("@/services/general/LocalizationService", async () =>
 );
 
 import { dayTick, msUntilNextMidnight } from "@/utils/dayTick";
-import Calendar from "@/components/calendar/Calendar.vue";
-import WateringRecordModal from "@/components/plants/watering/WateringRecordModal.vue";
+import Calendar from "@/features/watering/components/Calendar.vue";
+import WateringRecordModal from "@/features/watering/components/WateringRecordModal.vue";
 
 const Probe = defineComponent({
   mixins: [dayTick],

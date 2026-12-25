@@ -67,7 +67,7 @@ describe("watering round is not a tab", () => {
   });
 
   it("gives the round page a back button to the plants", () => {
-    const view = source("views/water/WaterRound.vue");
+    const view = source("features/watering/views/WaterRound.vue");
     expect(view).toContain('back-href="/tabs/plants"');
   });
 });

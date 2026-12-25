@@ -13,8 +13,8 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import WateringStatus from "@/components/plants/watering/WateringStatus.vue";
-import { useWateringStore } from "@/stores/watering";
+import WateringStatus from "@/features/watering/components/WateringStatus.vue";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const DAY = 86_400_000;

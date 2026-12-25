@@ -155,21 +155,23 @@ import {
 import AdminHeader from "@/components/admin/AdminHeader.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
-import RoundList from "@/components/water/RoundList.vue";
-import SnapButton from "@/components/water/SnapButton.vue";
-import SnapMatchSheet, { type SnapCandidate } from "@/components/water/SnapMatchSheet.vue";
-import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
+import RoundList from "@/features/watering/components/RoundList.vue";
+import SnapButton from "@/features/watering/components/SnapButton.vue";
+import SnapMatchSheet, {
+  type SnapCandidate,
+} from "@/features/watering/components/SnapMatchSheet.vue";
+import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
 import { nextFieldId } from "@/components/formcomponent/fieldShared";
 import { icons } from "@/theme/icons";
 import { fertilizerKind, fertilizerLabel } from "@/utils/enumLabels";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/stores/session";
-import { useWateringStore } from "@/stores/watering";
-import { useSnapSettingsStore } from "@/stores/snapSettings";
-import RecognitionService from "@/services/RecognitionService";
+import { useWateringStore } from "@/features/watering/stores/watering";
+import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
+import RecognitionService from "@/features/watering/services/RecognitionService";
 import ImageService from "@/services/ImageService";
 import ToastService from "@/services/general/ToastService";
-import { UNDO_TOAST_MS } from "@/utils/undo";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import localizationService from "@/services/general/LocalizationService";
 import {
   buildBatchEntries,
@@ -177,7 +179,7 @@ import {
   rerankCandidates,
   resolveChecked,
   type RoundRow,
-} from "@/utils/waterRound";
+} from "@/features/watering/utils/waterRound";
 
 const LAST_ROUND_MS = 5 * 60 * 1000;
 

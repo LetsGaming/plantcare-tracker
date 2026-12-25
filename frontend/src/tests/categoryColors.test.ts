@@ -3,8 +3,8 @@ import {
   DEFAULT_WATERING_TOKENS,
   contrastTextColor,
   resolveCategoryColors,
-} from "@/utils/categoryColors";
-import { contrastRatio, ensureContrast } from "@/utils/contrast";
+} from "@/features/watering/utils/categoryColors";
+import { contrastRatio, ensureContrast } from "@/features/watering/utils/contrast";
 
 const INK = "#0e1812";
 

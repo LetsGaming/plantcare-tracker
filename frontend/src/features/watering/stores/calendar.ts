@@ -7,8 +7,8 @@
  */
 
 import { defineStore } from "pinia";
-import type { PersistEntry } from "./persistence";
-import { WATERING_CATEGORY_NAMES } from "@/utils/wateringCategories";
+import type { PersistEntry } from "@/stores/persistence";
+import { WATERING_CATEGORY_NAMES } from "@/features/watering/utils/wateringCategories";
 
 const DEFAULT_WATERING_CATEGORIES: Category[] = WATERING_CATEGORY_NAMES.map((name) => ({
   name,

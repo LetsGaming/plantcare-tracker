@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { formSnapshot, hasFormValue, safeRedirectPath } from "@/utils/formState";
 import { checkImageFile, formatFileSize, MAX_IMAGE_BYTES } from "@/utils/imageValidation";
 import { parsePart, selectionIsValid } from "@/utils/substrateParts";
-import { categoryNameProblem, contrastTextColor } from "@/utils/categoryColors";
+import { categoryNameProblem, contrastTextColor } from "@/features/watering/utils/categoryColors";
 
 describe("safeRedirectPath", () => {
   it("accepts in-app paths only", () => {

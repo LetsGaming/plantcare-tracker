@@ -9,9 +9,9 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import Calendar from "@/components/calendar/Calendar.vue";
-import { useCalendarStore } from "@/stores/calendar";
-import { ensureContrast } from "@/utils/contrast";
+import Calendar from "@/features/watering/components/Calendar.vue";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
+import { ensureContrast } from "@/features/watering/utils/contrast";
 
 const NONE = "watering.category.no_fertilizer";
 const ORGANIC = "watering.category.organic";
@@ -189,7 +189,7 @@ describe("Calendar marker styles", () => {
   };
 
   it("draws organic as a solid ring and mineral as a dashed ring", () => {
-    const calendar = source("components/calendar/Calendar.vue");
+    const calendar = source("features/watering/components/Calendar.vue");
     expect(ruleBody(calendar, ".is-water .day-number")).toMatch(/background:\s*var\(--marker-bg\)/);
     expect(ruleBody(calendar, ".is-organic .day-number")).toMatch(
       /border:\s*3px solid var\(--marker-bg\)/,
@@ -200,9 +200,9 @@ describe("Calendar marker styles", () => {
   });
 
   it("offers a dashed legend swatch", () => {
-    expect(ruleBody(source("components/calendar/CalendarLegend.vue"), ".swatch-dashed")).toMatch(
-      /border:\s*3px dashed var\(--swatch\)/,
-    );
+    expect(
+      ruleBody(source("features/watering/components/CalendarLegend.vue"), ".swatch-dashed"),
+    ).toMatch(/border:\s*3px dashed var\(--swatch\)/);
   });
 });
 

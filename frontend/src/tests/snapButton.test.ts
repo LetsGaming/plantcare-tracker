@@ -5,7 +5,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key },
 }));
 
-import SnapButton from "@/components/water/SnapButton.vue";
+import SnapButton from "@/features/watering/components/SnapButton.vue";
 
 const pick = async (file: File) => {
   const wrapper = shallowMount(SnapButton);

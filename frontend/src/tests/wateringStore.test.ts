@@ -36,7 +36,7 @@ vi.mock("@/utils/apiUtils", () => ({ default: api }));
 import { epoch } from "@/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { RequestTimeoutError } from "@/utils/requestErrors";
-import { HISTORY_CACHE_SIZE, useWateringStore } from "@/stores/watering";
+import { HISTORY_CACHE_SIZE, useWateringStore } from "@/features/watering/stores/watering";
 
 const DAY = 86_400_000;
 const T0 = 1_750_000_000_000;

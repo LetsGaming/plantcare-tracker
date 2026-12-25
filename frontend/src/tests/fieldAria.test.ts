@@ -18,16 +18,16 @@ vi.mock("@/services/general/LocalizationService", () => ({
 vi.mock("@/utils/apiUtils", () => ({
   default: { get: vi.fn(), post: vi.fn(), isApiError: () => false },
 }));
-vi.mock("@/services/RecognitionService", () => ({
+vi.mock("@/features/watering/services/RecognitionService", () => ({
   default: { status: vi.fn().mockResolvedValue(true) },
 }));
 
 import { syncNativeInvalid } from "@/components/formcomponent/fieldShared";
 import InputField from "@/components/formcomponent/fields/InputField.vue";
 import Login from "@/views/Login.vue";
-import WaterRound from "@/views/water/WaterRound.vue";
+import WaterRound from "@/features/watering/views/WaterRound.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 
 describe("syncNativeInvalid", () => {
   it("sets aria-invalid on the native input when invalid", async () => {

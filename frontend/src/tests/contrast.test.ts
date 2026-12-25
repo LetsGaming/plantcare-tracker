@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { contrastRatio, ensureContrast, readableInk } from "@/utils/contrast";
+import { contrastRatio, ensureContrast, readableInk } from "@/features/watering/utils/contrast";
 
 describe("contrastRatio", () => {
   it("is 21 for black on white and 1 for identical colors", () => {

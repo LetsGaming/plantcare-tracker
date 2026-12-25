@@ -19,20 +19,20 @@ const recognition = vi.hoisted(() => ({
   match: vi.fn(),
   confirm: vi.fn(),
 }));
-vi.mock("@/services/RecognitionService", () => ({ default: recognition }));
+vi.mock("@/features/watering/services/RecognitionService", () => ({ default: recognition }));
 const images = vi.hoisted(() => ({ deleteImage: vi.fn() }));
 vi.mock("@/services/ImageService", () => ({ default: images }));
 
-import WaterRound from "@/views/water/WaterRound.vue";
-import SnapButton from "@/components/water/SnapButton.vue";
-import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
-import PlantPickerModal from "@/components/water/PlantPickerModal.vue";
+import WaterRound from "@/features/watering/views/WaterRound.vue";
+import SnapButton from "@/features/watering/components/SnapButton.vue";
+import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
+import PlantPickerModal from "@/features/watering/components/PlantPickerModal.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSessionStore } from "@/stores/session";
-import { useSnapSettingsStore } from "@/stores/snapSettings";
+import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import ToastService from "@/services/general/ToastService";
-import { UNDO_TOAST_MS } from "@/utils/undo";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantDetail, apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
 

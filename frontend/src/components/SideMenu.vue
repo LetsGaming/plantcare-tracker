@@ -206,8 +206,8 @@ import {
 } from "@ionic/vue";
 import { icons, navIcons, type NavDestination } from "@/theme/icons";
 
-import MenuCalendar from "./calendar/MenuCalendar.vue";
-import CalendarSettingsModal from "./calendar/CalendarSettingsModal.vue";
+import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
+import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
 import IconButton from "@/components/ui/IconButton.vue";
 import ModalHeader from "@/components/modal/ModalHeader.vue";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
@@ -215,10 +215,10 @@ import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import { isDarkMode, setDarkMode } from "@/theme/darkMode";
 import localizationService from "@/services/general/LocalizationService";
 import { mapActions, mapState } from "pinia";
-import { useCalendarStore } from "@/stores/calendar";
+import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useSessionStore } from "@/stores/session";
 import { useLayoutStore } from "@/stores/layout";
-import { useSnapSettingsStore } from "@/stores/snapSettings";
+import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import { useSalesStore } from "@/stores/sales";
 import { useAdminHealthStore } from "@/stores/adminHealth";
 import { isDevelopment } from "@/utils/devMode";

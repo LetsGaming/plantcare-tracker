@@ -191,7 +191,10 @@ describe("fertilizer kinds", () => {
   });
 
   it("keeps the calendar free of clay", () => {
-    for (const file of ["calendar/Calendar.vue", "calendar/CalendarLegend.vue"]) {
+    for (const file of [
+      "features/watering/components/Calendar.vue",
+      "features/watering/components/CalendarLegend.vue",
+    ]) {
       expect(vue(file)).not.toMatch(/--ion-color-secondary|color="secondary"|--clay/);
     }
   });

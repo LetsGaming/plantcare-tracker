@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readCssColor } from "@/utils/themeColors";
+import { readCssColor } from "@/features/watering/utils/themeColors";
 
 afterEach(() => {
   document.documentElement.className = "";

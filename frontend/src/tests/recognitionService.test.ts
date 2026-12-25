@@ -20,7 +20,7 @@ vi.mock("@/utils/imageResize", () => ({
   downscaleImage: resize.downscaleImage,
 }));
 
-import RecognitionService from "@/services/RecognitionService";
+import RecognitionService from "@/features/watering/services/RecognitionService";
 
 const apiError = (status: number, message = "Unreadable image") =>
   Object.assign(new Error(message), { name: "ApiError", status });

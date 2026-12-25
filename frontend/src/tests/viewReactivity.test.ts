@@ -31,10 +31,10 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import WateringRecords from "@/components/plants/watering/WateringRecords.vue";
+import WateringRecords from "@/features/watering/components/WateringRecords.vue";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import en from "@/locales/en";
 import de from "@/locales/de";
 

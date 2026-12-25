@@ -45,7 +45,7 @@ import ApiUtils from "@/utils/apiUtils";
 import { RequestTimeoutError } from "@/utils/requestErrors";
 import ImageService from "@/services/ImageService";
 import { epoch, isStale } from "@/stores/resource";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSubstratesStore } from "@/stores/substrates";
 import { useSessionStore } from "@/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";

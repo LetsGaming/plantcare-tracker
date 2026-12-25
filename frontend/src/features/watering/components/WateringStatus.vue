@@ -40,13 +40,13 @@ import { defineComponent } from "vue";
 import { mapActions, mapState } from "pinia";
 import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { water } from "ionicons/icons";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
 import { dayTick } from "@/utils/dayTick";
 import { calendarDaysBetween } from "@/utils/localDate";
-import { UNDO_TOAST_MS } from "@/utils/undo";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import { describeInterval, relativeDaysText, wateringStatus } from "@/utils/wateringStats";
 
 const SETTLE_MS = 650;

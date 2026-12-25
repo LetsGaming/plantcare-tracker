@@ -24,22 +24,22 @@ const api = vi.hoisted(() => ({
   isApiError: () => false,
 }));
 vi.mock("@/utils/apiUtils", () => ({ default: api }));
-vi.mock("@/services/RecognitionService", () => ({
+vi.mock("@/features/watering/services/RecognitionService", () => ({
   default: { status: vi.fn().mockResolvedValue(true) },
 }));
 
-import WaterRound from "@/views/water/WaterRound.vue";
-import RoundList from "@/components/water/RoundList.vue";
+import WaterRound from "@/features/watering/views/WaterRound.vue";
+import RoundList from "@/features/watering/components/RoundList.vue";
 import SearchBar from "@/components/SearchBar.vue";
-import SnapButton from "@/components/water/SnapButton.vue";
+import SnapButton from "@/features/watering/components/SnapButton.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useWateringStore } from "@/stores/watering";
+import { useWateringStore } from "@/features/watering/stores/watering";
 import { useSessionStore } from "@/stores/session";
-import { UNDO_TOAST_MS } from "@/utils/undo";
+import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiPlantListItem, apiWateringSummary } from "@/tests/helpers";
-import type { RoundRow } from "@/utils/waterRound";
+import type { RoundRow } from "@/features/watering/utils/waterRound";
 
 const DAY = 86_400_000;
 const summaryOf = (daysAgo: number | null, interval: number | null = 7) =>

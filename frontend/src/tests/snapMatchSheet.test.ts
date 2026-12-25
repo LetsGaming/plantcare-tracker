@@ -12,7 +12,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   },
 }));
 
-import SnapMatchSheet from "@/components/water/SnapMatchSheet.vue";
+import SnapMatchSheet from "@/features/watering/components/SnapMatchSheet.vue";
 import ProgressiveImage from "@/components/ProgressiveImage.vue";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { apiImageDto, apiPlantListItem } from "@/tests/helpers";
@@ -266,7 +266,7 @@ describe("SnapMatchSheet focus and announcements", () => {
 
 describe("SnapMatchSheet chip colors", () => {
   const source = fs.readFileSync(
-    path.resolve(__dirname, "..", "components/water/SnapMatchSheet.vue"),
+    path.resolve(__dirname, "..", "features/watering/components/SnapMatchSheet.vue"),
     "utf8",
   );
   const ruleBody = (selector: string): string => {

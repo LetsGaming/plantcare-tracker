@@ -5,7 +5,7 @@ vi.mock("@/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
 );
 
-import { useSnapSettingsStore } from "@/stores/snapSettings";
+import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
 import "@/stores/pinia";
 
