@@ -3,9 +3,8 @@
  *
  * Use cases for image metadata and file lifecycle.
  *
- * Each use case receives the ImageRepository (metadata) and — where
- * files are touched — the ImageStorage port. Ordering rules that were
- * previously buried in route middleware are explicit here:
+ * The ImageRepository holds the metadata, the ImageStorage port the files. Ordering
+ * rules:
  *
  *  - Update: the old file is deleted only AFTER the new file is
  *    processed and the database points at it. Deleting first would
@@ -95,68 +94,6 @@ export interface UploadImageResult {
   capturedAt: Date;
 }
 
-export class UploadImageUseCase {
-  constructor(
-    private readonly repo: ImageRepository,
-    private readonly storage: ImageStorage,
-    private readonly access: ImageAccessPolicy,
-    private readonly onStored?: ImageStoredListener,
-  ) {}
-
-  async execute(input: UploadImageInput): Promise<UploadImageResult> {
-    await this.access.assertCanModify(input.entityType, input.entityId, input.actor);
-    if (
-      (await this.repo.countByEntity(input.entityType, input.entityId)) >= MAX_IMAGES_PER_ENTITY
-    ) {
-      throw new ConflictError('This item already has the maximum number of photos');
-    }
-
-    const explicitMs = input.date === undefined ? undefined : parseCaptureDate(input.date);
-
-    const processed = await this.storage.processUpload(input.file, input.entityType);
-    const capturedAt = explicitMs === undefined ? processed.capturedAt : new Date(explicitMs);
-
-    const stored = toStoredImagePath(input.entityType, processed.filename);
-    let imageId: number;
-    try {
-      imageId = await this.repo.create(
-        input.entityType,
-        input.entityId,
-        stored,
-        toEpochSeconds(capturedAt) ?? undefined,
-        pickVariantMeta(processed),
-      );
-    } catch (err) {
-      await this.storage.remove(input.entityType, processed.filename, processed.variants);
-      throw err;
-    }
-    this.onStored?.({ imageId, entityType: input.entityType, imageUrl: stored });
-
-    return { url: signImageUrl(toPublicImageUrl(stored)), capturedAt };
-  }
-}
-
-export class ListEntityImagesUseCase {
-  constructor(
-    private readonly repo: ImageRepository,
-    private readonly access: ImageAccessPolicy,
-  ) {}
-
-  async execute(
-    entityType: EntityType,
-    entityId: number,
-    actor: ImageActor,
-  ): Promise<ImageRecord[]> {
-    if (!Number.isInteger(entityId) || entityId <= 0) {
-      throw new ValidationError('entityId query parameter must be a positive integer', {
-        entityId: 'must be a positive integer',
-      });
-    }
-    await this.access.assertCanView(entityType, entityId, actor);
-    return this.repo.findByEntity(entityType, entityId);
-  }
-}
-
 export interface UpdateImageInput {
   actor: ImageActor;
   imageId: number;
@@ -166,22 +103,75 @@ export interface UpdateImageInput {
   date?: string | number;
 }
 
-export class UpdateImageUseCase {
-  constructor(
-    private readonly repo: ImageRepository,
-    private readonly storage: ImageStorage,
-    private readonly access: ImageAccessPolicy,
-    private readonly onStored?: ImageStoredListener,
-  ) {}
+export interface ImageUseCaseDeps {
+  repo: ImageRepository;
+  storage: ImageStorage;
+  access: ImageAccessPolicy;
+  purger: EntityImagePurger;
+  onStored?: ImageStoredListener;
+  onRemoved?: ImageRemovedListener;
+}
 
-  async execute(input: UpdateImageInput): Promise<ImageRecord> {
+export const imageUseCases = ({
+  repo,
+  storage,
+  access,
+  purger,
+  onStored,
+  onRemoved,
+}: ImageUseCaseDeps) => ({
+  upload: async (input: UploadImageInput): Promise<UploadImageResult> => {
+    await access.assertCanModify(input.entityType, input.entityId, input.actor);
+    if ((await repo.countByEntity(input.entityType, input.entityId)) >= MAX_IMAGES_PER_ENTITY) {
+      throw new ConflictError('This item already has the maximum number of photos');
+    }
+
+    const explicitMs = input.date === undefined ? undefined : parseCaptureDate(input.date);
+
+    const processed = await storage.processUpload(input.file, input.entityType);
+    const capturedAt = explicitMs === undefined ? processed.capturedAt : new Date(explicitMs);
+
+    const stored = toStoredImagePath(input.entityType, processed.filename);
+    let imageId: number;
+    try {
+      imageId = await repo.create(
+        input.entityType,
+        input.entityId,
+        stored,
+        toEpochSeconds(capturedAt) ?? undefined,
+        pickVariantMeta(processed),
+      );
+    } catch (err) {
+      await storage.remove(input.entityType, processed.filename, processed.variants);
+      throw err;
+    }
+    onStored?.({ imageId, entityType: input.entityType, imageUrl: stored });
+
+    return { url: signImageUrl(toPublicImageUrl(stored)), capturedAt };
+  },
+
+  list: async (
+    entityType: EntityType,
+    entityId: number,
+    actor: ImageActor,
+  ): Promise<ImageRecord[]> => {
+    if (!Number.isInteger(entityId) || entityId <= 0) {
+      throw new ValidationError('entityId query parameter must be a positive integer', {
+        entityId: 'must be a positive integer',
+      });
+    }
+    await access.assertCanView(entityType, entityId, actor);
+    return repo.findByEntity(entityType, entityId);
+  },
+
+  update: async (input: UpdateImageInput): Promise<ImageRecord> => {
     if (!input.file && input.date === undefined) {
       throw new ValidationError('No file or date provided for update.');
     }
 
-    const existing = await this.repo.findById(input.imageId);
+    const existing = await repo.findById(input.imageId);
     if (!existing) throw new NotFoundError('Image');
-    await this.access.assertCanModify(existing.entityType, existing.entityId, input.actor);
+    await access.assertCanModify(existing.entityType, existing.entityId, input.actor);
 
     let uploadDate: number | undefined;
     if (input.date !== undefined) {
@@ -192,66 +182,53 @@ export class UpdateImageUseCase {
     let newMeta: ImageVariantMeta | undefined;
     let processed: ProcessedUpload | undefined;
     if (input.file) {
-      processed = await this.storage.processUpload(input.file, existing.entityType);
+      processed = await storage.processUpload(input.file, existing.entityType);
       newUrl = toStoredImagePath(existing.entityType, processed.filename);
       newMeta = pickVariantMeta(processed);
     }
 
     try {
-      await this.repo.update(input.imageId, { imageUrl: newUrl, uploadDate, ...newMeta });
+      await repo.update(input.imageId, { imageUrl: newUrl, uploadDate, ...newMeta });
     } catch (err) {
       if (processed) {
-        await this.storage.remove(existing.entityType, processed.filename, processed.variants);
+        await storage.remove(existing.entityType, processed.filename, processed.variants);
       }
       throw err;
     }
 
-    // The new file is committed to the database — only now is it safe
+    // The new file is committed to the database, so only now is it safe
     // to drop the old one.
     if (newUrl) {
-      await this.storage.remove(existing.entityType, existing.url, existing.variants);
-      this.onStored?.({
+      await storage.remove(existing.entityType, existing.url, existing.variants);
+      onStored?.({
         imageId: input.imageId,
         entityType: existing.entityType,
         imageUrl: newUrl,
       });
     }
 
-    const updated = await this.repo.findById(input.imageId);
+    const updated = await repo.findById(input.imageId);
     if (!updated) throw new NotFoundError('Image');
     return toRecord(updated);
-  }
-}
+  },
 
-export class DeleteImageUseCase {
-  constructor(
-    private readonly repo: ImageRepository,
-    private readonly storage: ImageStorage,
-    private readonly access: ImageAccessPolicy,
-    private readonly onRemoved?: ImageRemovedListener,
-  ) {}
-
-  async execute(imageId: number, actor: ImageActor): Promise<void> {
-    const image = await this.repo.findById(imageId);
+  remove: async (imageId: number, actor: ImageActor): Promise<void> => {
+    const image = await repo.findById(imageId);
     if (!image) throw new NotFoundError('Image');
-    await this.access.assertCanModify(image.entityType, image.entityId, actor);
+    await access.assertCanModify(image.entityType, image.entityId, actor);
 
-    await this.repo.delete(imageId);
-    await this.storage.remove(image.entityType, image.url, image.variants);
-    this.onRemoved?.({ entityType: image.entityType, ownerUserId: actor.id });
-  }
-}
+    await repo.delete(imageId);
+    await storage.remove(image.entityType, image.url, image.variants);
+    onRemoved?.({ entityType: image.entityType, ownerUserId: actor.id });
+  },
 
-export class DeleteEntityImagesUseCase {
-  constructor(
-    private readonly purger: EntityImagePurger,
-    private readonly access: ImageAccessPolicy,
-    private readonly onRemoved?: ImageRemovedListener,
-  ) {}
-
-  async execute(entityType: EntityType, entityId: number, actor: ImageActor): Promise<void> {
-    await this.access.assertCanModify(entityType, entityId, actor);
-    await this.purger.purge(entityType, entityId);
-    this.onRemoved?.({ entityType, ownerUserId: actor.id });
-  }
-}
+  removeForEntity: async (
+    entityType: EntityType,
+    entityId: number,
+    actor: ImageActor,
+  ): Promise<void> => {
+    await access.assertCanModify(entityType, entityId, actor);
+    await purger.purge(entityType, entityId);
+    onRemoved?.({ entityType, ownerUserId: actor.id });
+  },
+});

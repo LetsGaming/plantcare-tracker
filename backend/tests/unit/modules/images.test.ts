@@ -27,11 +27,8 @@ import type {
 } from '../../../src/modules/images/domain/Image';
 import { isEntityType } from '../../../src/modules/images/domain/Image';
 import {
-  UploadImageUseCase,
-  ListEntityImagesUseCase,
-  UpdateImageUseCase,
-  DeleteImageUseCase,
-  DeleteEntityImagesUseCase,
+  imageUseCases,
+  type ImageUseCaseDeps,
 } from '../../../src/modules/images/application/ImageUseCases';
 import { LocalImageStorage } from '../../../src/modules/images/infrastructure/LocalImageStorage';
 import { createSemaphore } from '../../../src/modules/images/infrastructure/semaphore';
@@ -102,6 +99,15 @@ const asMock = (fn: unknown): ReturnType<typeof vi.fn> => fn as ReturnType<typeo
 
 const file = { buffer: Buffer.from('raw'), originalName: 'IMG_1234.jpg' };
 
+const useCases = (deps: Partial<ImageUseCaseDeps>) =>
+  imageUseCases({
+    repo: makeMockRepo(),
+    storage: makeMockStorage(),
+    access: makeAllowAll().policy,
+    purger: { purge: vi.fn() },
+    ...deps,
+  });
+
 // ── Domain guard ──────────────────────────────────────────────────────────────
 
 describe('isEntityType', () => {
@@ -168,15 +174,15 @@ describe('ImageAccessPolicy', () => {
   });
 });
 
-// ── UploadImageUseCase ────────────────────────────────────────────────────────
+// ── imageUseCases.upload ─────────────────────────────────────────────────────
 
-describe('UploadImageUseCase', () => {
+describe('imageUseCases.upload', () => {
   it('processes the file, stores the origin-free path, returns the public URL, and persists epoch seconds', async () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
 
-    const result = await new UploadImageUseCase(repo, storage, policy).execute({
+    const result = await useCases({ repo, storage, access: policy }).upload({
       actor,
       entityType: 'plant',
       entityId: 4,
@@ -201,7 +207,7 @@ describe('UploadImageUseCase', () => {
     asMock(repo.create).mockRejectedValue(new Error('db down'));
 
     await expect(
-      new UploadImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).upload({
         actor,
         entityType: 'plant',
         entityId: 4,
@@ -218,7 +224,7 @@ describe('UploadImageUseCase', () => {
     asMock(repo.countByEntity).mockResolvedValue(30);
 
     await expect(
-      new UploadImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).upload({
         actor,
         entityType: 'plant',
         entityId: 4,
@@ -234,7 +240,7 @@ describe('UploadImageUseCase', () => {
     const { policy } = makeAllowAll();
     asMock(repo.countByEntity).mockResolvedValue(29);
 
-    await new UploadImageUseCase(repo, makeMockStorage(), policy).execute({
+    await useCases({ repo, storage: makeMockStorage(), access: policy }).upload({
       actor,
       entityType: 'plant',
       entityId: 4,
@@ -250,7 +256,7 @@ describe('UploadImageUseCase', () => {
     assertCanModify.mockRejectedValue(new ForbiddenError('no'));
 
     await expect(
-      new UploadImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).upload({
         actor,
         entityType: 'plant',
         entityId: 4,
@@ -263,25 +269,25 @@ describe('UploadImageUseCase', () => {
   });
 });
 
-// ── ListEntityImagesUseCase ───────────────────────────────────────────────────
+// ── imageUseCases.list ───────────────────────────────────────────────────────
 
-describe('ListEntityImagesUseCase', () => {
+describe('imageUseCases.list', () => {
   it('throws a field-scoped ValidationError for a non-positive entityId', async () => {
     const repo = makeMockRepo();
     const { policy } = makeAllowAll();
-    await expect(
-      new ListEntityImagesUseCase(repo, policy).execute('plant', 0, actor),
-    ).rejects.toThrow(ValidationError);
-    await expect(
-      new ListEntityImagesUseCase(repo, policy).execute('plant', NaN, actor),
-    ).rejects.toThrow(ValidationError);
+    await expect(useCases({ repo, access: policy }).list('plant', 0, actor)).rejects.toThrow(
+      ValidationError,
+    );
+    await expect(useCases({ repo, access: policy }).list('plant', NaN, actor)).rejects.toThrow(
+      ValidationError,
+    );
   });
 
   it('returns the entity images after the view check', async () => {
     const repo = makeMockRepo();
     const { policy, assertCanView } = makeAllowAll();
     asMock(repo.findByEntity).mockResolvedValue([makeImage()]);
-    const images = await new ListEntityImagesUseCase(repo, policy).execute('plant', 4, actor);
+    const images = await useCases({ repo, access: policy }).list('plant', 4, actor);
     expect(images).toHaveLength(1);
     expect(assertCanView).toHaveBeenCalledWith('plant', 4, actor);
     expect(repo.findByEntity).toHaveBeenCalledWith('plant', 4);
@@ -291,22 +297,22 @@ describe('ListEntityImagesUseCase', () => {
     const repo = makeMockRepo();
     const { policy, assertCanView } = makeAllowAll();
     assertCanView.mockRejectedValue(new NotFoundError('Plant'));
-    await expect(
-      new ListEntityImagesUseCase(repo, policy).execute('plant', 4, actor),
-    ).rejects.toThrow(NotFoundError);
+    await expect(useCases({ repo, access: policy }).list('plant', 4, actor)).rejects.toThrow(
+      NotFoundError,
+    );
     expect(repo.findByEntity).not.toHaveBeenCalled();
   });
 });
 
-// ── UpdateImageUseCase ────────────────────────────────────────────────────────
+// ── imageUseCases.update ─────────────────────────────────────────────────────
 
-describe('UpdateImageUseCase', () => {
+describe('imageUseCases.update', () => {
   it('throws ValidationError when neither file nor date is provided', async () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).update({
         actor,
         imageId: 10,
       }),
@@ -318,7 +324,7 @@ describe('UpdateImageUseCase', () => {
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).update({
         actor,
         imageId: 999,
         date: '2024-06-01T10:00:00.000Z',
@@ -334,7 +340,7 @@ describe('UpdateImageUseCase', () => {
     asMock(repo.findById).mockResolvedValue(makeImage({ entityType: 'substrate', entityId: 9 }));
 
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).update({
         actor,
         imageId: 10,
         date: 1717236000000,
@@ -351,7 +357,7 @@ describe('UpdateImageUseCase', () => {
     const { policy } = makeAllowAll();
     asMock(repo.findById).mockResolvedValue(makeImage());
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).update({
         actor,
         imageId: 10,
         date: 'garbage',
@@ -365,7 +371,7 @@ describe('UpdateImageUseCase', () => {
     const { policy } = makeAllowAll();
     asMock(repo.findById).mockResolvedValue(makeImage());
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({
+      useCases({ repo, storage, access: policy }).update({
         actor,
         imageId: 10,
         file,
@@ -385,7 +391,7 @@ describe('UpdateImageUseCase', () => {
     const onStored = vi.fn();
 
     await expect(
-      new UpdateImageUseCase(repo, storage, policy, onStored).execute({ actor, imageId: 10, file }),
+      useCases({ repo, storage, access: policy, onStored }).update({ actor, imageId: 10, file }),
     ).rejects.toThrow('db down');
     expect(storage.remove).toHaveBeenCalledTimes(1);
     expect(storage.remove).toHaveBeenCalledWith('plant', 'new-ef01.webp', 1);
@@ -402,7 +408,7 @@ describe('UpdateImageUseCase', () => {
       .mockResolvedValueOnce(existing) // pre-update load
       .mockResolvedValueOnce(updated); // read-back
 
-    const record = await new UpdateImageUseCase(repo, storage, policy).execute({
+    const record = await useCases({ repo, storage, access: policy }).update({
       actor,
       imageId: 10,
       file,
@@ -433,7 +439,7 @@ describe('UpdateImageUseCase', () => {
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
     asMock(repo.findById).mockResolvedValue(makeImage());
-    const record = await new UpdateImageUseCase(repo, storage, policy).execute({
+    const record = await useCases({ repo, storage, access: policy }).update({
       actor,
       imageId: 10,
       date: 1717236000000,
@@ -456,7 +462,7 @@ describe('UpdateImageUseCase', () => {
     const { policy } = makeAllowAll();
     asMock(repo.findById).mockResolvedValue(makeImage());
 
-    await new UpdateImageUseCase(repo, storage, policy).execute({
+    await useCases({ repo, storage, access: policy }).update({
       actor,
       imageId: 10,
       date: 1717236000000,
@@ -468,16 +474,16 @@ describe('UpdateImageUseCase', () => {
   });
 });
 
-// ── DeleteImageUseCase ────────────────────────────────────────────────────────
+// ── imageUseCases.remove ─────────────────────────────────────────────────────
 
-describe('DeleteImageUseCase', () => {
+describe('imageUseCases.remove', () => {
   it('passes the legacy variants flag so only the single file is removed', async () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
     const legacy = makeImage({ variants: 0, width: null, height: null, placeholder: null });
     asMock(repo.findById).mockResolvedValue(legacy);
-    await new DeleteImageUseCase(repo, storage, policy).execute(10, actor);
+    await useCases({ repo, storage, access: policy }).remove(10, actor);
     expect(storage.remove).toHaveBeenCalledWith('plant', legacy.url, 0);
   });
 
@@ -485,7 +491,7 @@ describe('DeleteImageUseCase', () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
-    await expect(new DeleteImageUseCase(repo, storage, policy).execute(999, actor)).rejects.toThrow(
+    await expect(useCases({ repo, storage, access: policy }).remove(999, actor)).rejects.toThrow(
       NotFoundError,
     );
   });
@@ -496,7 +502,7 @@ describe('DeleteImageUseCase', () => {
     const { policy, assertCanModify } = makeAllowAll();
     assertCanModify.mockRejectedValue(new ForbiddenError('no'));
     asMock(repo.findById).mockResolvedValue(makeImage());
-    await expect(new DeleteImageUseCase(repo, storage, policy).execute(10, actor)).rejects.toThrow(
+    await expect(useCases({ repo, storage, access: policy }).remove(10, actor)).rejects.toThrow(
       ForbiddenError,
     );
     expect(assertCanModify).toHaveBeenCalledWith('plant', 4, actor);
@@ -511,7 +517,7 @@ describe('DeleteImageUseCase', () => {
     asMock(repo.findById).mockResolvedValue(makeImage());
     asMock(repo.delete).mockRejectedValue(new Error('db locked'));
 
-    await expect(new DeleteImageUseCase(repo, storage, policy).execute(10, actor)).rejects.toThrow(
+    await expect(useCases({ repo, storage, access: policy }).remove(10, actor)).rejects.toThrow(
       'db locked',
     );
     expect(storage.remove).not.toHaveBeenCalled();
@@ -524,7 +530,7 @@ describe('DeleteImageUseCase', () => {
     const image = makeImage();
     asMock(repo.findById).mockResolvedValue(image);
 
-    await new DeleteImageUseCase(repo, storage, policy).execute(10, actor);
+    await useCases({ repo, storage, access: policy }).remove(10, actor);
 
     expect(storage.remove).toHaveBeenCalledWith('plant', image.url, 1);
     expect(repo.delete).toHaveBeenCalledWith(10);
@@ -540,7 +546,7 @@ describe('DeleteImageUseCase', () => {
     asMock(repo.findById).mockResolvedValue(makeImage());
     const onRemoved = vi.fn();
 
-    await new DeleteImageUseCase(repo, storage, policy, onRemoved).execute(10, actor);
+    await useCases({ repo, storage, access: policy, onRemoved }).remove(10, actor);
 
     expect(onRemoved).toHaveBeenCalledWith({ entityType: 'plant', ownerUserId: actor.id });
     expect(asMock(repo.delete).mock.invocationCallOrder[0]).toBeLessThan(
@@ -556,20 +562,20 @@ describe('DeleteImageUseCase', () => {
     asMock(repo.findById).mockResolvedValue(makeImage());
     const onRemoved = vi.fn();
     await expect(
-      new DeleteImageUseCase(repo, storage, policy, onRemoved).execute(10, actor),
+      useCases({ repo, storage, access: policy, onRemoved }).remove(10, actor),
     ).rejects.toThrow(ForbiddenError);
     expect(onRemoved).not.toHaveBeenCalled();
   });
 });
 
-// ── DeleteEntityImagesUseCase ─────────────────────────────────────────────────
+// ── imageUseCases.removeForEntity ────────────────────────────────────────────
 
-describe('DeleteEntityImagesUseCase', () => {
+describe('imageUseCases.removeForEntity', () => {
   it('checks access and purges the entity images', async () => {
     const purger = { purge: vi.fn().mockResolvedValue(undefined) };
     const { policy, assertCanModify } = makeAllowAll();
 
-    await new DeleteEntityImagesUseCase(purger, policy).execute('plant', 4, actor);
+    await useCases({ purger, access: policy }).removeForEntity('plant', 4, actor);
 
     expect(assertCanModify).toHaveBeenCalledWith('plant', 4, actor);
     expect(purger.purge).toHaveBeenCalledWith('plant', 4);
@@ -580,7 +586,7 @@ describe('DeleteEntityImagesUseCase', () => {
     const { policy } = makeAllowAll();
     const onRemoved = vi.fn();
 
-    await new DeleteEntityImagesUseCase(purger, policy, onRemoved).execute('plant', 4, actor);
+    await useCases({ purger, access: policy, onRemoved }).removeForEntity('plant', 4, actor);
 
     expect(onRemoved).toHaveBeenCalledWith({ entityType: 'plant', ownerUserId: actor.id });
     expect(purger.purge.mock.invocationCallOrder[0]).toBeLessThan(
@@ -593,7 +599,7 @@ describe('DeleteEntityImagesUseCase', () => {
     const { policy } = makeAllowAll();
     const onRemoved = vi.fn();
     await expect(
-      new DeleteEntityImagesUseCase(purger, policy, onRemoved).execute('plant', 4, actor),
+      useCases({ purger, access: policy, onRemoved }).removeForEntity('plant', 4, actor),
     ).rejects.toThrow('db down');
     expect(onRemoved).not.toHaveBeenCalled();
   });
@@ -603,7 +609,7 @@ describe('DeleteEntityImagesUseCase', () => {
     const { policy, assertCanModify } = makeAllowAll();
     assertCanModify.mockRejectedValue(new ForbiddenError('no'));
     await expect(
-      new DeleteEntityImagesUseCase(purger, policy).execute('plant', 4, actor),
+      useCases({ purger, access: policy }).removeForEntity('plant', 4, actor),
     ).rejects.toThrow(ForbiddenError);
     expect(purger.purge).not.toHaveBeenCalled();
   });
@@ -850,7 +856,7 @@ describe('capture date field', () => {
     const storage = makeMockStorage();
     const { policy } = makeAllowAll();
 
-    const result = await new UploadImageUseCase(repo, storage, policy).execute({
+    const result = await useCases({ repo, storage, access: policy }).upload({
       actor,
       entityType: 'plant',
       entityId: 4,
@@ -865,7 +871,7 @@ describe('capture date field', () => {
   it('upload: without a date the processed file date is used', async () => {
     const repo = makeMockRepo();
     const { policy } = makeAllowAll();
-    await new UploadImageUseCase(repo, makeMockStorage(), policy).execute({
+    await useCases({ repo, storage: makeMockStorage(), access: policy }).upload({
       actor,
       entityType: 'plant',
       entityId: 4,
@@ -887,7 +893,7 @@ describe('capture date field', () => {
     const { policy } = makeAllowAll();
     asMock(repo.findById).mockResolvedValue(makeImage());
 
-    const upload = new UploadImageUseCase(repo, storage, policy).execute({
+    const upload = useCases({ repo, storage, access: policy }).upload({
       actor,
       entityType: 'plant',
       entityId: 4,
@@ -898,7 +904,7 @@ describe('capture date field', () => {
     await expect(upload).rejects.toMatchObject({ fields: { date: expect.any(String) } });
 
     await expect(
-      new UpdateImageUseCase(repo, storage, policy).execute({ actor, imageId: 10, date }),
+      useCases({ repo, storage, access: policy }).update({ actor, imageId: 10, date }),
     ).rejects.toMatchObject({ fields: { date: expect.any(String) } });
 
     expect(storage.processUpload).not.toHaveBeenCalled();

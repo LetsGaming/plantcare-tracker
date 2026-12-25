@@ -9,11 +9,7 @@
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
-  UploadImageUseCase,
-  ListEntityImagesUseCase,
-  UpdateImageUseCase,
-  DeleteImageUseCase,
-  DeleteEntityImagesUseCase,
+  imageUseCases,
   type ImageRemovedListener,
   type ImageStoredListener,
 } from '../application/ImageUseCases';
@@ -26,27 +22,14 @@ import type {
   ImageRecord,
   EntityType,
 } from '../domain/Image';
-import { numericParam, type Handler } from '../../../core/middleware';
-import { HTTP_STATUS } from '../../../core/config';
+import { numericParam } from '../../../core/middleware';
+import { created, data, noContent } from '../../../core/http/reply';
 import { ValidationError } from '../../../core/errors';
 import { formatToDBDate } from '../../../core/utils';
 import { readUpload } from './multipartUpload';
-import { toImageDto, type ImageDTO } from '../domain/imageDto';
+import { toImageDto } from '../domain/imageDto';
 
-// ── Response payloads (wire contract, see docs/api-reference.md) ─────────────
-
-export interface UploadImageResponse {
-  data: { path: string; date: string };
-}
-export type ImageWire = ImageDTO & { entityType: EntityType };
-export interface ImageListResponse {
-  data: ImageWire[];
-}
-export interface ImageResponse {
-  data: ImageWire;
-}
-
-const toWire = (record: ImageRecord): ImageWire => ({
+const toWire = (record: ImageRecord) => ({
   ...toImageDto(record),
   entityType: record.entityType,
 });
@@ -58,30 +41,21 @@ const entityTypeParam = (req: FastifyRequest): EntityType =>
 
 const actorOf = (req: FastifyRequest): ImageActor => ({ id: req.user!.id, role: req.user!.role });
 
-export interface ImageController {
-  uploadImage: Handler;
-  listEntityImages: Handler;
-  updateImage: Handler;
-  deleteImage: Handler;
-  deleteEntityImages: Handler;
-}
-
 export const createImageController = (
   repo: ImageRepository,
   storage: ImageStorage,
   access: ImageAccessPolicy,
   onStored?: ImageStoredListener,
   onRemoved?: ImageRemovedListener,
-): ImageController => {
-  const upload = new UploadImageUseCase(repo, storage, access, onStored);
-  const list = new ListEntityImagesUseCase(repo, access);
-  const update = new UpdateImageUseCase(repo, storage, access, onStored);
-  const remove = new DeleteImageUseCase(repo, storage, access, onRemoved);
-  const removeForEntity = new DeleteEntityImagesUseCase(
-    new ImageCleanupService(repo, storage),
+) => {
+  const images = imageUseCases({
+    repo,
+    storage,
     access,
+    purger: new ImageCleanupService(repo, storage),
+    onStored,
     onRemoved,
-  );
+  });
 
   return {
     uploadImage: async (req: FastifyRequest, reply: FastifyReply) => {
@@ -90,7 +64,7 @@ export const createImageController = (
       const { file, fields } = await readUpload(req);
       if (!file) throw new ValidationError('No image file provided.');
 
-      const { url, capturedAt } = await upload.execute({
+      const { url, capturedAt } = await images.upload({
         actor: actorOf(req),
         entityType,
         entityId,
@@ -98,49 +72,45 @@ export const createImageController = (
         date: fields['date'],
       });
 
-      const body: UploadImageResponse = {
-        data: { path: url, date: formatToDBDate(capturedAt.getTime()) },
-      };
-      return reply
-        .code(HTTP_STATUS.CREATED)
-        .header('Location', `/images/${entityType}?entityId=${entityId}`)
-        .send(body);
+      return created(
+        reply,
+        { path: url, date: formatToDBDate(capturedAt.getTime()) },
+        `/images/${entityType}?entityId=${entityId}`,
+      );
     },
 
     listEntityImages: async (req: FastifyRequest) => {
-      const images = await list.execute(
+      const records = await images.list(
         entityTypeParam(req),
         Number((req.query as { entityId?: string }).entityId),
         actorOf(req),
       );
-      const body: ImageListResponse = { data: images.map(toWire) };
-      return body;
+      return data(records.map(toWire));
     },
 
     updateImage: async (req: FastifyRequest) => {
       const { file, fields } = await readUpload(req);
-      const record = await update.execute({
+      const record = await images.update({
         actor: actorOf(req),
         imageId: numericParam(req, 'id'),
         file,
         date: fields['date'],
       });
-      const body: ImageResponse = { data: toWire(record) };
-      return body;
+      return data(toWire(record));
     },
 
     deleteImage: async (req: FastifyRequest, reply: FastifyReply) => {
-      await remove.execute(numericParam(req, 'id'), actorOf(req));
-      return reply.code(HTTP_STATUS.NO_CONTENT).send();
+      await images.remove(numericParam(req, 'id'), actorOf(req));
+      return noContent(reply);
     },
 
     deleteEntityImages: async (req: FastifyRequest, reply: FastifyReply) => {
-      await removeForEntity.execute(
+      await images.removeForEntity(
         entityTypeParam(req),
         numericParam(req, 'entityId'),
         actorOf(req),
       );
-      return reply.code(HTTP_STATUS.NO_CONTENT).send();
+      return noContent(reply);
     },
   };
 };
