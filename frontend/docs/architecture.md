@@ -36,7 +36,7 @@ src/
   shared/            code used by more than one feature
   router/            builds the route table and the tab destinations from the features
   locales/           shared texts; merges every features/*/locales at build time
-  App.vue, main.ts, components/SideMenu.vue, views/TabsPage.vue   app shell
+  App.vue, main.ts, components/SideMenu.vue (with its Menu* parts), views/TabsPage.vue   app shell
 ```
 
 Features: `plants` (with the care guide, `moreInfo`), `watering` (records, calendar, watering round,
@@ -52,7 +52,7 @@ recognition), `substrates`, `components` (substrate component catalogue), `sales
    (`export default { ... }`).
 3. Add one line to `features/index.ts`: `export { default as <name> } from "./<name>";`.
 
-The side menu's profile and admin entries and the sales badge are written by hand in `SideMenu.vue`
+The side menu's profile and admin entries and the sales badge are written by hand in `MenuAccountSections.vue`, `MenuNavSection.vue`
 and `TabsPage.vue`.
 
 ## Layer Responsibilities

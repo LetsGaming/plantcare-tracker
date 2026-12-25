@@ -18,78 +18,9 @@
     </ion-header>
 
     <ion-content>
-      <ion-list
-        lines="none"
-        class="section nav-section"
-        :aria-label="t('chrome.section_navigation')"
-      >
-        <h2 v-if="!rail" class="section-title">{{ t("chrome.section_navigation") }}</h2>
-        <ion-item
-          v-for="dest in destinations"
-          :key="dest.tab"
-          button
-          :class="{ active: isTabActive(dest.tab) }"
-          :aria-current="isTabActive(dest.tab) ? 'page' : undefined"
-          :aria-label="rail ? t(dest.label) : undefined"
-          :title="rail ? t(dest.label) : undefined"
-          @click="navigate(`/tabs/${dest.tab}`)"
-        >
-          <ion-icon slot="start" :icon="tabIcon(dest)" aria-hidden="true" />
-          <ion-label>{{ t(dest.label) }}</ion-label>
-          <ion-badge
-            v-if="dest.tab === 'sales' && salesCount > 0"
-            slot="end"
-            class="sales-badge"
-            :aria-label="t('tabs.sales_new', { count: salesCount })"
-          >
-            {{ salesCount }}
-          </ion-badge>
-        </ion-item>
-      </ion-list>
+      <menu-nav-section :rail="rail" @navigate="navigate" />
 
-      <ion-list lines="none" class="section">
-        <h2 v-if="!rail" class="section-title">{{ t("shell.section_account") }}</h2>
-        <ion-item
-          button
-          :class="{ active: isActive('profile') }"
-          :aria-current="isActive('profile') ? 'page' : undefined"
-          :aria-label="rail ? t('shell.profile') : undefined"
-          :title="rail ? t('shell.profile') : undefined"
-          @click="navigate({ name: 'profile' })"
-        >
-          <ion-icon slot="start" :icon="personIcon" aria-hidden="true" />
-          <ion-label>{{ t("shell.profile") }}</ion-label>
-        </ion-item>
-      </ion-list>
-
-      <ion-list v-if="isAdmin" lines="none" class="section">
-        <h2 v-if="!rail" class="section-title">{{ t("shell.section_admin") }}</h2>
-        <ion-item
-          button
-          :class="{ active: isActive('admin-dashboard') }"
-          :aria-current="isActive('admin-dashboard') ? 'page' : undefined"
-          :aria-label="rail ? t('shell.admin_dashboard') : undefined"
-          :title="rail ? t('shell.admin_dashboard') : undefined"
-          @click="navigate({ name: 'admin-dashboard' })"
-        >
-          <ion-icon slot="start" :icon="settingsIcon" aria-hidden="true" />
-          <ion-label>{{ t("shell.admin_dashboard") }}</ion-label>
-        </ion-item>
-        <ion-item
-          button
-          :class="{ active: isActive('admin-scrapers') }"
-          :aria-current="isActive('admin-scrapers') ? 'page' : undefined"
-          :aria-label="rail ? t('shell.admin_scrapers') : undefined"
-          :title="rail ? t('shell.admin_scrapers') : undefined"
-          @click="navigate({ name: 'admin-scrapers' })"
-        >
-          <ion-icon slot="start" :icon="pulseIcon" aria-hidden="true" />
-          <ion-label>{{ t("shell.admin_scrapers") }}</ion-label>
-          <ion-badge v-if="sourcesToCheck > 0" slot="end" :color="attentionColor">
-            {{ t("shell.scrapers_attention", { count: sourcesToCheck }) }}
-          </ion-badge>
-        </ion-item>
-      </ion-list>
+      <menu-account-sections :rail="rail" @navigate="navigate" />
 
       <ion-list lines="none" class="section">
         <ion-item
@@ -103,38 +34,7 @@
         </ion-item>
       </ion-list>
 
-      <ion-list v-if="!rail" lines="none" class="section">
-        <h2 class="section-title">{{ t("shell.section_preferences") }}</h2>
-        <ion-item>
-          <ion-select
-            :label="t('shell.language')"
-            label-placement="start"
-            :cancel-text="t('common.cancel')"
-            :ok-text="t('copy2.select.ok')"
-            :value="selectedLocale"
-            @ionChange="changeLocale"
-          >
-            <ion-select-option v-for="loc in availableLocales" :key="loc" :value="loc">
-              {{ localeLabel(loc) }}
-            </ion-select-option>
-          </ion-select>
-        </ion-item>
-        <ion-item>
-          <ion-toggle label-placement="start" :checked="darkMode" @ionChange="toggleDarkModeEvent">
-            {{ t("menu.dark_mode") }}
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            class="ion-text-wrap"
-            label-placement="start"
-            :checked="keepPhoto"
-            @ionChange="onKeepPhotoChange"
-          >
-            {{ t("menu.snap_keep_photo") }}
-          </ion-toggle>
-        </ion-item>
-      </ion-list>
+      <menu-preferences v-if="!rail" />
     </ion-content>
 
     <ion-footer>
@@ -192,49 +92,36 @@ import {
   IonContent,
   IonList,
   IonItem,
-  IonSelect,
-  IonSelectOption,
   IonButtons,
   IonMenuToggle,
-  IonBadge,
   IonIcon,
   IonLabel,
-  IonToggle,
   IonFooter,
   IonModal,
   menuController,
 } from "@ionic/vue";
 import { icons } from "@/shared/theme/icons";
-import type { NavEntry } from "@/shared/feature";
 
 import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
 import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
+import MenuAccountSections from "@/components/MenuAccountSections.vue";
+import MenuPreferences from "@/components/MenuPreferences.vue";
+import MenuNavSection from "@/components/MenuNavSection.vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 
-import { isDarkMode, setDarkMode } from "@/shared/theme/darkMode";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { mapActions, mapState } from "pinia";
+import { mapActions } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useLayoutStore } from "@/shared/stores/layout";
-import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
-import { useSalesStore } from "@/features/sales/stores/sales";
-import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-import { tabDestinations } from "@/router/navigation";
 import { confirmLogout } from "@/features/account/utils/confirmLogout";
-import { statusIonColor } from "@/features/admin/utils/sourceStatus";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IonicNavManager {
   handleNavigate(to: RouteLocationRaw, action: "push" | "replace", direction: "none"): void;
 }
-
-const LOCALE_LABELS: Record<string, string> = {
-  en: "English",
-  de: "Deutsch",
-};
 
 export default defineComponent({
   name: "SideMenu",
@@ -252,20 +139,19 @@ export default defineComponent({
     IonContent,
     IonList,
     IonItem,
-    IonSelect,
-    IonSelectOption,
     IonButtons,
     IonMenuToggle,
-    IonBadge,
     IonIcon,
     IconButton,
     IonLabel,
-    IonToggle,
     IonFooter,
     IonModal,
     ModalHeader,
     MenuCalendar,
     CalendarSettingsModal,
+    MenuAccountSections,
+    MenuPreferences,
+    MenuNavSection,
   },
 
   inject: {
@@ -280,83 +166,30 @@ export default defineComponent({
 
   data() {
     return {
-      // UI
-      darkMode: false,
       closeIcon: icons.close,
       collapseIcon: icons.chevronBack,
       expandIcon: icons.chevronForward,
-      personIcon: icons.profile,
       logOutIcon: icons.logout,
       calendarIcon: icons.calendar,
-      settingsIcon: icons.settings,
-      pulseIcon: icons.pulse,
       showDateSettings: false,
-
-      // Localization
-      selectedLocale: localizationService.getLocale(),
     };
   },
 
   async mounted() {
-    this.darkMode = isDarkMode();
-
-    /* ---------- Calendar settings ---------- */
     await this.ensureCalendarLoaded();
     this.deleteOldDates();
-  },
-
-  computed: {
-    ...mapState(useSessionStore, ["isAdmin"]),
-    ...mapState(useSnapSettingsStore, ["keepPhoto"]),
-    ...mapState(useSalesStore, { salesCount: "newCount" }),
-    destinations: () => tabDestinations(),
-    ...mapState(useAdminHealthStore, {
-      sourcesToCheck: "needingAttention",
-      anyFailing: "hasFailing",
-    }),
-    attentionColor(): string {
-      return statusIonColor(this.anyFailing ? "failing" : "degraded");
-    },
-    availableLocales() {
-      return localizationService.availableLocales();
-    },
-    localizationLabel() {
-      return localizationService.t("label.language", undefined, "Language");
-    },
   },
 
   methods: {
     ...mapActions(useSessionStore, { logUserOut: "logout" }),
     ...mapActions(useLayoutStore, ["toggleMenu"]),
-    ...mapActions(useSnapSettingsStore, ["setKeepPhoto"]),
     ...mapActions(useCalendarStore, {
       ensureCalendarLoaded: "ensureLoaded",
       deleteOldDates: "deleteOldDates",
     }),
 
-    /* ---------- Localization ---------- */
     t(key: string, vars?: Record<string, string | number>, fallback?: string) {
       return localizationService.t(key, vars, fallback);
-    },
-    localeLabel(loc: string) {
-      return LOCALE_LABELS[loc] || loc;
-    },
-    async changeLocale(e: CustomEvent) {
-      const locale = e.detail?.value;
-      if (!locale || locale === this.selectedLocale) return;
-      await localizationService.setLocale(locale);
-      this.selectedLocale = locale;
-    },
-
-    /* ---------- Navigation ---------- */
-    isActive(name: string): boolean {
-      return this.$route?.name === name;
-    },
-    isTabActive(tab: string): boolean {
-      return (this.$route?.path ?? "").startsWith(`/tabs/${tab}`);
-    },
-    tabIcon({ tab, icon }: NavEntry): string {
-      return this.isTabActive(tab) ? icon.selected : icon.idle;
     },
     async navigate(to: RouteLocationRaw) {
       await menuController.close();
@@ -371,20 +204,6 @@ export default defineComponent({
       await confirmLogout(() => this.logUserOut());
     },
 
-    /* ---------- Dark mode ---------- */
-    async toggleDarkModeEvent(e: CustomEvent) {
-      await this.toggleDarkMode(e.detail.checked);
-    },
-    async toggleDarkMode(value: boolean) {
-      this.darkMode = value;
-      await setDarkMode(value);
-    },
-
-    onKeepPhotoChange(e: CustomEvent) {
-      this.setKeepPhoto(e.detail.checked);
-    },
-
-    /* ---------- Reminders ---------- */
     async openReminders() {
       await menuController.close();
       this.showReminders = true;
@@ -401,11 +220,9 @@ export default defineComponent({
 });
 </script>
 
-<style scoped>
-ion-toggle.ion-text-wrap::part(label) {
-  white-space: normal;
-}
+<style scoped src="./menu.css"></style>
 
+<style scoped>
 ion-menu {
   --width: var(--menu-width);
   --max-width: 88vw;
@@ -438,74 +255,7 @@ ion-footer ion-toolbar {
   --border-width: 1px 0 0;
 }
 
-.section {
-  padding: var(--space-2) 0;
-  background: transparent;
-}
-
-.section-title {
-  font-size: var(--text-md);
-  padding: var(--space-3) var(--space-4) var(--space-1);
-  color: var(--ink-soft);
-}
-
-ion-item {
-  --min-height: var(--tap-min);
-  --background: transparent;
-  font-size: var(--text-md);
-}
-
-ion-item:not(.active) ion-icon[slot="start"] {
-  color: var(--nav-idle);
-}
-
-ion-item.active {
-  --background: var(--leaf-wash);
-  font-weight: 600;
-}
-
 .reminders-body {
   padding: var(--space-3);
-}
-
-/* Collapsed to icons: labels go, badges shrink to a dot on the icon. */
-.rail ion-item {
-  --padding-start: calc((var(--menu-rail-width) - 24px) / 2);
-  --inner-padding-end: 0;
-}
-
-.rail ion-item ion-label {
-  display: none;
-}
-
-.rail ion-item ion-icon[slot="start"] {
-  margin-inline-end: 0;
-}
-
-.sales-badge {
-  --background: var(--new);
-  --color: var(--new-ink);
-}
-
-.rail ion-item ion-badge {
-  position: absolute;
-  top: var(--space-2);
-  inset-inline-start: calc(18px - var(--menu-rail-width) / 2);
-  inset-inline-end: auto;
-  min-width: 0;
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  font-size: 0;
-}
-
-.nav-section {
-  display: none;
-}
-
-@media (min-width: 992px) {
-  .nav-section {
-    display: block;
-  }
 }
 </style>

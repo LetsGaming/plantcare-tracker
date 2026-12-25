@@ -68,7 +68,7 @@ describe("NEW markers use the new token", () => {
     });
   }
 
-  for (const file of ["views/TabsPage.vue", "components/SideMenu.vue"]) {
+  for (const file of ["views/TabsPage.vue", "components/MenuNavSection.vue"]) {
     it(`${file} sales badge is not clay`, () => {
       const source = vue(file);
       expect(source).not.toContain('color="secondary"');

@@ -1,0 +1,51 @@
+.section {
+  padding: var(--space-2) 0;
+  background: transparent;
+}
+
+.section-title {
+  font-size: var(--text-md);
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  color: var(--ink-soft);
+}
+
+ion-item {
+  --min-height: var(--tap-min);
+  --background: transparent;
+  font-size: var(--text-md);
+}
+
+ion-item:not(.active) ion-icon[slot="start"] {
+  color: var(--nav-idle);
+}
+
+ion-item.active {
+  --background: var(--leaf-wash);
+  font-weight: 600;
+}
+
+/* Collapsed to icons: labels go, badges shrink to a dot on the icon. */
+.rail ion-item {
+  --padding-start: calc((var(--menu-rail-width) - 24px) / 2);
+  --inner-padding-end: 0;
+}
+
+.rail ion-item ion-label {
+  display: none;
+}
+
+.rail ion-item ion-icon[slot="start"] {
+  margin-inline-end: 0;
+}
+
+.rail ion-item ion-badge {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-start: calc(18px - var(--menu-rail-width) / 2);
+  inset-inline-end: auto;
+  min-width: 0;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  font-size: 0;
+}
