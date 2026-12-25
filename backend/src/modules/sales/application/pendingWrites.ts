@@ -1,6 +1,5 @@
 import { STOP_WRITE_WAIT_MS } from './refreshTypes';
 
-/** The writes in progress, so a shutdown can wait for them. */
 export class PendingWrites {
   private readonly writes = new Set<Promise<unknown>>();
 
@@ -13,7 +12,6 @@ export class PendingWrites {
     }
   }
 
-  /** Waits for the writes in progress, for at most `STOP_WRITE_WAIT_MS`. */
   async settle(): Promise<void> {
     if (this.writes.size === 0) return;
 

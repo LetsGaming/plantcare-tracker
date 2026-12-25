@@ -1,7 +1,4 @@
-/**
- * Guards requests to URLs taken from scraped pages: only plain http(s) on the
- * default port to hosts that resolve exclusively to public addresses.
- */
+/** URLs from scraped pages may only reach public addresses over http(s) on the default port. */
 
 import dns from 'node:dns';
 import net from 'node:net';
@@ -25,7 +22,7 @@ const isPublicIPv6 = (address: string): boolean => {
   if (mapped) return isPublicIPv4(mapped[1]);
 
   const firstGroup = parseInt(address.split(':')[0] || '0', 16);
-  // Only global unicast (2000::/3) is public; this excludes loopback, link-local and ULA.
+  // Only global unicast (2000::/3) is public.
   return firstGroup >= 0x2000 && firstGroup <= 0x3fff;
 };
 

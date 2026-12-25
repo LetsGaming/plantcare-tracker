@@ -1,8 +1,3 @@
-/**
- * Detects field-level problems in a scrape result the strategies accepted,
- * such as images that are missing or whose URLs do not load.
- */
-
 import type { SourceIssue } from '../../../../core/scrapeHealth/SourceHealth';
 import type { RawSaleItem } from '../../domain/Sale';
 
@@ -11,7 +6,6 @@ export const ISSUE_THRESHOLD = 0.2;
 
 const PROBE_SAMPLES = 2;
 
-/** Resolves true when the URL answers with an image content type. */
 export type ImageProbe = (url: string) => Promise<boolean>;
 
 const exceedsThreshold = (affected: number, total: number): boolean =>

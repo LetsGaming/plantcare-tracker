@@ -31,7 +31,6 @@ export const upsertItems = async (
       active = 1`.execute(trx);
 };
 
-/** Adds a point for every sale whose price differs from its latest point; returns how many. */
 export const recordPrices = async (
   trx: Transaction<Database>,
   rows: string,

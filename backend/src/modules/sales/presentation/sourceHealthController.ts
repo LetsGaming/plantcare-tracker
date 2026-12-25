@@ -1,7 +1,3 @@
-/**
- * Admin-facing view of scrape source health and an on-demand re-check.
- */
-
 import type { Handler } from '../../../core/middleware';
 import type { SalesSource } from '../domain/SalesSource';
 import type { SourceHealth, SourceHealthTracker } from '../../../core/scrapeHealth';
@@ -19,12 +15,10 @@ export interface SourceHealthController {
   recheckSource: Handler;
 }
 
-/** The part of the refresher a recheck needs. */
 export interface SourceRefresh {
   refreshSource(key: string): Promise<{ status: string }>;
 }
 
-/** A recheck runs a full refresh, within the shared scrape limits, that also stores the items. */
 export const createSourceHealthController = (
   sources: SalesSource[],
   tracker: SourceHealthTracker,

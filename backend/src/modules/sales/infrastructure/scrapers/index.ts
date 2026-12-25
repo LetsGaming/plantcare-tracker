@@ -1,10 +1,4 @@
-/**
- * One class per shop in shops/. Each only provides site-specific config; extraction
- * and fallback handling live in BaseScraper and the strategies.
- *
- * Shopify shops set `shopifyCollectionUrl` so their products.json feed is
- * tried before the theme markup. The selectors stay as the fallback.
- */
+/** With `shopifyCollectionUrl` the products.json feed is tried first; selectors are the fallback. */
 
 import type { CacheService } from '../../../../core/cache/CacheService';
 import type { SourceHealthReporter } from '../../../../core/scrapeHealth/SourceHealth';

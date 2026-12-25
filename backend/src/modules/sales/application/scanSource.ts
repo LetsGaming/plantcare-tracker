@@ -13,7 +13,6 @@ export interface ScanContext {
   isStopped: () => boolean;
 }
 
-/** Fetches pages in order until the first empty page; stops at the first failed page. */
 export const scanSource = async (
   source: SalesSource,
   { limiters, now, health, isStopped }: ScanContext,
@@ -36,7 +35,6 @@ export const scanSource = async (
     pages++;
 
     if (raw.length === 0) {
-      // A source whose strategies all failed on page 1 reports that to health.
       if (page === 1 && health?.get(source.key)?.status === 'failing') {
         return { sales, pages, failedPage: 1 };
       }

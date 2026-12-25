@@ -1,8 +1,3 @@
-/**
- * The Sale entity. Pure TypeScript — zero framework dependencies.
- * Business invariants (valid link, valid price) are enforced here.
- */
-
 import crypto from 'crypto';
 
 export interface RawSaleItem {
@@ -13,7 +8,7 @@ export interface RawSaleItem {
   newPrice?: number | null;
 }
 
-/** A persisted `sales_items` row; times are epoch milliseconds. */
+/** Times are epoch milliseconds. */
 export interface SaleRow {
   sale_id: string;
   source_key: string;
@@ -30,7 +25,7 @@ export interface SaleRow {
   active: number;
 }
 
-/** API shape of a sale; times are epoch milliseconds. */
+/** Times are epoch milliseconds. */
 export interface SaleDto {
   sale_id: string;
   sale_name: string;
@@ -63,7 +58,6 @@ export const MAX_URL_LENGTH = 2048;
 const isPrice = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
-/** Whole-number discount of `newPrice` against `oldPrice`; null without an old price. */
 export const discountPercent = (newPrice: number, oldPrice: number | null): number | null => {
   if (oldPrice === null) return null;
   if (!(oldPrice > newPrice) || !(oldPrice > 0)) return 0;
@@ -79,7 +73,6 @@ export class Sale {
   public readonly sale_old_price: number | null;
   public readonly sale_new_price: number;
   public readonly sale_discount_pct: number | null;
-  /** Time the page holding this item was fetched, epoch milliseconds. */
   public readonly sale_scraped_at: number;
 
   private constructor(props: SaleProps) {
@@ -94,11 +87,6 @@ export class Sale {
     this.sale_scraped_at = props.sale_scraped_at;
   }
 
-  /**
-   * Builds a Sale from raw scraper output stamped with the fetch time of its
-   * page. Returns null without an http(s) link or without a positive finite new price.
-   * An invalid old price is dropped and the item stays.
-   */
   static fromRaw(raw: RawSaleItem, seller: string, scrapedAt: number): Sale | null {
     if (
       !raw.link ||
@@ -149,8 +137,7 @@ export class Sale {
       u.hostname = u.hostname.replace(/^www\./, '');
       u.hash = '';
       u.search = '';
-      // Shopify serves one product under /products/<h>, /collections/<c>/products/<h>
-      // and locale prefixes; ids must not depend on which path a strategy saw.
+      // Shopify serves one product under several paths; ids must not depend on which one was seen.
       const shopifyProduct = u.pathname.match(/\/products\/[^/]+/);
       u.pathname = (shopifyProduct ? shopifyProduct[0] : u.pathname).replace(/\/$/, '');
       return u.toString().toLowerCase();

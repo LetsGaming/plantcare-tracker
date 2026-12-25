@@ -1,8 +1,3 @@
-/**
- * Wires dependencies and registers routes.
- * This is the composition root for the Sales module.
- */
-
 import type { FastifyPluginAsync } from 'fastify';
 import { NodeCacheAdapter } from '../../../core/cache';
 import type { CacheService } from '../../../core/cache/CacheService';
@@ -19,13 +14,9 @@ import { createSourceHealthController } from './sourceHealthController';
 const MINUTE_MS = 60 * 1000;
 
 export interface SalesRouterDeps {
-  /** Builds the scrape sources; defaults to the shop scrapers. */
   createSources?: (cache: CacheService, tracker: SourceHealthTracker) => SalesSource[];
-  /** False keeps the background refresher from starting when the server listens. */
   autoRefresh?: boolean;
-  /** Receives the refresher once it is built. */
   onRefresher?: (refresher: SalesRefresher) => void;
-  /** Overrides the configured warm-up delay of the refresher. */
   warmDelayMs?: number;
 }
 
@@ -47,7 +38,7 @@ export const salesRoutes =
     });
     deps.onRefresher?.(refresher);
 
-    // onListen, not onReady: `app.inject` tests become ready without listening and must not scrape.
+    // onListen, not onReady: `app.inject` tests are ready without listening and must not scrape.
     if (config.refreshEnabled && deps.autoRefresh !== false) {
       app.addHook('onListen', async () => {
         await refresher.start();
@@ -68,6 +59,5 @@ export const salesRoutes =
       health.recheckSource,
     );
     app.get('/summary', { onRequest: authenticateToken }, sales.summary);
-    // Registered last; static paths such as /health and /summary still win over the parameter.
     app.get('/:id', { onRequest: authenticateToken }, sales.detail);
   };

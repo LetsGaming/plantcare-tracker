@@ -42,7 +42,6 @@ const isComplete = (item: RawSaleItem): boolean =>
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
-/** No extraction strategy produced an acceptable result for a page. */
 export class ScrapeFailedError extends Error {
   constructor(message: string) {
     super(message);
@@ -139,8 +138,7 @@ export abstract class BaseScraper implements SalesSource {
       if (issues.length > 0) this.log.warn('Scrape result has field issues', { issues });
       this.report(accepted, items.length, failures, issues);
     }
-    // An accepted empty page is a real answer (the sale ended or the pages ran
-    // out); a page every strategy failed on throws, so callers never read it as the end of the list.
+    // A page every strategy failed on throws, so callers never read it as the end of the list.
     if (!accepted) {
       throw new ScrapeFailedError(`${this.key} page ${page}: every strategy failed`);
     }
@@ -167,8 +165,7 @@ export abstract class BaseScraper implements SalesSource {
     page: number,
   ): string | null {
     if (items.length === 0) {
-      // Later pages legitimately run out of items, and structured feeds
-      // can be trusted when they report an empty sale.
+      // Later pages can run out of items, and structured feeds can be trusted when empty.
       return page > 1 || strategy.authoritative ? null : 'no items found';
     }
     const complete = items.filter(isComplete).length / items.length;
@@ -177,11 +174,7 @@ export abstract class BaseScraper implements SalesSource {
       : null;
   }
 
-  /**
-   * When every configured strategy fails on a storefront that turns out to be
-   * Shopify (for example after a platform migration), the JSON feed of the
-   * collection page it redirected to is tried.
-   */
+  /** A storefront that migrated to Shopify still has a JSON feed where it redirects to. */
   private async attemptShopifyDetection(
     ctx: StrategyContext,
     failures: string[],

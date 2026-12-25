@@ -1,9 +1,3 @@
-/**
- * Wraps Axios and Playwright into a single injectable fetching service.
- * V1 had this logic spread across scrapeUtils.js and directly called from
- * controllers. Now it's a proper infrastructure service with typed interface.
- */
-
 import axios from 'axios';
 import type { Browser } from 'playwright';
 import dns from 'node:dns';
@@ -32,7 +26,6 @@ const getBrowser = async (): Promise<Browser> => {
     const launching = import('playwright')
       .then(({ chromium }) =>
         chromium.launch({
-          // launch headless in prod but headed in dev for easier debugging
           headless: getConfig().headlessBrowser,
           args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
         }),
@@ -95,7 +88,6 @@ const hostOf = (url: string): string => {
 
 export interface FetchedDocument {
   html: string;
-  /** URL after redirects. */
   finalUrl: string;
 }
 
@@ -156,7 +148,7 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.waitForTimeout(1500);
 
-    // Passed as a string to avoid TS "Cannot find name 'window'" errors in Node environment
+    // A string, because TypeScript has no `window` in this Node project.
     await page.evaluate('window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })');
 
     await page.waitForTimeout(1000);
@@ -188,10 +180,7 @@ const PROBE_TIMEOUT_MS = 5_000;
 const isImageResponse = (headers: Record<string, unknown>): boolean =>
   /^image\//i.test(String(headers['content-type'] ?? ''));
 
-/**
- * True when the URL answers 2xx with an image content type; HEAD first, GET when HEAD is not accepted.
- * Non-public targets and redirects are refused, since the URL comes from a scraped page.
- */
+/** The URL comes from a scraped page, so non-public targets and redirects are refused. */
 export const probeImage = async (url: string): Promise<boolean> => {
   if (!(await isSafePublicUrl(url))) return false;
   const headers = {
@@ -207,7 +196,7 @@ export const probeImage = async (url: string): Promise<boolean> => {
     });
     if (isImageResponse(head.headers)) return true;
   } catch {
-    // Some servers reject HEAD; the GET below decides
+    // Some servers reject HEAD; fall through to GET.
   }
   try {
     const get = await axios.get<NodeJS.ReadableStream & { destroy(): void }>(url, {

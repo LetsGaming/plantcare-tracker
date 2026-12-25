@@ -1,8 +1,3 @@
-/**
- * Utility functions used across scrapers.
- * Ported from V1 scrapeUtils.js with corrected behaviour.
- */
-
 import type { HTMLElement } from 'node-html-parser';
 
 type NodeLike = HTMLElement | null | undefined;
@@ -54,10 +49,8 @@ export const resolveLink = (href: string | null | undefined, baseUrl: string): s
 };
 
 /**
- * Turns an src or srcset value into one absolute http(s) URL, or null.
- * Image optimizer proxies (/cdn-cgi/image/width=3840,quality=80/https://host/a.jpg)
- * are unwrapped to the original image first, because their option list holds
- * commas that would otherwise be read as srcset separators.
+ * Image optimizer URLs (/cdn-cgi/image/width=3840,quality=80/https://...) are unwrapped first:
+ * their commas would be read as srcset separators.
  */
 export const normalizeImageUrl = (
   raw: string | null | undefined,
@@ -93,7 +86,6 @@ export const buildPageUrl = (
 ): string => {
   if (page === 1) return baseUrl;
 
-  // Priority 1: explicit URL template
   if (urlTemplate) {
     return urlTemplate.replace(/\{\{page\}\}/g, String(page));
   }
@@ -101,7 +93,6 @@ export const buildPageUrl = (
   const pattern = pagePattern?.replace(/\{\{page\}\}/g, String(page));
   if (!pattern) return baseUrl;
 
-  // Query parameter pattern
   if (pattern.startsWith('?') || pattern.startsWith('&')) {
     const hasQuery = baseUrl.includes('?');
     const connector = hasQuery ? '&' : '?';
@@ -112,7 +103,6 @@ export const buildPageUrl = (
     return `${cleanBase}${connector}${cleanPattern}`;
   }
 
-  // Path segment pattern
   const base = baseUrl.replace(/\/$/, '');
   const cleanPath = pattern.replace(/^\//, '');
 

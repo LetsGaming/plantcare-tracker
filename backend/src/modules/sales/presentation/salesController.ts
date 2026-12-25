@@ -1,8 +1,3 @@
-/**
- * Read side of the sales module. Every handler reads what the background
- * refresher stored; nothing here scrapes.
- */
-
 import type { FastifyRequest } from 'fastify';
 import { createSseEndpoint, type SseManager } from '../../../core/sse';
 import { decodeCursor, privateRevalidate, type Cursor } from '../../../core/pagination';
@@ -34,7 +29,6 @@ export interface ReplayContext {
 
 const yieldToLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
 
-/** Streams every active sale, newest first, one page at a time. */
 export const replayActiveSales = async (
   repo: SalesRepository,
   { sse, isAborted }: ReplayContext,
@@ -72,7 +66,7 @@ export const createSalesController = (repo: SalesRepository): SalesController =>
   stream: createSseEndpoint({
     name: 'Sales',
     errorMessage: 'Stream interrupted',
-    // No doneMessage: the SseManager default `{ total }` is the sales contract.
+    // No doneMessage: the default `{ total }` is the sales contract.
     run: (ctx) => replayActiveSales(repo, ctx),
   }),
 

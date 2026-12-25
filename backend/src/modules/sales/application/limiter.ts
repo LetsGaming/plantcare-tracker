@@ -1,8 +1,3 @@
-/**
- * Concurrency limits for outbound scraping: Chromium pages and plain HTTP
- * requests are bounded separately.
- */
-
 export type Task<T> = () => Promise<T>;
 export type Limiter = <T>(fn: Task<T>) => Promise<T>;
 

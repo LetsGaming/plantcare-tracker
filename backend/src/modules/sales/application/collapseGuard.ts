@@ -1,6 +1,5 @@
 import { COLLAPSED_RUNS_BEFORE_APPLY, COLLAPSE_MIN_STORED_ITEMS } from './refreshTypes';
 
-/** Holds back a scan that returned far fewer items than are stored. */
 export class CollapseGuard {
   private readonly runs = new Map<string, number>();
 
@@ -8,7 +7,7 @@ export class CollapseGuard {
     this.runs.set(key, 0);
   }
 
-  /** True for the first collapsed run in a row; the next one is accepted as the new normal. */
+  /** Only the first collapsed run in a row is held back. */
   isCollapsed(key: string, stored: number, count: number): boolean {
     if (stored < COLLAPSE_MIN_STORED_ITEMS || count * 2 >= stored) {
       this.reset(key);

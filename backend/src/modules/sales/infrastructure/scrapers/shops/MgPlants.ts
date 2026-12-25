@@ -8,9 +8,8 @@ export class MgPlantsScraper extends BaseScraper {
       {
         key: 'mgPlants',
         seller: 'MG-Plants',
-        // No sale collection covers the stock and the theme lists 12 products per page, so only
-        // the JSON feed of the whole catalogue is usable. Without selectors, a broken feed
-        // reports the source as failing instead of silently degraded.
+        // Only the JSON feed of the whole catalogue is usable. No selectors, so a broken feed reports
+        // failing instead of degraded.
         baseUrl: 'https://mg-plants.com/collections/all?filter.v.availability=1',
         shopifyCollectionUrl: 'https://mg-plants.com/collections/all',
         shopifyProductFilter: ({ title, productType, tags }) =>

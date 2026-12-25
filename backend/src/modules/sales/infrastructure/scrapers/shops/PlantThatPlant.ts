@@ -12,8 +12,7 @@ export class PlantThatPlantScraper extends BaseScraper {
       {
         key: 'plantThatPlant',
         seller: 'PlantThatPlant',
-        // No sale collection exists, so the plant catalogue is read for compare-at prices.
-        // The shop prices in SEK unless the market is pinned.
+        // No sale collection exists. The shop prices in SEK unless the market is pinned.
         baseUrl:
           'https://www.plantthatplant.com/collections/all-plants-1?filter.v.availability=1&country=DE',
         shopifyCollectionUrl: 'https://www.plantthatplant.com/collections/all-plants-1',

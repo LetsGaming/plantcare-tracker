@@ -12,8 +12,7 @@ import type {
 const toList = (selectors: SelectorList): string[] =>
   Array.isArray(selectors) ? selectors : [selectors];
 
-// A selector that a parser version cannot handle must degrade to "no match",
-// so the next candidate or strategy still gets its turn.
+// A selector the parser cannot handle must count as "no match" so the next one is tried.
 const safeQueryAll = (root: HTMLElement, selector: string): HTMLElement[] => {
   try {
     return root.querySelectorAll(selector);

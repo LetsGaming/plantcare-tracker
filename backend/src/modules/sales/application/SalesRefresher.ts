@@ -1,7 +1,4 @@
-/**
- * Scrapes every sales source in the background and writes each complete run
- * as one snapshot. Requests never scrape: they read what this stored.
- */
+/** Requests never scrape: they read what this stored. */
 
 import type { SalesSource } from '../domain/SalesSource';
 import type {
@@ -60,11 +57,6 @@ export class SalesRefresher {
     this.random = options.random ?? Math.random;
   }
 
-  /**
-   * Schedules every source: sources never refreshed or overdue run after the
-   * warm delay, one stagger step apart in priority order; the others at their
-   * stored `next_due_at`. Runs then chain through their own next due time.
-   */
   async start(): Promise<void> {
     if (this.started || this.stopped) return;
     this.started = true;
@@ -92,8 +84,7 @@ export class SalesRefresher {
   }
 
   /**
-   * Clears every timer and prevents new runs. Scrapes in progress are not
-   * awaited (their results are discarded); writes in progress are, for at most
+   * Does not await scrapes in progress (their results are discarded), only writes, for at most
    * `STOP_WRITE_WAIT_MS`.
    */
   async stop(): Promise<void> {
@@ -103,7 +94,6 @@ export class SalesRefresher {
     await this.writes.settle();
   }
 
-  /** Refreshes one source; a call while a run of it is in progress returns that run. */
   refreshSource(key: string): Promise<RefreshOutcome> {
     const source = this.byKey.get(key);
     if (!source) return Promise.reject(new NotFoundError('Source'));
@@ -117,7 +107,6 @@ export class SalesRefresher {
     return run;
   }
 
-  /** Refreshes every source, in priority order, within the shared limits. */
   refreshAll(): Promise<RefreshOutcome[]> {
     return Promise.all(this.byPriority().map((source) => this.refreshSource(source.key)));
   }

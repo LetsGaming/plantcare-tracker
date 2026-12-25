@@ -18,9 +18,9 @@ const STRUCK_PRICE_SELECTOR = [
 
 const MAX_CARD_DEPTH = 10;
 const SOLD_OUT = /ausverkauft|sold out|out of stock|nicht verf(ü|u)gbar|nicht lieferbar/i;
-// Prices followed by "/" are per-unit prices (e.g. "0,66 €/ml"), not the sale price
+// Prices followed by "/" are per-unit prices (e.g. "0,66 €/ml").
 const PRICE_TEXT = /\d{1,5}(?:[.,]\d{3})*[.,]\d{2}(?!\d)(?!\s*(?:€|EUR)?\s*\/)/g;
-/** Below this share of the old price a heuristic match is more likely a misread than a sale. */
+/** A lower price is more likely a misread than a sale. */
 const MIN_PRICE_RATIO = 0.1;
 const NON_PRODUCT_HREF = /^(#|javascript:|mailto:|tel:)/i;
 
@@ -32,7 +32,6 @@ const safeQueryAll = (root: HTMLElement, selector: string): HTMLElement[] => {
   }
 };
 
-/** Nearest ancestor that holds both a link and an image: the product card. */
 const findCard = (el: HTMLElement): HTMLElement | null => {
   let node: HTMLElement | null = el.parentNode;
   for (let depth = 0; node && depth < MAX_CARD_DEPTH; depth++) {
@@ -52,11 +51,7 @@ const productHrefs = (card: HTMLElement): string[] => [
   ),
 ];
 
-/**
- * A card links to exactly one product. An ancestor holding several product
- * links is a whole grid or section, and its first link would belong to the
- * wrong item.
- */
+/** An ancestor with several product links is a grid, and its first link belongs to another item. */
 const pickLink = (card: HTMLElement): string | undefined => {
   const hrefs = productHrefs(card);
   const productLinks = new Set(
@@ -96,10 +91,6 @@ const pickImage = (card: HTMLElement, baseUrl: string): string | null => {
   return null;
 };
 
-/**
- * Last resort that needs no site-specific selectors: it anchors on struck
- * through prices and reads everything else from the surrounding card.
- */
 export class HeuristicStrategy implements ExtractionStrategy {
   readonly name = 'heuristic' as const;
   readonly authoritative = false;
