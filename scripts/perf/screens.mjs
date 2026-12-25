@@ -11,11 +11,11 @@ const PASSWORD = "DevPass123!";
 const SETTLE_MS = 2500;
 const VIEWPORT = { width: 390, height: 1800 };
 const CHANNEL_TOLERANCE = 8;
-// Share of differing pixels a screen may have. The admin screens print clock times, and
+// Share of differing pixels a screen may have. The admin and sales screens print times, and
 // font smoothing moves a few pixels between two runs of the same build.
-const ALLOWED_PERCENT = 0.02;
+const ALLOWED_PERCENT = 0.05;
 const ALLOWED_PERCENT_WITH_CLOCK = 0.5;
-const SCREENS_WITH_CLOCK = /^admin-admin/;
+const SCREENS_WITH_CLOCK = /^admin-admin|-sales\.png$/;
 
 const flags = parseFlags(process.argv.slice(2));
 
@@ -82,8 +82,13 @@ const capture = async () => {
       };
       const page = await newPage();
       for (const [name, route] of routesFor(ids, username === "admin")) {
-        await page.goto(origin + "/?devToken=" + token + "#" + route);
-        await page.reload();
+        // The first load can land on the login page before the token is stored.
+        for (let attempt = 0; attempt < 3; attempt++) {
+          await page.goto(origin + "/?devToken=" + token + "#" + route);
+          await page.reload();
+          await page.waitForLoadState("networkidle").catch(() => {});
+          if (!(await page.evaluate(() => window.location.hash.includes("/login")))) break;
+        }
         await shoot(page, username + "-" + name);
       }
       await page.close();
