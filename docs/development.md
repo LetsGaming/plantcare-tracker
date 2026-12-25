@@ -45,7 +45,7 @@ Nothing leaves the machine.
 ## Adding mock data for a new feature
 
 Seeding goes through the real HTTP API. Add `scripts/dev/seed/steps/NN-name.mjs` exporting
-`{ name, run(ctx) }` and list it in `scripts/dev/seed/index.mjs`. `ctx` has `call(method, path,
+`{ name, run(ctx) }`. The steps run in file name order. `ctx` has `call(method, path,
 { token, json, form })`, `token(username)`, `sql(...)` (for what the API cannot do) and `state`
 (ids handed from earlier steps). Network-bound features get their stand-in in `devMocks.ts`.
 Extend the seed in the same change that adds the feature.
@@ -55,5 +55,5 @@ Extend the seed in the same change that adds the feature.
 Backend: `pnpm run lint`, `format:check`, `typecheck`, `test:coverage`, `build`.
 Frontend: `pnpm run lint`, `format:check`, `pnpm exec vue-tsc --noEmit`, `pnpm run check-keys`, `pnpm exec vitest run --coverage`, `pnpm run build`.
 
-Product and visual context: `PRODUCT.md`, `DESIGN.md`, `frontend/docs/design-system.md`. New user-visible text needs a key in both locale files; icons come from `frontend/src/theme/icons.ts`; styling uses tokens only.
+Product and visual context: `PRODUCT.md`, `DESIGN.md`, `frontend/docs/design-system.md`. New user-visible text needs a key in both locale files; icons come from `frontend/src/shared/theme/icons.ts` (a tab declares its icons in its feature manifest); styling uses tokens only.
 Frontend stays on the Options API (a test enforces it).
