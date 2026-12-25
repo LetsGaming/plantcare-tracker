@@ -1,6 +1,6 @@
 <template>
   <div class="line-chart" role="img" :aria-label="ariaLabel || undefined">
-    <Line v-if="chartData" :data="chartData" :options="chartOptions" aria-hidden="true" />
+    <chart-js-line v-if="chartData" :data="chartData" :options="chartOptions" aria-hidden="true" />
   </div>
 </template>
 
@@ -37,8 +37,8 @@ function cssVar(name: string): string {
 }
 
 export default defineComponent({
-  name: "LineChart",
-  components: { Line },
+  name: "SalesLineChart",
+  components: { ChartJsLine: Line },
 
   props: {
     data: {

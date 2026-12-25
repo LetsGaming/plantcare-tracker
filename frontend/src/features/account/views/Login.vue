@@ -31,7 +31,7 @@ import localizationService from "@/shared/services/general/LocalizationService";
 import { safeRedirectPath } from "@/shared/utils/formState";
 
 export default defineComponent({
-  name: "Login",
+  name: "LoginView",
 
   components: {
     IonPage,

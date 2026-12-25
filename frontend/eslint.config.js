@@ -40,6 +40,14 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    files: ["src/**/*.{ts,vue}"],
+    ignores: ["src/tests/**"],
+    rules: {
+      "max-lines": ["error", { max: 300 }],
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
     files: ["src/{views,components,features,shared}/**/*.vue"],
     rules: {
       "no-restricted-imports": [

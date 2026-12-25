@@ -33,7 +33,7 @@ import IconButton from "@/shared/components/ui/IconButton.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
-  name: "Popover",
+  name: "RecordPopover",
   emits: ["edit-click", "dismiss"],
   components: {
     IonPopover,

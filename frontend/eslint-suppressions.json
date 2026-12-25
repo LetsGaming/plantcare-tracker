@@ -1,31 +1,6 @@
 {
-  "src/features/watering/components/Popover.vue": {
-    "vue/multi-word-component-names": {
-      "count": 1
-    }
-  },
-  "src/components/accordion/Accordion.vue": {
-    "vue/multi-word-component-names": {
-      "count": 1
-    }
-  },
-  "src/features/watering/components/Calendar.vue": {
-    "vue/multi-word-component-names": {
-      "count": 1
-    }
-  },
-  "src/features/sales/components/LineChart.vue": {
-    "vue/no-reserved-component-names": {
-      "count": 1
-    }
-  },
   "src/shared/components/formcomponent/FormComponent.vue": {
     "vue/no-mutating-props": {
-      "count": 1
-    }
-  },
-  "src/features/account/views/Login.vue": {
-    "vue/multi-word-component-names": {
       "count": 1
     }
   }

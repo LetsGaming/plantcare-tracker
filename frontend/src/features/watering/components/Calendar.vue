@@ -82,7 +82,7 @@ import { formatDisplayDate, parseDayKey, toDayKey } from "@/shared/utils/localDa
 import type { MarkerKind } from "@/features/watering/utils/wateringCategories";
 
 export default defineComponent({
-  name: "Calendar",
+  name: "WateringCalendar",
   mixins: [dayTick],
   emits: ["settings-click", "update-date", "dismissed-popover", "edit-click"],
   components: {
