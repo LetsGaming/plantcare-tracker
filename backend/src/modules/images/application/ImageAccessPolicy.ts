@@ -1,11 +1,4 @@
-/**
- * Who may see and change the images of an entity.
- *
- *  - View: everything public, plus the caller's own private entities.
- *    An entity the caller cannot see answers exactly like a missing one.
- *  - Modify: the owner of a plant or substrate; only admins for the
- *    shared component catalogue.
- */
+/** An entity the caller cannot see answers exactly like a missing one. */
 
 import { isAdminRole } from '../../../core/auth';
 import { ForbiddenError, NotFoundError } from '../../../core/errors';

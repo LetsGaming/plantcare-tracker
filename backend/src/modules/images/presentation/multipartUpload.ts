@@ -1,8 +1,3 @@
-/**
- * Reads the image and text fields of a multipart request that
- * @fastify/multipart has already attached to the body.
- */
-
 import type { FastifyRequest } from 'fastify';
 import type { MultipartFile, MultipartValue } from '@fastify/multipart';
 import { ValidationError } from '../../../core/errors';
@@ -11,7 +6,6 @@ import type { UploadedFile } from '../domain/Image';
 const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 
 export interface ParsedUpload {
-  /** The `image` part, when one was sent. */
   file?: UploadedFile;
   fields: Record<string, string>;
 }

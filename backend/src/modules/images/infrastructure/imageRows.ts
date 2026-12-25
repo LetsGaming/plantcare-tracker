@@ -4,7 +4,6 @@ import { getKysely } from '../../../core/database/db';
 import type { Database } from '../../../core/database/schema';
 import { toImageDto, type ImageDTO } from '../domain/imageDto';
 
-/** Columns every module selects from `images` to build image DTOs. */
 export const IMAGE_COLUMNS = [
   'id',
   'image_url',
@@ -38,7 +37,6 @@ export const imageRowToDto = (row: ImageRow): ImageDTO =>
 
 export type ImageEntityType = 'plant' | 'substrate' | 'component';
 
-/** Correlated subquery for the newest image of the entity that `outerIdRef` (such as `p.id`) names. */
 export const newestImageIdSql = (
   entityType: ImageEntityType,
   outerIdRef: string,
@@ -47,7 +45,6 @@ export const newestImageIdSql = (
     number | null
   >`(SELECT i.id FROM images i WHERE i.entity_type = ${sql.lit(entityType)} AND i.entity_id = ${sql.ref(outerIdRef)} ORDER BY i.upload_date DESC, i.id DESC LIMIT 1)`;
 
-/** Loads the images with these ids in one query, keyed by image id. Null ids are skipped. */
 export const loadCoverMap = async (
   coverIds: readonly (number | null)[],
   db: Kysely<Database> = getKysely(),
@@ -64,7 +61,6 @@ export const loadCoverMap = async (
   return covers;
 };
 
-/** Loads every image of the given entities in one query, oldest first, keyed by entity id. */
 export const loadEntityImages = async (
   entityType: ImageEntityType,
   ids: readonly number[],
@@ -88,6 +84,5 @@ export const loadEntityImages = async (
   return byEntity;
 };
 
-/** The newest image of a list ordered oldest first, or null. */
 export const coverOf = (images: readonly ImageDTO[]): ImageDTO | null =>
   images.length > 0 ? images[images.length - 1]! : null;

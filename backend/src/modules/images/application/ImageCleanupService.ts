@@ -9,11 +9,7 @@ import { createModuleLogger } from '../../../core/logging';
 
 const log = createModuleLogger('ImageCleanup');
 
-/**
- * The one implementation of "delete every image of an entity": rows first,
- * then files. A failing row delete is a real failure (purge rejects); a
- * failing file removal only leaves an unreferenced file behind and is logged.
- */
+/** Rows first, then files: a failing file removal only leaves an unreferenced file behind. */
 export class ImageCleanupService implements EntityImageCleanup, EntityImagePurger {
   constructor(
     private readonly repo: ImageRepository,
@@ -33,7 +29,6 @@ export class ImageCleanupService implements EntityImageCleanup, EntityImagePurge
     }
   }
 
-  /** Unlinks files whose rows were already deleted; failures are logged, never thrown. */
   async removeFiles(
     images: ReadonlyArray<{ entityType: EntityType; url: string; variants?: number }>,
   ): Promise<void> {

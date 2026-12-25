@@ -1,16 +1,4 @@
-/**
- * Local-disk implementation of the ImageStorage port.
- *
- * Everything filesystem/Sharp/EXIF related that used to sit at the top
- * of imageRoutes.ts lives here now: capture-date extraction, filename
- * anonymisation, variant generation and deletion. The application layer
- * sees only the port.
- *
- * An upload is buffered once by the multipart layer; sharp decodes that
- * buffer a single time into a raw intermediate (at most 1024 px wide) and
- * the 160, 480 and 1024 px webp outputs are encoded from it. A module-level
- * semaphore bounds concurrent encodes.
- */
+/** Sharp decodes each upload once into a raw intermediate that all three webp sizes come from. */
 
 import path from 'path';
 import fs from 'fs/promises';
@@ -32,18 +20,14 @@ import { anonymizeImageName } from './uploadFileName';
 
 const log = createModuleLogger('LocalImageStorage');
 
-/** webp quality for all variants. */
 const WEBP_QUALITY = 78;
-/** Uploads processed at the same time; further uploads queue. */
 const MAX_CONCURRENT_UPLOADS = 2;
-/** Upper bound for decoding one source image. */
+/** Seconds. */
 const SOURCE_TIMEOUT_SECONDS = 30;
-/** libvips worker threads per operation. */
 const SHARP_CONCURRENCY = 2;
 
 const uploadSlots = createSemaphore(MAX_CONCURRENT_UPLOADS);
 
-/** Runs image decoding work inside the shared upload concurrency limit. */
 export const runInUploadSlot = <T>(task: () => Promise<T>): Promise<T> => uploadSlots.run(task);
 
 const toHex = (channel: number): string => channel.toString(16).padStart(2, '0');
@@ -85,10 +69,6 @@ export interface VariantsFromFile {
   placeholder: string;
 }
 
-/**
- * Writes the 160 and 480 px variants next to an already stored webp and
- * leaves the stored file untouched. Existing variant files are overwritten.
- */
 export const createVariantsFromFile = (
   entityType: string,
   filename: string,
@@ -201,8 +181,7 @@ export class LocalImageStorage implements ImageStorage {
       await fs.unlink(localPath);
       log.debug(`Deleted image: ${path.basename(localPath)}`);
     } catch (err) {
-      // Missing files are not an error for deletion: the goal state
-      // (file gone) is already reached.
+      // A missing file already is the goal state.
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
         log.warn(`Unlink failed: ${path.basename(localPath)}`, { reason: (err as Error).message });
       }
@@ -210,8 +189,7 @@ export class LocalImageStorage implements ImageStorage {
   }
 
   private resolveLocalPath(entityType: string, imageUrl: string): string {
-    // Stored URLs are absolute (protocol://host/uploads/type/file.webp);
-    // only the basename maps back to the local directory layout.
+    // Stored values may be absolute URLs; only the basename maps to the directory layout.
     const filename = path.basename(imageUrl);
     return path.join(this.rootDir, entityType, filename);
   }

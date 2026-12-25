@@ -2,7 +2,6 @@ export interface Semaphore {
   run<T>(task: () => Promise<T>): Promise<T>;
 }
 
-/** FIFO semaphore: at most `limit` tasks run at once, the rest wait in a queue. */
 export const createSemaphore = (limit: number): Semaphore => {
   let active = 0;
   const waiting: Array<() => void> = [];

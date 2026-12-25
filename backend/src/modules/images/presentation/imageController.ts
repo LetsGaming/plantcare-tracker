@@ -1,10 +1,3 @@
-/**
- * Thin controller for the images module: extract HTTP inputs (params,
- * query, multipart parts), call the use case, shape the response. All
- * rules (validation, deletion ordering, URL building) live in the
- * application layer.
- */
-
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   imageUseCases,

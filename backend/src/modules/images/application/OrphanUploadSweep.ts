@@ -15,22 +15,16 @@ export interface OrphanSweepOptions {
   uploadsDir?: string;
   minAgeMs?: number;
   now?: number;
-  /** Every stored image url; files they reference are kept. */
   referencedUrls: () => Iterable<string>;
 }
 
 export interface OrphanSweepResult {
   scanned: number;
   removed: number;
-  /** Set when a safety brake stopped the sweep before anything was deleted. */
   aborted?: 'no-references' | 'too-many-orphans';
 }
 
-/**
- * Maps a stored url to `<entity>/<file>`, the layout the image storage writes.
- * Prefixed (`/uploads/plant/x.webp`, absolute) and bare (`plant/x.webp`) urls
- * resolve identically; anything else cannot be tied to a file and is ignored.
- */
+/** Accepts prefixed and bare urls (`/uploads/plant/x.webp`, `plant/x.webp`). */
 const toEntityKey = (url: string): string | null => {
   let pathname = url;
   if (/^https?:\/\//i.test(url)) {
@@ -47,7 +41,6 @@ const toEntityKey = (url: string): string | null => {
   return `${entity}/${file}`;
 };
 
-/** Every file an image row can own: the stored file and its resized variants. */
 const referencedKeys = (urls: Iterable<string>): Set<string> => {
   const keys = new Set<string>();
   for (const url of urls) {
@@ -75,11 +68,8 @@ const listEntityImages = async (root: string, entity: string): Promise<string[]>
 };
 
 /**
- * Deletes webp upload files that no image row references and that are older
- * than `minAgeMs`, so a file written just before its row is inserted survives.
- * Only regular files directly inside the known entity folders are considered.
- * The sweep aborts without deleting when no image row exists although files do,
- * or when it would remove most of what it found (wrong database or wrong folder).
+ * `minAgeMs` protects a file written just before its row is inserted. Aborts when the database
+ * looks wrong: no rows although files exist, or most files would go.
  */
 export const sweepOrphanUploads = async (
   options: OrphanSweepOptions,

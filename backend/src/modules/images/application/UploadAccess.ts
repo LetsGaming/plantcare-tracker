@@ -1,9 +1,4 @@
-/**
- * Decides whether a request may read an uploaded file. Public entities
- * (components always, plants and substrates when flagged public) are open.
- * Private ones need a signature issued to their owner. Every other case,
- * including an unknown file, is "not found" so nothing is revealed.
- */
+/** Every refusal is "not found", so nothing is revealed. */
 
 import { VARIANT_SUFFIX } from '../../../core/config';
 import { verifyUploadSignature, type UploadSignatureParams } from '../../../core/auth';

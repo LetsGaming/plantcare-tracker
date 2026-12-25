@@ -1,14 +1,9 @@
 import crypto from 'crypto';
 
-/** Filename tokens that leak device or account context and are dropped. */
+/** Filename tokens that leak device or account context. */
 const PII_REDLIST = ['admin', 'user', 'owner', 'desktop', 'download', 'iphone', 'android', 'tmp'];
-/** Maximum length of the descriptive part of a generated filename. */
 const FILENAME_BASE_MAX_LENGTH = 25;
 
-/**
- * Turns an arbitrary client filename into a short, PII-free base name.
- * Context keywords (e.g. the entity type) survive the redlist filter.
- */
 export const anonymizeImageName = (fileName: string, contextKeywords: string[] = []): string => {
   if (!fileName) return 'img.jpg';
   const lastDot = fileName.lastIndexOf('.');

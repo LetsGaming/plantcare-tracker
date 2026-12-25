@@ -6,7 +6,6 @@ const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
 const invalid = (message: string): ValidationError =>
   new ValidationError('Invalid date value', { date: message });
 
-/** Parses the `date` form field (epoch milliseconds) into epoch milliseconds. */
 export const parseCaptureDate = (raw: string | number, now: number = Date.now()): number => {
   const text = typeof raw === 'number' ? String(raw) : raw.trim();
   if (!/^\d{1,16}$/.test(text))

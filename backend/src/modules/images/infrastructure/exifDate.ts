@@ -4,9 +4,8 @@ import { createModuleLogger } from '../../../core/logging';
 
 const log = createModuleLogger('LocalImageStorage');
 
-/** EXIF dates before this year are treated as camera-clock garbage. */
+/** Older EXIF years are camera-clock garbage. */
 const MIN_PLAUSIBLE_EXIF_YEAR = 1990;
-/** Tolerated clock skew for "date in the future" EXIF values. */
 const FUTURE_SKEW_TOLERANCE_MS = 60_000;
 
 const parseExifDate = (value: unknown): Date | null => {
@@ -19,8 +18,7 @@ const parseExifDate = (value: unknown): Date | null => {
     if (ms === null) return null;
     date = new Date(ms);
   } else if (typeof value === 'string') {
-    // EXIF uses "YYYY:MM:DD hh:mm:ss": colons in the date part must
-    // become dashes before Date can parse it.
+    // EXIF writes "YYYY:MM:DD", which Date cannot parse.
     date = new Date(value.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3'));
   } else {
     return null;

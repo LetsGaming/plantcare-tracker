@@ -1,8 +1,4 @@
-/**
- * Finds the image row behind a stored upload path. Rows hold origin-free
- * paths; rows from before relative storage may hold an absolute url, which
- * the suffix match still finds.
- */
+/** Old rows may hold an absolute url, which the suffix match still finds. */
 
 import { getKysely } from '../../../core/database/db';
 import { isEntityType } from '../domain/Image';

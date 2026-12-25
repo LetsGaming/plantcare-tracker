@@ -1,9 +1,3 @@
-/**
- * SQLite implementation of the ImageRepository port.
- * Single table `images`: id, image_url, entity_type, entity_id, upload_date,
- * plus the variant metadata (width, height, placeholder, variants).
- */
-
 import { sql, type Updateable } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import { toPublicImageUrl } from '../../../core/config';
@@ -102,7 +96,7 @@ export class SQLiteImageRepository implements ImageRepository {
       .transaction()
       .execute(async (trx) => {
         await trx.updateTable('images').set(changes).where('id', '=', imageId).execute();
-        // The vector describes the old file; without a row the embedding backfill finds the image again.
+        // The vector describes the old file; without a row the embedding backfill picks the image up.
         if (fields.imageUrl !== undefined) {
           await trx.deleteFrom('image_embeddings').where('image_id', '=', imageId).execute();
         }
@@ -113,10 +107,6 @@ export class SQLiteImageRepository implements ImageRepository {
     await getKysely().deleteFrom('images').where('id', '=', imageId).execute();
   }
 
-  /**
-   * Deletes all images of an entity inside one transaction and returns
-   * the deleted records so the caller can clean up the files.
-   */
   async deleteByEntity(entityType: EntityType, entityId: number): Promise<ImageRecord[]> {
     return getKysely()
       .transaction()

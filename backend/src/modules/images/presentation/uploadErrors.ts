@@ -1,21 +1,10 @@
-/**
- * Upload size cap and translation of multipart parser errors.
- *
- * Kept separate from imageRoutes so it can be unit-tested without
- * pulling in the composition root (which imports the SQLite repository
- * and the Sharp-based storage adapter).
- */
+/** Separate from imageRoutes so tests can load it without the SQLite and Sharp adapters. */
 
 import { ValidationError } from '../../../core/errors';
 
-/**
- * Hard cap per upload. The file is buffered in memory, so an unbounded
- * upload is a direct OOM/DoS vector. Sharp downscales the image afterwards
- * anyway, so nothing legitimate needs more.
- */
+/** Uploads are buffered in memory, so an unbounded one is a direct OOM/DoS vector. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
-/** Multipart parser limits shared by every upload route: one file and a few short text fields. */
 export const MULTIPART_LIMITS = {
   fileSize: MAX_UPLOAD_BYTES,
   files: 1,
@@ -33,11 +22,6 @@ const MULTIPART_ERROR_CODES = new Set([
   'FST_INVALID_MULTIPART_CONTENT_TYPE',
 ]);
 
-/**
- * Maps the multipart parser's own errors (e.g. an oversized file) onto the
- * module's ValidationError contract so clients get a 400 with the standard
- * error envelope. Other errors pass through unchanged.
- */
 export const translateUploadError = (err: unknown): unknown => {
   const code = (err as { code?: unknown } | null)?.code;
   if (typeof code !== 'string' || !MULTIPART_ERROR_CODES.has(code)) return err;

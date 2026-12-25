@@ -1,8 +1,4 @@
-/**
- * Resolves the owner and visibility of the entity an image belongs to.
- * Reads the tables of other modules directly because images are keyed
- * by (entity_type, entity_id) and carry no foreign key.
- */
+/** Reads other modules' tables: images are keyed by (entity_type, entity_id) without a foreign key. */
 
 import { getKysely } from '../../../core/database/db';
 import type { EntityType, ImageEntityInfo, ImageEntityLookup } from '../domain/Image';

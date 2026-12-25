@@ -1,12 +1,3 @@
-/**
- * Composition root for the images module.
- *
- * @fastify/multipart stays at the HTTP edge; Sharp/EXIF processing lives in
- * the LocalImageStorage adapter; rules live in the use cases, including who
- * may read or change which entity's images. Guest read-only access is
- * enforced once for the whole API (guestReadOnly).
- */
-
 import multipart from '@fastify/multipart';
 import type { FastifyPluginAsync } from 'fastify';
 import { SQLiteImageRepository } from '../infrastructure/SQLiteImageRepository';
@@ -38,9 +29,7 @@ const validateEntityType: Hook = async (request) => {
 };
 
 export interface ImageRouterDeps {
-  /** Called after a new image file is stored (upload or replacement). */
   onImageStored?: ImageStoredListener;
-  /** Called after images are deleted, with the user who owned them. */
   onImageRemoved?: ImageRemovedListener;
 }
 
@@ -63,8 +52,7 @@ export const imageRoutes =
       deps.onImageRemoved,
     );
 
-    // Parts are buffered and attached to the body so handlers read them like
-    // any other input; the size cap bounds memory per upload.
+    // Parts are buffered in memory; the size cap bounds it per upload.
     await app.register(multipart, {
       attachFieldsToBody: true,
       limits: MULTIPART_LIMITS,
@@ -73,32 +61,27 @@ export const imageRoutes =
       globalErrorHandler(translateUploadError(error), request, reply),
     );
 
-    // POST /:entityType/:entityId: upload image
     app.post(
       '/:entityType/:entityId',
       { onRequest: [authenticateToken, validateEntityType, uploadLimiter] },
       ctrl.uploadImage,
     );
 
-    // GET /:entityType: list images for entity (entityId in query)
     app.get(
       '/:entityType',
       { onRequest: [authenticateToken, validateEntityType] },
       ctrl.listEntityImages,
     );
 
-    // PATCH /:id: replace file and/or update date
     app.patch('/:id', { onRequest: [authenticateToken, uploadLimiter] }, ctrl.updateImage);
 
-    // DELETE /:id: delete single image by image ID, 204 No Content.
-    // Only numeric image ids belong to this route; anything else is unknown.
+    // Only numeric ids belong to this route.
     app.delete('/:id', { onRequest: authenticateToken }, async (request, reply) => {
       const id = numericParam(request, 'id');
       if (!Number.isInteger(id) || id <= 0) return reply.callNotFound();
       return ctrl.deleteImage(request, reply);
     });
 
-    // DELETE /:entityType/:entityId: delete all images for an entity
     app.delete(
       '/:entityType/:entityId',
       { onRequest: [authenticateToken, validateEntityType] },

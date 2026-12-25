@@ -1,18 +1,6 @@
 /**
- * Use cases for image metadata and file lifecycle.
- *
- * The ImageRepository holds the metadata, the ImageStorage port the files. Ordering
- * rules:
- *
- *  - Update: the old file is deleted only AFTER the new file is
- *    processed and the database points at it. Deleting first would
- *    lose the image if processing failed midway.
- *  - Delete one image: file first, then metadata. A dangling row is
- *    worse than a dangling file, and remove() treats missing files as
- *    success.
- *  - Delete all images of an entity: rows first, then files, through the
- *    ImageCleanupService. A failing row delete fails the request; failing
- *    file removals are logged and leave only unreferenced files.
+ * Ordering: an update drops the old file only after the database points at the new one. Deleting
+ * one image removes the file first, because a dangling row is worse than a dangling file.
  */
 
 import type {
@@ -34,7 +22,6 @@ import { ConflictError, NotFoundError, ValidationError } from '../../../core/err
 import { toEpochSeconds } from '../../../core/utils/time';
 import { signImageUrl, toPublicImageUrl, toStoredImagePath } from '../../../core/config';
 
-/** Drops the internal entity reference before a record leaves the module. */
 const toRecord = ({
   id,
   url,
@@ -67,11 +54,10 @@ export interface UploadImageInput {
   entityType: EntityType;
   entityId: number;
   file: UploadedFile;
-  /** Explicit capture time (epoch ms); wins over the file's EXIF date. */
+  /** Epoch ms; wins over the EXIF date. */
   date?: string | number;
 }
 
-/** Emitted after a new image file is committed, so other modules can react. */
 export interface StoredImageEvent {
   imageId: number;
   entityType: EntityType;
@@ -80,7 +66,6 @@ export interface StoredImageEvent {
 
 export type ImageStoredListener = (event: StoredImageEvent) => void;
 
-/** Emitted after image files and rows are removed; the owner is the acting user. */
 export type ImageRemovedListener = (event: { entityType: EntityType; ownerUserId: number }) => void;
 
 export interface UploadImageResult {
@@ -91,9 +76,7 @@ export interface UploadImageResult {
 export interface UpdateImageInput {
   actor: ImageActor;
   imageId: number;
-  /** New file, when the client replaced the image. */
   file?: UploadedFile;
-  /** New capture date (epoch ms) from the form. */
   date?: string | number;
 }
 
@@ -190,8 +173,6 @@ export const imageUseCases = ({
       throw err;
     }
 
-    // The new file is committed to the database, so only now is it safe
-    // to drop the old one.
     if (newUrl) {
       await storage.remove(existing.entityType, existing.url, existing.variants);
       onStored?.({
