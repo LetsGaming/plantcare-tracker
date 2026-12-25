@@ -65,32 +65,12 @@ import { defineComponent, PropType, Component } from "vue";
 import { IonCard, IonCardHeader, IonCardContent, IonButton, IonSpinner } from "@ionic/vue";
 import { trashOutline } from "ionicons/icons";
 
-import InputField from "@/shared/components/formcomponent/fields/InputField.vue";
-import TextareaField from "@/shared/components/formcomponent/fields/TextareaField.vue";
-import PasswordField from "@/shared/components/formcomponent/fields/PasswordField.vue";
-import SelectField from "@/shared/components/formcomponent/fields/SelectField.vue";
-import SubstratePickerField from "@/shared/components/formcomponent/fields/SubstratePickerField.vue";
-import RadioField from "@/shared/components/formcomponent/fields/RadioField.vue";
-import SwitchField from "@/shared/components/formcomponent/fields/SwitchField.vue";
-import DateField from "@/shared/components/formcomponent/fields/DateField.vue";
-import UploadField from "@/shared/components/formcomponent/fields/UploadField.vue";
 import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
 import { focusFieldHost } from "@/shared/components/formcomponent/fieldShared";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { hasFormValue } from "@/shared/utils/formState";
-
-const FIELD_COMPONENTS = {
-  input: InputField,
-  textarea: TextareaField,
-  password: PasswordField,
-  select: SelectField,
-  "substrate-picker": SubstratePickerField,
-  radio: RadioField,
-  date: DateField,
-  switch: SwitchField,
-  file: UploadField,
-} as const;
+import { FIELD_COMPONENTS } from "@/shared/components/formcomponent/fieldComponents";
+import { isFieldValid, requiredMessage } from "@/shared/components/formcomponent/formValidation";
 
 export default defineComponent({
   name: "FormComponent",
@@ -175,8 +155,11 @@ export default defineComponent({
         const key = field.modelKey;
         if (this.serverErrors[key]) {
           result[key] = this.serverErrors[key];
-        } else if ((this.submitAttempted || this.touched[key]) && !this.isFieldValid(field)) {
-          result[key] = this.requiredMessage(field);
+        } else if (
+          (this.submitAttempted || this.touched[key]) &&
+          !isFieldValid(field, this.item[key])
+        ) {
+          result[key] = requiredMessage(field);
         }
       }
       return result;
@@ -231,26 +214,6 @@ export default defineComponent({
     dismissServerError(key: string) {
       if (this.serverErrors[key]) delete this.serverErrors[key];
     },
-    isFieldValid(field: FormField): boolean {
-      if (!field.required) return true;
-      const value = this.item[field.modelKey];
-      if (field.type === "select" || field.type === "radio") {
-        return (field.options as Array<{ value: unknown }>).some(
-          (option) => option.value === value,
-        );
-      }
-      if (field.type === "switch") return true;
-      return hasFormValue(value);
-    },
-    requiredMessage(field: FormField): string {
-      if (field.type === "select" || field.type === "radio" || field.type === "substrate-picker") {
-        return this.t("form2.error_choose", undefined, "Please choose an option.");
-      }
-      if (field.type === "file") {
-        return this.t("form2.error_file", undefined, "Please choose a file.");
-      }
-      return this.t("form2.error_required", undefined, "This field is required.");
-    },
     focusFirstError() {
       const first = this.formFields.find((field) => this.errors[field.modelKey]);
       if (!first) return;
@@ -260,7 +223,9 @@ export default defineComponent({
     },
     submitForm() {
       this.submitAttempted = true;
-      const allValid = this.formFields.every((field) => this.isFieldValid(field));
+      const allValid = this.formFields.every((field) =>
+        isFieldValid(field, this.item[field.modelKey]),
+      );
       if (!allValid) {
         this.$nextTick(() => this.focusFirstError());
         return;

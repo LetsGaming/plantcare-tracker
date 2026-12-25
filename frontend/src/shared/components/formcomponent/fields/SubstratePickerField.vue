@@ -38,38 +38,24 @@
           </li>
         </ul>
 
-        <section v-if="visibleMine.length" aria-labelledby="picker-mine">
-          <h3 id="picker-mine" class="section-title">{{ t("segment.private") }}</h3>
-          <ul class="options">
-            <li v-for="substrate in visibleMine" :key="substrate.id">
-              <button
-                type="button"
-                class="option break-words"
-                :aria-pressed="substrate.id === modelValue"
-                @click="choose(substrate.id)"
-              >
-                {{ substrate.name }}
-              </button>
-            </li>
-          </ul>
-        </section>
+        <PickerSection
+          v-if="visibleMine.length"
+          heading-id="picker-mine"
+          :title="t('segment.private')"
+          :substrates="visibleMine"
+          :selected-id="modelValue"
+          @choose="choose"
+        />
 
-        <section v-if="visiblePublic.length" aria-labelledby="picker-public">
-          <h3 id="picker-public" class="section-title">{{ t("segment.public") }}</h3>
-          <p class="copy-hint">{{ t("substrates.picker_copy_hint") }}</p>
-          <ul class="options">
-            <li v-for="substrate in visiblePublic" :key="substrate.id">
-              <button
-                type="button"
-                class="option break-words"
-                :aria-pressed="substrate.id === modelValue"
-                @click="choose(substrate.id)"
-              >
-                {{ substrate.name }}
-              </button>
-            </li>
-          </ul>
-        </section>
+        <PickerSection
+          v-if="visiblePublic.length"
+          heading-id="picker-public"
+          :title="t('segment.public')"
+          :hint="t('substrates.picker_copy_hint')"
+          :substrates="visiblePublic"
+          :selected-id="modelValue"
+          @choose="choose"
+        />
 
         <p v-if="showNoResults" class="no-results" role="status">
           {{ t("state.no_results_title", { query: trimmedQuery }) }}
@@ -96,6 +82,7 @@ import {
 import FieldShell from "@/shared/components/formcomponent/FieldShell.vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import SearchBar from "@/shared/components/SearchBar.vue";
+import PickerSection from "@/shared/components/formcomponent/fields/PickerSection.vue";
 import { nextFieldId } from "@/shared/components/formcomponent/fieldShared";
 import { labelledField } from "@/shared/components/formcomponent/fieldMixins";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
@@ -122,6 +109,7 @@ export default defineComponent({
     IonInfiniteScrollContent,
     IonModal,
     ModalHeader,
+    PickerSection,
     SearchBar,
   },
   emits: ["update:modelValue", "blur"],
@@ -267,6 +255,8 @@ export default defineComponent({
 });
 </script>
 
+<style scoped src="./pickerOptions.css"></style>
+
 <style scoped>
 .picker-button {
   display: flex;
@@ -290,46 +280,8 @@ export default defineComponent({
   color: var(--ink-soft);
 }
 
-.options {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.section-title {
-  margin: var(--space-4) var(--space-4) var(--space-2);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.option {
-  display: block;
-  width: 100%;
-  min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-bottom: 1px solid var(--ion-border-color);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.option[aria-pressed="true"] {
-  background: var(--surface-sunken);
-  font-weight: 600;
-}
-
 .none {
   color: var(--ink-soft);
-}
-
-.copy-hint {
-  margin: 0 var(--space-4) var(--space-2);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
 }
 
 .no-results {

@@ -57,23 +57,14 @@ import { mapActions, mapState } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import ToastService from "@/shared/services/general/ToastService";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { contrastTextColor } from "@/features/watering/utils/categoryColors";
-import { formatDisplayDate } from "@/shared/utils/localDate";
+import {
+  dayKey,
+  keyToMillis,
+  reminderFields,
+  reminderPopover,
+  shortDate,
+} from "@/features/watering/utils/reminders";
 import { UNDO_TOAST_MS } from "@/features/watering/utils/undo";
-
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** Local calendar day of a timestamp as yyyy-MM-dd, the key reminders are stored under. */
-const dayKey = (millis: number): string => {
-  const date = new Date(millis);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-};
-
-/** Local midnight of a yyyy-MM-dd key. */
-const keyToMillis = (key: string): number => {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day).getTime();
-};
 
 export default defineComponent({
   name: "MenuCalendar",
@@ -111,24 +102,7 @@ export default defineComponent({
         category: null as string | null,
       },
 
-      formFields: [
-        {
-          modelKey: "date",
-          label: "calendar.reminder.form.date",
-          type: "date",
-          mode: "date",
-          required: true,
-        },
-        {
-          modelKey: "category",
-          label: "calendar.reminder.form.category",
-          type: "select",
-          required: true,
-          placeholder: "final3.pick_category",
-          hint: "",
-          options: [] as { label: string; value: string }[],
-        },
-      ] as FormField[],
+      formFields: reminderFields(),
     };
   },
 
@@ -147,20 +121,7 @@ export default defineComponent({
     ...mapState(useCalendarStore, { reminderDates: "dates", categories: "categories" }),
     popoverItem(): PopoverItem | undefined {
       const item = this.reminderDates.find((d) => d.date === this.selectedDate);
-
-      if (!item) return;
-
-      return {
-        title: this.t("calendar2.reminder_on", { date: this.shortDate(item.date) }),
-        fields: [
-          { label: this.t("calendar2.category"), value: item.category.name },
-          {
-            label: this.t("calendar2.text_color"),
-            value: contrastTextColor(item.category.backgroundColor),
-          },
-          { label: this.t("calendar2.background"), value: item.category.backgroundColor },
-        ],
-      };
+      return item ? reminderPopover(item) : undefined;
     },
     addHint(): string {
       return this.selectedDate
@@ -175,11 +136,7 @@ export default defineComponent({
   },
 
   methods: {
-    shortDate(day: string): string {
-      const millis = keyToMillis(day);
-      if (!millis) return day;
-      return formatDisplayDate(millis, localizationService.getLocale());
-    },
+    shortDate,
     ...mapActions(useCalendarStore, {
       ensureCalendarLoaded: "ensureLoaded",
       saveDates: "saveDates",
@@ -296,10 +253,6 @@ export default defineComponent({
         UNDO_TOAST_MS,
       );
     },
-
-    /* =============================================================
-       Helpers
-       ============================================================= */
 
     syncCategoryOptions() {
       const field = this.formFields.find(
