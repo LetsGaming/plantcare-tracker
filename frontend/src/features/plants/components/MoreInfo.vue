@@ -31,43 +31,24 @@
     </p>
 
     <template v-if="hasContent && status !== 'idle'">
-      <p class="note">
-        <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
-        <span>{{ noteText }}</span>
-      </p>
+      <guide-note :text="noteText" />
 
-      <div v-if="ai" class="guide-body">
-        <div v-html="ai" class="guide-text" :aria-busy="status === 'loading'" />
-      </div>
+      <guide-text v-if="ai" :html="ai" :busy="status === 'loading'" />
 
-      <div v-if="links.length > 0" class="guide-links">
-        <h3 class="links-title">{{ t("moreinfo.links") }}</h3>
-        <ul class="link-list">
-          <li v-for="link in links" :key="link">
-            <a
-              class="link"
-              :href="link"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="t('moreinfo2.open_link', { link })"
-            >
-              <span class="link-text break-words">{{ link }}</span>
-              <ion-icon :icon="openOutline" aria-hidden="true" />
-            </a>
-          </li>
-        </ul>
-      </div>
+      <guide-links v-if="links.length > 0" :links="links" />
     </template>
   </section>
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import { IonButton, IonIcon, IonSpinner } from "@ionic/vue";
-import { informationCircleOutline, openOutline } from "ionicons/icons";
+import { IonButton, IonSpinner } from "@ionic/vue";
 import { mapActions, mapState } from "pinia";
 import { moreInfoKey, useMoreInfoStore } from "@/features/plants/stores/moreInfo";
 import localizationService from "@/shared/services/general/LocalizationService";
+import GuideNote from "@/features/plants/components/GuideNote.vue";
+import GuideLinks from "@/features/plants/components/GuideLinks.vue";
+import GuideText from "@/features/plants/components/GuideText.vue";
 
 type GuideStatus = "idle" | "loading" | "error" | "ready" | "stopped";
 
@@ -79,8 +60,10 @@ export default defineComponent({
   name: "MoreInfo",
   components: {
     IonButton,
-    IonIcon,
     IonSpinner,
+    GuideNote,
+    GuideLinks,
+    GuideText,
   },
   props: {
     plantName: {
@@ -103,9 +86,6 @@ export default defineComponent({
       doneTimer: null as number | null,
       headingId: `care-guide-${++guideCount}`,
     };
-  },
-  setup() {
-    return { informationCircleOutline, openOutline };
   },
   async mounted() {
     await this.showCached();
@@ -292,101 +272,5 @@ export default defineComponent({
 
 .guide-empty {
   margin: 0;
-}
-
-.guide-body,
-.guide-links {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.links-title {
-  font-size: var(--text-md);
-}
-
-.note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-  color: var(--ink-soft);
-  font-size: var(--text-xs);
-}
-
-.note ion-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-}
-
-.link-list {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--ion-color-primary);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.link:hover {
-  background: var(--surface-sunken);
-}
-
-.link ion-icon {
-  flex: none;
-}
-
-.guide-text {
-  max-width: 68ch;
-  font-size: var(--text-sm);
-}
-</style>
-
-<style>
-.guide-text .info-header {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--text-md);
-  font-family: var(--font-display);
-  color: var(--ion-text-color);
-}
-
-.guide-text .info-text-paragraph {
-  margin: 0 0 var(--space-2);
-  line-height: 1.55;
-}
-
-.guide-text .info-list {
-  margin: 0 0 var(--space-2);
-  padding-left: var(--space-5);
-  list-style: disc;
-}
-
-.guide-text .info-item {
-  margin-bottom: var(--space-1);
-}
-
-.guide-text .info-strong {
-  color: var(--ion-text-color);
-}
-
-.guide-text .info-em {
-  font-style: italic;
 }
 </style>

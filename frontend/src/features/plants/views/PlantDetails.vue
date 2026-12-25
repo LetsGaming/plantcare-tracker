@@ -2,9 +2,9 @@
   <ion-page>
     <details-header
       :show-edit-button="!isPublic"
-      @edit-click="openEditModal"
+      @edit-click="dialogs().openEdit()"
       :show-upload-button="!isPublic"
-      @uploadClick="showUploadModal = true"
+      @uploadClick="dialogs().openUpload()"
       default-back-href="/tabs/plants"
     />
 
@@ -13,30 +13,7 @@
         <ion-refresher-content />
       </ion-refresher>
 
-      <state-block
-        v-if="!plant && phase === 'loading'"
-        kind="loading"
-        :title="t('plantdetail.loading')"
-        :skeletons="1"
-      />
-
-      <state-block
-        v-else-if="!plant && phase === 'error'"
-        kind="error"
-        :title="t('state.error_title')"
-        :message="t('state.error_message')"
-        :action-label="t('state.retry')"
-        @action="loadPlantData"
-      />
-
-      <state-block
-        v-else-if="!plant"
-        kind="not-found"
-        :title="t('state.not_found_title')"
-        :message="t('state.not_found_message')"
-        :action-label="t('state.back_to_list')"
-        @action="goToList"
-      />
+      <plant-states v-if="!plant" :phase="phase" @retry="loadPlantData()" @back="goToList" />
 
       <article v-else class="plant-page" :class="{ 'is-public': isPublic }">
         <plant-tag
@@ -72,8 +49,8 @@
             :images="galleryImages"
             :is-public="isPublic"
             :plant-name="plant.name"
-            @edit-click="handleImageEditClick"
-            @upload-click="showUploadModal = true"
+            @edit-click="dialogs().editImage($event)"
+            @upload-click="dialogs().openUpload()"
           />
         </div>
 
@@ -86,45 +63,12 @@
           :showEditButton="canEdit"
         />
 
-        <div class="area-substrate">
-          <substrate-container
-            v-if="fullSubstrate"
-            :substrate="fullSubstrate"
-            show-name
-            collapsible
-          />
-          <p v-else-if="!substrateRefId" class="no-substrate">
-            {{ t("plantdetail.no_substrate") }}
-          </p>
-        </div>
+        <plant-substrate class="area-substrate" :substrate-id="substrateRefId" />
 
         <more-info class="area-guide" :plantName="plant.name" :active="pageActive" />
       </article>
 
-      <PlantEditingModal
-        v-if="plant"
-        :is-open="showEditModal"
-        :plant="plant"
-        :is-loading="isEditLoading"
-        @close="showEditModal = false"
-        @save="handlePlantSave"
-        @delete="handlePlantDelete"
-      />
-      <ImageUploadModal
-        :is-open="showUploadModal"
-        :card-title="t('image.upload.for_name', { name: plant?.name })"
-        @close="showUploadModal = false"
-        @submit="onImageUpload"
-        :is-loading="isImageLoading"
-      />
-      <ImageEditingModal
-        v-if="editableImage"
-        :is-open="showImageEditModal"
-        :image="editableImage"
-        entity-type="plant"
-        @close="showImageEditModal = false"
-        @edited="handleImageEdited"
-      />
+      <plant-dialogs ref="dialogs" :plant-id="plantId" :plant="plant" />
     </ion-content>
   </ion-page>
 </template>
@@ -135,10 +79,8 @@ import { defineComponent } from "vue";
 
 import { mapActions, mapState } from "pinia";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
-import ToastService from "@/shared/services/general/ToastService";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { icons } from "@/shared/theme/icons";
 import { pageActive } from "@/shared/utils/pageActive";
@@ -147,15 +89,13 @@ import { type LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
 import DetailsBanner from "@/features/plants/components/DetailsBanner.vue";
 import HorizontalGallery from "@/features/plants/components/HorizontalGallery.vue";
-import StateBlock from "@/shared/components/ui/StateBlock.vue";
+import PlantStates from "@/features/plants/components/PlantStates.vue";
 import PlantTag from "@/features/plants/components/PlantTag.vue";
-import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
+import PlantSubstrate from "@/features/plants/components/PlantSubstrate.vue";
 import WateringStatus from "@/features/watering/components/WateringStatus.vue";
 import WateringRecords from "@/features/watering/components/WateringRecords.vue";
 import MoreInfo from "@/features/plants/components/MoreInfo.vue";
-import PlantEditingModal from "@/features/plants/components/PlantEditingModal.vue";
-import ImageUploadModal from "@/shared/components/images/ImageUploadModal.vue";
-import ImageEditingModal from "@/features/plants/components/ImageEditingModal.vue";
+import PlantDialogs from "@/features/plants/components/PlantDialogs.vue";
 
 const NO_IMAGES: readonly ImageView[] = Object.freeze([]);
 
@@ -170,15 +110,13 @@ export default defineComponent({
     DetailsHeader,
     DetailsBanner,
     HorizontalGallery,
-    StateBlock,
+    PlantStates,
     PlantTag,
-    SubstrateContainer,
+    PlantSubstrate,
     WateringStatus,
     WateringRecords,
     MoreInfo,
-    PlantEditingModal,
-    ImageUploadModal,
-    ImageEditingModal,
+    PlantDialogs,
   },
   mixins: [pageActive],
 
@@ -190,19 +128,8 @@ export default defineComponent({
   data() {
     return {
       icons,
-      /** Full substrate object, fetched separately after plant loads (V2 only sends substrate ref) */
-      fullSubstrate: null as SubstrateView | null,
-
-      showEditModal: false,
-      showUploadModal: false,
-
-      enlargedImage: null as ImageView | null,
-      showImageEditModal: false,
-
       phase: "loading" as LoadPhase,
       hasEntered: false,
-      isEditLoading: false,
-      isImageLoading: false,
     };
   },
 
@@ -238,49 +165,10 @@ export default defineComponent({
     galleryImages(): readonly ImageView[] {
       return this.plant?.images ?? NO_IMAGES;
     },
-    /** The image editor still reads the legacy image shape. */
-    editableImage(): Image | null {
-      const image = this.enlargedImage;
-      if (!image) return null;
-      return {
-        id: image.id,
-        url: image.url,
-        date: new Date(image.dateMs).toISOString(),
-        date_millis: image.dateMs,
-      };
-    },
-  },
-
-  watch: {
-    // Only the full substrate is fetched, and only when the referenced one changed. It is
-    // best-effort: a substrate failure must not hide the plant.
-    substrateRefId: {
-      immediate: true,
-      async handler(refId: number | undefined) {
-        if (!refId) {
-          this.fullSubstrate = null;
-          return;
-        }
-        if (this.fullSubstrate?.id === refId) return;
-        try {
-          const substrate = await this.loadSubstrate(refId);
-          if (this.substrateRefId === refId) this.fullSubstrate = substrate;
-        } catch (error) {
-          if (this.substrateRefId === refId) this.fullSubstrate = null;
-          console.error("Error fetching substrate details:", error);
-        }
-      },
-    },
   },
 
   methods: {
-    ...mapActions(useSubstratesStore, { loadSubstrate: "getSubstrate" }),
-    ...mapActions(usePlantsStore, {
-      loadPlant: "getPlant",
-      savePlant: "editPlant",
-      removePlant: "deletePlant",
-      uploadPlantImage: "uploadPlantImage",
-    }),
+    ...mapActions(usePlantsStore, { loadPlant: "getPlant" }),
     ...mapActions(useWateringStore, { reloadRecords: "ensureRecords" }),
 
     t(key: string, vars?: Record<string, any>, fallback?: string) {
@@ -316,80 +204,12 @@ export default defineComponent({
       this.$router.replace({ name: "plant-overview" });
     },
 
+    dialogs() {
+      return this.$refs.dialogs as InstanceType<typeof PlantDialogs>;
+    },
+
     openWateringForm() {
       (this.$refs.records as InstanceType<typeof WateringRecords> | undefined)?.openAdd();
-    },
-
-    /* -------------------- EDIT -------------------- */
-
-    openEditModal() {
-      this.showEditModal = true;
-    },
-
-    async handlePlantSave(payload: EditPlant) {
-      if (!this.plant) return;
-
-      this.isEditLoading = true;
-      try {
-        // Optimistic: the page has already re-rendered from the store.
-        await this.savePlant(this.plant.id, payload);
-        ToastService.showSuccess({ key: "plant.edit.success" });
-        this.showEditModal = false;
-      } catch (error) {
-        // handleRequest has shown the toast; the store was rolled back and
-        // the page shows the previous state. Keep the modal open.
-        console.error("Edit plant failed:", error);
-      } finally {
-        this.isEditLoading = false;
-      }
-    },
-
-    async handlePlantDelete() {
-      if (!this.plant) return;
-      const plantId = this.plant.id;
-
-      // Optimistic: the plant is removed from the cache immediately, so
-      // navigate right away; the overview already renders without it.
-      this.showEditModal = false;
-      this.$router.replace({ name: "plant-overview" });
-
-      try {
-        await this.removePlant(plantId);
-        ToastService.showSuccess({ key: "plant.delete.success" });
-      } catch (error) {
-        // handleRequest has shown the toast; the rollback re-inserted the
-        // plant, and the overview re-derived it back into the list.
-        console.error("Delete plant failed:", error);
-      }
-    },
-
-    /* -------------------- IMAGES -------------------- */
-
-    async onImageUpload(fileItem: any) {
-      if (!this.plant) return;
-
-      try {
-        this.isImageLoading = true;
-        // The store refreshes this plant itself; the gallery re-renders from it.
-        await this.uploadPlantImage(this.plant.id, fileItem.file, fileItem.date);
-        this.showUploadModal = false;
-      } catch (error) {
-        console.error("Error uploading image:", error);
-      } finally {
-        this.isImageLoading = false;
-      }
-    },
-
-    handleImageEditClick(image: ImageView) {
-      this.enlargedImage = image;
-      this.showImageEditModal = true;
-    },
-
-    async handleImageEdited() {
-      // Images are edited via ImageService and are embedded in the plant
-      // object: force-refresh this plant; the gallery re-renders from the store.
-      await this.loadPlant(this.plantId, true).catch(() => undefined);
-      this.showImageEditModal = false;
     },
   },
 });
@@ -415,12 +235,6 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-}
-
-.no-substrate {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-soft);

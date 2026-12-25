@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, toRaw } from "vue";
+import { defineComponent } from "vue";
 import { IonButton, IonIcon, IonPage } from "@ionic/vue";
 import { icons } from "@/shared/theme/icons";
 
@@ -78,16 +78,10 @@ import { usePlantsStore } from "@/features/plants/stores/plants";
 import { useSessionStore } from "@/features/account/stores/session";
 import { dayTick } from "@/shared/utils/dayTick";
 import { isActive, pageActive } from "@/shared/utils/pageActive";
-import { relativeDaysText, wateringStatus } from "@/shared/utils/wateringStats";
+import { FINE_GROUP, THIRSTY_GROUP, ownedOf, plantCard } from "@/features/plants/utils/plantCards";
 import type { OverviewItem } from "@/shared/components/overview/ItemsOverview.vue";
 import ToastService from "@/shared/services/general/ToastService";
 import localizationService from "@/shared/services/general/LocalizationService";
-
-interface CachedItem {
-  stamp: string;
-  watering: WateringSummary | null;
-  item: OverviewItem;
-}
 
 const overviewList = segmentedList<PlantView>({
   useStore: usePlantsStore,
@@ -116,24 +110,7 @@ const overviewList = segmentedList<PlantView>({
 
 const NO_ITEMS: readonly OverviewItem[] = Object.freeze([]);
 
-/** One overview item per plant object and render context, so an unchanged plant keeps its card props. */
-const itemCache = new WeakMap<PlantView, CachedItem>();
 const lastItems = new WeakMap<object, readonly OverviewItem[]>();
-const ownedByList = new WeakMap<object, ReadonlyMap<number, WateringSummary | null>>();
-
-/** The viewer's plants by id, built once per list array. */
-const ownedOf = (list: readonly PlantView[]): ReadonlyMap<number, WateringSummary | null> => {
-  const key = toRaw(list);
-  let owned = ownedByList.get(key);
-  if (!owned) {
-    owned = new Map(key.map((plant) => [plant.id, plant.watering]));
-    ownedByList.set(key, owned);
-  }
-  return owned;
-};
-
-const THIRSTY_GROUP = "attention";
-const FINE_GROUP = "rest";
 
 export default defineComponent({
   name: "PlantOverview",
@@ -182,7 +159,8 @@ export default defineComponent({
         this.t("plant.species_unknown"),
       ].join("|");
       const owned = this.isPublic ? ownedOf(this.mineList.items) : null;
-      const items = this.activeList.items.map((plant) => this.cardFor(plant, stamp, now, owned));
+      const context = { stamp, now, userId: this.userId, owned };
+      const items = this.activeList.items.map((plant) => plantCard(plant, context));
       lastItems.set(this.$, items);
       return items;
     },
@@ -211,43 +189,6 @@ export default defineComponent({
       addPlantToStore: "addPlant",
       uploadPlantImage: "uploadPlantImage",
     }),
-
-    /** `owned` maps the viewer's own plants to their summaries; it is only needed in the public segment. */
-    cardFor(
-      plant: PlantView,
-      stamp: string,
-      now: number,
-      owned: ReadonlyMap<number, WateringSummary | null> | null,
-    ): OverviewItem {
-      const watering =
-        plant.userId === this.userId ? (plant.watering ?? owned?.get(plant.id) ?? null) : null;
-      const cached = itemCache.get(plant);
-      if (cached && cached.stamp === stamp && cached.watering === watering) return cached.item;
-
-      const item: OverviewItem = {
-        id: plant.id,
-        name: plant.name,
-        description: plant.speciesName ?? this.t("plant.species_unknown"),
-        imageUrl: plant.cover?.url,
-        image: plant.cover,
-        searchText: plant.searchText,
-      };
-      if (watering) {
-        const status = wateringStatus(watering, now);
-        item.statusLine =
-          status.daysSince === null
-            ? this.t("plantlist.never")
-            : this.t("plantlist.watered", {
-                when: relativeDaysText(status.daysSince, localizationService.getLocale()),
-              });
-        item.statusTone = status.tone;
-        item.statusLabel = status.tone === "ok" ? undefined : this.t(`plantlist.${status.tone}`);
-        item.sortRank = status.rank;
-        item.group = status.tone === "ok" ? FINE_GROUP : THIRSTY_GROUP;
-      }
-      itemCache.set(plant, { stamp, watering, item: Object.freeze(item) });
-      return item;
-    },
 
     openRound() {
       this.$router.push("/tabs/plants/water");

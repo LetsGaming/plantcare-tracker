@@ -128,7 +128,7 @@ describe("public chip and care guide headings", () => {
   });
 
   it("guide headings use ink and the display font", () => {
-    const body = rule(vue("features/plants/components/MoreInfo.vue"), ".guide-text .info-header");
+    const body = rule(vue("features/plants/components/GuideText.vue"), ".guide-text .info-header");
     expect(body).toContain("var(--ion-text-color)");
     expect(body).toContain("var(--font-display)");
   });
