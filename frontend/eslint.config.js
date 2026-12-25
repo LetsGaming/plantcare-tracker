@@ -12,6 +12,7 @@ export default defineConfigWithVueTs(
       "android/**",
       "ios/**",
       "src/locales/**",
+      "src/features/*/locales/**",
       "serve.js",
       "scripts/**",
       "dist-perf/**",
@@ -41,7 +42,10 @@ export default defineConfigWithVueTs(
   {
     files: ["src/{views,components,features,shared}/**/*.vue"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: ["@/shared/utils/apiUtils", "@/shared/utils/tokenUtils"] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["@/shared/utils/apiUtils", "@/shared/utils/tokenUtils"] },
+      ],
     },
   },
   prettier,

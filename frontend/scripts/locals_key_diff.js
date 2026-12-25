@@ -1,67 +1,68 @@
 import fs from "fs";
 import path from "path";
-import vm from "vm";
+import ts from "typescript";
 
-const DEFAULT_LOCALES_DIR = path.resolve("src/locales");
+const srcDir = path.resolve(process.argv[2] ?? "src");
+const centralDir = path.join(srcDir, "locales");
+const featuresDir = path.join(srcDir, "features");
 
-function loadLocale(filePath) {
-  const code = fs.readFileSync(filePath, "utf8");
+const featureDirs = fs.existsSync(featuresDir)
+  ? fs.readdirSync(featuresDir).map((feature) => path.join(featuresDir, feature, "locales"))
+  : [];
 
-  const wrapped = code.replace(/export\s+default/, "module.exports =");
-
-  const sandbox = { module: { exports: {} } };
-  vm.createContext(sandbox);
-  vm.runInContext(wrapped, sandbox);
-
-  return sandbox.module.exports;
+function languagesIn(dir) {
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => file.endsWith(".ts")) : [];
 }
 
-function getLocaleFiles(dir) {
-  if (!fs.existsSync(dir)) {
-    throw new Error(`Locales directory not found: ${dir}`);
-  }
-
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith(".ts"))
-    .map((f) => path.join(dir, f));
+// Parsed rather than executed: the central files use import.meta.glob.
+function keysOf(file) {
+  const source = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  const keys = [];
+  const visit = (node) => {
+    if (ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)) keys.push(node.name.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return keys;
 }
 
 function diff(a, b) {
   return a.filter((k) => !b.includes(k));
 }
 
-const localesDir = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_LOCALES_DIR;
+const languages = [...new Set([centralDir, ...featureDirs].flatMap(languagesIn))].sort();
 
-let localeFiles;
-try {
-  localeFiles = getLocaleFiles(localesDir);
-} catch (err) {
-  console.error("❌", err.message);
-  process.exit(1);
-}
-
-if (localeFiles.length < 2) {
+if (languages.length < 2) {
   console.error("❌ Need at least two locale files to compare.");
   process.exit(1);
 }
 
+let hasErrors = false;
 const locales = {};
-for (const file of localeFiles) {
-  const name = path.basename(file);
-  locales[name] = Object.keys(loadLocale(file)).sort();
+for (const language of languages) {
+  const central = path.join(centralDir, language);
+  if (!fs.existsSync(central)) {
+    console.error(`❌ Missing central locale file: ${central}`);
+    process.exit(1);
+  }
+  const parts = featureDirs.map((dir) => path.join(dir, language)).filter(fs.existsSync);
+  const keys = [central, ...parts].flatMap(keysOf);
+  const duplicates = [...new Set(keys.filter((key, index) => keys.indexOf(key) !== index))];
+  if (duplicates.length) {
+    hasErrors = true;
+    console.log(`❌ ${language} defines keys more than once:`);
+    duplicates.forEach((key) => console.log("   -", key));
+  }
+  locales[language] = keys.sort();
 }
 
-const referenceName = localeFiles.map((f) => path.basename(f)).sort()[0];
-
+const referenceName = languages[0];
 const referenceKeys = locales[referenceName];
 
 console.log("=== i18n Locale Key Check ===");
-console.log(`Directory: ${localesDir}`);
-console.log(`Reference: ${referenceName}`);
+console.log(`Directory: ${srcDir}`);
+console.log(`Reference: ${referenceName} (${referenceKeys.length} keys)`);
 console.log("");
-
-let hasErrors = false;
 
 for (const [name, keys] of Object.entries(locales)) {
   if (name === referenceName) continue;
