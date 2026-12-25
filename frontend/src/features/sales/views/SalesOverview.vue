@@ -103,30 +103,12 @@ import {
   type SalesSort,
 } from "@/features/sales/utils/salesQuery";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
+import { lastSaleCards, toSaleCards } from "@/features/sales/utils/saleCards";
 import { dateTimeFormat } from "@/shared/utils/intlCache";
 import { isActive, pageActive } from "@/shared/utils/pageActive";
 
 import { mapActions, mapState } from "pinia";
 import { useSalesStore } from "@/features/sales/stores/sales";
-
-type CardText = Pick<OverviewItem, "priceText" | "oldPriceText" | "discountText">;
-
-const cardText = (sale: Sale, locale: string): CardText => ({
-  priceText: sale.price ? formatPrice(sale.price, locale) : undefined,
-  oldPriceText:
-    sale.oldPrice !== null && discountPercent(sale.price, sale.oldPrice)
-      ? formatPrice(sale.oldPrice, locale)
-      : undefined,
-  discountText:
-    sale.oldPrice !== null
-      ? formatDiscount(sale.price, sale.oldPrice, locale) || undefined
-      : undefined,
-});
-
-/** Card texts of the last rendered list, by id, prices and locale. */
-let cardTexts = new Map<string, CardText>();
-let lastCards: OverviewItem[] = [];
 
 export default defineComponent({
   name: "SalesOverview",
@@ -190,26 +172,8 @@ export default defineComponent({
       return this.allCount === 0 && (this.streaming || !this.loadedOnce);
     },
     mappedSales(): OverviewItem[] {
-      if (!isActive(this)) return lastCards;
-      const locale = localizationService.getLocale();
-      const texts = new Map<string, CardText>();
-      const items = this.sales.map((sale: Sale) => {
-        const key = `${sale.id}|${sale.price}|${sale.oldPrice}|${locale}`;
-        const text = cardTexts.get(key) ?? cardText(sale, locale);
-        texts.set(key, text);
-        return Object.freeze({
-          id: sale.id,
-          name: sale.name,
-          imageUrl: sale.imageUrl,
-          description: sale.seller,
-          searchText: sale.searchKey,
-          isNew: this.isNew(sale.id),
-          ...text,
-        });
-      });
-      cardTexts = texts;
-      lastCards = items;
-      return items;
+      if (!isActive(this)) return lastSaleCards();
+      return toSaleCards(this.sales, localizationService.getLocale(), this.isNew);
     },
   },
   mounted() {

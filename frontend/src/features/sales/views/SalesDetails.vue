@@ -92,6 +92,7 @@ import { useSalesStore } from "@/features/sales/stores/sales";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 import { formatPrice } from "@/features/sales/utils/formatPrice";
+import { priceTrendLabel } from "@/features/sales/utils/priceTrend";
 import { numberFormat } from "@/shared/utils/intlCache";
 
 export default defineComponent({
@@ -167,19 +168,7 @@ export default defineComponent({
       }).format(this.savingAmount / (this.sale.oldPrice ?? 1));
     },
     priceTrendLabel(): string {
-      if (!this.priceHistory || this.priceHistory.length === 0) return "";
-      const sorted = [...this.priceHistory].sort((a, b) => a.observedAt - b.observedAt);
-      const [first, last] = sorted;
-      const diff = last.price - first.price;
-      const diffAbs = this.formatPrice(Math.abs(diff));
-      const diffPct = ((diff / first.price) * 100).toFixed(2);
-      if (diff < 0) {
-        return `${this.t("sales.price_dropped")} -${diffAbs} (${diffPct}%)`;
-      }
-      if (diff > 0) {
-        return `${this.t("sales.price_increased")} +${diffAbs} (${diffPct}%)`;
-      }
-      return `${this.t("sales.price_unchanged")} ${diffAbs} (0.00%)`;
+      return priceTrendLabel(this.priceHistory, this.t);
     },
   },
   methods: {
