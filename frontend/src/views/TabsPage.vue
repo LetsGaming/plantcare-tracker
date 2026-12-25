@@ -4,36 +4,21 @@
       <ion-router-outlet name="tabs"></ion-router-outlet>
 
       <ion-tab-bar slot="bottom" id="nav-tab-bar">
-        <ion-tab-button tab="plants" href="/tabs/plants">
-          <ion-icon :icon="tabIcon('plants')" aria-hidden="true" />
-          <ion-label>{{ t("tabs.plants") }}</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="substrates" href="/tabs/substrates">
-          <ion-icon :icon="tabIcon('substrates')" aria-hidden="true" />
-          <ion-label>{{ t("tabs.substrates") }}</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="components" href="/tabs/components">
-          <ion-icon :icon="tabIcon('components')" aria-hidden="true" />
-          <ion-label>{{ t("tabs.components") }}</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="sales" href="/tabs/sales">
-          <ion-icon :icon="tabIcon('sales')" aria-hidden="true" />
-          <ion-label>{{ t("tabs.sales") }}</ion-label>
+        <ion-tab-button
+          v-for="dest in destinations"
+          :key="dest.tab"
+          :tab="dest.tab"
+          :href="`/tabs/${dest.tab}`"
+        >
+          <ion-icon :icon="tabIcon(dest.tab)" aria-hidden="true" />
+          <ion-label>{{ t(dest.label) }}</ion-label>
           <ion-badge
-            v-if="salesCount > 0"
+            v-if="dest.tab === 'sales' && salesCount > 0"
             class="sales-badge"
             :aria-label="t('tabs.sales_new', { count: salesCount })"
           >
             {{ salesCount }}
           </ion-badge>
-        </ion-tab-button>
-
-        <ion-tab-button tab="debug" href="/tabs/debug" v-if="isDev">
-          <ion-icon :icon="tabIcon('debug')" aria-hidden="true" />
-          <ion-label>{{ t("tabs.debug") }}</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -42,7 +27,7 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import { isDevelopment } from "@/shared/utils/devMode";
+import { tabDestinations } from "@/router/navigation";
 import { mapActions, mapState } from "pinia";
 import {
   IonTabBar,
@@ -83,12 +68,8 @@ export default defineComponent({
     IonRouterOutlet,
     IonBadge,
   },
-  setup() {
-    return {
-      isDev: isDevelopment,
-    };
-  },
   computed: {
+    destinations: () => tabDestinations(),
     ...mapState(useSessionStore, ["isAdmin"]),
     activeTab(): string {
       return /^\/tabs\/([^/]+)/.exec(this.$route?.path ?? "")?.[1] ?? "";

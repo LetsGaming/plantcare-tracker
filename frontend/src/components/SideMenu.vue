@@ -221,7 +221,7 @@ import { useLayoutStore } from "@/shared/stores/layout";
 import { useSnapSettingsStore } from "@/features/watering/stores/snapSettings";
 import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-import { isDevelopment } from "@/shared/utils/devMode";
+import { tabDestinations } from "@/router/navigation";
 import { confirmLogout } from "@/features/account/utils/confirmLogout";
 import { statusIonColor } from "@/features/admin/utils/sourceStatus";
 import type { RouteLocationRaw } from "vue-router";
@@ -308,16 +308,7 @@ export default defineComponent({
     ...mapState(useSessionStore, ["isAdmin"]),
     ...mapState(useSnapSettingsStore, ["keepPhoto"]),
     ...mapState(useSalesStore, { salesCount: "newCount" }),
-    destinations(): Array<{ tab: NavDestination; label: string }> {
-      const list: Array<{ tab: NavDestination; label: string }> = [
-        { tab: "plants", label: "tabs.plants" },
-        { tab: "substrates", label: "tabs.substrates" },
-        { tab: "components", label: "tabs.components" },
-        { tab: "sales", label: "tabs.sales" },
-      ];
-      if (isDevelopment) list.push({ tab: "debug", label: "tabs.debug" });
-      return list;
-    },
+    destinations: () => tabDestinations(),
     ...mapState(useAdminHealthStore, {
       sourcesToCheck: "needingAttention",
       anyFailing: "hasFailing",

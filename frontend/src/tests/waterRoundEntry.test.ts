@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import de from "@/locales/de";
 import en from "@/locales/en";
+import { tabDestinations } from "@/router/navigation";
 import { navIcons } from "@/shared/theme/icons";
 
 const source = (path: string): string =>
@@ -54,6 +55,7 @@ describe("watering round is not a tab", () => {
     const tabs = source("views/TabsPage.vue");
     expect(tabs).not.toContain('tab="water"');
     expect(tabs).not.toContain("tabs.water");
+    expect(tabDestinations().map((destination) => destination.tab)).not.toContain("water");
   });
 
   it("has no side menu destination", () => {
