@@ -174,7 +174,12 @@ describe("Login", () => {
 
   it("does not render a nested main landmark", () => {
     const source = readFileSync(resolve(__dirname, "../features/account/views/Login.vue"), "utf8");
+    const form = readFileSync(
+      resolve(__dirname, "../features/account/components/LoginForm.vue"),
+      "utf8",
+    );
     expect(source).not.toContain("<main");
+    expect(form).not.toContain("<main");
     expect(source).toContain('class="login-shell"');
   });
 });
