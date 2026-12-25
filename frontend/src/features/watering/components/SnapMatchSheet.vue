@@ -21,35 +21,13 @@
 
         <template v-else-if="state === 'candidates'">
           <h2 ref="title" class="sheet-title" tabindex="-1">{{ heading }}</h2>
-          <ul v-if="shown.length" class="candidates">
-            <li v-for="(candidate, index) in shown" :key="candidate.plantId">
-              <button
-                type="button"
-                class="candidate"
-                :class="{ highlight: confident && index === 0 }"
-                :disabled="busy"
-                @click="pick(candidate.plantId)"
-              >
-                <span class="thumb" aria-hidden="true">
-                  <progressive-image
-                    :image="candidate.image"
-                    sizes="64px"
-                    :seed="String(candidate.plantId)"
-                  />
-                </span>
-                <span class="text">
-                  <span class="name break-words">{{ candidate.name }}</span>
-                  <span
-                    v-if="candidate.tone !== 'ok'"
-                    class="tone-chip"
-                    :class="`tone-${candidate.tone}`"
-                  >
-                    {{ t(`plantlist.${candidate.tone}`) }}
-                  </span>
-                </span>
-              </button>
-            </li>
-          </ul>
+          <snap-candidate-list
+            v-if="shown.length"
+            :candidates="shown"
+            :confident="confident"
+            :busy="busy"
+            @pick="pick"
+          />
           <ion-button
             class="other-button"
             expand="block"
@@ -75,29 +53,13 @@
               {{ t("water.snap_logged", { name: loggedName }) }}
             </h2>
           </div>
-          <p v-if="fertilizerTypes.length" :id="chipsLabelId" class="chips-label">
-            {{ t("water.fertilizer_prompt") }}
-          </p>
-          <div
+          <fertilizer-chips
             v-if="fertilizerTypes.length"
-            class="chips chips-group"
-            role="group"
-            :aria-labelledby="chipsLabelId"
-          >
-            <button
-              v-for="type in fertilizerTypes"
-              :key="type.id"
-              type="button"
-              class="fertilizer-chip"
-              :data-kind="fertilizerKind(type.name)"
-              :class="{ selected: type.id === selectedFertilizerId }"
-              :aria-pressed="type.id === selectedFertilizerId"
-              :disabled="busy"
-              @click="$emit('fertilize', type.id)"
-            >
-              {{ fertilizerLabel(type.name) }}
-            </button>
-          </div>
+            :fertilizer-types="fertilizerTypes"
+            :selected-id="selectedFertilizerId"
+            :busy="busy"
+            @select="$emit('fertilize', $event)"
+          />
           <div class="actions">
             <ion-button
               class="undo-button"
@@ -124,8 +86,8 @@ import { IonButton, IonContent, IonModal, IonSpinner } from "@ionic/vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 import ProgressiveImage from "@/shared/components/ProgressiveImage.vue";
-import { nextFieldId } from "@/shared/components/formcomponent/fieldShared";
-import { fertilizerKind, fertilizerLabel } from "@/shared/utils/enumLabels";
+import SnapCandidateList from "@/features/watering/components/SnapCandidateList.vue";
+import FertilizerChips from "@/features/watering/components/FertilizerChips.vue";
 import type { WateringTone } from "@/shared/utils/wateringStats";
 
 export interface SnapCandidate {
@@ -139,7 +101,15 @@ const MAX_SHOWN = 3;
 
 export default defineComponent({
   name: "SnapMatchSheet",
-  components: { IonButton, IonContent, IonModal, IonSpinner, ProgressiveImage },
+  components: {
+    IonButton,
+    IonContent,
+    IonModal,
+    IonSpinner,
+    ProgressiveImage,
+    SnapCandidateList,
+    FertilizerChips,
+  },
   props: {
     isOpen: { type: Boolean, required: true },
     state: {
@@ -160,7 +130,7 @@ export default defineComponent({
     return useMountWhileOpen(() => props.isOpen);
   },
   data() {
-    return { announcement: "", chipsLabelId: nextFieldId("snap-chips") };
+    return { announcement: "" };
   },
   computed: {
     dialogLabel(): string {
@@ -184,8 +154,6 @@ export default defineComponent({
     },
   },
   methods: {
-    fertilizerKind,
-    fertilizerLabel,
     t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars, key);
     },
@@ -251,12 +219,6 @@ export default defineComponent({
   background: var(--surface-sunken);
 }
 
-.chips-label {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-}
-
 .matching {
   display: flex;
   flex-direction: column;
@@ -266,113 +228,8 @@ export default defineComponent({
   color: var(--ink-soft);
 }
 
-.candidates {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.candidate {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--ion-border-color);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.candidate.highlight {
-  border-color: var(--ion-color-primary);
-  border-width: 2px;
-}
-
-.candidate:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.thumb {
-  display: block;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.name {
-  font-weight: 600;
-}
-
 .other-button {
   margin: 0;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.fertilizer-chip {
-  min-height: var(--tap-min);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--ion-color-primary);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ion-color-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.fertilizer-chip.selected {
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-}
-
-.fertilizer-chip[data-kind="organic"] {
-  border-color: var(--feed-organic);
-  color: var(--feed-organic);
-}
-
-.fertilizer-chip[data-kind="organic"].selected {
-  background: var(--feed-organic);
-  color: var(--feed-organic-contrast);
-}
-
-.fertilizer-chip[data-kind="mineral"] {
-  border-color: var(--feed-mineral);
-  color: var(--feed-mineral);
-}
-
-.fertilizer-chip[data-kind="mineral"].selected {
-  background: var(--feed-mineral);
-  color: var(--feed-mineral-contrast);
-}
-
-.fertilizer-chip:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .actions {

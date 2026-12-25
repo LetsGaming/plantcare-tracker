@@ -42,7 +42,10 @@ const mountSheet = (props: Record<string, unknown> = {}) =>
       ],
       ...props,
     },
-    global: { renderStubDefaultSlot: true },
+    global: {
+      renderStubDefaultSlot: true,
+      stubs: { SnapCandidateList: false, FertilizerChips: false },
+    },
     attachTo: document.body,
   });
 
@@ -265,13 +268,13 @@ describe("SnapMatchSheet focus and announcements", () => {
 });
 
 describe("SnapMatchSheet chip colors", () => {
-  const source = fs.readFileSync(
-    path.resolve(__dirname, "..", "features/watering/components/SnapMatchSheet.vue"),
-    "utf8",
-  );
+  const read = (name: string) =>
+    fs.readFileSync(path.resolve(__dirname, "..", "features/watering/components", name), "utf8");
+  const source = read("SnapMatchSheet.vue");
+  const chips = read("FertilizerChips.vue");
   const ruleBody = (selector: string): string => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`, "m").exec(source)?.[1] ?? "";
+    return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`, "m").exec(chips)?.[1] ?? "";
   };
 
   it.each([
