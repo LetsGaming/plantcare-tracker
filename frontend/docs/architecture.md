@@ -32,7 +32,7 @@ Visual language, tokens, shared components and screen states are described in th
 ```
 src/
   features/<name>/   one feature: views, components, stores, mapping, types, utils, locales, index.ts
-  features/index.ts  the list of features, one line each
+  features/index.ts  one export line per feature
   shared/            code used by more than one feature
   router/            builds the route table and the tab destinations from the features
   locales/           shared texts; merges every features/*/locales at build time
@@ -47,11 +47,10 @@ recognition), `substrates`, `components` (substrate component catalogue), `sales
 
 1. Create `features/<name>/index.ts`. It exports a `FeatureManifest` (`shared/feature.ts`): `tabRoutes`
    (children of `/tabs`), `routes` (outside the tab shell) and `nav` for a tab bar and side menu entry.
+   `nav` holds the label key, the idle and selected icon, and `order`, which places the tab.
 2. Put views and stores in the feature folder, and texts in `locales/en.ts` and `locales/de.ts`
    (`export default { ... }`).
-3. Import the manifest in `features/index.ts` and add it to `features`.
-4. A new tab also needs its icon pair in `navIcons` and its name in `NavDestination`
-   (`shared/theme/icons.ts`).
+3. Add one line to `features/index.ts`: `export { default as <name> } from "./<name>";`.
 
 The side menu's profile and admin entries and the sales badge are written by hand in `SideMenu.vue`
 and `TabsPage.vue`.

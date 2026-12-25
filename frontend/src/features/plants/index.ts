@@ -1,7 +1,13 @@
+import { leafOutline, leaf } from "ionicons/icons";
 import { titled, type FeatureManifest } from "@/shared/feature";
 
 const manifest: FeatureManifest = {
-  nav: { tab: "plants", label: "tabs.plants" },
+  nav: {
+    tab: "plants",
+    label: "tabs.plants",
+    order: 10,
+    icon: { idle: leafOutline, selected: leaf },
+  },
   tabRoutes: [
     {
       name: "plant-overview",

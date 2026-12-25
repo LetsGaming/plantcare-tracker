@@ -1,7 +1,13 @@
+import { potOutline, pot } from "@/shared/theme/icons";
 import { titled, type FeatureManifest } from "@/shared/feature";
 
 const manifest: FeatureManifest = {
-  nav: { tab: "substrates", label: "tabs.substrates" },
+  nav: {
+    tab: "substrates",
+    label: "tabs.substrates",
+    order: 20,
+    icon: { idle: potOutline, selected: pot },
+  },
   tabRoutes: [
     {
       name: "substrate-overview",

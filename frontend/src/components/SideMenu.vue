@@ -34,7 +34,7 @@
           :title="rail ? t(dest.label) : undefined"
           @click="navigate(`/tabs/${dest.tab}`)"
         >
-          <ion-icon slot="start" :icon="tabIcon(dest.tab)" aria-hidden="true" />
+          <ion-icon slot="start" :icon="tabIcon(dest)" aria-hidden="true" />
           <ion-label>{{ t(dest.label) }}</ion-label>
           <ion-badge
             v-if="dest.tab === 'sales' && salesCount > 0"
@@ -204,7 +204,8 @@ import {
   IonModal,
   menuController,
 } from "@ionic/vue";
-import { icons, navIcons, type NavDestination } from "@/shared/theme/icons";
+import { icons } from "@/shared/theme/icons";
+import type { NavEntry } from "@/shared/feature";
 
 import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
 import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
@@ -351,11 +352,11 @@ export default defineComponent({
     isActive(name: string): boolean {
       return this.$route?.name === name;
     },
-    isTabActive(tab: NavDestination): boolean {
+    isTabActive(tab: string): boolean {
       return (this.$route?.path ?? "").startsWith(`/tabs/${tab}`);
     },
-    tabIcon(tab: NavDestination): string {
-      return this.isTabActive(tab) ? navIcons[tab].selected : navIcons[tab].idle;
+    tabIcon({ tab, icon }: NavEntry): string {
+      return this.isTabActive(tab) ? icon.selected : icon.idle;
     },
     async navigate(to: RouteLocationRaw) {
       await menuController.close();

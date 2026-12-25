@@ -1,7 +1,13 @@
+import { pricetagOutline, pricetag } from "ionicons/icons";
 import { titled, type FeatureManifest } from "@/shared/feature";
 
 const manifest: FeatureManifest = {
-  nav: { tab: "sales", label: "tabs.sales" },
+  nav: {
+    tab: "sales",
+    label: "tabs.sales",
+    order: 40,
+    icon: { idle: pricetagOutline, selected: pricetag },
+  },
   routes: [
     { path: "/sales", redirect: "/tabs/sales" },
     { path: "/sales/details/:id", redirect: (to) => `/tabs/sales/details/${to.params.id}` },

@@ -10,7 +10,7 @@
           :tab="dest.tab"
           :href="`/tabs/${dest.tab}`"
         >
-          <ion-icon :icon="tabIcon(dest.tab)" aria-hidden="true" />
+          <ion-icon :icon="tabIcon(dest)" aria-hidden="true" />
           <ion-label>{{ t(dest.label) }}</ion-label>
           <ion-badge
             v-if="dest.tab === 'sales' && salesCount > 0"
@@ -39,7 +39,7 @@ import {
   IonRouterOutlet,
   IonBadge,
 } from "@ionic/vue";
-import { navIcons, type NavDestination } from "@/shared/theme/icons";
+import type { NavEntry } from "@/shared/feature";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSalesStore } from "@/features/sales/stores/sales";
@@ -90,8 +90,8 @@ export default defineComponent({
     }
   },
   methods: {
-    tabIcon(tab: NavDestination): string {
-      return this.activeTab === tab ? navIcons[tab].selected : navIcons[tab].idle;
+    tabIcon({ tab, icon }: NavEntry): string {
+      return this.activeTab === tab ? icon.selected : icon.idle;
     },
     ...mapActions(useAdminHealthStore, { loadSourceHealth: "load" }),
     t(key: string, vars?: Record<string, string | number>, fallback?: string) {

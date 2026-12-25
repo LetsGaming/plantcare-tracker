@@ -1,9 +1,12 @@
 import type { RouteRecordRaw } from "vue-router";
-import type { NavDestination } from "@/shared/theme/icons";
-
 export interface NavEntry {
-  tab: NavDestination;
+  /** Path segment under /tabs. */
+  tab: string;
   label: string;
+  /** Position in the tab bar and the side menu; lowest first. */
+  order: number;
+  /** Outline glyph when idle, filled glyph when the tab is selected. */
+  icon: { idle: string; selected: string };
 }
 
 export interface FeatureManifest {

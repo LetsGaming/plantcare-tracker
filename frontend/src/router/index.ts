@@ -6,8 +6,8 @@ import { pinia } from "@/shared/stores/pinia";
 import { useSessionStore } from "@/features/account/stores/session";
 import ToastService from "@/shared/services/general/ToastService";
 import { resolveAccess } from "./guards";
-import { features } from "@/features";
-import { titled } from "@/shared/feature";
+import * as manifests from "@/features";
+import { titled, type FeatureManifest } from "@/shared/feature";
 import { updateDocumentTitle } from "@/shared/utils/pageTitle";
 
 // Dynamic imports for lazy loading
@@ -18,6 +18,8 @@ const Debug =
   import.meta.env.DEV && import.meta.env.MODE === "development"
     ? () => import("@/views/Debug.vue")
     : null;
+
+const features = Object.values<FeatureManifest>(manifests);
 
 const routes: Array<RouteRecordRaw> = [
   {

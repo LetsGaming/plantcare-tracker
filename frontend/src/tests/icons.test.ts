@@ -31,7 +31,8 @@ import {
   trendingDownOutline,
   waterOutline,
 } from "ionicons/icons";
-import { icons, navIcons } from "@/shared/theme/icons";
+import { icons } from "@/shared/theme/icons";
+import { debugEntry, tabDestinations } from "@/router/navigation";
 
 describe("icon family", () => {
   it("uses outline glyphs for every semantic action", () => {
@@ -66,17 +67,26 @@ describe("icon family", () => {
     });
   });
 
+  const navIcon = (tab: string) => tabDestinations().find((entry) => entry.tab === tab)!.icon;
+
+  it("lists the destinations in their declared order", () => {
+    expect(tabDestinations().map((entry) => entry.tab)).toEqual([
+      "plants",
+      "substrates",
+      "components",
+      "sales",
+    ]);
+  });
+
   it("pairs each navigation destination with an outline idle and filled selected glyph", () => {
-    expect(navIcons).toMatchObject({
-      plants: { idle: leafOutline, selected: leaf },
-      sales: { idle: pricetagOutline, selected: pricetag },
-      debug: { idle: bugOutline, selected: bug },
-    });
+    expect(navIcon("plants")).toEqual({ idle: leafOutline, selected: leaf });
+    expect(navIcon("sales")).toEqual({ idle: pricetagOutline, selected: pricetag });
+    expect(debugEntry.icon).toEqual({ idle: bugOutline, selected: bug });
   });
 
   it("draws substrates and components as authored glyphs in the ionicons format", () => {
-    for (const tab of ["substrates", "components"] as const) {
-      const { idle, selected } = navIcons[tab];
+    for (const tab of ["substrates", "components"]) {
+      const { idle, selected } = navIcon(tab);
       for (const icon of [idle, selected]) {
         expect(icon.startsWith("data:image/svg+xml;utf8,<svg")).toBe(true);
         expect(icon).toContain("viewBox='0 0 512 512' class='ionicon'");

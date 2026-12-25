@@ -5,7 +5,6 @@ import PlantOverview from "@/features/plants/views/PlantOverview.vue";
 import de from "@/locales/de";
 import en from "@/locales/en";
 import { tabDestinations } from "@/router/navigation";
-import { navIcons } from "@/shared/theme/icons";
 
 const source = (path: string): string =>
   readFileSync(resolve(__dirname, "..", path), "utf8").replaceAll("\r\n", "\n");
@@ -63,7 +62,7 @@ describe("watering round is not a tab", () => {
   });
 
   it("has no tab icon or tab label", () => {
-    expect(Object.keys(navIcons)).not.toContain("water");
+    expect(tabDestinations().map((destination) => destination.tab)).not.toContain("water");
     expect("tabs.water" in en).toBe(false);
     expect("tabs.water" in de).toBe(false);
   });
