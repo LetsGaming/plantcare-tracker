@@ -8,14 +8,9 @@ const isHttpsRequest = (request: FastifyRequest): boolean =>
 
 const seconds = (ms: number): number => Math.floor(ms / 1000);
 
-/**
- * Scoped to the auth module: /refresh-token reads the cookie to mint access
- * tokens and /logout reads it to end the session server-side. It is never
- * sent along with regular API calls outside /auth.
- */
 export const refreshCookiePath = (): string => `${getApiBasePath()}/auth`;
 
-/** Cookie paths used by earlier releases; logout keeps clearing them so old sessions can sign out. */
+/** Cookies with these paths still exist in browsers, so logout must clear them. */
 const legacyRefreshCookiePaths = (): string[] => [`${getApiBasePath()}/auth/refresh-token`, '/'];
 
 export const setRefreshCookie = (

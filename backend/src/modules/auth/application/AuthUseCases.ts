@@ -1,9 +1,3 @@
-/**
- * Use cases for registration, login (user + guest), token refresh,
- * logout, SSE tickets, and profile management. Validation goes through
- * the shared parseOrThrow helper.
- */
-
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import type { AccountDeleter, ImageFileRemover, UserRepository } from '../domain/User';
@@ -30,9 +24,9 @@ const log = createModuleLogger('Auth');
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 64;
 const PASSWORD_MIN = 8;
-/** Matches the input limit of legacy bcrypt hashes, which ignore everything past 72 bytes. */
+/** Legacy bcrypt hashes ignore everything past 72 bytes. */
 const PASSWORD_MAX_BYTES = 72;
-/** A longer login input may only share a 72 byte prefix with a legacy password, so it is never rehashed. */
+/** A longer login input may only share that prefix with a legacy password, so never rehash it. */
 const BCRYPT_INPUT_MAX_BYTES = 72;
 const LOGIN_PASSWORD_MAX = 1024;
 
@@ -81,11 +75,11 @@ export const UpdateOwnProfileSchema = z
 const DeleteOwnAccountSchema = z.object({ currentPassword: currentPasswordRule });
 
 let dummyHashPromise: Promise<string> | undefined;
-/** Verified when the user is unknown so response time does not reveal which usernames exist. */
+/** Verified for unknown users so response time does not reveal which usernames exist. */
 const dummyHash = (): Promise<string> =>
   (dummyHashPromise ??= hashPassword(crypto.randomBytes(16).toString('hex')));
 
-/** A wrong value is a 400, never a 401: clients treat a 401 as an expired token and sign out. */
+/** 400, never 401: clients treat a 401 as an expired token and sign out. */
 const assertCurrentPassword = async (
   repo: Pick<UserRepository, 'findById'>,
   userId: number,
@@ -112,10 +106,7 @@ export const authUseCases = ({
   accounts: AccountDeleter;
   files: ImageFileRemover;
 }) => {
-  /**
-   * Best effort: a failed upgrade keeps the old hash, which still verifies, and a
-   * concurrent password change makes the compare-and-swap a no-op.
-   */
+  /** A failed upgrade keeps the old hash. A concurrent password change makes the swap a no-op. */
   const upgradeHash = async (userId: number, oldHash: string, password: string): Promise<void> => {
     try {
       await users.updatePasswordHash(userId, oldHash, await hashPassword(password));
@@ -149,7 +140,6 @@ export const authUseCases = ({
     const updated = await users.update(userId, updateFields);
     if (!updated) throw new NotFoundError('User');
 
-    // Credentials changed, so every existing session must re-authenticate.
     sessionStore.deleteAll(userId);
   };
 
@@ -220,7 +210,6 @@ export const authUseCases = ({
 
     requestTicket: (userId: number): string => ticketStore.create(userId),
 
-    /** Changes the caller's own account; the current password must match first. */
     updateOwnProfile: async (userId: number, input: unknown): Promise<void> => {
       const { currentPassword, ...fields } = parseOrThrow(
         UpdateOwnProfileSchema,
@@ -231,7 +220,7 @@ export const authUseCases = ({
       await applyProfile(userId, fields);
     },
 
-    /** Changes any account without a password check. Only for admin routes. */
+    /** No password check: only for admin routes. */
     updateProfile: async (userId: number, input: unknown): Promise<void> => {
       const fields = parseOrThrow(UpdateProfileSchema, input, 'No fields provided');
       await applyProfile(userId, fields);

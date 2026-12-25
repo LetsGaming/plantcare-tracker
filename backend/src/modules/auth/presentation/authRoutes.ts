@@ -1,18 +1,3 @@
-/**
- * Composition root for the auth module.
- *
- * REST compliance:
- *  - POST /auth/register      → 201 + user resource
- *  - POST /auth/login         → 200 + token
- *  - POST /auth/login/guest   → 200 + token
- *  - POST /auth/logout        → 204 No Content
- *  - POST /auth/refresh-token → 200 + new token
- *  - POST /auth/ticket        → 200 + ticket
- *  - PATCH /auth/me           → 200 (data: null, sessions invalidated, client must re-login)
- *  - PATCH /auth/:id          → 200 (admin override)
- *  - DELETE /auth/me          → 204 No Content
- */
-
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { SQLiteUserRepository } from '../infrastructure/SQLiteUserRepository';
 import { ValidationError } from '../../../core/errors';
@@ -105,8 +90,6 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   );
 
   app.post('/logout', async (request, reply) => {
-    // The cookie is scoped to /auth, so it arrives here and the session
-    // can actually be invalidated server-side.
     auth.logout(readRefreshToken(request));
     clearRefreshCookies(request, reply);
     return noContent(reply);
@@ -117,8 +100,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     { onRequest: authenticateToken, preHandler: [credentialLimiter] },
     async (request) => {
       await auth.updateOwnProfile(request.user!.id, request.body);
-      // Sessions are invalidated after a profile change; data: null signals
-      // "log out cleanly".
+      // `data: null` tells the client to sign out: its sessions are gone.
       return data(null);
     },
   );

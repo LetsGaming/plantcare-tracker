@@ -33,9 +33,7 @@ export class SQLiteUserRepository implements UserRepository {
   ): Promise<{ id: number; username: string }> {
     const db = getKysely();
 
-    // Prefer the role named 'user'; fall back to the highest role id (the
-    // least privileged by convention) so registration works on databases
-    // whose role names differ.
+    // The highest role id is the least privileged by convention.
     const named = await db
       .selectFrom('roles')
       .select('id')
@@ -90,11 +88,7 @@ export class SQLiteUserRepository implements UserRepository {
     return (await this.deleteAccount(userId)) !== null;
   }
 
-  /**
-   * substrates.user_id has no ON DELETE action, so the user's substrates are
-   * removed explicitly (copies made from them keep their mix and lose their
-   * source, junction rows cascade). Image rows are polymorphic and have no foreign key.
-   */
+  /** substrates.user_id has no ON DELETE action and image rows have no foreign key: remove both here. */
   async deleteAccount(userId: number): Promise<RemovedImageFile[] | null> {
     return getKysely()
       .transaction()
