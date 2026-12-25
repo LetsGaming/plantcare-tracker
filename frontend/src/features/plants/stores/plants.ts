@@ -42,28 +42,23 @@ import {
   optimisticUpsert,
 } from "@/shared/stores/optimistic";
 import {
-  loadAll,
-  loadFirst,
-  loadMore,
   pagedPersistEntry,
   pagedState,
-  setQuery,
   type FetchPage,
   type PagedState,
 } from "@/shared/stores/paged";
-import { journaled, positionsOf, type ListEdit } from "@/shared/stores/journal";
+import { positionsOf, type ListEdit } from "@/shared/stores/journal";
 import {
   editMine,
   editPublic,
-  ensureList,
   leavePublic,
   pagedFetcher,
   removing,
   replacing,
-  replayOwned,
-  replayPublic,
+  scopedListActions,
   syncPublicMembership,
   trackedAccess,
+  type ListScope,
 } from "@/shared/stores/scopedLists";
 import { epoch } from "@/shared/stores/resource";
 
@@ -72,8 +67,6 @@ const RESOURCE_KEY = "plants.title";
 const MINE_KEY = "plants_mine";
 const PUBLIC_KEY = "plants_public";
 const DETAILS_LIMIT = 20;
-
-type Scope = "mine" | "public";
 
 interface PlantLists {
   mine: PagedState<PlantView>;
@@ -89,7 +82,7 @@ const carryImages = (item: PlantView, known: PlantView | undefined): PlantView =
     ? item
     : Object.freeze({ ...item, images: known.images });
 
-const fetchScope = (scope: Scope, target: PagedState<PlantView>): FetchPage<PlantView> =>
+const fetchScope = (scope: ListScope, target: PagedState<PlantView>): FetchPage<PlantView> =>
   pagedFetcher<APIPlantListItem, PlantView>({
     endpoint: BASE_ENDPOINT,
     resourceKey: RESOURCE_KEY,
@@ -205,59 +198,11 @@ export const usePlantsStore = defineStore("plants", {
   },
 
   actions: {
-    /**
-     * Makes sure the user's own plants are loaded: from memory when fresh,
-     * otherwise from storage, otherwise from the API. Guests own none, so no
-     * request is made for them. Concurrent callers share one load.
-     */
-    ensureMine({ force = false }: { force?: boolean } = {}): Promise<void> {
-      if (useSessionStore().isGuest) return Promise.resolve();
-      return ensureList({
-        owner: this,
-        key: MINE_KEY,
-        target: this.mine,
-        force,
-        hydrate: () => this.$hydrate([MINE_KEY]),
-        load: (isCurrent) => loadAll(this.mine, fetchScope("mine", this.mine), { isCurrent }),
-        replay: replayOwned(this.mine),
-      });
-    },
-
-    /** Same contract as `ensureMine`, for the first page of the public plants (default query). */
-    ensurePublic({ force = false }: { force?: boolean } = {}): Promise<void> {
-      return ensureList({
-        owner: this,
-        key: PUBLIC_KEY,
-        target: this.public,
-        force,
-        hydrate: () => this.$hydrate([PUBLIC_KEY]),
-        load: (isCurrent) =>
-          loadFirst(this.public, fetchScope("public", this.public), { isCurrent }),
-        replay: replayPublic(this.public),
-      });
-    },
-
-    /** Alias of `ensureMine` for callers that only need the owner's plants. */
-    ensureLoaded(options: { force?: boolean } = {}): Promise<void> {
-      return this.ensureMine(options);
-    },
-
-    /** Server search over the public plants; resets paging. The same query is a no-op. */
-    setPublicQuery(q: string): Promise<void> {
-      const isCurrent = epoch.guard();
-      return journaled(
-        this.public,
-        isCurrent,
-        () => setQuery(this.public, { q }, fetchScope("public", this.public), { isCurrent }),
-        replayPublic(this.public),
-      );
-    },
-
-    loadMorePublic(): Promise<void> {
-      return loadMore(this.public, fetchScope("public", this.public), {
-        isCurrent: epoch.guard(),
-      });
-    },
+    ...scopedListActions<PlantView>({
+      mineKey: MINE_KEY,
+      publicKey: PUBLIC_KEY,
+      fetch: fetchScope,
+    }),
 
     /** Fetches one plant with its images (GET /plants/:id) and merges it into the lists. */
     async fetchOne(id: number): Promise<PlantView> {

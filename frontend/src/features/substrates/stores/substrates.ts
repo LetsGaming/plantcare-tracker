@@ -35,29 +35,24 @@ import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import { epoch, isStale } from "@/shared/stores/resource";
 import { commitList, idIndexOf, upsertItem } from "@/shared/stores/optimistic";
-import { commitTracked, journaled } from "@/shared/stores/journal";
+import { commitTracked } from "@/shared/stores/journal";
 import {
   editMine,
   editPublic,
-  ensureList,
   leavePublic,
   pagedFetcher,
   removing,
   replacing,
-  replayOwned,
-  replayPublic,
+  scopedListActions,
   syncPublicMembership,
+  type ListScope,
 } from "@/shared/stores/scopedLists";
 import {
   collectPages,
-  loadAll,
-  loadFirst,
   invalidateInFlight,
-  loadMore,
   pageSearchParams,
   pagedPersistEntry,
   pagedState,
-  setQuery,
   type ApiPage,
   type FetchPage,
   type PageParams,
@@ -69,8 +64,6 @@ const RESOURCE_KEY = "substrate.title";
 const MINE_KEY = "substrates_mine";
 const PUBLIC_KEY = "substrates_public";
 const USED_IN_PAGE_SIZE = 100;
-
-type Scope = "mine" | "public";
 
 /** A substrate that uses a component, as the "Used in" list shows it. */
 export interface UsedInSubstrate {
@@ -86,7 +79,7 @@ export interface SubstrateWrite {
   components?: BaseSubstrateComponent[];
 }
 
-const fetchScope = (scope: Scope): FetchPage<SubstrateView> =>
+const fetchScope = (scope: ListScope): FetchPage<SubstrateView> =>
   pagedFetcher<APISubstrateListItem, SubstrateView>({
     endpoint: BASE_ENDPOINT,
     resourceKey: RESOURCE_KEY,
@@ -95,7 +88,10 @@ const fetchScope = (scope: Scope): FetchPage<SubstrateView> =>
   });
 
 /** One scope of the substrates visible to the viewer that contain a component, all pages. */
-const fetchUsedInScope = async (componentId: number, scope: Scope): Promise<UsedInSubstrate[]> => {
+const fetchUsedInScope = async (
+  componentId: number,
+  scope: ListScope,
+): Promise<UsedInSubstrate[]> => {
   const collected = await collectPages<APISubstrateListItem, ApiPage<APISubstrateListItem>>(
     (cursor) => {
       const params: PageParams = {
@@ -189,56 +185,11 @@ export const useSubstratesStore = defineStore("substrates", {
   },
 
   actions: {
-    /**
-     * Makes sure the user's own substrates are loaded: from memory when fresh,
-     * otherwise from storage, otherwise from the API. Guests own none, so no
-     * request is made for them. Concurrent callers share one load.
-     */
-    ensureMine({ force = false }: { force?: boolean } = {}): Promise<void> {
-      if (useSessionStore().isGuest) return Promise.resolve();
-      return ensureList({
-        owner: this,
-        key: MINE_KEY,
-        target: this.mine,
-        force,
-        hydrate: () => this.$hydrate([MINE_KEY]),
-        load: (isCurrent) => loadAll(this.mine, fetchScope("mine"), { isCurrent }),
-        replay: replayOwned(this.mine),
-      });
-    },
-
-    /** Same contract as `ensureMine`, for the first page of the public substrates (default query). */
-    ensurePublic({ force = false }: { force?: boolean } = {}): Promise<void> {
-      return ensureList({
-        owner: this,
-        key: PUBLIC_KEY,
-        target: this.public,
-        force,
-        hydrate: () => this.$hydrate([PUBLIC_KEY]),
-        load: (isCurrent) => loadFirst(this.public, fetchScope("public"), { isCurrent }),
-        replay: replayPublic(this.public),
-      });
-    },
-
-    /** Alias of `ensureMine` for callers that only need the owner's substrates. */
-    ensureLoaded(options: { force?: boolean } = {}): Promise<void> {
-      return this.ensureMine(options);
-    },
-
-    /** Server search over the public substrates; resets paging. The same query is a no-op. */
-    setPublicQuery(q: string): Promise<void> {
-      const isCurrent = epoch.guard();
-      return journaled(
-        this.public,
-        isCurrent,
-        () => setQuery(this.public, { q }, fetchScope("public"), { isCurrent }),
-        replayPublic(this.public),
-      );
-    },
-
-    loadMorePublic(): Promise<void> {
-      return loadMore(this.public, fetchScope("public"), { isCurrent: epoch.guard() });
-    },
+    ...scopedListActions<SubstrateView>({
+      mineKey: MINE_KEY,
+      publicKey: PUBLIC_KEY,
+      fetch: fetchScope,
+    }),
 
     /**
      * Marks everything held stale so the next ensure refetches. The persisted

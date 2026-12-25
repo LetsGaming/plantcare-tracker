@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { collectPages, isNotModified } from "@/shared/stores/paged";
+import { createPinia, defineStore, setActivePinia } from "pinia";
+import {
+  collectPages,
+  isNotModified,
+  pagedState,
+  type FetchPage,
+  type PagedState,
+} from "@/shared/stores/paged";
+import { scopedListActions, type ListScope } from "@/shared/stores/scopedLists";
 
 describe("isNotModified", () => {
   it("recognises the not modified sentinel only", () => {
@@ -49,5 +57,53 @@ describe("collectPages", () => {
     let n = 0;
     fetchPage.mockImplementation(async () => pageOf([1], `c${(n += 1)}`));
     await expect(collectPages<number, Page>(fetchPage)).rejects.toThrow("cursor loop");
+  });
+});
+
+describe("scopedListActions", () => {
+  type Item = { id: number };
+
+  const scopes: ListScope[] = [];
+  const fetchPage =
+    (scope: ListScope): FetchPage<Item> =>
+    async () => {
+      scopes.push(scope);
+      return { items: [{ id: scope === "mine" ? 1 : 2 }], next_cursor: null };
+    };
+
+  const useListsStore = defineStore("lists", {
+    state: () => ({ mine: pagedState<Item>(), public: pagedState<Item>() }),
+    actions: {
+      ...scopedListActions<Item>({
+        mineKey: "lists_mine",
+        publicKey: "lists_public",
+        fetch: fetchPage,
+      }),
+    },
+  });
+
+  const ids = (list: PagedState<Item>) => list.items.map((item) => item.id);
+
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    scopes.length = 0;
+  });
+
+  it("loads each scope into its own list", async () => {
+    const store = useListsStore();
+    store.$hydrate = async () => false;
+    await store.ensureLoaded();
+    await store.ensurePublic();
+    expect(ids(store.mine)).toEqual([1]);
+    expect(ids(store.public)).toEqual([2]);
+    expect(scopes).toEqual(["mine", "public"]);
+  });
+
+  it("searches and pages the public list only", async () => {
+    const store = useListsStore();
+    await store.setPublicQuery("fern");
+    await store.loadMorePublic();
+    expect(store.public.query.q).toBe("fern");
+    expect(scopes).toEqual(["public"]);
   });
 });

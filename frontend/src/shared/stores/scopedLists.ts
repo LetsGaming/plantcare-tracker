@@ -3,18 +3,24 @@
  *
  * The lifecycle shared by stores that hold an owned list (`mine`, loaded
  * completely) and a public list (paged on the server): the page fetcher, the
- * ensure flow (memory, then storage, then the API), and the edits that keep the
- * public list and its persisted first page consistent.
+ * ensure flow (memory, then storage, then the API), the store actions built on
+ * it, and the edits that keep the public list and its persisted first page
+ * consistent.
  */
 
 import ApiUtils from "@/shared/utils/apiUtils";
+import { useSessionStore } from "@/features/account/stores/session";
 import { handleRequest } from "@/shared/utils/requestFeedback";
 import { commitList, idIndexOf, removeItem, upsertItem, type ListAccess } from "./optimistic";
 import { commitTracked, journaled, replaying, type Journal, type ListEdit } from "./journal";
 import {
   isNotModified,
+  loadAll,
+  loadFirst,
+  loadMore,
   mapPage,
   pageSearchParams,
+  setQuery,
   type ApiPage,
   type FetchPage,
   type PagedState,
@@ -167,3 +173,89 @@ export const ensureList = <T extends Item>(config: EnsureListConfig<T>): Promise
     }
   });
 };
+
+export type ListScope = "mine" | "public";
+
+/** What a store needs to hold to use `scopedListActions`. */
+interface ScopedStore<T extends Item> {
+  mine: PagedState<T>;
+  public: PagedState<T>;
+  $hydrate: (keys: string[]) => Promise<boolean>;
+}
+
+export interface ScopedListConfig<T extends Item> {
+  /** Persist keys of the two lists; they also name the shared load. */
+  mineKey: string;
+  publicKey: string;
+  fetch: (scope: ListScope, target: PagedState<T>) => FetchPage<T>;
+}
+
+/** Declared without `this`, so components can take these actions through `mapActions`. */
+export interface ScopedListActions {
+  ensureMine(options?: { force?: boolean }): Promise<void>;
+  ensurePublic(options?: { force?: boolean }): Promise<void>;
+  ensureLoaded(options?: { force?: boolean }): Promise<void>;
+  setPublicQuery(q: string): Promise<void>;
+  loadMorePublic(): Promise<void>;
+}
+
+/** The list actions of a store with a `mine` and a `public` list; spread them into its `actions`. */
+export const scopedListActions = <T extends Item>({
+  mineKey,
+  publicKey,
+  fetch,
+}: ScopedListConfig<T>): ScopedListActions => ({
+  /**
+   * Makes sure the user's own list is loaded: from memory when fresh, otherwise
+   * from storage, otherwise from the API. Guests own nothing, so no request is
+   * made for them. Concurrent callers share one load.
+   */
+  ensureMine(this: ScopedStore<T>, { force = false }: { force?: boolean } = {}): Promise<void> {
+    if (useSessionStore().isGuest) return Promise.resolve();
+    return ensureList({
+      owner: this,
+      key: mineKey,
+      target: this.mine,
+      force,
+      hydrate: () => this.$hydrate([mineKey]),
+      load: (isCurrent) => loadAll(this.mine, fetch("mine", this.mine), { isCurrent }),
+      replay: replayOwned(this.mine),
+    });
+  },
+
+  /** Same contract as `ensureMine`, for the first page of the public list (default query). */
+  ensurePublic(this: ScopedStore<T>, { force = false }: { force?: boolean } = {}): Promise<void> {
+    return ensureList({
+      owner: this,
+      key: publicKey,
+      target: this.public,
+      force,
+      hydrate: () => this.$hydrate([publicKey]),
+      load: (isCurrent) => loadFirst(this.public, fetch("public", this.public), { isCurrent }),
+      replay: replayPublic(this.public),
+    });
+  },
+
+  /** Alias of `ensureMine` for callers that only need the owner's list. */
+  ensureLoaded(
+    this: { ensureMine: (options: { force?: boolean }) => Promise<void> },
+    options: { force?: boolean } = {},
+  ): Promise<void> {
+    return this.ensureMine(options);
+  },
+
+  /** Server search over the public list; resets paging. The same query is a no-op. */
+  setPublicQuery(this: ScopedStore<T>, q: string): Promise<void> {
+    const isCurrent = epoch.guard();
+    return journaled(
+      this.public,
+      isCurrent,
+      () => setQuery(this.public, { q }, fetch("public", this.public), { isCurrent }),
+      replayPublic(this.public),
+    );
+  },
+
+  loadMorePublic(this: ScopedStore<T>): Promise<void> {
+    return loadMore(this.public, fetch("public", this.public), { isCurrent: epoch.guard() });
+  },
+});
