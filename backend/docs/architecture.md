@@ -59,8 +59,8 @@ Two modules have additional ports beyond the repository:
 Dependencies are injected via constructors, using plain factory functions and `new` (no DI container). Since the database connection is a process-wide singleton (`core/database/db.ts`), each **route plugin is its own composition root**:
 
 ```typescript
-// app.ts: registers the plugins, nothing else
-await app.register(plantsRoutes, { prefix: `${V}/plants` });
+// modules/plants/module.ts: prefix and plugin, listed once in modules/index.ts
+const manifest: ModuleManifest = { prefix: '/plants', plugin: () => plantsRoutes };
 
 // plantsRoutes.ts: composition root of the module
 export const plantsRoutes: FastifyPluginAsync = async (app) => {
@@ -83,6 +83,11 @@ const useCase = new CreatePlantUseCase(repo);
 ```
 
 Create and update use cases return the **full, freshly-read resource** (create → read-back), so controllers contain no orchestration, they parse HTTP inputs, call one use case, and shape the response.
+
+## Adding a Module
+
+1. Create `src/modules/<name>/` with the layers it needs and a `module.ts` that default-exports a `ModuleManifest` (`src/modules/manifest.ts`): the URL prefix and a function returning the Fastify plugin.
+2. Add one `() => import('./<name>/module')` line to `src/modules/index.ts`. `app.ts` registers the list in order.
 
 ## Core Layer
 

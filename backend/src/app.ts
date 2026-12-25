@@ -29,30 +29,14 @@ import { logger } from './core/logging';
 import { healthDetailsRoutes } from './core/middleware/healthRoutes';
 import { getApiBasePath, getApiVersionPath, getConfig, getUploadsDirectory } from './core/config';
 
-import { authRoutes } from './modules/auth/presentation/authRoutes';
-import { salesRoutes } from './modules/sales/presentation/salesRoutes';
-import type { SalesRouterDeps } from './modules/sales/presentation/salesRoutes';
-import { plantsRoutes } from './modules/plants/presentation/plantsRoutes';
-import { wateringRoutes } from './modules/watering/presentation/wateringRoutes';
-import { substrateRoutes } from './modules/substrate/presentation/substrateRoutes';
-import { componentRoutes } from './modules/components/presentation/componentRoutes';
 import { uploadRoutes } from './modules/images/presentation/uploadRoutes';
-import { imageRoutes } from './modules/images/presentation/imageRoutes';
 import { startVariantBackfill } from './tools/startVariantBackfill';
-import { createRecognition, recognitionRoutes } from './modules/recognition';
-import type { RecognitionDeps } from './modules/recognition';
+import { createRecognition } from './modules/recognition';
 import { recognitionLogger } from './modules/recognition/infrastructure/recognitionLogger';
-import { moreInfoRoutes } from './modules/moreInfo/presentation/moreInfoRoutes';
-import type { MoreInfoRouterDeps } from './modules/moreInfo/presentation/moreInfoRoutes';
+import { modules } from './modules';
+import type { AppDeps } from './modules/manifest';
 
-export interface AppDeps {
-  /** Replaces the scraper set of the sales module. */
-  sales?: SalesRouterDeps;
-  /** Replaces the AI client and link searchers of the more-info module. */
-  moreInfo?: MoreInfoRouterDeps;
-  /** Replaces the plant image embedder; null turns recognition off. */
-  recognition?: RecognitionDeps;
-}
+export type { AppDeps };
 
 const JSON_BODY_LIMIT_BYTES = 100 * 1024;
 const COMPRESS_THRESHOLD_BYTES = 1024;
@@ -136,23 +120,12 @@ export const buildApp = async (deps: AppDeps = {}): Promise<FastifyInstance> => 
 
   const recognition = createRecognition(deps.recognition ?? {}, recognitionLogger);
 
-  await app.register(authRoutes, { prefix: `${V}/auth` });
-  await app.register(salesRoutes(deps.sales), { prefix: `${V}/sales` });
-  await app.register(plantsRoutes, { prefix: `${V}/plants` });
-  await app.register(wateringRoutes, { prefix: `${V}/watering` });
-  await app.register(substrateRoutes, { prefix: `${V}/substrates` });
-  await app.register(componentRoutes, { prefix: `${V}/components` });
-  await app.register(
-    imageRoutes({
-      onImageStored: recognition.onImageStored,
-      onImageRemoved: recognition.onImageRemoved,
-    }),
-    {
-      prefix: `${V}/images`,
-    },
-  );
-  await app.register(moreInfoRoutes(deps.moreInfo), { prefix: `${V}/more-info` });
-  await app.register(recognitionRoutes(recognition), { prefix: `${V}/recognition` });
+  for (const load of modules) {
+    const { default: manifest } = await load();
+    await app.register(manifest.plugin({ deps, recognition }), {
+      prefix: `${V}${manifest.prefix}`,
+    });
+  }
 
   startVariantBackfill(app);
 
