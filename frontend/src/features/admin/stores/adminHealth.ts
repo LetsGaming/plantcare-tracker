@@ -7,7 +7,7 @@
 
 import { defineStore } from "pinia";
 import ApiUtils from "@/utils/apiUtils";
-import SourceHealthMapper from "@/mapping/SourceHealthMapping";
+import SourceHealthMapper from "@/features/admin/mapping/SourceHealthMapping";
 import {
   classifyFailure,
   handleRequest,

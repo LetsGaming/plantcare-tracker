@@ -11,7 +11,7 @@ vi.mock("@/services/general/LocalizationService", async () =>
 
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import { formatDisplayDate, formatLongDate } from "@/utils/localDate";
-import { relativePhrase } from "@/utils/relativeTime";
+import { relativePhrase } from "@/features/admin/utils/relativeTime";
 
 const passthrough = (tag = "div") =>
   defineComponent({

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import SourceHealthMapper from "@/mapping/SourceHealthMapping";
+import SourceHealthMapper from "@/features/admin/mapping/SourceHealthMapping";
 import { resolveAccess, type AccessChecks } from "@/router/guards";
 
 const row = (overrides: Partial<APISourceHealth> = {}): APISourceHealth => ({

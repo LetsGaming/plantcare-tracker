@@ -28,8 +28,8 @@ const ComponentDetails = () => import("@/features/components/views/ComponentDeta
 const SalesOverview = () => import("@/features/sales/views/SalesOverview.vue");
 const SalesDetails = () => import("@/features/sales/views/SalesDetails.vue");
 
-const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
-const ScraperHealth = () => import("@/views/admin/ScraperHealth.vue");
+const AdminDashboard = () => import("@/features/admin/views/AdminDashboard.vue");
+const ScraperHealth = () => import("@/features/admin/views/ScraperHealth.vue");
 
 const Debug =
   import.meta.env.DEV && import.meta.env.MODE === "development"

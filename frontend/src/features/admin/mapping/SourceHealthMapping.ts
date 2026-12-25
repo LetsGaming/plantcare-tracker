@@ -4,7 +4,7 @@
  * Maps scrape source health rows from the API to the frontend model.
  */
 
-import { statusRank } from "@/utils/sourceStatus";
+import { statusRank } from "@/features/admin/utils/sourceStatus";
 
 export default class SourceHealthMapper {
   static mapSourceHealth(row: APISourceHealth): SourceHealth {

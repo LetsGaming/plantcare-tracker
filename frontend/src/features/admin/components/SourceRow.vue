@@ -57,10 +57,10 @@ import { IonBadge, IonButton, IonIcon, IonSpinner } from "@ionic/vue";
 import { DateTime } from "luxon";
 
 import localizationService from "@/services/general/LocalizationService";
-import type { RecheckResult } from "@/stores/adminHealth";
+import type { RecheckResult } from "@/features/admin/stores/adminHealth";
 import { icons } from "@/theme/icons";
-import { relativePhrase } from "@/utils/relativeTime";
-import { failureCause, statusIonColor } from "@/utils/sourceStatus";
+import { relativePhrase } from "@/features/admin/utils/relativeTime";
+import { failureCause, statusIonColor } from "@/features/admin/utils/sourceStatus";
 
 /** One scrape source: status, how it last worked, the likely cause when failing and its re-check action. */
 export default defineComponent({

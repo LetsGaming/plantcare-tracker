@@ -19,7 +19,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   default: { t: (key: string) => key, getLocale: () => "en" },
 }));
 
-import SourceRow from "@/components/admin/SourceRow.vue";
+import SourceRow from "@/features/admin/components/SourceRow.vue";
 import ItemsOverview, { type OverviewItem } from "@/components/overview/ItemsOverview.vue";
 import OverviewCard from "@/components/overview/OverviewCard.vue";
 import PlantDetails from "@/features/plants/views/PlantDetails.vue";

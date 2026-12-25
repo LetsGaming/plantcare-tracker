@@ -22,9 +22,14 @@ const api = vi.hoisted(() => ({
 vi.mock("@/utils/apiUtils", () => ({ default: api }));
 
 import ToastService from "@/services/general/ToastService";
-import { describeOutcome, useAdminHealthStore } from "@/stores/adminHealth";
+import { describeOutcome, useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
-import { countByStatus, failureCause, statusRank, statusTone } from "@/utils/sourceStatus";
+import {
+  countByStatus,
+  failureCause,
+  statusRank,
+  statusTone,
+} from "@/features/admin/utils/sourceStatus";
 import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/utils/formatPrice";
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
 import "@/stores/pinia";

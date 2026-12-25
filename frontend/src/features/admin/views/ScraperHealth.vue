@@ -91,12 +91,12 @@ import { reloadOutline } from "ionicons/icons";
 
 import AdminHeader from "@/components/admin/AdminHeader.vue";
 import RefreshErrorBanner from "@/components/admin/RefreshErrorBanner.vue";
-import SourceRow from "@/components/admin/SourceRow.vue";
-import SourceStatusStrip from "@/components/admin/SourceStatusStrip.vue";
+import SourceRow from "@/features/admin/components/SourceRow.vue";
+import SourceStatusStrip from "@/features/admin/components/SourceStatusStrip.vue";
 import IconButton from "@/components/ui/IconButton.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import { mapActions, mapState } from "pinia";
-import { useAdminHealthStore } from "@/stores/adminHealth";
+import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 import localizationService from "@/services/general/LocalizationService";
 
 const KIND_ORDER: SourceKind[] = ["sales", "search"];

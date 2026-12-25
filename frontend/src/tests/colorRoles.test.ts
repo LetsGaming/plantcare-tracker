@@ -136,12 +136,12 @@ describe("public chip and care guide headings", () => {
 
 describe("admin source status", () => {
   it("renders ok quietly", () => {
-    const strip = vue("admin/SourceStatusStrip.vue");
+    const strip = vue("features/admin/components/SourceStatusStrip.vue");
     const body = rule(strip, ".tone-success");
     expect(body).toContain("var(--leaf-wash)");
     expect(body).toContain("var(--ion-text-color)");
     expect(rule(strip, ".chip.empty")).toContain("var(--control-border)");
-    const row = vue("admin/SourceRow.vue");
+    const row = vue("features/admin/components/SourceRow.vue");
     expect(row).toMatch(/status-ok/);
     expect(rule(row, ".status-ok")).toContain("var(--leaf-wash)");
   });

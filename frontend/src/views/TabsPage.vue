@@ -58,7 +58,7 @@ import { navIcons, type NavDestination } from "@/theme/icons";
 import localizationService from "@/services/general/LocalizationService";
 import { useSessionStore } from "@/stores/session";
 import { useSalesStore } from "@/features/sales/stores/sales";
-import { useAdminHealthStore } from "@/stores/adminHealth";
+import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
 
 const IDLE_TIMEOUT_MS = 2000;
 

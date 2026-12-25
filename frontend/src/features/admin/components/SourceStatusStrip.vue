@@ -23,7 +23,7 @@ import {
 } from "ionicons/icons";
 
 import localizationService from "@/services/general/LocalizationService";
-import { countByStatus, statusTone, type StatusTone } from "@/utils/sourceStatus";
+import { countByStatus, statusTone, type StatusTone } from "@/features/admin/utils/sourceStatus";
 
 interface Chip {
   status: SourceStatus;

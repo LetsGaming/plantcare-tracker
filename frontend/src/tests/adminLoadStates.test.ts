@@ -28,8 +28,8 @@ vi.mock("@/utils/apiUtils", () => ({
 }));
 
 import ApiUtils from "@/utils/apiUtils";
-import AdminDashboard from "@/views/admin/AdminDashboard.vue";
-import ScraperHealth from "@/views/admin/ScraperHealth.vue";
+import AdminDashboard from "@/features/admin/views/AdminDashboard.vue";
+import ScraperHealth from "@/features/admin/views/ScraperHealth.vue";
 
 const passthrough = () =>
   defineComponent({
