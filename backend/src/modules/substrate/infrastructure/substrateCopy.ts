@@ -1,7 +1,6 @@
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '../../../core/database/schema';
 
-/** Id of the copy `userId` owns of `sourceId`, null when there is none. */
 export const findOwnCopyIn = async (
   trx: Kysely<Database>,
   sourceId: number,
@@ -17,7 +16,6 @@ export const findOwnCopyIn = async (
   return row?.id ?? null;
 };
 
-/** Inserts a private copy of a substrate (name and mix, no images) owned by `ownerId`. */
 export const cloneSubstrateIn = async (
   trx: Kysely<Database>,
   sourceId: number,

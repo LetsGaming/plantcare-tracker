@@ -1,7 +1,3 @@
-/**
- * Thin controller: parse request → call use case → send response.
- */
-
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { numericParam, viewerOf } from '../../../core/middleware';
 import { substrateUseCases } from '../application/SubstrateUseCases';

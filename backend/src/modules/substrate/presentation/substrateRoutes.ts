@@ -1,9 +1,3 @@
-/**
- * Composition root for the substrate module.
- *
- * Guest read-only access is enforced once for the whole API (guestReadOnly).
- */
-
 import type { FastifyPluginAsync } from 'fastify';
 import { SQLiteSubstrateRepository } from '../infrastructure/SQLiteSubstrateRepository';
 import { createSubstrateController } from './substrateController';

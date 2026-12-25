@@ -1,7 +1,3 @@
-/**
- * Use cases for substrates and their component composition.
- */
-
 import { z } from 'zod';
 import { isSubstrateVisibleTo } from '../domain/Substrate';
 import type {
@@ -138,8 +134,6 @@ export const substrateUseCases = (repo: SubstrateRepository, images: EntityImage
     },
 
     remove: async (id: number, userId: number): Promise<void> => {
-      // The repository scopes the DELETE by user_id, so "not found" and
-      // "not yours" both come back as false and are answered uniformly as 404.
       if (!(await repo.delete(id, userId))) throw new NotFoundError('Substrate');
       await images.removeAll('substrate', id);
     },
