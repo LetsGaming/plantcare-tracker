@@ -98,51 +98,10 @@
         </ion-row>
       </ion-grid>
 
-      <div class="debug-section-title">Media & Clipboard</div>
-      <ion-card class="ion-no-margin ion-margin-bottom">
-        <ion-card-content>
-          <div class="file-upload-container">
-            <input
-              ref="fileInput"
-              type="file"
-              @change="onFileChange"
-              id="file-id"
-              class="hidden-input"
-            />
-            <label for="file-id" class="custom-file-label">
-              {{ selectedFile ? selectedFile.name : "Select Image..." }}
-            </label>
-            <ion-button :disabled="!selectedFile" @click="uploadImage" size="small">
-              <ion-icon slot="icon-only" :icon="cloudUploadOutline"></ion-icon>
-            </ion-button>
-          </div>
-          <ion-button expand="block" fill="clear" size="small" @click="copyClipboard">
-            <ion-icon slot="start" :icon="copyOutline"></ion-icon>
-            Copy Sample Text
-          </ion-button>
-        </ion-card-content>
-      </ion-card>
+      <debug-media @log="pushLog" />
 
       <div class="debug-section-title">Console Logs ({{ logs.length }})</div>
-      <ion-list v-if="logs.length > 0" class="log-list">
-        <ion-button expand="block" fill="clear" size="small" @click="clearLogs">
-          <ion-icon slot="start" :icon="trashOutline"></ion-icon>
-          Clear Logs
-        </ion-button>
-        <ion-item v-for="(l, idx) in logs" :key="idx" lines="full" class="log-item">
-          <ion-label>
-            <div class="log-header">
-              <span class="log-timestamp">{{ l.timestamp }}</span>
-              <strong class="log-title">{{ l.title }}</strong>
-            </div>
-            <pre class="mono">{{ l.payload }}</pre>
-          </ion-label>
-        </ion-item>
-      </ion-list>
-      <div v-else class="empty-state">
-        <ion-icon :icon="terminalOutline"></ion-icon>
-        <p>No logs recorded yet</p>
-      </div>
+      <debug-log-list :logs="logs" @clear="clearLogs" />
     </ion-content>
   </ion-page>
 </template>
@@ -156,9 +115,6 @@ import {
   IonTitle,
   IonContent,
   IonButton,
-  IonList,
-  IonItem,
-  IonLabel,
   IonIcon,
   IonGrid,
   IonRow,
@@ -177,9 +133,6 @@ import {
   addOutline,
   bugOutline,
   saveOutline,
-  cloudUploadOutline,
-  copyOutline,
-  terminalOutline,
   folderOpenOutline,
 } from "ionicons/icons";
 
@@ -187,6 +140,9 @@ import ToastService from "@/shared/services/general/ToastService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 import StorageService from "@/shared/services/general/StorageService";
+import DebugLogList, { type LogEntry } from "@/views/debug/DebugLogList.vue";
+import DebugMedia from "@/views/debug/DebugMedia.vue";
+import { formatBytes } from "@/views/debug/formatBytes";
 
 export default defineComponent({
   name: "DebugView",
@@ -197,9 +153,6 @@ export default defineComponent({
     IonTitle,
     IonContent,
     IonButton,
-    IonList,
-    IonItem,
-    IonLabel,
     IonIcon,
     IonGrid,
     IonRow,
@@ -207,6 +160,8 @@ export default defineComponent({
     IonCard,
     IonCardContent,
     IonButtons,
+    DebugLogList,
+    DebugMedia,
   },
   setup() {
     return {
@@ -219,16 +174,12 @@ export default defineComponent({
       addOutline,
       bugOutline,
       saveOutline,
-      cloudUploadOutline,
-      copyOutline,
-      terminalOutline,
       folderOpenOutline,
     };
   },
   data() {
     return {
-      logs: [] as Array<{ title: string; payload: string; timestamp: string }>,
-      selectedFile: null as File | null,
+      logs: [] as LogEntry[],
     };
   },
   methods: {
@@ -241,22 +192,10 @@ export default defineComponent({
       });
     },
 
-    /**
-     * Helper to format bytes into readable string
-     */
-    formatBytes(bytes: number, decimals = 2) {
-      if (bytes === 0) return "0 Bytes";
-      const k = 1024;
-      const dm = decimals < 0 ? 0 : decimals;
-      const sizes = ["Bytes", "KB", "MB", "GB"];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
-    },
-
     async checkStorageSize() {
       try {
         const bytes = await StorageService.getSizeInBytes();
-        const readable = this.formatBytes(bytes);
+        const readable = formatBytes(bytes);
         this.pushLog("Storage Footprint", {
           totalBytes: bytes,
           readableSize: readable,
@@ -340,31 +279,6 @@ export default defineComponent({
       }
     },
 
-    onFileChange(e: Event) {
-      const target = e.target as HTMLInputElement;
-      if (target.files?.[0]) {
-        this.selectedFile = target.files[0];
-        this.pushLog("File Selected", {
-          name: this.selectedFile.name,
-          size: this.selectedFile.size,
-        });
-      }
-    },
-
-    async uploadImage() {
-      if (!this.selectedFile) return;
-      this.pushLog("Upload Image", { name: this.selectedFile.name });
-      ToastService.showSuccess("Image uploaded (debug)");
-      this.selectedFile = null;
-      if (this.$refs.fileInput) (this.$refs.fileInput as HTMLInputElement).value = "";
-    },
-
-    async copyClipboard() {
-      await navigator.clipboard.writeText("PlantCare Debug sample text");
-      this.pushLog("Clipboard", "copied");
-      ToastService.addToast({ message: "Copied", color: "primary" });
-    },
-
     simulateOfflineSave() {
       const payload = { ts: new Date().toISOString(), note: "offline sample" };
       localStorage.setItem("debug-offline", JSON.stringify(payload));
@@ -378,92 +292,3 @@ export default defineComponent({
   },
 });
 </script>
-
-<style scoped>
-.debug-section-title {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--ion-color-medium);
-  letter-spacing: 0.5px;
-  margin: 16px 4px 8px 4px;
-}
-
-.file-upload-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--ion-color-light);
-  padding: 8px;
-  border-radius: 8px;
-  margin-bottom: 8px;
-}
-
-.hidden-input {
-  display: none;
-}
-
-.custom-file-label {
-  flex: 1;
-  font-size: 13px;
-  color: var(--ion-color-dark);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-left: 8px;
-}
-
-.log-list {
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.log-item {
-  --padding-start: 12px;
-  --inner-padding-end: 12px;
-}
-
-.log-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.log-timestamp {
-  font-size: 10px;
-  color: var(--ion-color-medium);
-  font-family: monospace;
-}
-
-.log-title {
-  font-size: 13px;
-  color: var(--ion-color-primary);
-}
-
-.mono {
-  font-family: ui-monospace, "Courier New", monospace;
-  white-space: pre-wrap;
-  font-size: 11px;
-  background: #1e1e1e;
-  color: #00ff41;
-  padding: 10px;
-  border-radius: 6px;
-  margin: 4px 0;
-  max-height: 250px;
-  overflow-y: auto;
-  border: 1px solid #333;
-}
-
-.empty-state {
-  text-align: center;
-  color: var(--ion-color-medium);
-  margin-top: 40px;
-}
-
-.empty-state ion-icon {
-  font-size: 48px;
-  opacity: 0.3;
-}
-</style>

@@ -1,0 +1,8 @@
+.debug-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+  letter-spacing: 0.5px;
+  margin: 16px 4px 8px 4px;
+}
