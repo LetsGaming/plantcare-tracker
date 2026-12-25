@@ -1,13 +1,5 @@
 <template>
-  <FieldShell
-    :label="translatedLabel"
-    :required="field.required"
-    :error="error"
-    :hint="translatedHint"
-    :message-id="messageId"
-    :label-id="labelId"
-    @label-click="focusControl"
-  >
+  <FieldShell v-bind="shellProps" @label-click="focusControl">
     <IonInput
       ref="control"
       v-model="localValue"
@@ -16,7 +8,7 @@
       :max="field.max"
       :aria-labelledby="labelId"
       :aria-invalid="error ? 'true' : undefined"
-      :aria-describedby="error || translatedHint ? messageId : undefined"
+      :aria-describedby="describedBy"
       @ionBlur="$emit('blur')"
     />
   </FieldShell>
@@ -26,16 +18,12 @@
 import { defineComponent } from "vue";
 import { IonInput } from "@ionic/vue";
 import FieldShell from "@/shared/components/formcomponent/FieldShell.vue";
-import {
-  fieldErrorProp,
-  focusControlRef,
-  nextFieldId,
-} from "@/shared/components/formcomponent/fieldShared";
-import localizationService from "@/shared/services/general/LocalizationService";
+import { labelledField } from "@/shared/components/formcomponent/fieldMixins";
 
 export default defineComponent({
   name: "DateFieldComponent",
   emits: ["update:modelValue", "blur"],
+  mixins: [labelledField],
   components: { IonInput, FieldShell },
   props: {
     field: {
@@ -46,10 +34,6 @@ export default defineComponent({
       type: Number,
       default: undefined,
     },
-    ...fieldErrorProp,
-  },
-  data() {
-    return { messageId: nextFieldId("field-msg"), labelId: nextFieldId("field-label") };
   },
   mounted() {
     if (this.field.defaultValue !== undefined) {
@@ -61,14 +45,6 @@ export default defineComponent({
   computed: {
     isDateOnly(): boolean {
       return this.field.mode === "date";
-    },
-    translatedLabel(): string {
-      return localizationService.t(this.field.label, undefined, this.field.label);
-    },
-    translatedHint(): string {
-      return this.field.hint
-        ? localizationService.t(this.field.hint, undefined, this.field.hint)
-        : "";
     },
     localValue: {
       get() {
@@ -102,9 +78,6 @@ export default defineComponent({
         return new Date(year, month - 1, day).getTime();
       }
       return new Date(date).getTime();
-    },
-    focusControl() {
-      focusControlRef(this.$refs.control);
     },
   },
 });

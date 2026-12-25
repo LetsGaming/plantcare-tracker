@@ -1,20 +1,12 @@
 <template>
-  <FieldShell
-    :label="t(field.label)"
-    :required="field.required"
-    :error="error"
-    :hint="translatedHint"
-    :message-id="messageId"
-    :label-id="labelId"
-    :boxed="false"
-  >
+  <FieldShell v-bind="shellProps" :boxed="false">
     <IonRadioGroup
       class="radio-group"
       :class="{ 'radio-group-invalid': !!error }"
       :value="modelValue"
       :aria-labelledby="labelId"
       :aria-invalid="error ? 'true' : undefined"
-      :aria-describedby="error || translatedHint ? messageId : undefined"
+      :aria-describedby="describedBy"
       @ionChange="onRadioChange"
     >
       <IonRadio
@@ -35,12 +27,13 @@
 import { defineComponent } from "vue";
 import { IonRadioGroup, IonRadio } from "@ionic/vue";
 import FieldShell from "@/shared/components/formcomponent/FieldShell.vue";
-import { fieldErrorProp, nextFieldId } from "@/shared/components/formcomponent/fieldShared";
+import { labelledField } from "@/shared/components/formcomponent/fieldMixins";
 import localizationService from "@/shared/services/general/LocalizationService";
 
 export default defineComponent({
   name: "RadioFieldComponent",
   emits: ["update:modelValue", "blur"],
+  mixins: [labelledField],
   components: { IonRadioGroup, IonRadio, FieldShell },
   props: {
     field: {
@@ -50,15 +43,6 @@ export default defineComponent({
     modelValue: {
       type: [String, Number, Boolean],
       default: "",
-    },
-    ...fieldErrorProp,
-  },
-  data() {
-    return { messageId: nextFieldId("field-msg"), labelId: nextFieldId("field-label") };
-  },
-  computed: {
-    translatedHint(): string {
-      return this.field.hint ? this.t(this.field.hint) : "";
     },
   },
   mounted() {

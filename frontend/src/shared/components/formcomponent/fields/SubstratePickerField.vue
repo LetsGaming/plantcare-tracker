@@ -1,13 +1,5 @@
 <template>
-  <FieldShell
-    :label="translatedLabel"
-    :required="field.required"
-    :error="error"
-    :hint="translatedHint"
-    :message-id="messageId"
-    :label-id="labelId"
-    @label-click="openPicker"
-  >
+  <FieldShell v-bind="shellProps" @label-click="openPicker">
     <button
       type="button"
       class="picker-button"
@@ -15,7 +7,7 @@
       aria-haspopup="dialog"
       :aria-labelledby="`${labelId} ${valueId}`"
       :aria-invalid="error ? 'true' : undefined"
-      :aria-describedby="error || translatedHint ? messageId : undefined"
+      :aria-describedby="describedBy"
       @click="openPicker"
     >
       <span :id="valueId" class="picker-value break-words">
@@ -104,7 +96,8 @@ import {
 import FieldShell from "@/shared/components/formcomponent/FieldShell.vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
 import SearchBar from "@/shared/components/SearchBar.vue";
-import { fieldErrorProp, nextFieldId } from "@/shared/components/formcomponent/fieldShared";
+import { nextFieldId } from "@/shared/components/formcomponent/fieldShared";
+import { labelledField } from "@/shared/components/formcomponent/fieldMixins";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
@@ -120,6 +113,7 @@ interface InfiniteTarget {
 
 export default defineComponent({
   name: "SubstratePickerField",
+  mixins: [labelledField],
   components: {
     FieldShell,
     IonContent,
@@ -140,7 +134,6 @@ export default defineComponent({
       type: Number as PropType<number | null>,
       default: null,
     },
-    ...fieldErrorProp,
   },
   setup() {
     const open = ref(false);
@@ -148,8 +141,6 @@ export default defineComponent({
   },
   data() {
     return {
-      messageId: nextFieldId("field-msg"),
-      labelId: nextFieldId("field-label"),
       valueId: nextFieldId("field-value"),
       query: "",
       mineWindow: PICKER_WINDOW_STEP,
@@ -159,14 +150,8 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useSubstratesStore, ["mine", "public", "byId"]),
-    translatedLabel(): string {
-      return this.t(this.field.label);
-    },
     translatedPlaceholder(): string {
       return this.field.placeholder ? this.t(this.field.placeholder) : "";
-    },
-    translatedHint(): string {
-      return this.field.hint ? this.t(this.field.hint) : "";
     },
     trimmedQuery(): string {
       return this.query.trim();

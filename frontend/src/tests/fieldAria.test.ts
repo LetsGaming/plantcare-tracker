@@ -23,6 +23,7 @@ vi.mock("@/features/watering/services/RecognitionService", () => ({
 }));
 
 import { syncNativeInvalid } from "@/shared/components/formcomponent/fieldShared";
+import { labelledField } from "@/shared/components/formcomponent/fieldMixins";
 import InputField from "@/shared/components/formcomponent/fields/InputField.vue";
 import Login from "@/features/account/views/Login.vue";
 import WaterRound from "@/features/watering/views/WaterRound.vue";
@@ -49,6 +50,20 @@ describe("syncNativeInvalid", () => {
     await expect(
       syncNativeInvalid({ getInputElement: () => Promise.reject(new Error("gone")) }, true),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("labelledField", () => {
+  const Host = defineComponent({ mixins: [labelledField], render: () => h("div") });
+  const bound = (props: Record<string, unknown>) =>
+    mount(Host, { props: { field: { label: "l" }, ...props } }).vm as any;
+
+  it("points aria-describedby at the message only when there is one", () => {
+    expect(bound({}).describedBy).toBeUndefined();
+    const failed = bound({ error: "broken" });
+    expect(failed.describedBy).toBe(failed.shellProps.messageId);
+    const hinted = bound({ field: { label: "l", hint: "h" } });
+    expect(hinted.describedBy).toBe(hinted.shellProps.messageId);
   });
 });
 
