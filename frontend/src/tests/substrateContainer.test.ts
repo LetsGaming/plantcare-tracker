@@ -9,7 +9,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
   },
 }));
 
-import SubstrateContainer from "@/components/substrates/SubstrateContainer.vue";
+import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 
 const component = (id: number, name: string, parts: number) => ({
   id,

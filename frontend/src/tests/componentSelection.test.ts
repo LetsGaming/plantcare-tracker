@@ -13,7 +13,7 @@ vi.mock("@/services/general/LocalizationService", () => ({
 }));
 
 import { SEARCH_DEBOUNCE_MS } from "@/components/SearchBar.vue";
-import ComponentSelection from "@/components/substrates/ComponentSelection.vue";
+import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 
 const passthrough = (tag = "div") =>
   defineComponent({

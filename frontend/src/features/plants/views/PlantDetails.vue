@@ -135,7 +135,7 @@ import { defineComponent } from "vue";
 
 import { mapActions, mapState } from "pinia";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import ToastService from "@/services/general/ToastService";
@@ -149,7 +149,7 @@ import DetailsBanner from "@/features/plants/components/DetailsBanner.vue";
 import HorizontalGallery from "@/features/plants/components/HorizontalGallery.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import PlantTag from "@/features/plants/components/PlantTag.vue";
-import SubstrateContainer from "@/components/substrates/SubstrateContainer.vue";
+import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 import WateringStatus from "@/features/watering/components/WateringStatus.vue";
 import WateringRecords from "@/features/watering/components/WateringRecords.vue";
 import MoreInfo from "@/features/plants/components/MoreInfo.vue";

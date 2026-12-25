@@ -37,7 +37,7 @@ import ImageService from "@/services/ImageService";
 import storageService from "@/services/general/StorageService";
 import { epoch, isStale } from "@/stores/resource";
 import { useComponentsStore } from "@/stores/components";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 
 const page = (items: APIComponentListItem[], next: string | null = null) =>
   envelope(items, next, items.length).data;

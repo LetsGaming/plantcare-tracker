@@ -96,7 +96,7 @@ import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
 import ComponentEditingModal from "@/components/components/ComponentEditingModal.vue";
 import { mapActions, mapState } from "pinia";
 import { useComponentsStore } from "@/stores/components";
-import { useSubstratesStore, type UsedInSubstrate } from "@/stores/substrates";
+import { useSubstratesStore, type UsedInSubstrate } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";

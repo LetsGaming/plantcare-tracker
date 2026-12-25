@@ -26,16 +26,16 @@
 import { defineStore } from "pinia";
 import { markRaw } from "vue";
 import ApiUtils from "@/utils/apiUtils";
-import SubstrateMapper from "@/mapping/SubstrateMapping";
+import SubstrateMapper from "@/features/substrates/mapping/SubstrateMapping";
 import ImageService from "@/services/ImageService";
 import localizationService from "@/services/general/LocalizationService";
 import { compareText } from "@/utils/intlCache";
 import { handleRequest } from "@/utils/requestFeedback";
-import { useSessionStore } from "./session";
+import { useSessionStore } from "@/stores/session";
 import { usePlantsStore } from "@/features/plants/stores/plants";
-import { epoch, isStale } from "./resource";
-import { commitList, idIndexOf, upsertItem } from "./optimistic";
-import { commitTracked, journaled } from "./journal";
+import { epoch, isStale } from "@/stores/resource";
+import { commitList, idIndexOf, upsertItem } from "@/stores/optimistic";
+import { commitTracked, journaled } from "@/stores/journal";
 import {
   editMine,
   editPublic,
@@ -47,7 +47,7 @@ import {
   replayOwned,
   replayPublic,
   syncPublicMembership,
-} from "./scopedLists";
+} from "@/stores/scopedLists";
 import {
   collectPages,
   loadAll,
@@ -62,7 +62,7 @@ import {
   type FetchPage,
   type PageParams,
   type PagedState,
-} from "./paged";
+} from "@/stores/paged";
 
 const BASE_ENDPOINT = "/substrates";
 const RESOURCE_KEY = "substrate.title";

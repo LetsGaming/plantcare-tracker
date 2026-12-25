@@ -35,9 +35,9 @@ vi.mock("@/utils/apiUtils", () => ({
 
 import ApiUtils from "@/utils/apiUtils";
 import { useComponentsStore } from "@/stores/components";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import ComponentDetails from "@/views/components/ComponentDetails.vue";
-import SubstrateDetails from "@/views/substrates/SubstrateDetails.vue";
+import SubstrateDetails from "@/features/substrates/views/SubstrateDetails.vue";
 
 const passthrough = () =>
   defineComponent({

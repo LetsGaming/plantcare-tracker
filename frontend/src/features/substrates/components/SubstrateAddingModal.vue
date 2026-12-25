@@ -12,7 +12,7 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import SubstrateFormModal from "@/components/substrates/SubstrateFormModal.vue";
+import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
 
 export default defineComponent({
   name: "SubstrateAddingModal",

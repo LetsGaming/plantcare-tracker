@@ -48,7 +48,7 @@ import { defineComponent } from "vue";
 import { IonPage } from "@ionic/vue";
 import { icons } from "@/theme/icons";
 import { mapActions } from "pinia";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import localizationService from "@/services/general/LocalizationService";
 import ToastService from "@/services/general/ToastService";
 import { isActive, pageActive } from "@/utils/pageActive";
@@ -57,7 +57,7 @@ import { segmentedList } from "@/utils/segmentedList";
 import OverviewHeader from "@/components/overview/OverviewHeader.vue";
 import ItemsOverview from "@/components/overview/ItemsOverview.vue";
 import type { OverviewItem } from "@/components/overview/OverviewCard.vue";
-import SubstrateAddingModal from "@/components/substrates/SubstrateAddingModal.vue";
+import SubstrateAddingModal from "@/features/substrates/components/SubstrateAddingModal.vue";
 
 const overviewList = segmentedList<SubstrateView>({
   useStore: useSubstratesStore,

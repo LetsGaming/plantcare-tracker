@@ -14,7 +14,7 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import SubstrateFormModal from "@/components/substrates/SubstrateFormModal.vue";
+import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
 
 export default defineComponent({
   name: "SubstrateEditingModal",

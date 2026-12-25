@@ -92,7 +92,7 @@ import localizationService from "@/services/general/LocalizationService";
 import { compareText, numberFormat } from "@/utils/intlCache";
 import Utils from "@/utils/utils";
 import { finenessLabel, partsLabel } from "@/utils/enumLabels";
-import { seriesSlots } from "@/utils/seriesColors";
+import { seriesSlots } from "@/features/substrates/utils/seriesColors";
 
 const SEARCH_THRESHOLD = 5;
 /** Below this the list is as short as its summary, so it is never collapsed. */
@@ -109,7 +109,7 @@ interface CompositionRow extends SubstrateComponentView {
 export default defineComponent({
   name: "SubstrateContainer",
   components: {
-    PieChart: defineAsyncComponent(() => import("@/components/charts/PieChart.vue")),
+    PieChart: defineAsyncComponent(() => import("@/features/substrates/components/PieChart.vue")),
     SearchBar,
   },
   props: {

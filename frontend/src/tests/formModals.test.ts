@@ -17,8 +17,8 @@ vi.mock("@/services/general/LocalizationService", async () =>
 
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import UploadField from "@/components/formcomponent/fields/UploadField.vue";
-import ComponentSelection from "@/components/substrates/ComponentSelection.vue";
-import SubstrateFormModal from "@/components/substrates/SubstrateFormModal.vue";
+import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
+import SubstrateFormModal from "@/features/substrates/components/SubstrateFormModal.vue";
 import ComponentEditingModal from "@/components/components/ComponentEditingModal.vue";
 import BaseFormModal from "@/components/modal/BaseFormModal.vue";
 import { useComponentsStore } from "@/stores/components";

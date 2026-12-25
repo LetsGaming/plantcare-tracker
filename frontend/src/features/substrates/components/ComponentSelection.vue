@@ -42,8 +42,8 @@
 import { defineComponent, PropType } from "vue";
 import { IonCheckbox, IonItem } from "@ionic/vue";
 import SearchBar from "@/components/SearchBar.vue";
-import ComponentPartRow from "@/components/substrates/ComponentPartRow.vue";
-import { parsePart } from "@/utils/substrateParts";
+import ComponentPartRow from "@/features/substrates/components/ComponentPartRow.vue";
+import { parsePart } from "@/features/substrates/utils/substrateParts";
 import localizationService from "@/services/general/LocalizationService";
 
 interface PickableComponent {

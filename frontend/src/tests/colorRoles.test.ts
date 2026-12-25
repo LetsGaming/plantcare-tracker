@@ -148,10 +148,13 @@ describe("admin source status", () => {
 });
 
 describe("chart series tokens", () => {
-  for (const file of ["charts/PieChart.vue", "substrates/SubstrateContainer.vue"]) {
+  for (const file of [
+    "features/substrates/components/PieChart.vue",
+    "features/substrates/components/SubstrateContainer.vue",
+  ]) {
     it(`${file} reads --series-1..5 only`, () => {
       const source = vue(file);
-      expect(source).toContain("@/utils/seriesColors");
+      expect(source).toContain("@/features/substrates/utils/seriesColors");
       expect(source).toMatch(/--series-/);
       expect(source).not.toMatch(/--chart-\d|--chart-\$\{/);
       expect(source).not.toContain("swatch-6");
@@ -163,7 +166,7 @@ describe("chart series tokens", () => {
   });
 
   it("substrate bar and pie are mutually exclusive by viewport", () => {
-    const source = vue("substrates/SubstrateContainer.vue");
+    const source = vue("features/substrates/components/SubstrateContainer.vue");
     expect(source).toMatch(/class="composition-bar"[^>]*role="img"|role="img"[^>]*composition-bar/);
     expect(source).toMatch(/@media \(max-width: 575px\)/);
     expect(rule(source, ".composition-bar")).toContain("display: none");

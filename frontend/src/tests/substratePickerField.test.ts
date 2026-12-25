@@ -39,7 +39,7 @@ import SubstratePickerField, {
   PICKER_WINDOW_STEP,
 } from "@/components/formcomponent/fields/SubstratePickerField.vue";
 import { useSessionStore } from "@/stores/session";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 
 const passthrough = (tag = "div") =>
   defineComponent({

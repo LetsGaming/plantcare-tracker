@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SERIES_SIZE, seriesSlots } from "@/utils/seriesColors";
+import { SERIES_SIZE, seriesSlots } from "@/features/substrates/utils/seriesColors";
 
 describe("seriesSlots", () => {
   it("cycles through the palette in order", () => {

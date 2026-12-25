@@ -96,12 +96,12 @@ import { IonModal, IonContent, IonFooter, IonButton, IonSpinner } from "@ionic/v
 import ModalHeader from "@/components/modal/ModalHeader.vue";
 import ConfirmDialog from "@/components/modal/ConfirmDialog.vue";
 import FormComponent from "@/components/formcomponent/FormComponent.vue";
-import ComponentSelection from "@/components/substrates/ComponentSelection.vue";
+import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 import { useComponentsStore } from "@/stores/components";
 import localizationService from "@/services/general/LocalizationService";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import { formSnapshot } from "@/utils/formState";
-import { parsePart, selectionIsValid } from "@/utils/substrateParts";
+import { parsePart, selectionIsValid } from "@/features/substrates/utils/substrateParts";
 
 interface SubstrateDraft {
   name: string;

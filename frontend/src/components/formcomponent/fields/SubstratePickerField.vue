@@ -107,7 +107,7 @@ import SearchBar from "@/components/SearchBar.vue";
 import { fieldErrorProp, nextFieldId } from "@/components/formcomponent/fieldShared";
 import { useMountWhileOpen } from "@/components/modal/useMountWhileOpen";
 import localizationService from "@/services/general/LocalizationService";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { compareText } from "@/utils/intlCache";
 import { icons } from "@/theme/icons";
 

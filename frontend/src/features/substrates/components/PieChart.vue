@@ -21,7 +21,7 @@ import type { ChartData, ChartOptions } from "chart.js";
 import localizationService from "@/services/general/LocalizationService";
 import { partsLabel } from "@/utils/enumLabels";
 import { numberFormat } from "@/utils/intlCache";
-import { SERIES_SIZE, seriesSlots } from "@/utils/seriesColors";
+import { SERIES_SIZE, seriesSlots } from "@/features/substrates/utils/seriesColors";
 
 interface PieSlice {
   name: string;

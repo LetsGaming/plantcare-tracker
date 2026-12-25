@@ -80,7 +80,7 @@
 import { defineComponent } from "vue";
 import { IonPage, IonContent } from "@ionic/vue";
 import { mapActions, mapState } from "pinia";
-import { useSubstratesStore, type SubstrateWrite } from "@/stores/substrates";
+import { useSubstratesStore, type SubstrateWrite } from "@/features/substrates/stores/substrates";
 import { useSessionStore } from "@/stores/session";
 import ToastService from "@/services/general/ToastService";
 import localizationService from "@/services/general/LocalizationService";
@@ -91,9 +91,9 @@ import DetailHero from "@/components/ui/DetailHero.vue";
 import PullRefresher from "@/components/ui/PullRefresher.vue";
 import StateBlock from "@/components/ui/StateBlock.vue";
 import { LoadPhase, phaseFromError } from "@/utils/loadPhase";
-import SubstrateContainer from "@/components/substrates/SubstrateContainer.vue";
+import SubstrateContainer from "@/features/substrates/components/SubstrateContainer.vue";
 import ImageUploadModal from "@/components/images/ImageUploadModal.vue";
-import SubstrateEditingModal from "@/components/substrates/SubstrateEditingModal.vue";
+import SubstrateEditingModal from "@/features/substrates/components/SubstrateEditingModal.vue";
 
 export default defineComponent({
   name: "SubstrateDetails",

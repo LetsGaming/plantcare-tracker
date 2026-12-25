@@ -12,7 +12,7 @@
 
 import { describe, it, expect } from "vitest";
 import ComponentMapper from "@/mapping/ComponentMapping";
-import SubstrateMapper from "@/mapping/SubstrateMapping";
+import SubstrateMapper from "@/features/substrates/mapping/SubstrateMapping";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 import SaleMapper from "@/mapping/SaleMapping";

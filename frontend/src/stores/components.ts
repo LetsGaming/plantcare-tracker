@@ -37,7 +37,7 @@ import { coalesced, epoch, isStale } from "./resource";
 import { idIndexOf, removeItem, upsertItem } from "./optimistic";
 import { commitTracked } from "./journal";
 import { ensureList, pagedFetcher, replayOwned } from "./scopedLists";
-import { useSubstratesStore } from "./substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { loadAll, pagedPersistEntry, pagedState, type PagedState } from "./paged";
 
 const ENDPOINT = "/components";

@@ -39,7 +39,7 @@ import ImageService from "@/services/ImageService";
 import storageService from "@/services/general/StorageService";
 import { epoch, isStale } from "@/stores/resource";
 import { useSessionStore } from "@/stores/session";
-import { useSubstratesStore } from "@/stores/substrates";
+import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { usePlantsStore } from "@/features/plants/stores/plants";
 
 const item = (id: number, overrides: Partial<APISubstrateListItem> = {}) =>
