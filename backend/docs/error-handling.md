@@ -1,6 +1,6 @@
 # Error Handling
 
-All errors in V2 flow through a single centralized handler. Controllers never write error responses directly; they throw and the global handler takes care of the rest.
+All errors flow through a single centralized handler. Controllers never write error responses directly; they throw and the global handler takes care of the rest.
 
 ## The AppError Hierarchy
 
@@ -15,7 +15,8 @@ AppError
 ├── ConflictError      409  duplicate resource (e.g. username taken)
 ├── PayloadTooLargeError 413  request body over the limit
 ├── TooManyRequestsError 429  rate limit exceeded
-└── InternalError      500  unexpected server error (non-operational)
+├── InternalError      500  unexpected server error (non-operational)
+└── ServiceUnavailableError 503  temporarily unavailable
 ```
 
 All classes live in `src/core/errors/AppError.ts` and are re-exported from `src/core/errors/index.ts`.
@@ -26,8 +27,9 @@ Fastify forwards an error thrown or a promise rejected in a hook or route handle
 
 ```typescript
 getPlant: async (req) => {
-  const plant = await getOne.execute(numericParam(req, 'id')); // may throw NotFoundError
-  return { data: plant.toJSON() };
+  // may throw NotFoundError
+  const plant = await plants.get(numericParam(req, 'id'), req.user?.id ?? null, tzOf(req));
+  return data(plant.toJSON());
 },
 ```
 
@@ -79,10 +81,10 @@ The handler distinguishes two categories:
 
 | Category | `isOperational` | Logged as | Meaning |
 |----------|:--------------:|-----------|---------|
-| Operational | `true` | `warn` | Expected business errors (NotFound, Validation, etc.) |
+| Operational | `true` | `info` (401: `debug`) | Expected business errors (NotFound, Validation, etc.) |
 | Non-operational | `false` | `error` | Programming bugs (InternalError, uncaught exceptions) |
 
-In **development** (`NODE_ENV !== 'production'`), the full stack trace is included in the error response under `error.stack`.
+In **development** (`NODE_ENV=development`), the error response also carries `detail`, `sqliteCode` and `stack`.
 
 ## Response Shape
 

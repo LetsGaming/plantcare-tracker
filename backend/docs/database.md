@@ -52,7 +52,7 @@ Lookup: `admin` (1), `user` (2), `guest` (3). Names are case-insensitive and uni
 |--------|------|-------|
 | `id` | INTEGER PK | Autoincrement |
 | `username` | TEXT | Unique, case-insensitive |
-| `password` | TEXT | bcrypt hash |
+| `password` | TEXT | scrypt hash; older bcrypt hashes are replaced on the next login |
 | `role_id` | INTEGER FK → `roles.id` | Default 3 |
 | `created_at` | INTEGER | Epoch seconds |
 

@@ -83,6 +83,7 @@ pnpm run build && pnpm run start
 | `/api/v2/substrates` | substrate | Substrate recipes with component composition |
 | `/api/v2/components` | components | Substrate components, admin-managed |
 | `/api/v2/images` | images | Upload, serve, delete via Sharp pipeline |
+| `/api/v2/recognition` | recognition | Match a photo against the caller's plants |
 | `/api/v2/sales` | sales | Live SSE stream of plant sale prices (14 sources) |
 | `/api/v2/more-info` | moreInfo | SSE stream: OpenAI care guide + 7 reference links |
 | `/api/v2/health`, `/api/v2/health/ready` | none | Liveness and readiness probes |

@@ -24,18 +24,18 @@ secrets) and append settings that a later version added, without changing your v
 Edit the file to change anything. `core/config/env.ts` reads and validates the environment once at startup. Everything is optional except the two JWT secrets.
 
 ```env
-# ── Database ───────────────────────────────────────────────────────────────────
+# Database
 # SQLite file; defaults to ./data/plantcare.db. Use :memory: for throwaway runs.
 DB_PATH=./data/plantcare.db
 
-# ── JWT (required: the server refuses to start without both secrets) ───────────
+# JWT (required: the server refuses to start without both secrets)
 # Generate with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 JWT_SECRET=your-secure-secret-min-32-chars
 JWT_REFRESH_SECRET=your-secure-refresh-secret
 JWT_EXPIRATION=15m           # access token lifetime
 JWT_REFRESH_EXPIRATION=7d   # refresh token lifetime
 
-# ── Image storage ──────────────────────────────────────────────────────────────
+# Image storage
 # Defaults to ./uploads if not set
 NAS_PATH=/mnt/nas/plantcare/uploads
 
@@ -43,19 +43,19 @@ NAS_PATH=/mnt/nas/plantcare/uploads
 # Defaults to the origin of each request.
 PUBLIC_BASE_URL=https://api.example.com
 
-# ── OpenAI ─────────────────────────────────────────────────────────────────────
+# OpenAI
 # Optional: without it /more-info ends its stream with an error event
 OPENAI_API_KEY=sk-...
 
-# ── Server ─────────────────────────────────────────────────────────────────────
+# Server
 PORT=5000                     # integer 1 to 65535, anything else stops the boot
 NODE_ENV=development          # or production
 
-# ── CORS ───────────────────────────────────────────────────────────────────────
+# CORS
 # Comma-separated list. In development, localhost:* is always allowed.
 ALLOWED_ORIGINS=https://your-frontend.com
 
-# ── Plant recognition ──────────────────────────────────────────────────────────
+# Plant recognition
 # Path to the ONNX model for snap to log. Empty or unset disables recognition (the API still starts).
 # `pnpm run model:fetch` downloads the model to ./models/dinov2-small-q8.onnx.
 RECOGNITION_MODEL_PATH=./models/dinov2-small-q8.onnx
@@ -63,31 +63,31 @@ RECOGNITION_MODEL_PATH=./models/dinov2-small-q8.onnx
 # above says, and skips the sale sources that need Chromium. Those shops then have no sales.
 LOW_MEMORY=false
 
-# ── API version ────────────────────────────────────────────────────────────────
+# API version
 # Version segment of the API path (/api/<value>). Unset: `versionPath` from package.json, then v2.
 API_VERSION_PATH=v2
 
-# ── Sales scraping browser ─────────────────────────────────────────────────────
+# Sales scraping browser
 # Lowercase on purpose. true = run Chromium without a window. Always headless when NODE_ENV=production.
 headless_browser=false
 
-# ── Reverse proxy ──────────────────────────────────────────────────────────────
+# Reverse proxy
 # Proxies in front of the server whose X-Forwarded-For is trusted (default 1, 0 = none).
 # Must equal the real proxy count, otherwise clients can spoof their IP past the rate limiters.
 TRUST_PROXY_HOPS=1
 
-# ── Logging ────────────────────────────────────────────────────────────────────
+# Logging
 # true = stdout only, no rotating files in ./logs (default false). Files rotate at 10 MB, 5 kept.
 LOG_TO_STDOUT=false
 
-# ── Sales refresher (background scraping) ──────────────────────────────────────
+# Sales refresher (background scraping)
 SALES_REFRESH_ENABLED=true        # false = no background scraping, only the admin recheck scrapes
 SALES_REFRESH_INTERVAL_MIN=120    # minutes between refreshes of one source (1 to 10080)
 SALES_REFRESH_WARM_DELAY_MS=5000  # delay after listen before stale sources refresh (0 to 600000)
 SALES_RETENTION_DAYS=30           # days an inactive sale is kept (1 to 3650)
 SALES_PRICE_POINTS_MAX=30         # price points kept per sale (1 to 1000)
 
-# ── Images ─────────────────────────────────────────────────────────────────────
+# Images
 IMAGE_BACKFILL_ON_START=false     # create missing 160/480 px variants in the background after listen
 UPLOAD_MAX_PIXELS=40000000        # decoder pixel limit for uploads (width x height)
 ```
@@ -171,7 +171,7 @@ pnpm run typecheck
       "@modules/*": ["src/modules/*"]
     }
   },
-  "include": ["src/**/*", "server.ts"]
+  "include": ["src/**/*", "server.ts", "tests/**/*", "vitest.config.ts"]
 }
 ```
 

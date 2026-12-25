@@ -45,7 +45,7 @@ Failures that are the client's doing never answer `500`:
 A request from a disallowed `Origin` is answered normally without CORS headers.
 Preflights allow `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` and `OPTIONS` with credentials, so a frontend on another origin can edit and delete.
 
-Mutating endpoints (POST / PATCH / PUT) respond with the **full resource** in the same shape a subsequent GET would return, clients never need a follow-up fetch after a write. POST additionally sets a `Location` header pointing at the created resource. Watering writes answer with the changed record or records plus the affected watering summaries (see [Watering](#watering-apiv2watering)).
+Mutating endpoints (POST / PATCH / PUT) respond with the **full resource** in the same shape a subsequent GET would return, so clients never need a follow-up fetch after a write. POST additionally sets a `Location` header pointing at the created resource. Watering writes answer with the changed record or records plus the affected watering summaries (see [Watering](#watering-apiv2watering)).
 
 ## Paged lists
 
@@ -121,7 +121,7 @@ Sessions are persisted in the database (table `sessions`), so they survive a ser
 { "data": { "id": 5, "username": "alice" } }
 ```
 
-`username` is 3 to 64 characters. `password` is at least 8 characters and at most 72 bytes (UTF-8), because bcrypt ignores anything longer. The same rules apply to `PATCH /me` and `PATCH /:id`. Login only requires non-empty values (password up to 1024 characters) so accounts created under earlier rules keep working.
+`username` is 3 to 64 characters. `password` is at least 8 characters and at most 72 bytes (UTF-8), because legacy bcrypt hashes ignore anything longer. The same rules apply to `PATCH /me` and `PATCH /:id`. Login only requires non-empty values (password up to 1024 characters) so accounts created under earlier rules keep working.
 
 Errors: `400` (missing fields or limits, with `fields`), `409` (username taken)
 
@@ -168,7 +168,7 @@ Issues a one-time ticket (60 s validity) for authenticating SSE streams; see [Au
 ### POST `/logout`
 
 Invalidates the session server-side (the refresh cookie is scoped to
-`/auth`, so it reaches this endpoint) and clears the `refreshToken` cookie ,
+`/auth`, so it reaches this endpoint) and clears the `refreshToken` cookie
 on the current path as well as on legacy paths from earlier releases.
 
 ```
@@ -190,7 +190,7 @@ Updates the authenticated user's own profile. `currentPassword` is required, plu
 { "data": null }
 ```
 
-A rename onto an existing username answers `409`. Any profile change invalidates **all** existing sessions, the client must log in again, which is why the response carries no resource. Errors: `400`, `404`
+A rename onto an existing username answers `409`. Any profile change invalidates **all** existing sessions. The client must log in again, which is why the response carries no resource. Errors: `400`, `404`
 
 A wrong or missing `currentPassword` answers `400` with `fields.currentPassword` (not `401`, which would make the client refresh and sign out). Attempts on `PATCH /me` and `DELETE /me` are limited per user to 10 per 15-minute window (`AUTH_RATE_LIMIT.MAX_CREDENTIAL_CHANGES_PER_USER`); more answer `429`.
 
@@ -494,8 +494,6 @@ At least one field is required. `components` **replaces** the whole mix (one tra
 
 Each `parts` value is rounded to 2 decimals first and must then lie between `0.01` and `1000`, so `0.004` answers `400`.
 
-The former `POST` and `PATCH /:id/components` routes were removed: create and `PATCH /:id` carry the mix (`components` replaces it as a whole).
-
 ---
 
 ## Components: `/api/v2/components`
@@ -566,7 +564,7 @@ Admin only. Counts the distinct substrates that contain the component, of every 
 | DELETE | `/:id` | JWT | Delete single image by image id |
 | DELETE | `/:entityType/:entityId` | JWT | Delete all images for an entity |
 
-These routes manage image records. The bytes are served by a separate route outside the versioned API base path, `GET /uploads/:type/:file` (see [Serving files](#serving-files)). Clients address files by the `url`, `srcset` and variant URLs of the image object. The former `GET /:entityType/:entityId?size=` resize route is gone.
+These routes manage image records. The bytes are served by a separate route outside the versioned API base path, `GET /uploads/:type/:file` (see [Serving files](#serving-files)). Clients address files by the `url`, `srcset` and variant URLs of the image object.
 
 `entityType` must be one of: `plant`, `substrate`, `component`. Every route checks the caller against the entity the image belongs to:
 
@@ -756,7 +754,7 @@ Times are epoch milliseconds.
 }
 ```
 
-`sale_image_url`, `sale_old_price` and `sale_discount_pct` are `null` when unknown. `sale_first_seen_at` is when the item first appeared and drives the NEW flag on the client; `sale_scraped_at` is the last scrape that saw it. (`sale_scraped_at` used to be an ISO string.)
+`sale_image_url`, `sale_old_price` and `sale_discount_pct` are `null` when unknown. `sale_first_seen_at` is when the item first appeared and drives the NEW flag on the client; `sale_scraped_at` is the last scrape that saw it.
 
 ### GET `/` (SSE replay)
 

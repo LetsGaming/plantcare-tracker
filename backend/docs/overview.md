@@ -25,7 +25,7 @@ app.ts     →  /api/v2/auth
 | Language | TypeScript 6 (strict) |
 | Database | SQLite via `better-sqlite3` (WAL mode), Kysely queries and migrations |
 | Validation | Zod |
-| Auth | JWT (`jsonwebtoken`), bcrypt |
+| Auth | JWT (`jsonwebtoken`), scrypt password hashes (bcrypt only for older hashes) |
 | Image processing | Sharp, exif-parser |
 | Web scraping | Playwright (Chromium), Axios, node-html-parser |
 | AI | OpenAI GPT-4o-mini |
@@ -37,18 +37,23 @@ app.ts     →  /api/v2/auth
 
 ```
 backend/
-├── server.ts                  # Entry point, composition root
+├── server.ts                  # Entry point: env, database, listen, shutdown
 ├── tsconfig.json              # TypeScript config
 ├── vitest.config.ts           # Test runner config
 │
 ├── src/
+│   ├── app.ts                 # Builds the Fastify app
 │   ├── core/                  # Shared infrastructure (no business logic)
+│   │   ├── auth/              # Passwords, sessions, tokens, signed URLs
 │   │   ├── cache/             # CacheService interface + NodeCacheAdapter
+│   │   ├── config/            # Environment and shared constants
 │   │   ├── database/          # SQLite connection, Kysely schema types, migrations/
-│   │   ├── errors/            # AppError hierarchy (400–500)
+│   │   ├── errors/            # AppError hierarchy (400 to 503)
 │   │   ├── logging/           # Winston logger + AsyncLocalStorage
 │   │   ├── middleware/        # auth, errorHandler, requestId
-│   │   └── utils/             # formatToDBDate, ensureArray, filterDuplicatesById
+│   │   ├── pagination/        # Keyset paging and list query parsing
+│   │   ├── sse/               # Server-sent event streams
+│   │   └── utils/             # formatToDBDate, ensureArray, time conversion
 │   │
 │   ├── modules/
 │   │   ├── auth/              # JWT auth, sessions, tickets
@@ -68,6 +73,8 @@ backend/
 │
 └── tests/
     ├── contract/              # The app over HTTP against a real SQLite file
+    ├── integration/
+    ├── unit/
     ├── fixtures/
     └── helpers/
 ```

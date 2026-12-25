@@ -2,7 +2,7 @@
 
 ## Clean Architecture
 
-V2 follows [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) principles. **Every module** is split into the same four layers:
+The backend follows [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) principles. **Every module** is split into the same four layers:
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -31,10 +31,11 @@ Zod input schemas live in the **application** layer next to the use cases that c
 
 ### Example: Plants Module
 
-Every module mirrors this tree, plants, watering, substrate, components, images, sales, moreInfo, auth:
+Every module has these four layers and a `module.ts`:
 
 ```
 src/modules/plants/
+├── module.ts                    # URL prefix and plugin
 ├── domain/
 │   ├── Plant.ts                 # Plant entity + PlantRepository port
 │   └── SpeciesResolver.ts       # Species matching service + SpeciesCatalog port
@@ -42,7 +43,9 @@ src/modules/plants/
 │   └── PlantUseCases.ts         # GetAll, GetOne, Create, Update, Delete + zod schemas
 ├── infrastructure/
 │   ├── SQLitePlantRepository.ts # Implements PlantRepository with SQL
-│   └── SQLiteSpeciesCatalog.ts  # Implements SpeciesCatalog
+│   ├── SQLiteSpeciesCatalog.ts  # Implements SpeciesCatalog
+│   ├── plantQueries.ts          # Shared list and summary queries
+│   └── resolveSubstrate.ts      # Copy on use of public substrates
 └── presentation/
     ├── plantsController.ts      # Thin HTTP adapter (typed responses)
     └── plantsRoutes.ts          # Fastify plugin, hook wiring (composition root)
@@ -50,9 +53,9 @@ src/modules/plants/
 
 Two modules have additional ports beyond the repository:
 
-- **images**, `ImageStorage` (implemented by `LocalImageStorage`): decodes an upload once and writes three WebP variants (160, 480 and 1024 px) with a dominant-colour placeholder, extracts EXIF capture dates, deletes files and their variants. There is no resize-on-read route. The module's `uploadRoutes` serves the stored files on `GET /uploads/:type/:file`; `UploadAccess` decides per file: public entities are open, private ones need a URL signed for their owner (`core/auth/signedUrl.ts`), everything else answers `404`. Image DTOs carry signed URLs for signed-in callers. A future object-storage backend only has to satisfy this interface.
+- **images**: `ImageStorage` (implemented by `LocalImageStorage`): decodes an upload once and writes three WebP variants (160, 480 and 1024 px) with a dominant-colour placeholder, extracts EXIF capture dates, deletes files and their variants. There is no resize-on-read route. The module's `uploadRoutes` serves the stored files on `GET /uploads/:type/:file`; `UploadAccess` decides per file: public entities are open, private ones need a URL signed for their owner (`core/auth/signedUrl.ts`), everything else answers `404`. Image DTOs carry signed URLs for signed-in callers. A future object-storage backend only has to satisfy this interface.
   The module also exports `EntityImageCleanup` (`createImageCleanup()`): plants, substrates and components call it after deleting an entity, which removes the image rows and files. Cleanup failures are logged, never raised, because the entity is already gone.
-- **moreInfo**, `PlantGuideStreamer` (OpenAI adapter) and `PlantLinkSearcher` (7 scraper/API adapters), orchestrated by the `StreamPlantInfoUseCase`.
+- **moreInfo**: `PlantGuideStreamer` (OpenAI adapter) and `PlantLinkSearcher` (7 scraper/API adapters), orchestrated by the `StreamPlantInfoUseCase`.
 
 ## Dependency Injection
 
@@ -82,7 +85,7 @@ const repo: PlantRepository = {
 const plants = plantUseCases(repo, images);
 ```
 
-Create and update use cases return the **full, freshly-read resource** (create → read-back), so controllers contain no orchestration, they parse HTTP inputs, call one use case, and shape the response.
+Create and update use cases return the **full, freshly-read resource** (create → read-back), so controllers contain no orchestration. They parse HTTP inputs, call one use case, and shape the response.
 
 ## Adding a Module
 
@@ -97,16 +100,16 @@ Create and update use cases return the **full, freshly-read resource** (create �
 
 Single source of truth for values that must agree across files:
 
-- **`constants.ts`**: `HTTP_STATUS` (success codes used by controllers), `AUTH` (bcrypt cost, session limits, refresh cookie name/lifetimes, SSE ticket TTL), `AUTH_RATE_LIMIT`, `USER_RATE_LIMIT`, `SSE` (heartbeat interval, chunk size, event names)
+- **`constants.ts`**: `HTTP_STATUS` (success codes used by controllers), `AUTH` (session limits, refresh cookie name/lifetimes, SSE ticket TTL), `AUTH_RATE_LIMIT`, `USER_RATE_LIMIT`, `SSE` (heartbeat interval, chunk size, event names)
 - **`env.ts`**: the only reader of `process.env`. `loadConfig()` returns a typed, validated `AppConfig` (ports, origins, database and upload paths, JWT settings, OpenAI key, headless flag, trusted proxy hops, sales refresher settings, image backfill and upload pixel limit, stdout logging) and throws when `JWT_SECRET` or `JWT_REFRESH_SECRET` is missing or a numeric setting is not a plain integer inside its bounds; `getConfig()` memoizes it. `server.ts` resolves it first thing so a misconfigured process fails at boot.
 - **`apiVersion.ts`**: `getApiVersionPath()` / `getApiBasePath()` resolve `/api/vX` from `API_VERSION_PATH` or package.json (used by `app.ts` and the auth module's cookie scoping)
 - **`uploads.ts`**: `STATIC_UPLOADS_ROUTE` + `getUploadsDirectory()`, plus `toStoredImagePath()` (the origin-free path persisted for an upload) and `toPublicImageUrl()` (adds `PUBLIC_BASE_URL`, else the request origin held in `requestContext`, to a stored path). Repositories apply it on read, so responses keep absolute URLs.
 
-Error status codes are **not** listed here, each `AppError` subclass owns its code (see [Error Handling](./error-handling.md)).
+Error status codes are **not** listed here. Each `AppError` subclass owns its code (see [Error Handling](./error-handling.md)).
 
 ### `core/validation/`
 
-`parseOrThrow(schema, input, message)`, runs a zod schema and converts failures into a `ValidationError` carrying a `fields` map (`{ "species": "Species is required" }`). Used by every use case.
+`parseOrThrow(schema, input, message)` runs a zod schema and converts failures into a `ValidationError` carrying a `fields` map (`{ "species": "Species is required" }`). Used by every use case.
 
 ### `core/errors/`
 
@@ -119,7 +122,10 @@ AppError (base)
 ├── ForbiddenError     403
 ├── NotFoundError      404
 ├── ConflictError      409
-└── InternalError      500
+├── PayloadTooLargeError 413
+├── TooManyRequestsError 429
+├── InternalError      500
+└── ServiceUnavailableError 503
 ```
 
 ### `core/auth/`
@@ -147,15 +153,15 @@ Scope predicates stay literals (`p.is_public = 1`, never a bound parameter) so S
 - **`rateLimit.ts`**: `createLimiter(app, options)` returns a `preHandler` hook with its own bucket (several limiters can guard one route); `perUserKey`
 - **`requestId.ts`**: request id generation (a client id is honored only when short and URL-safe) and the `AsyncLocalStorage` request context
 - **`types.ts`**: `Handler`, `Hook`, `numericParam`, and the `request.user` augmentation
-- **`errorHandler.ts`**, `globalErrorHandler` (maps `AppError` to the JSON error envelope) + `notFoundHandler`
-- **`requestId.ts`**, assigns UUID per request, stores in `AsyncLocalStorage`
+- **`errorHandler.ts`**: `globalErrorHandler` (maps `AppError` to the JSON error envelope) and `notFoundHandler`
+- **`healthRoutes.ts`**: the health endpoints
 
 ### `core/sse/`
 
-Server-Sent Events as a cross-cutting transport concern (previously `SseManager` lived inside the sales module and was imported across module boundaries by moreInfo):
+Server-sent events, shared by the sales and moreInfo modules:
 
-- **`SseManager.ts`**, stream writer: headers, heartbeat, `send`, `sendUnique` (id-deduplicated, chunked), terminal `end` (`event: done`), `fail` (`event: error`), `dispose`
-- **`sseEndpoint.ts`**, `createSseEndpoint({ name, errorMessage, doneMessage?, prepare?, run })`: the shared lifecycle every SSE route uses. `prepare` runs **before** the stream opens, so validation failures still return a regular JSON 400; after the headers are on the wire, failures become `error` events.
+- **`SseManager.ts`**: stream writer: headers, heartbeat, `send`, `sendUnique` (id-deduplicated, chunked), terminal `end` (`event: done`), `fail` (`event: error`), `dispose`
+- **`sseEndpoint.ts`**: `createSseEndpoint({ name, errorMessage, doneMessage?, prepare?, run })`: the shared lifecycle every SSE route uses. `prepare` runs **before** the stream opens, so validation failures still return a regular JSON 400; after the headers are on the wire, failures become `error` events.
 
 ### `core/logging/`
 
@@ -185,15 +191,15 @@ interface CacheService {
 
 - **`db.ts`**: the better-sqlite3 connection (WAL, foreign keys on) and a Kysely instance over it. Repositories use `getKysely()` for typed queries and transactions; `getSqlite()` is the raw handle for health checks and the synchronous source-health store. `initDatabase()` applies pending migrations and must finish before the server listens.
 - **`schema.ts`**: the `Database` interface (one type per table) that Kysely checks queries against. Keep it in step with the migrations.
-- **`migrations/`**: ordered migrations registered in `index.ts`. `0001_baseline` is idempotent, so it is simply recorded on databases created before migrations existed. Kysely keeps the history in the `kysely_migration` table. Add schema changes as new numbered files; never edit an applied one.
+- **`migrations/`**: every `NNNN_name.ts` file in the folder, applied in file name order (`migrations.ts`). `0001_baseline` is idempotent, so it is simply recorded on databases created before migrations existed. Kysely keeps the history in the `kysely_migration` table. Add schema changes as new numbered files; never edit an applied one.
 
 ### `core/utils/`
 
 Pure utility functions with no side effects:
 
-- `formatToDBDate(input)`, converts timestamp/Date/string to SQL `DATETIME` string format
-- `ensureArray(value)`, normalizes any value to an array (including index-keyed objects from form serializers)
-- `filterDuplicatesById(items, key)`, deduplicates arrays by a key (used for public + private merge)
+- `formatToDBDate(input)`: converts timestamp/Date/string to SQL `DATETIME` string format
+- `ensureArray(value)`: normalizes any value to an array (including index-keyed objects from form serializers)
+- `toEpochMillis(input)` / `toEpochSeconds(input)` (`time.ts`): convert client and EXIF timestamps
 
 ## Module: Sales
 
@@ -247,6 +253,7 @@ After a strategy is accepted on page 1, `scrapers/fieldChecks.ts` inspects the i
 ```
 GET /more-info?ticket=...&plantName=...
   └── makeAuthenticateSSE({ loadUserFromDb: true })   ← DB lookup for full user data
+  └── rejectGuests                                    ← the AI guide costs money
   └── createSseEndpoint
         ├── prepare: parsePlantInfoQuery()             ← 400 as JSON before stream opens
         └── run: StreamPlantInfoUseCase.execute()

@@ -15,7 +15,7 @@ Both tokens embed the `sid`. The access token is only accepted while its session
 Client                          Server
   │                               │
   │  POST /auth/login             │
-  │  { username, password }  ───► │  1. Validate credentials (bcrypt)
+  │  { username, password }  ───► │  1. Validate credentials (scrypt)
   │                               │  2. Generate access + refresh tokens
   │                               │  3. Create a session (sid) in the session store
   │  { accessToken }         ◄─── │  4. Set refreshToken cookie (httpOnly)
@@ -65,7 +65,7 @@ POST /auth/login/guest
   → Sets refreshToken cookie (same /auth path scope as a regular login, 1h expiry)
 ```
 
-All guests share one account but each guest login gets its own session, so concurrent guests do not end each other's sessions (up to `AUTH.MAX_GUEST_SESSIONS`). The `guestReadOnly` middleware is mounted once before the routers and answers `403` to any non-GET, non-HEAD, non-OPTIONS request from a guest with a live session, except the session endpoints. The shared guest account cannot be edited or deleted through the profile or admin routes.
+All guests share one account but each guest login gets its own session, so concurrent guests do not end each other's sessions (up to `AUTH.MAX_GUEST_SESSIONS`). The `makeGuestReadOnly` hook is registered once on the API prefix and answers `403` to any non-GET, non-HEAD, non-OPTIONS request from a guest with a live session, except the session endpoints. The shared guest account cannot be edited or deleted through the profile or admin routes.
 
 ## SSE Ticket Authentication
 
@@ -95,7 +95,7 @@ A bad, used or expired ticket answers `401`. Ticket creation and the AI stream a
 | User | `user` | CRUD on own plants, substrates, watering records |
 | Guest | `guest` | GET only |
 
-The `isAdmin` middleware checks `req.user.role === 'admin'` (case-insensitive). The guest restriction is enforced once by `guestReadOnly`, before any router, so new mutating routes are covered by default.
+The `isAdmin` hook checks `request.user.role === 'admin'` (case-insensitive). The guest restriction is enforced once by `makeGuestReadOnly`, before any route, so new mutating routes are covered by default.
 
 ## Session Store
 
@@ -115,26 +115,26 @@ The Fastify hooks live in `src/core/middleware/auth.ts`; tokens and stores live 
 
 ### `authenticateToken`
 
-Validates the bearer access token and checks that its session is alive. Answers `401` otherwise. Sets `req.user` on success.
+Validates the bearer access token and checks that its session is alive. Answers `401` otherwise. Sets `request.user` on success.
 
 ```typescript
-router.get('/protected', authenticateToken, handler);
+app.get('/protected', { onRequest: authenticateToken }, handler);
 ```
 
 ### `optionalAuthenticateToken`
 
-Like `authenticateToken`, but never blocks the request. `req.user` is set if a valid token is present, `undefined` otherwise. Used for `GET /plants` so public plants are visible without login.
+Like `authenticateToken`, but never blocks the request. `request.user` is set if a valid token is present, `undefined` otherwise. Used for `GET /plants` so public plants are visible without login.
 
 ```typescript
-router.get('/', optionalAuthenticateToken, handler);
+app.get('/', { onRequest: optionalAuthenticateToken }, handler);
 ```
 
 ### `isAdmin`
 
-Requires `req.user.role === 'admin'`. Must be placed after `authenticateToken`.
+Requires `request.user.role === 'admin'`. Must be placed after `authenticateToken`.
 
 ```typescript
-router.post('/admin', authenticateToken, isAdmin, handler);
+app.post('/admin', { onRequest: [authenticateToken, isAdmin] }, handler);
 ```
 
 ### `makeGuestReadOnly`
@@ -147,14 +147,14 @@ app.addHook("onRequest", makeGuestReadOnly(apiBase));
 
 ### `makeAuthenticateSSE(options)`
 
-The single SSE authenticator (the former standalone `authenticateSSE` variant is merged into it). Validates the one-time ticket and burns it, then populates `req.user`:
+The SSE authenticator. It validates the one-time ticket, burns it, then sets `request.user`:
 
-- `makeAuthenticateSSE()`, no DB lookup; `req.user` carries only `{ id, username: '', role: 'user' }`. Used by sales.
+- `makeAuthenticateSSE()`: no DB lookup; `request.user` carries only `{ id, username: '', role: 'user' }`. Used by sales.
   User id `0` is a valid identity.
-- `makeAuthenticateSSE({ loadUserFromDb: true })`, additionally loads username and role from the database. Used by moreInfo.
+- `makeAuthenticateSSE({ loadUserFromDb: true })`: also loads username and role from the database. Used by moreInfo.
 
 ```typescript
-router.get('/', makeAuthenticateSSE({ loadUserFromDb: true }), sseHandler);
+app.get('/', { onRequest: makeAuthenticateSSE({ loadUserFromDb: true }) }, sseHandler);
 ```
 
 ---
