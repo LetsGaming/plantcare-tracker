@@ -23,7 +23,7 @@ export interface NotModified {
 
 const NOT_MODIFIED: NotModified = Object.freeze({ notModified: true as const });
 
-export interface GetOptions {
+interface GetOptions {
   /**
    * Sends If-None-Match from the last response for this exact URL (path plus
    * query) and resolves `NotModified` on 304. Opt in only when the caller
@@ -366,7 +366,7 @@ function get<T>(
 export type StreamDone = { total?: number; status?: string };
 
 /** Why a stream ended: its `done` event, an error, the caller's cleanup, or the session ending. */
-export type StreamCloseReason = "done" | "error" | "closed" | "aborted";
+type StreamCloseReason = "done" | "error" | "closed" | "aborted";
 
 export interface StreamOptions {
   /** Silence after which the stream fails (default 60 s). */
