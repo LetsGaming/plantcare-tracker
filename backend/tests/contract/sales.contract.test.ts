@@ -5,8 +5,9 @@ import type { SalesRefresher } from '../../src/modules/sales/application/SalesRe
 import { API, createContractApp, type ContractApp } from './harness';
 import { parseSse, ticketFor } from './support';
 
-/** 'ok' answers the items, 'throw' rejects, 'hang' never settles. */
-type SourceMode = 'ok' | 'throw' | 'hang';
+/** 'ok' answers the items, 'throw' rejects, 'hang' never settles, 'gate' waits for openGate. */
+type SourceMode = 'ok' | 'throw' | 'hang' | 'gate';
+let openGate: () => void = () => {};
 let mode: SourceMode = 'ok';
 let fetchCalls = 0;
 
@@ -25,6 +26,7 @@ const fakeSource = (
     fetchCalls++;
     if (options.fail || mode === 'throw') throw new Error('boom');
     if (mode === 'hang') return new Promise<RawSaleItem[]>(() => {});
+    if (mode === 'gate') await new Promise<void>((resolve) => (openGate = resolve));
     return items;
   },
 });
@@ -346,6 +348,7 @@ describe('GET /sales/health', () => {
       last_error: null,
       issues: [],
       updated_at: expect.any(String),
+      checking: false,
     });
   });
 
@@ -363,38 +366,76 @@ describe('GET /sales/health', () => {
   });
 });
 
+const healthOf = async (key: string) => {
+  const admin = await app.signIn('admin');
+  const res = await app.client.request({
+    method: 'get',
+    url: `${API}/sales/health`,
+    headers: admin.auth,
+  });
+  return res.body.data.find((r: { source_key: string }) => r.source_key === key);
+};
+
+const recheck = async (key: string) => {
+  const admin = await app.signIn('admin');
+  return app.client.request({
+    method: 'post',
+    url: `${API}/sales/health/${key}/check`,
+    headers: admin.auth,
+  });
+};
+
+const settled = (key: string) =>
+  vi.waitFor(async () => expect((await healthOf(key)).checking).toBe(false));
+
 describe('POST /sales/health/:key/check', () => {
-  it('re-scrapes one source through the refresher and answers its updated health row', async () => {
+  it('answers 202 at once and re-scrapes through the refresher in the background', async () => {
     const spy = vi.spyOn(refresher, 'refreshSource');
     try {
-      const admin = await app.signIn('admin');
-      const res = await app.client.request({
-        method: 'post',
-        url: `${API}/sales/health/reporting/check`,
-        headers: admin.auth,
-      });
-      expect(res.status).toBe(200);
+      const res = await recheck('reporting');
+      expect(res.status).toBe(202);
+      expect(res.body).toEqual({ data: { key: 'reporting', checking: true } });
       expect(spy).toHaveBeenCalledWith('reporting');
-      expect(res.body.data).toMatchObject({
-        source_key: 'reporting',
+      await settled('reporting');
+      expect(await healthOf('reporting')).toMatchObject({
         status: 'degraded',
         active_strategy: 'selector',
         last_error: 'shopifyJson: unexpected response',
         issues: [{ code: 'images_missing', affected: 1, total: 2 }],
+        checking: false,
       });
     } finally {
       spy.mockRestore();
     }
   });
 
-  it('answers 502 when the source fails and never recorded a health row', async () => {
-    const admin = await app.signIn('admin');
-    const res = await app.client.request({
-      method: 'post',
-      url: `${API}/sales/health/broken/check`,
-      headers: admin.auth,
-    });
-    expect(res.status).toBe(502);
+  it('reports checking while it runs and starts nothing new on a second click', async () => {
+    mode = 'gate';
+    const before = fetchCalls;
+    try {
+      expect((await recheck('alpha')).status).toBe(202);
+      await vi.waitFor(() => expect(fetchCalls).toBe(before + 1));
+      expect((await recheck('alpha')).status).toBe(202);
+      expect((await healthOf('alpha')).checking).toBe(true);
+      expect((await healthOf('beta')).checking).toBe(false);
+      expect(fetchCalls).toBe(before + 1);
+    } finally {
+      mode = 'ok';
+      openGate();
+    }
+    await settled('alpha');
+  });
+
+  it('answers 202 for a failing source and survives a run that rejects', async () => {
+    expect((await recheck('broken')).status).toBe(202);
+    await settled('broken');
+
+    const spy = vi.spyOn(refresher, 'refreshSource').mockRejectedValueOnce(new Error('kaputt'));
+    try {
+      expect((await recheck('broken')).status).toBe(202);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('answers 404 for unknown and search keys', async () => {

@@ -733,7 +733,7 @@ Consumes the snapshot (once, only by the user who created it; otherwise `404`).
 | GET | `/summary` | JWT | Counts for the NEW badge and staleness checks |
 | GET | `/:id` | JWT | One sale with its price history |
 | GET | `/health` | admin | Health of every scrape source |
-| POST | `/health/:key/check` | admin | Refresh one source now and return its health |
+| POST | `/health/:key/check` | admin | Start a refresh of one source in the background |
 
 Sales are scraped **in the background** by a refresher (see `SALES_REFRESH_*` in [Setup](./setup.md)) and stored in the database. No request triggers a scrape: the stream and the two read routes only read what the refresher stored. A freshly started server warms its sources shortly after listening (`SALES_REFRESH_WARM_DELAY_MS`), so the first seconds can return an empty list.
 
@@ -821,12 +821,14 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
       "last_failure_at": null,
       "last_error": null,
       "issues": [{ "code": "images_missing", "affected": 12, "total": 19 }],
-      "updated_at": "2026-10-06T10:00:00.000Z"
+      "updated_at": "2026-10-06T10:00:00.000Z",
+      "checking": false
     }
   ]
 }
 ```
 
+- `checking`: `true` while a refresh of this source runs, started by the schedule or by an admin.
 - `status`: `ok` (primary extraction strategy works and the data is sound), `degraded` (a fallback strategy carries the source, or `issues` is not empty), `failing` (no strategy produced usable data) or `unknown` (not scraped yet).
 - `kind`: `sales` for the shops above, `search` for the plant link searchers used by `/more-info`. Search rows use the key `search:<shop>`.
 - `active_strategy`: `shopifyJson`, `jsonLd`, `selector` or `heuristic`.
@@ -837,7 +839,7 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
   - `old_price_missing`: more than 20% of the items have no old price.
   - `names_missing`: more than 20% of the items have no name.
 
-`POST /api/v2/sales/health/:key/check` refreshes that one source now (within the shared scrape limits, so it can be queued behind running scrapes), stores the items it finds and answers with the updated row in the same shape (`{ "data": { ... } }`). Unknown or `search` keys answer 404.
+`POST /api/v2/sales/health/:key/check` starts a refresh of that one source and answers `202` at once with `{ "data": { "key": "jungleLeaves", "checking": true } }`. The refresh runs in the background within the shared scrape limits, so it can be queued behind running scrapes, and stores the items it finds. Poll `GET /health` until `checking` is `false`, then read the result from that row. While a refresh runs, another call starts nothing new. Unknown or `search` keys answer 404.
 
 ---
 

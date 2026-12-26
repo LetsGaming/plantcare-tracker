@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SalesSource } from '../../src/modules/sales/domain/SalesSource';
 import type { RawSaleItem } from '../../src/modules/sales/domain/Sale';
 import type { SourceHealthTracker } from '../../src/core/scrapeHealth';
@@ -384,8 +384,17 @@ describe('admin recheck', () => {
       url: `${API}/sales/health/ctl/check`,
       headers: admin.auth,
     });
-    expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({
+    expect(res.status).toBe(202);
+    const ctlHealth = async () => {
+      const list = await app.client.request({
+        method: 'get',
+        url: `${API}/sales/health`,
+        headers: admin.auth,
+      });
+      return list.body.data.find((r: { source_key: string }) => r.source_key === 'ctl');
+    };
+    await vi.waitFor(async () => expect((await ctlHealth()).checking).toBe(false));
+    expect(await ctlHealth()).toMatchObject({
       source_key: 'ctl',
       kind: 'sales',
       seller: CTL_SELLER,

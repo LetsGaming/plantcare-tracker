@@ -1,13 +1,16 @@
 import type { Handler } from '../../../core/middleware';
 import type { SalesSource } from '../domain/SalesSource';
 import type { SourceHealth, SourceHealthTracker } from '../../../core/scrapeHealth';
-import { AppError, NotFoundError } from '../../../core/errors/AppError';
+import { NotFoundError } from '../../../core/errors/AppError';
+import { createModuleLogger } from '../../../core/logging';
+
+const log = createModuleLogger('SourceHealthController');
 
 export interface SourceHealthListResponse {
-  data: SourceHealth[];
+  data: (SourceHealth & { checking: boolean })[];
 }
-export interface SourceHealthResponse {
-  data: SourceHealth;
+export interface SourceRecheckResponse {
+  data: { key: string; checking: true };
 }
 
 export interface SourceHealthController {
@@ -16,7 +19,8 @@ export interface SourceHealthController {
 }
 
 export interface SourceRefresh {
-  refreshSource(key: string): Promise<{ status: string }>;
+  refreshSource(key: string): Promise<unknown>;
+  isRefreshing(key: string): boolean;
 }
 
 export const createSourceHealthController = (
@@ -25,28 +29,26 @@ export const createSourceHealthController = (
   refresher: SourceRefresh,
 ): SourceHealthController => ({
   listHealth: async () => {
+    const rows = tracker.list(
+      sources.map((s) => ({ key: s.key, seller: s.seller, kind: 'sales' as const })),
+    );
     const body: SourceHealthListResponse = {
-      data: tracker.list(
-        sources.map((s) => ({ key: s.key, seller: s.seller, kind: 'sales' as const })),
-      ),
+      data: rows.map((row) => ({ ...row, checking: refresher.isRefreshing(row.source_key) })),
     };
     return body;
   },
 
-  recheckSource: async (req) => {
+  recheckSource: async (req, reply) => {
     const source = sources.find((s) => s.key === (req.params as { key: string }).key);
     if (!source) throw new NotFoundError('Source');
 
-    const outcome = await refresher.refreshSource(source.key);
+    // A scrape can outlast the request timeouts of proxies, so clients poll the health list.
+    void refresher.refreshSource(source.key).catch((err: unknown) => {
+      log.error(`[${source.key}] Recheck failed`, { err });
+    });
 
-    const health = tracker.get(source.key);
-    if (!health) {
-      if (outcome.status === 'failed') {
-        throw new AppError(`Source ${source.key} could not be reached`, 502);
-      }
-      throw new NotFoundError('Source health');
-    }
-    const body: SourceHealthResponse = { data: health };
+    reply.code(202);
+    const body: SourceRecheckResponse = { data: { key: source.key, checking: true } };
     return body;
   },
 });

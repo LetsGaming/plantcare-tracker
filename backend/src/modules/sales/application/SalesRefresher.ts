@@ -107,6 +107,10 @@ export class SalesRefresher {
     return run;
   }
 
+  isRefreshing(key: string): boolean {
+    return this.inFlight.has(key);
+  }
+
   refreshAll(): Promise<RefreshOutcome[]> {
     return Promise.all(this.byPriority().map((source) => this.refreshSource(source.key)));
   }
