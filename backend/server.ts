@@ -17,6 +17,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 import { initDatabase, closeDb } from './src/core/database/db';
 
 import { logger } from './src/core/logging';
+import { logProxyTrust } from './src/core/logging/startupLog';
 import { buildApp } from './src/app';
 import { getConfig } from './src/core/config';
 import {
@@ -30,7 +31,7 @@ import { closeAllStreams } from './src/core/sse';
 import { createShutdownHandler } from './src/core/shutdown';
 import { closeBrowser } from './src/modules/sales/infrastructure/HttpFetcher';
 
-const { port: PORT } = getConfig();
+const { port: PORT, trustProxyHops } = getConfig();
 let app: FastifyInstance | undefined;
 let maintenance: MaintenanceScheduler | undefined;
 
@@ -46,6 +47,7 @@ const start = async (): Promise<void> => {
   );
   maintenance.start();
   logger.info(`V2 server running on port ${PORT}`);
+  logProxyTrust(trustProxyHops, logger);
 };
 
 const releaseResources = async (): Promise<void> => {
