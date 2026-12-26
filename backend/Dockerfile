@@ -27,6 +27,7 @@ RUN --mount=type=cache,id=pnpm-backend,target=/pnpm/store \
 FROM deps AS build
 COPY tsconfig.json tsconfig.build.json server.ts ./
 COPY src ./src
+COPY care ./care
 RUN pnpm run build
 
 FROM deps AS prod-deps

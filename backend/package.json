@@ -8,7 +8,7 @@
   "scripts": {
     "predev": "node scripts/ensure-env.mjs",
     "dev": "tsx watch server.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('care', 'dist/care', { recursive: true })\"",
     "start": "node scripts/start.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
