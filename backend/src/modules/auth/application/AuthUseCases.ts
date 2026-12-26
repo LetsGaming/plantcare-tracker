@@ -140,13 +140,13 @@ export const authUseCases = ({
     const updated = await users.update(userId, updateFields);
     if (!updated) throw new NotFoundError('User');
 
-    sessionStore.deleteAll(userId);
+    await sessionStore.deleteAll(userId);
   };
 
   const deleteProfile = async (userId: number): Promise<void> => {
     const removed = await accounts.deleteAccount(userId);
     if (!removed) throw new NotFoundError('User');
-    sessionStore.deleteAll(userId);
+    await sessionStore.deleteAll(userId);
     await files.removeFiles(removed);
   };
 
@@ -188,11 +188,11 @@ export const authUseCases = ({
       return issueSession({ id: guest.id, username: guest.username, role: guest.role });
     },
 
-    refresh: (refreshToken: string | undefined): string => {
+    refresh: async (refreshToken: string | undefined): Promise<string> => {
       if (!refreshToken) throw new UnauthorizedError('Refresh token required');
 
       const claims = verifyRefreshToken(refreshToken);
-      if (!claims || !sessionStore.has(claims.id, claims.sid)) {
+      if (!claims || !(await sessionStore.has(claims.id, claims.sid))) {
         throw new UnauthorizedError('Invalid refresh token');
       }
 
@@ -202,10 +202,10 @@ export const authUseCases = ({
       );
     },
 
-    logout: (refreshToken: string | undefined): void => {
+    logout: async (refreshToken: string | undefined): Promise<void> => {
       if (!refreshToken) return;
       const claims = verifyRefreshToken(refreshToken, { ignoreExpiration: true });
-      if (claims) sessionStore.end(claims.id, claims.sid);
+      if (claims) await sessionStore.end(claims.id, claims.sid);
     },
 
     requestTicket: (userId: number): string => ticketStore.create(userId),

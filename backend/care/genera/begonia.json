@@ -1,0 +1,71 @@
+{
+  "genus": "Begonia",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright light without intense direct sun; an east window with some morning sun works well. Many begonias also do well in partial shade.",
+      "de": "Helles Licht ohne starke direkte Sonne; ein Ostfenster mit etwas Morgensonne passt gut. Viele Begonien gedeihen auch im Halbschatten.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-begonias-iowa",
+        "https://plants.ces.ncsu.edu/plants/begonia/"
+      ]
+    },
+    "water": {
+      "en": "Keep the mix evenly moist but never wet for long, as begonias rot easily. Water at the base and keep the leaves dry.",
+      "de": "Halte die Erde gleichmäßig feucht, aber nie längere Zeit nass, denn Begonien faulen leicht. Gieße von unten an die Erde und halte die Blätter trocken.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-begonias-iowa",
+        "https://plants.ces.ncsu.edu/plants/begonia/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/begonias/"
+      ]
+    },
+    "humidity": {
+      "en": "Begonias like humid air. Rex begonias are particularly demanding: they need more than 75 percent and suit terrariums.",
+      "de": "Begonien mögen feuchte Luft. Rex-Begonien sind besonders anspruchsvoll: Sie brauchen über 75 Prozent und eignen sich für Terrarien.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/begonia/",
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-begonias-iowa"
+      ]
+    },
+    "temperature": {
+      "en": "Warm conditions of about 16 to 27 °C are ideal. Do not let them get colder than about 13 °C.",
+      "de": "Warme Bedingungen von etwa 16 bis 27 °C sind ideal. Kälter als etwa 13 °C sollte es nicht werden.",
+      "minC": 13,
+      "maxC": 27,
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-begonias-iowa",
+        "https://plants.ces.ncsu.edu/plants/begonia/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining mix high in organic matter with a slightly acidic pH of about 5.5 to 6.5.",
+      "de": "Verwende eine gut durchlässige, humusreiche Erde mit leicht saurem pH-Wert von etwa 5,5 bis 6,5.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/begonia/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/begonias/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Fertilise a few times a year with a controlled release fertiliser. This advice from the University of Florida covers begonias in general, including outdoor plantings.",
+      "de": "Dünge ein paar Mal im Jahr mit einem Langzeitdünger. Diese Empfehlung der University of Florida gilt für Begonien allgemein, auch im Freiland.",
+      "sources": ["https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/begonias/"]
+    },
+    "toxicity": {
+      "en": "Toxic to cats, dogs and horses because of soluble calcium oxalates, mostly in the underground parts. It can cause vomiting and drooling in dogs and cats and kidney failure in grazing animals; the sap can irritate skin.",
+      "de": "Giftig für Katzen, Hunde und Pferde wegen löslicher Oxalate, vor allem in den unterirdischen Teilen. Bei Hunden und Katzen sind Erbrechen und Speichelfluss möglich, bei Weidetieren Nierenversagen; der Saft kann die Haut reizen.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/begonia",
+        "https://plants.ces.ncsu.edu/plants/begonia/"
+      ]
+    },
+    "problems": {
+      "en": "Root and stem rot from too much water are the main risk. Powdery mildew, grey mould and bacterial leaf spot can appear, as can mealybugs, mites, scale, whiteflies and thrips. Good air flow helps.",
+      "de": "Das Hauptrisiko ist Wurzel- und Stängelfäule durch zu viel Wasser. Möglich sind auch Mehltau, Grauschimmel und bakterielle Blattflecken sowie Wollläuse, Milben, Schildläuse, Weiße Fliegen und Thripse. Gute Luftbewegung hilft.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/begonia/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/begonias/"
+      ]
+    }
+  }
+}

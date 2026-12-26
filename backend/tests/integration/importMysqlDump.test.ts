@@ -83,6 +83,20 @@ describe('importMysqlDump', () => {
     ]);
   });
 
+  it('leaves the search index matching the rows, also on a second import', async () => {
+    const file = targetPath();
+    await importMysqlDump(dump, file);
+    await importMysqlDump(dump, file);
+
+    const db = new BetterSqlite3(file);
+    for (const table of ['plants', 'species', 'substrates', 'components']) {
+      expect(() =>
+        db.exec(`INSERT INTO ${table}_fts (${table}_fts, rank) VALUES ('integrity-check', 1)`),
+      ).not.toThrow();
+    }
+    db.close();
+  });
+
   it('maps images to their entities', async () => {
     const file = targetPath();
     await importMysqlDump(dump, file);

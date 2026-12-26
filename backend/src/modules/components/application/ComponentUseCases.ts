@@ -11,6 +11,7 @@ import type { Page } from '../../../core/pagination';
 import { NotFoundError, InternalError } from '../../../core/errors';
 import { parseOrThrow } from '../../../core/validation';
 import { NAME_MAX_LENGTH } from '../../../core/config/constants';
+import { cachedLookup, LOOKUP_TTL_MS } from '../../../core/cache';
 import type { EntityImageCleanup } from '../../images/domain/Image';
 
 export const CreateComponentSchema = z.object({
@@ -32,14 +33,16 @@ export interface ComponentListResult {
   total?: number;
 }
 
-export const FINENESS_LEVELS_TTL_MS = 3_600_000;
-
 export const componentUseCases = (
   repo: ComponentRepository,
   images: EntityImageCleanup,
   now: () => number = Date.now,
 ) => {
-  let levelCache: { levels: FinenessLevel[]; expiresAt: number } | null = null;
+  const finenessLevels = cachedLookup<FinenessLevel[]>(
+    () => repo.findFinenessLevels(),
+    LOOKUP_TTL_MS,
+    now,
+  );
 
   const readBack = async (id: number): Promise<ComponentDetail> => {
     const component = await repo.findById(id);
@@ -54,13 +57,7 @@ export const componentUseCases = (
       return { page, total: await repo.count(query.q) };
     },
 
-    finenessLevels: async (): Promise<FinenessLevel[]> => {
-      const time = now();
-      if (levelCache && levelCache.expiresAt > time) return levelCache.levels;
-      const levels = await repo.findFinenessLevels();
-      levelCache = { levels, expiresAt: time + FINENESS_LEVELS_TTL_MS };
-      return levels;
-    },
+    finenessLevels,
 
     get: readBack,
 

@@ -1,0 +1,73 @@
+{
+  "genus": "Schefflera",
+  "synonyms": ["Heptapleurum"],
+  "fields": {
+    "light": {
+      "en": "Give medium to bright filtered light, for example several hours at an east, west or curtained south window. Direct sun can burn the leaves; too little light causes yellowing and weak stems.",
+      "de": "Ein mittel bis sehr heller Platz mit gefiltertem Licht ist gut, etwa einige Stunden am Ost-, West- oder beschatteten Südfenster. Direkte Sonne kann die Blätter verbrennen, Lichtmangel führt zu gelben Blättern und schwachen Trieben.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/schefflera-2/",
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b636"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly, then let the soil dry before watering again (Clemson says to about 1 cm deep). Water a little less from autumn to late winter and never leave the pot in water.",
+      "de": "Gieße durchdringend und lass die Erde dann abtrocknen, laut Clemson etwa 1 cm tief. Von Herbst bis Spätwinter etwas weniger gießen und den Topf nie im Wasser stehen lassen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/schefflera-2/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b636",
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+      ]
+    },
+    "humidity": {
+      "en": "It likes higher humidity. Set the pot on a tray of wet pebbles without letting it sit in the water.",
+      "de": "Sie mag höhere Luftfeuchtigkeit. Stelle den Topf auf eine Schale mit nassen Kieseln, ohne dass er im Wasser steht.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b636"
+      ]
+    },
+    "temperature": {
+      "en": "Days of about 18 to 24 °C and nights above 16 °C are ideal. Keep it away from draughts, radiators and air conditioning.",
+      "de": "Ideal sind tagsüber etwa 18 bis 24 °C und nachts über 16 °C. Halte sie von Zugluft, Heizkörpern und Klimaanlagen fern.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/schefflera-2/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b636"
+      ],
+      "minC": 16,
+      "maxC": 24
+    },
+    "substrate": {
+      "en": "Use a well-drained potting mix rich in organic matter. Slow drainage encourages root rot.",
+      "de": "Verwende eine gut durchlässige, humusreiche Erde. Schlechter Wasserabzug fördert Wurzelfäule.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b636",
+        "https://hgic.clemson.edu/factsheet/schefflera-2/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed regularly with a liquid or slow-release houseplant fertiliser, following the label. In low light it needs less.",
+      "de": "Dünge regelmäßig mit flüssigem oder Langzeit-Zimmerpflanzendünger nach Packungsangabe. Bei wenig Licht braucht sie weniger.",
+      "sources": ["https://hgic.clemson.edu/factsheet/schefflera-2/"]
+    },
+    "toxicity": {
+      "en": "Toxic to dogs and cats. The calcium oxalate crystals cause burning and irritation of the mouth, drooling, vomiting and trouble swallowing.",
+      "de": "Giftig für Hunde und Katzen. Die Calciumoxalat-Kristalle verursachen Brennen und Reizungen im Maul, Speicheln, Erbrechen und Schluckbeschwerden.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/schefflera",
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Spider mites, mealybugs and scale are the usual pests. Leaf drop follows soil that is too wet or too dry, low humidity or cold.",
+      "de": "Typische Schädlinge sind Spinnmilben, Wollläuse und Schildläuse. Blattfall entsteht durch zu nasse oder zu trockene Erde, trockene Luft oder Kälte.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/schefflera-2/",
+        "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+      ]
+    }
+  }
+}

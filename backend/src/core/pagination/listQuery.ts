@@ -111,3 +111,26 @@ export const escapeLike = (value: string): string => value.replace(/[\\%_]/g, '\
 
 export const containsLike = (column: string, q: string): RawBuilder<SqlBool> =>
   sql<SqlBool>`${sql.ref(column)} LIKE '%' || ${escapeLike(q)} || '%' ESCAPE '\\'`;
+
+const TRIGRAM_LENGTH = 3;
+
+/** Null when the trigram index cannot answer: it needs three characters and stops at NUL. */
+export const trigramPhrase = (q: string): string | null =>
+  [...q].length < TRIGRAM_LENGTH || q.includes('\0') ? null : `"${q.replaceAll('"', '""')}"`;
+
+export const indexedIds = (fts: string, phrase: string): RawBuilder<number> =>
+  sql<number>`SELECT rowid FROM ${sql.table(fts)} WHERE ${sql.table(fts)} MATCH ${phrase}`;
+
+export interface SearchTarget {
+  column: string;
+  idColumn: string;
+  fts: string;
+}
+
+/** The index narrows the rows, LIKE decides: the index also folds case beyond ASCII. */
+export const containsText = (q: string, target: SearchTarget): RawBuilder<SqlBool> => {
+  const like = containsLike(target.column, q);
+  const phrase = trigramPhrase(q);
+  if (phrase === null) return like;
+  return sql<SqlBool>`(${sql.ref(target.idColumn)} IN (${indexedIds(target.fts, phrase)}) AND ${like})`;
+};

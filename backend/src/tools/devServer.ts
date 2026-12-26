@@ -4,7 +4,7 @@ import { initDatabase, closeDb } from '../core/database/db';
 import { buildApp } from '../app';
 import { AUTH_RATE_LIMIT, getConfig } from '../core/config';
 import { logger } from '../core/logging';
-import { createMockMoreInfo, createMockRecognition, createMockSalesSources } from './devMocks';
+import { createMockCare, createMockRecognition, createMockSalesSources } from './devMocks';
 
 const { port } = getConfig();
 const DEV_SALES_WARM_DELAY_MS = 1000;
@@ -26,7 +26,7 @@ const start = async (): Promise<void> => {
   await initDatabase();
   app = await buildApp({
     sales: { createSources: createMockSalesSources, warmDelayMs: DEV_SALES_WARM_DELAY_MS },
-    moreInfo: createMockMoreInfo(),
+    care: createMockCare(),
     recognition: createMockRecognition(),
   });
   await app.listen({ port, host: '::' });

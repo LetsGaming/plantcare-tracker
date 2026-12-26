@@ -5,6 +5,7 @@
     menu-id="main-menu"
     :class="{ rail }"
     :aria-label="t('shell.menu_label')"
+    @ionWillOpen="bodyRequested = true"
   >
     <ion-header>
       <ion-toolbar>
@@ -18,27 +19,29 @@
     </ion-header>
 
     <ion-content>
-      <menu-nav-section :rail="rail" @navigate="navigate" />
+      <template v-if="showBody">
+        <menu-nav-section :rail="rail" @navigate="navigate" />
 
-      <menu-account-sections :rail="rail" @navigate="navigate" />
+        <menu-account-sections :rail="rail" @navigate="navigate" />
 
-      <ion-list lines="none" class="section">
-        <ion-item
-          button
-          :aria-label="rail ? t('shell.reminders') : undefined"
-          :title="rail ? t('shell.reminders') : undefined"
-          @click="openReminders"
-        >
-          <ion-icon slot="start" :icon="calendarIcon" aria-hidden="true" />
-          <ion-label>{{ t("shell.reminders") }}</ion-label>
-        </ion-item>
-      </ion-list>
+        <ion-list lines="none" class="section">
+          <ion-item
+            button
+            :aria-label="rail ? t('shell.reminders') : undefined"
+            :title="rail ? t('shell.reminders') : undefined"
+            @click="openReminders"
+          >
+            <ion-icon slot="start" :icon="calendarIcon" aria-hidden="true" />
+            <ion-label>{{ t("shell.reminders") }}</ion-label>
+          </ion-item>
+        </ion-list>
 
-      <menu-preferences v-if="!rail" />
+        <menu-preferences v-if="!rail" />
+      </template>
     </ion-content>
 
     <ion-footer>
-      <ion-toolbar>
+      <ion-toolbar v-if="showBody">
         <ion-item
           v-if="pinned"
           button
@@ -118,6 +121,7 @@ import { mapActions } from "pinia";
 import { useCalendarStore } from "@/features/watering/stores/calendar";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useLayoutStore } from "@/shared/stores/layout";
+import { whenIdle } from "@/shared/utils/whenIdle";
 import { confirmLogout } from "@/features/account/utils/confirmLogout";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -177,10 +181,21 @@ export default defineComponent({
       calendarIcon: icons.calendar,
       showDateSettings: false,
       dateSettingsOpened: false,
+      bodyRequested: false,
     };
   },
 
+  computed: {
+    /** A closed menu is off screen: its content mounts when idle, a pinned one at once. */
+    showBody(): boolean {
+      return this.bodyRequested || this.pinned;
+    },
+  },
+
   async mounted() {
+    void whenIdle(() => {
+      this.bodyRequested = true;
+    });
     await this.ensureCalendarLoaded();
     this.deleteOldDates();
   },

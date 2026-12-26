@@ -12,10 +12,8 @@ import { decodeCursor } from '../../../src/core/pagination';
 import type { Database } from '../../../src/core/database/schema';
 import type { ComponentRepository } from '../../../src/modules/components/domain/Component';
 import { SQLiteComponentRepository } from '../../../src/modules/components/infrastructure/SQLiteComponentRepository';
-import {
-  FINENESS_LEVELS_TTL_MS,
-  componentUseCases,
-} from '../../../src/modules/components/application/ComponentUseCases';
+import { componentUseCases } from '../../../src/modules/components/application/ComponentUseCases';
+import { LOOKUP_TTL_MS } from '../../../src/core/cache';
 import type { EntityImageCleanup } from '../../../src/modules/images/domain/Image';
 import { NotFoundError, ValidationError, InternalError } from '../../../src/core/errors';
 
@@ -92,7 +90,7 @@ describe('componentUseCases.finenessLevels', () => {
     let now = 1_000;
     const useCase = useCases(repo, undefined, () => now).finenessLevels;
     await useCase();
-    now += FINENESS_LEVELS_TTL_MS - 1;
+    now += LOOKUP_TTL_MS - 1;
     await useCase();
     expect(repo.findFinenessLevels).toHaveBeenCalledTimes(1);
     now += 1;

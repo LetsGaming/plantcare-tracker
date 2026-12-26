@@ -69,7 +69,7 @@ All guests share one account but each guest login gets its own session, so concu
 
 ## SSE Ticket Authentication
 
-`EventSource` does not support custom headers, so both SSE endpoints (`/sales`, `/more-info`) use one-time tickets. Guests may request tickets:
+`EventSource` does not support custom headers, so the SSE endpoint (`/sales`) uses one-time tickets. Guests may request tickets:
 
 ```
 1. POST /auth/ticket           (requires valid JWT)
@@ -85,7 +85,7 @@ Tickets:
 - Are **single-use** (burned on first use, even if invalid)
 - Are generated with `crypto.randomBytes(32)`
 
-A bad, used or expired ticket answers `401`. Ticket creation and the AI stream are rate limited per user (`USER_RATE_LIMIT`). SSE routes use `makeAuthenticateSSE({ loadUserFromDb })`. See the middleware reference below. Ticket TTL and the session limit live in `core/config` (`AUTH.SSE_TICKET_TTL_MS`, `AUTH.MAX_SESSIONS_PER_USER`).
+A bad, used or expired ticket answers `401`. Ticket creation and the care link search are rate limited per user (`USER_RATE_LIMIT`). SSE routes use `authenticateSSE`. See the middleware reference below. Ticket TTL and the session limit live in `core/config` (`AUTH.SSE_TICKET_TTL_MS`, `AUTH.MAX_SESSIONS_PER_USER`).
 
 ## Roles
 
@@ -99,7 +99,7 @@ The `isAdmin` hook checks `request.user.role === 'admin'` (case-insensitive). Th
 
 ## Session Store
 
-Sessions are rows of the `sessions` table (`sid`, `user_id`, `expires_at`, `created_at`, times in epoch milliseconds). The store is synchronous: it runs prepared better-sqlite3 statements on the shared connection. `has` and `end` filter on both `user_id` and `sid`, so one user cannot end or confirm another user's session.
+Sessions are rows of the `sessions` table (`sid`, `user_id`, `expires_at`, `created_at`, times in epoch milliseconds). The store queries through Kysely, so a session written while another transaction is open survives that transaction rolling back. `has` and `end` filter on both `user_id` and `sid`, so one user cannot end or confirm another user's session.
 
 - **Max sessions per user:** 3. When exceeded, the oldest session (by `created_at`, then rowid) is evicted. The guest account uses a larger limit (1000) and a 1 h lifetime.
 - **Persistence:** sessions survive a server restart. The upgrade that introduced the table ended every earlier login once: tokens from before it carry no `sid` and answer `401`.
@@ -145,16 +145,12 @@ Global hook. Blocks unsafe methods from a live `guest` session with `403`. Regis
 app.addHook("onRequest", makeGuestReadOnly(apiBase));
 ```
 
-### `makeAuthenticateSSE(options)`
+### `authenticateSSE`
 
-The SSE authenticator. It validates the one-time ticket, burns it, then sets `request.user`:
-
-- `makeAuthenticateSSE()`: no DB lookup; `request.user` carries only `{ id, username: '', role: 'user' }`. Used by sales.
-  User id `0` is a valid identity.
-- `makeAuthenticateSSE({ loadUserFromDb: true })`: also loads username and role from the database. Used by moreInfo.
+The SSE authenticator. It validates the one-time ticket, burns it, then sets `request.user` to `{ id, username: '', role: 'user' }` without a database lookup. User id `0` is a valid identity.
 
 ```typescript
-app.get('/', { onRequest: makeAuthenticateSSE({ loadUserFromDb: true }) }, sseHandler);
+app.get('/', { onRequest: authenticateSSE }, sseHandler);
 ```
 
 ---

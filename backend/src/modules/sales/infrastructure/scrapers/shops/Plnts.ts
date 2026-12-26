@@ -11,6 +11,7 @@ export class PlntsScraper extends BaseScraper {
         baseUrl: 'https://plnts.com/de/shop/sale',
         pagePattern: '?page={{page}}',
         maxPages: 4,
+        searchForbidden: true,
         selectors: {
           // Tailwind's "group/name" class cannot be written as a class selector
           container: '[class~="group/product-card"]',

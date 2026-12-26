@@ -32,11 +32,11 @@ src/tests/
 ├── substratesStore.test.ts       Paged lists, details, used-in, single POST/PATCH mutations
 ├── componentsStore.test.ts       Paged catalogue, picker getter, fineness levels, admin mutations
 ├── salesStore.test.ts            Replay from the server model, NEW watermark, summary badge, details
-├── moreInfoStore.test.ts         SSE draft/commit, language keys, persistence
+├── careStore.test.ts             Profile and links, cache, persistence
+├── careGuide.test.ts             Care guide sections, sources, links, states
 ├── calendarAndAdminStores.test.ts Settings store and live source health
 ├── persistence.test.ts           The L2 plugin on its own
 ├── optimistic.test.ts            The optimistic helper
-├── markdown.test.ts              Guide renderer, escaping
 ├── apiUtils.test.ts, apiRequest.test.ts   ApiError, response handling, auth bridge, SSE ticket handshake
 ├── apiErrorMessage.test.ts       Form-ready text for 400/409 answers
 ├── routerGuard.test.ts           Route table, guard decisions, dev-only debug route

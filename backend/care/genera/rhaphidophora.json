@@ -1,0 +1,49 @@
+{
+  "genus": "Rhaphidophora",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "For Rhaphidophora tetrasperma (mini monstera): bright, indirect light. A little direct sun is tolerated, too much burns the leaves.",
+      "de": "Für Rhaphidophora tetrasperma (Mini-Monstera): helles, indirektes Licht. Etwas direkte Sonne wird vertragen, zu viel verbrennt die Blätter.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "water": {
+      "en": "For Rhaphidophora tetrasperma: water when the top 2.5 cm of the mix is dry. Drooping or curling leaves mean it is too dry, yellow leaves can mean too much water.",
+      "de": "Für Rhaphidophora tetrasperma: gießen, wenn die obersten 2,5 cm der Erde trocken sind. Hängende oder gerollte Blätter zeigen Trockenheit, gelbe Blätter eventuell zu viel Wasser.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "humidity": {
+      "en": "For Rhaphidophora tetrasperma: it thrives at high humidity of around 60 percent. Brown edges and spots point to air or soil that is too dry.",
+      "de": "Für Rhaphidophora tetrasperma: Sie gedeiht bei hoher Luftfeuchte von etwa 60 Prozent. Braune Ränder und Flecken deuten auf zu trockene Luft oder Erde.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "temperature": {
+      "en": "For Rhaphidophora tetrasperma: about 18 to 27 °C, away from draughts.",
+      "de": "Für Rhaphidophora tetrasperma: etwa 18 bis 27 °C, ohne Zugluft.",
+      "minC": 18,
+      "maxC": 27,
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "substrate": {
+      "en": "For Rhaphidophora tetrasperma: a moist but well draining mix rich in organic matter, slightly acidic to neutral. Give it a trellis or moss pole.",
+      "de": "Für Rhaphidophora tetrasperma: eine feuchte, aber gut durchlässige, humusreiche Mischung, leicht sauer bis neutral. Gib ihr ein Rankgitter oder einen Moosstab.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "fertilizer": {
+      "en": null,
+      "de": null,
+      "sources": []
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats and dogs if eaten because of calcium oxalate crystals, with mouth irritation, drooling and trouble swallowing or breathing. Handling can irritate skin, so wear gloves. Source refers to Rhaphidophora tetrasperma.",
+      "de": "Beim Verschlucken giftig für Menschen, Katzen und Hunde wegen Calciumoxalat-Kristallen, mit Reizungen im Mund, Speichelfluss und Schluck- oder Atembeschwerden. Berührung kann die Haut reizen, daher Handschuhe tragen. Die Quelle bezieht sich auf Rhaphidophora tetrasperma.",
+      "level": "toxic",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    },
+    "problems": {
+      "en": "For Rhaphidophora tetrasperma: watch for spider mites, scale and fungus gnats, as well as bacterial leaf spot and root rot. Yellow leaves can come from overwatering or too little light.",
+      "de": "Für Rhaphidophora tetrasperma: Achte auf Spinnmilben, Schildläuse und Trauermücken sowie bakterielle Blattflecken und Wurzelfäule. Gelbe Blätter können von zu viel Wasser oder zu wenig Licht kommen.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/rhaphidophora-tetrasperma/"]
+    }
+  }
+}

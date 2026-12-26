@@ -8,7 +8,7 @@
   "scripts": {
     "predev": "node scripts/ensure-env.mjs",
     "dev": "tsx watch server.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('care', 'dist/care', { recursive: true })\"",
     "start": "node scripts/start.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
@@ -41,7 +41,6 @@
     "node-cache": "^5.1.2",
     "node-html-parser": "^9.0.23",
     "onnxruntime-node": "1.30.0",
-    "openai": "^6.42.0",
     "playwright": "^1.60.0",
     "sharp": "^0.35.5",
     "winston": "^3.19.0",

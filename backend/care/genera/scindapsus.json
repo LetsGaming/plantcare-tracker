@@ -1,0 +1,74 @@
+{
+  "genus": "Scindapsus",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect or filtered light; direct sun can scorch the leaves.",
+      "de": "Helles, indirektes oder gefiltertes Licht; direkte Sonne kann die Blätter verbrennen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    },
+    "water": {
+      "en": "Do not let it sit wet. For Scindapsus treubii, water when the mix is half to almost fully dry. For S. pictus, sources advise keeping it evenly moist during growth and watering less in winter.",
+      "de": "Nicht nass stehen lassen. Scindapsus treubii gießen, wenn die Erde halb bis fast ganz trocken ist. Für S. pictus raten die Quellen, in der Wachstumszeit gleichmäßig feucht zu halten und im Winter weniger zu gießen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    },
+    "humidity": {
+      "en": null,
+      "de": null,
+      "sources": []
+    },
+    "temperature": {
+      "en": "Warm room temperatures of about 18 to 29 °C suit it. Avoid anything below about 16 °C.",
+      "de": "Warme Raumtemperaturen von etwa 18 bis 29 °C passen. Unter etwa 16 °C vermeiden.",
+      "minC": 16,
+      "maxC": 29,
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining, peaty potting mix rich in organic matter.",
+      "de": "Verwende eine gut durchlässige, humusreiche Zimmerpflanzenerde.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    },
+    "fertilizer": {
+      "en": "For Scindapsus pictus: feed monthly during the growing season and reduce over winter.",
+      "de": "Für Scindapsus pictus: in der Wachstumszeit monatlich düngen, im Winter weniger.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats and dogs because of calcium oxalate crystals, causing drooling, swelling of the mouth and vomiting. NC State also flags S. pictus as a problem for cats, dogs and horses.",
+      "de": "Giftig für Menschen, Katzen und Hunde wegen Calciumoxalat-Kristallen, mit Speichelfluss, Schwellungen im Mund und Erbrechen. NC State führt auch S. pictus als problematisch für Katzen, Hunde und Pferde.",
+      "level": "toxic",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for mealybugs, scale, mites, thrips and aphids. Overwatering causes root rot and yellow leaves; curling leaves can mean the plant is too dry. Leaf spots and grey mould can occur.",
+      "de": "Achte auf Wollläuse, Schildläuse, Milben, Thripse und Blattläuse. Zu viel Wasser verursacht Wurzelfäule und gelbe Blätter; gerollte Blätter können Trockenheit bedeuten. Blattflecken und Grauschimmel sind möglich.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/scindapsus-pictus/",
+        "https://plants.ces.ncsu.edu/plants/scindapsus-treubii/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=297512&isprofile=0"
+      ]
+    }
+  }
+}

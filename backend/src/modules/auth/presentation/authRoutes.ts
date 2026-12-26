@@ -76,7 +76,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.post('/refresh-token', async (request) => {
-    const accessToken = auth.refresh(readRefreshToken(request));
+    const accessToken = await auth.refresh(readRefreshToken(request));
     return data({ accessToken });
   });
 
@@ -90,7 +90,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   );
 
   app.post('/logout', async (request, reply) => {
-    auth.logout(readRefreshToken(request));
+    await auth.logout(readRefreshToken(request));
     clearRefreshCookies(request, reply);
     return noContent(reply);
   });

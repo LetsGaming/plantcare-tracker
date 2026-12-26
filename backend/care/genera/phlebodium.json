@@ -1,0 +1,64 @@
+{
+  "genus": "Phlebodium",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give bright, indirect light, for example at an east or west window; partial shade is also fine. In a south window keep it behind a sheer curtain or further back.",
+      "de": "Ein heller Platz mit indirektem Licht ist gut, etwa am Ost- oder Westfenster, auch Halbschatten geht. Am Südfenster hinter eine Gardine oder etwas zurücksetzen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns",
+        "https://plants.ces.ncsu.edu/plants/phlebodium-aureum/"
+      ]
+    },
+    "water": {
+      "en": "Water when the mix starts to feel dry and keep it moist but never soggy. Use room-temperature rainwater or filtered water if you can.",
+      "de": "Gieße, sobald sich die Erde trocken anzufühlen beginnt, und halte sie feucht, aber nie nass. Am besten zimmerwarmes Regenwasser oder gefiltertes Wasser verwenden.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns",
+        "https://plants.ces.ncsu.edu/plants/phlebodium-aureum/"
+      ]
+    },
+    "humidity": {
+      "en": "It likes medium to high humidity with good air movement. A tray of damp gravel, grouping plants or misting helps.",
+      "de": "Sie mag mittlere bis hohe Luftfeuchtigkeit bei guter Luftbewegung. Eine Schale mit feuchtem Kies, eine Pflanzengruppe oder Besprühen hilft.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/phlebodium-aureum/",
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
+      ]
+    },
+    "temperature": {
+      "en": "Keep it between 16 and 30 °C, away from cold draughts and hot radiators.",
+      "de": "Halte sie zwischen 16 und 30 °C, fern von kalter Zugluft und heißen Heizkörpern.",
+      "sources": ["https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"],
+      "minC": 16,
+      "maxC": 30
+    },
+    "substrate": {
+      "en": "Use a loose, acidic, well-drained mix, for example two parts peat-free ericaceous compost, one part perlite and one part orchid bark, or plain orchid compost. Do not bury the furry rhizomes.",
+      "de": "Verwende eine lockere, saure, durchlässige Mischung, etwa zwei Teile torffreie Rhododendronerde, ein Teil Perlit und ein Teil Orchideenrinde, oder reines Orchideensubstrat. Die pelzigen Rhizome nicht eingraben.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns",
+        "https://plants.ces.ncsu.edu/plants/phlebodium-aureum/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed with a weak orchid fertiliser from April to October.",
+      "de": "Dünge von April bis Oktober mit schwach dosiertem Orchideendünger.",
+      "sources": ["https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"]
+    },
+    "toxicity": {
+      "en": null,
+      "de": null,
+      "sources": [],
+      "level": "unknown"
+    },
+    "problems": {
+      "en": "Brown fronds usually point to dry air, but watering too much or too little, hard water and sun can also cause them; curled fronds mean dryness. Watch for spider mites, thrips, mealybugs, fungus gnats and root or crown rot.",
+      "de": "Braune Wedel deuten oft auf trockene Luft hin, aber auch zu viel oder zu wenig Wasser, hartes Wasser und Sonne kommen in Frage; eingerollte Wedel zeigen Trockenheit an. Achte auf Spinnmilben, Thripse, Wollläuse, Trauermücken sowie Wurzel- oder Herzfäule.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/phlebodium-aureum/",
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
+      ]
+    }
+  }
+}

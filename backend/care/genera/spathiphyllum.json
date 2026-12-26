@@ -1,0 +1,72 @@
+{
+  "genus": "Spathiphyllum",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light gives the best growth, and it also copes with low light. Keep it out of direct sun, which scorches the leaves.",
+      "de": "Helles, indirektes Licht ist am besten, auch wenig Licht wird vertragen. Direkte Sonne vermeiden, sie verbrennt die Blätter.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b568",
+        "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+      ]
+    },
+    "water": {
+      "en": "Keep the soil moist but not soggy and let it dry slightly between waterings, without letting the plant wilt. Use room-temperature water and empty the saucer.",
+      "de": "Halte die Erde feucht, aber nicht nass, und lass sie zwischendurch leicht antrocknen, ohne dass die Pflanze welkt. Verwende zimmerwarmes Wasser und leere den Untersetzer.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://plants.ces.ncsu.edu/plants/spathiphyllum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b568"
+      ]
+    },
+    "humidity": {
+      "en": "Avoid very dry air, which can cause brown leaf tips.",
+      "de": "Vermeide sehr trockene Luft, sie kann zu braunen Blattspitzen führen.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/spathiphyllum/"]
+    },
+    "temperature": {
+      "en": "It likes about 20 to 29 °C by day and around 5 °C less at night. Avoid cold below about 16 °C and hot or cold draughts.",
+      "de": "Sie mag tagsüber etwa 20 bis 29 °C und nachts rund 5 °C weniger. Vermeide Temperaturen unter etwa 16 °C sowie heiße oder kalte Zugluft.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b568"
+      ],
+      "minC": 16,
+      "maxC": 29
+    },
+    "substrate": {
+      "en": "Almost any well-drained potting mix works, preferably rich in organic matter. It likes to be slightly pot-bound.",
+      "de": "Fast jede gut durchlässige Blumenerde passt, am besten humusreich. Sie steht gern etwas eng im Topf.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+      ]
+    },
+    "fertilizer": {
+      "en": "It needs very little. Use a balanced liquid fertiliser at a quarter of the recommended strength, for example every six to eight weeks in spring and summer.",
+      "de": "Sie braucht sehr wenig Dünger. Gib ausgewogenen Flüssigdünger in einem Viertel der empfohlenen Dosis, etwa alle sechs bis acht Wochen im Frühjahr und Sommer.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to dogs and cats, and a risk for children. Insoluble calcium oxalates cause burning of the mouth and throat, drooling, vomiting and trouble swallowing.",
+      "de": "Giftig für Hunde und Katzen und auch für Kinder ein Risiko. Unlösliche Calciumoxalate verursachen Brennen in Mund und Rachen, Speicheln, Erbrechen und Schluckbeschwerden.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/peace-lily",
+        "https://hgic.clemson.edu/factsheet/peace-lily/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Overwatering often causes root and stem rot; watch for mealybugs, spider mites, scale and fungus gnats. Brown edges point to too much fertiliser, sun or dryness, and too little light stops flowering.",
+      "de": "Zu viel Wasser verursacht häufig Wurzel- und Stängelfäule; achte auf Wollläuse, Spinnmilben, Schildläuse und Trauermücken. Braune Ränder deuten auf zu viel Dünger, Sonne oder Trockenheit hin, bei Lichtmangel bleibt die Blüte aus.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/peace-lily/",
+        "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+      ]
+    }
+  }
+}

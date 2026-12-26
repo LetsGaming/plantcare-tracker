@@ -1,0 +1,70 @@
+{
+  "genus": "Peperomia",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light is best; it tolerates fairly low light, especially green forms. Direct sun burns the leaves.",
+      "de": "Helles, indirektes Licht ist am besten, recht wenig Licht wird vertragen, vor allem von grünblättrigen Sorten. Direkte Sonne verbrennt die Blätter.",
+      "sources": [
+        "https://hgic.clemson.edu/peperomia-houseplants/",
+        "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/florida-peperomia/"
+      ]
+    },
+    "water": {
+      "en": "Water moderately and let the soil almost dry out in between. It is sensitive to wet soil; water less from autumn to late winter.",
+      "de": "Gieße mäßig und lass die Erde dazwischen fast abtrocknen. Nasse Erde verträgt sie schlecht; von Herbst bis Spätwinter weniger gießen.",
+      "sources": [
+        "https://hgic.clemson.edu/peperomia-houseplants/",
+        "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/",
+        "http://www.missouribotanicalgarden.org/plantfinder/PlantFinderDetails.aspx?taxonid=285088"
+      ]
+    },
+    "humidity": {
+      "en": "Normal room air is usually enough. In dry winter air or for Peperomia obtusifolia in summer, a humidifier or wet pebbles can help.",
+      "de": "Normale Raumluft reicht meist. Bei trockener Winterluft oder bei Peperomia obtusifolia im Sommer kann ein Luftbefeuchter oder eine Schale mit nassen Kieseln helfen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/",
+        "https://hgic.clemson.edu/peperomia-houseplants/",
+        "http://www.missouribotanicalgarden.org/plantfinder/PlantFinderDetails.aspx?taxonid=285088"
+      ]
+    },
+    "temperature": {
+      "en": null,
+      "de": null,
+      "sources": [],
+      "minC": null,
+      "maxC": null
+    },
+    "substrate": {
+      "en": "Use a well-drained houseplant mix, with extra perlite if you tend to overwater. The pot should be only slightly larger than the old one.",
+      "de": "Verwende gut durchlässige Zimmerpflanzenerde, bei Neigung zum Übergießen mit zusätzlichem Perlit. Der Topf sollte nur wenig größer sein als der alte.",
+      "sources": [
+        "https://hgic.clemson.edu/peperomia-houseplants/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/florida-peperomia/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed only while it is growing in spring and summer, with a little slow-release fertiliser once a year or an occasional weak liquid feed.",
+      "de": "Dünge nur während des Wachstums im Frühjahr und Sommer, einmal jährlich mit etwas Langzeitdünger oder gelegentlich mit schwachem Flüssigdünger.",
+      "sources": ["https://hgic.clemson.edu/peperomia-houseplants/"]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists Peperomia obtusifolia as non-toxic to dogs and cats. The entry is for that species.",
+      "de": "Die ASPCA führt Peperomia obtusifolia als ungiftig für Hunde und Katzen. Der Eintrag gilt für diese Art.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/blunt-leaf-peperomia"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Overwatering causes yellow or dropping leaves and rot. Occasional pests are mealybugs, spider mites and whiteflies, and leaf spot can occur.",
+      "de": "Zu viel Wasser führt zu gelben oder abfallenden Blättern und Fäulnis. Gelegentlich treten Wollläuse, Spinnmilben, Weiße Fliegen oder Blattflecken auf.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/",
+        "https://hgic.clemson.edu/peperomia-houseplants/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/florida-peperomia/"
+      ]
+    }
+  }
+}

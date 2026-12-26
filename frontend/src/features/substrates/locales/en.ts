@@ -4,6 +4,7 @@ export default {
   "component.selection.placeholder": "Parts",
   "component.search.placeholder": "Search components...",
   "component.selection.only_selected": "Show selected only",
+  "component.selection.selected_list": "Selected components",
 
   "component.fineness_prefix": "Fineness:",
 

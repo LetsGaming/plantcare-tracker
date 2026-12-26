@@ -1,0 +1,68 @@
+{
+  "genus": "Alocasia",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give bright, indirect light. Strong sun scorches the leaves; in less light the plant survives but grows much more slowly.",
+      "de": "Gib der Alocasia helles, indirektes Licht. Starke Sonne verbrennt die Blätter, bei weniger Licht überlebt sie, wächst aber deutlich langsamer.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ]
+    },
+    "water": {
+      "en": "From spring to autumn, water once the top 5 cm of the mix has dried. In winter many alocasias rest, so water very little. Too much water, especially while resting, rots the roots.",
+      "de": "Gieße von Frühling bis Herbst, sobald die obersten 5 cm der Erde trocken sind. Im Winter ruhen viele Alocasien, dann nur sehr wenig gießen. Zu viel Wasser, besonders in der Ruhezeit, lässt die Wurzeln faulen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ]
+    },
+    "humidity": {
+      "en": "Medium to high humidity is best. A humidifier or a tray of gravel with water helps in dry rooms. Dry air can brown the leaf edges and encourages spider mites.",
+      "de": "Mittlere bis hohe Luftfeuchtigkeit ist ideal. In trockenen Räumen helfen ein Luftbefeuchter oder eine Kiesschale mit Wasser. Trockene Luft kann die Blattränder bräunen und begünstigt Spinnmilben.",
+      "sources": ["https://www.rhs.org.uk/plants/alocasia/growing-guide"]
+    },
+    "temperature": {
+      "en": "Keep it above 16 °C while it is growing and away from cold draughts. The RHS allows a cooler winter rest down to 10 °C, while NC State advises not going below about 16 °C.",
+      "de": "Halte sie während des Wachstums über 16 °C und fern von kalter Zugluft. Die RHS erlaubt eine kühlere Winterruhe bis 10 °C, NC State rät, nicht unter etwa 16 °C zu gehen.",
+      "minC": 16,
+      "maxC": null,
+      "sources": [
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a fertile, well draining mix, for example about three parts peat free potting compost and one part horticultural grit. Avoid pots that are much too large.",
+      "de": "Nutze eine nährstoffreiche, gut durchlässige Mischung, etwa drei Teile torffreie Erde und ein Teil Pflanzsplitt. Vermeide viel zu große Töpfe.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed with a general liquid fertiliser from April to October, following the dose on the pack.",
+      "de": "Dünge von April bis Oktober mit einem Flüssig-Universaldünger nach Packungsangabe.",
+      "sources": ["https://www.rhs.org.uk/plants/alocasia/growing-guide"]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats, dogs and horses. The calcium oxalate crystals cause pain and swelling in the mouth, drooling, vomiting and trouble swallowing, and the sap can irritate skin and eyes. Wear gloves when handling.",
+      "de": "Giftig für Menschen, Katzen, Hunde und Pferde. Die Calciumoxalat-Kristalle verursachen Schmerzen und Schwellungen im Mund, Speichelfluss, Erbrechen und Schluckbeschwerden, der Saft kann Haut und Augen reizen. Trage beim Anfassen Handschuhe.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/alocasia",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/",
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide"
+      ]
+    },
+    "problems": {
+      "en": "Watch for spider mites, mealybugs and aphids. Overwatering causes root rot and stem rot; cold draughts damage the plant. Losing some leaves during the winter rest is normal.",
+      "de": "Achte auf Spinnmilben, Wollläuse und Blattläuse. Zu viel Wasser führt zu Wurzel- und Stängelfäule, kalte Zugluft schadet. Ein paar verlorene Blätter während der Winterruhe sind normal.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/alocasia/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ]
+    }
+  }
+}

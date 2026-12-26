@@ -1,0 +1,73 @@
+{
+  "genus": "Aglaonema",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Low to moderate indirect light. Plain green forms cope with quite dim spots, variegated ones need somewhat more. Avoid direct sun.",
+      "de": "Wenig bis mittelhelles indirektes Licht. Rein grüne Sorten kommen mit recht dunklen Plätzen zurecht, bunte brauchen etwas mehr. Keine direkte Sonne.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276174"
+      ]
+    },
+    "water": {
+      "en": "In spring and summer keep the mix lightly moist, letting the top 2.5 to 5 cm dry before watering again. Water less in winter, use room temperature water and avoid soggy soil.",
+      "de": "Halte die Erde in Frühling und Sommer leicht feucht und lass vor dem Gießen die obersten 2,5 bis 5 cm abtrocknen. Im Winter weniger gießen, zimmerwarmes Wasser verwenden und Nässe vermeiden.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/aglaonema/",
+        "https://plants.ces.ncsu.edu/plants/aglaonema/"
+      ]
+    },
+    "humidity": {
+      "en": "Normal indoor air with low to moderate humidity is usually enough, though higher humidity is welcome. Very dry air can brown the leaves.",
+      "de": "Normale Raumluft mit niedriger bis mittlerer Feuchte reicht meist, mehr Feuchte ist aber willkommen. Sehr trockene Luft kann die Blätter bräunen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://plants.ces.ncsu.edu/plants/aglaonema/"
+      ]
+    },
+    "temperature": {
+      "en": "About 20 to 27 °C is ideal. Missouri Botanical Garden recommends at least 16 °C in winter; Clemson says it tolerates 13 °C. Protect it from cold draughts.",
+      "de": "Etwa 20 bis 27 °C sind ideal. Der Missouri Botanical Garden empfiehlt im Winter mindestens 16 °C, laut Clemson werden 13 °C noch vertragen. Vor kalter Zugluft schützen.",
+      "minC": 16,
+      "maxC": 27,
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/aglaonema/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276174"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining, peaty or soilless potting mix with extra organic matter, in a pot with drainage holes.",
+      "de": "Verwende eine gut durchlässige, humose Zimmerpflanzenerde ohne Gartenerde mit zusätzlichem organischem Material, in einem Topf mit Abzugslöchern.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276174"
+      ]
+    },
+    "fertilizer": {
+      "en": null,
+      "de": null,
+      "sources": []
+    },
+    "toxicity": {
+      "en": "Toxic to cats, dogs and horses because of calcium oxalate crystals. It causes irritation, pain and swelling in the mouth, drooling, vomiting and trouble swallowing. NC State also lists it as poisonous to people.",
+      "de": "Giftig für Katzen, Hunde und Pferde wegen Calciumoxalat-Kristallen. Es verursacht Reizungen, Schmerzen und Schwellungen im Mund, Speichelfluss, Erbrechen und Schluckbeschwerden. NC State führt die Pflanze auch als giftig für Menschen.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chinese-evergreen",
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://plants.ces.ncsu.edu/plants/aglaonema/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for mealybugs, aphids, scale and spider mites. Overwatering causes root rot. Too much fertiliser can scorch leaf edges, and cold causes damage.",
+      "de": "Achte auf Wollläuse, Blattläuse, Schildläuse und Spinnmilben. Zu viel Wasser führt zu Wurzelfäule. Zu viel Dünger kann Blattränder verbrennen, Kälte schadet.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://plants.ces.ncsu.edu/plants/aglaonema/"
+      ]
+    }
+  }
+}

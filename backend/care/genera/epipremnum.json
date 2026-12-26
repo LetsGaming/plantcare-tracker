@@ -1,0 +1,82 @@
+{
+  "genus": "Epipremnum",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light is best, and lower light is tolerated. Direct sun scorches the leaves; in dim spots variegated leaves lose their pattern.",
+      "de": "Helles, indirektes Licht ist am besten, weniger Licht wird vertragen. Direkte Sonne verbrennt die Blätter; an dunklen Plätzen verlieren bunte Blätter ihre Zeichnung.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+        "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/"
+      ]
+    },
+    "water": {
+      "en": "Let the mix dry out well before watering, then water so that all roots get wet. Too much water quickly leads to root rot.",
+      "de": "Lass die Erde vor dem Gießen gut abtrocknen und gieße dann so, dass alle Wurzeln Wasser bekommen. Zu viel Wasser führt schnell zu Wurzelfäule.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+        "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/"
+      ]
+    },
+    "humidity": {
+      "en": "It copes with normal indoor air. Higher humidity, around 50 to 70 percent according to Clemson, promotes better growth and prevents leaf tip damage.",
+      "de": "Sie kommt mit normaler Raumluft zurecht. Höhere Feuchte, laut Clemson etwa 50 bis 70 Prozent, fördert das Wachstum und beugt trockenen Blattspitzen vor.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide"
+      ]
+    },
+    "temperature": {
+      "en": "A warm room of about 18 to 29 °C is ideal; nights may be cooler, down to about 16 °C. Avoid cold draughts and heating or air conditioning vents.",
+      "de": "Ein warmer Raum mit etwa 18 bis 29 °C ist ideal; nachts darf es kühler sein, bis etwa 16 °C. Vermeide kalte Zugluft sowie Heizungs- und Klimaluft.",
+      "minC": 16,
+      "maxC": 30,
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide",
+        "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/"
+      ]
+    },
+    "substrate": {
+      "en": "Use an airy, well draining mix that holds some moisture. The RHS suggests three parts ericaceous compost, one part grit and one part orchid bark.",
+      "de": "Verwende eine luftige, gut durchlässige Mischung, die etwas Feuchte hält. Die RHS schlägt drei Teile Moorbeeterde, einen Teil Splitt und einen Teil Orchideenrinde vor.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed with a general houseplant fertiliser during the growing season, between once a month and every other month, and not in winter.",
+      "de": "Dünge in der Wachstumszeit mit Zimmerpflanzendünger, je nach Quelle monatlich oder alle zwei Monate, im Winter nicht.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+        "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats and dogs because of calcium oxalate crystals. Eating it causes burning in the mouth, drooling, vomiting and trouble swallowing; the sap can irritate skin. Sources refer mainly to Epipremnum aureum.",
+      "de": "Giftig für Menschen, Katzen und Hunde wegen Calciumoxalat-Kristallen. Verschlucken verursacht Brennen im Mund, Speichelfluss, Erbrechen und Schluckbeschwerden; der Saft kann die Haut reizen. Die Quellen beziehen sich vor allem auf Epipremnum aureum.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/golden-pothos",
+        "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://www.rhs.org.uk/plants/epipremnum/growing-guide"
+      ]
+    },
+    "problems": {
+      "en": "Root rot from overwatering is the most common problem. Dark leaf edges can come from wrong watering or too much fertiliser. Watch for mealybugs, scale and spider mites.",
+      "de": "Das häufigste Problem ist Wurzelfäule durch zu viel Wasser. Dunkle Blattränder können von falschem Gießen oder zu viel Dünger kommen. Achte auf Wollläuse, Schildläuse und Spinnmilben.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/",
+        "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+        "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+      ]
+    }
+  }
+}

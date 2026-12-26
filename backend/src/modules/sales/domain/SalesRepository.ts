@@ -59,6 +59,9 @@ export interface SalesRepository {
 
   pageActive(request: SalesPageRequest): Promise<Page<SaleRow>>;
 
+  /** Active items whose name contains `term`, ignoring case. */
+  findActiveByName(term: string): Promise<SaleRow[]>;
+
   findById(saleId: string): Promise<SaleRow | null>;
 
   history(saleId: string): Promise<PricePoint[]>;

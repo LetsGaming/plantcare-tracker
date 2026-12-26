@@ -1,0 +1,83 @@
+{
+  "genus": "Ficus",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light; some gentle morning or evening sun is fine, but shield the plant from afternoon sun. Variegated forms need more light. Weeping figs dislike being moved.",
+      "de": "Helles, indirektes Licht; etwas milde Morgen- oder Abendsonne ist in Ordnung, vor Nachmittagssonne schützen. Bunte Sorten brauchen mehr Licht. Birkenfeigen mögen keine Standortwechsel.",
+      "sources": [
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://plants.ces.ncsu.edu/plants/ficus-elastica/",
+        "https://plants.ces.ncsu.edu/plants/ficus-lyrata/common-name/fiddle-leaf-fig/",
+        "https://hgic.clemson.edu/factsheet/rubber-plant/"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly in spring and summer, let the top of the mix dry slightly, then water again. Keep it only just moist in winter and do not leave water in the saucer.",
+      "de": "Gieße in Frühling und Sommer durchdringend, lass die Erde oben leicht abtrocknen und gieße dann erneut. Im Winter nur leicht feucht halten und kein Wasser im Untersetzer stehen lassen.",
+      "sources": [
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://hgic.clemson.edu/factsheet/rubber-plant/",
+        "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+      ]
+    },
+    "humidity": {
+      "en": "Medium to high humidity is ideal. Rubber plants also tolerate the dry air of most homes. A tray of damp gravel helps.",
+      "de": "Mittlere bis hohe Luftfeuchtigkeit ist ideal. Gummibäume vertragen auch die trockene Luft der meisten Wohnungen. Eine Schale mit feuchtem Kies hilft.",
+      "sources": [
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://hgic.clemson.edu/factsheet/rubber-plant/",
+        "https://plants.ces.ncsu.edu/plants/ficus-lyrata/common-name/fiddle-leaf-fig/"
+      ]
+    },
+    "temperature": {
+      "en": "An even, warm room of about 16 to 27 °C is good. Do not let it fall below about 13 °C, and protect from draughts and sudden changes.",
+      "de": "Ein gleichmäßig warmer Raum mit etwa 16 bis 27 °C ist gut. Nicht unter etwa 13 °C fallen lassen und vor Zugluft und plötzlichen Wechseln schützen.",
+      "minC": 13,
+      "maxC": 27,
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/rubber-plant/",
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://plants.ces.ncsu.edu/plants/ficus-elastica/",
+        "https://plants.ces.ncsu.edu/plants/ficus-lyrata/common-name/fiddle-leaf-fig/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining houseplant or loam based potting mix; the RHS suggests adding some fine bark.",
+      "de": "Verwende eine gut durchlässige Zimmerpflanzen- oder lehmhaltige Erde; die RHS empfiehlt etwas feine Rinde als Zugabe.",
+      "sources": [
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://hgic.clemson.edu/factsheet/rubber-plant/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed from spring to late summer, for example every two weeks with a water soluble houseplant fertiliser, less in low light. The RHS suggests a nitrogen rich feed for leaf growth.",
+      "de": "Dünge von Frühling bis Spätsommer, etwa alle zwei Wochen mit einem wasserlöslichen Zimmerpflanzendünger, bei wenig Licht seltener. Die RHS empfiehlt für das Blattwachstum stickstoffbetonten Dünger.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/rubber-plant/",
+        "https://www.rhs.org.uk/advice/profile?PID=669"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to cats, dogs and horses (ASPCA). Chewing can irritate mouth and stomach, and the milky sap can irritate skin, so wear gloves when pruning. NC State lists the fiddle leaf fig as toxic to people too.",
+      "de": "Giftig für Katzen, Hunde und Pferde (ASPCA). Kauen kann Mund und Magen reizen, der Milchsaft kann die Haut reizen, daher beim Schneiden Handschuhe tragen. NC State führt die Geigenfeige auch als giftig für Menschen.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/fig",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/weeping-fig",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/indian-rubber-plant",
+        "https://plants.ces.ncsu.edu/plants/ficus-lyrata/common-name/fiddle-leaf-fig/"
+      ]
+    },
+    "problems": {
+      "en": "Sudden leaf drop usually comes from overwatering, cold, draughts, low light or a move. Watch for spider mites, mealybugs, scale and thrips. Losing an old lower leaf now and then is normal.",
+      "de": "Plötzlicher Blattfall kommt meist von zu viel Wasser, Kälte, Zugluft, Lichtmangel oder einem Standortwechsel. Achte auf Spinnmilben, Wollläuse, Schildläuse und Thripse. Ab und zu ein altes unteres Blatt zu verlieren ist normal.",
+      "sources": [
+        "https://www.rhs.org.uk/advice/profile?PID=669",
+        "https://plants.ces.ncsu.edu/plants/ficus-elastica/",
+        "https://plants.ces.ncsu.edu/plants/ficus-lyrata/common-name/fiddle-leaf-fig/",
+        "https://hgic.clemson.edu/factsheet/rubber-plant/"
+      ]
+    }
+  }
+}

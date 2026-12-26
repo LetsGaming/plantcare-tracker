@@ -27,8 +27,8 @@ export const AUTH_RATE_LIMIT = {
 export const USER_RATE_LIMIT = {
   WINDOW_MS: 15 * 60 * 1000,
   MAX_TICKETS: 60,
-  MAX_AI_STREAMS: 20,
   MAX_RECOGNITION: 60,
+  MAX_CARE_LINKS: 60,
 } as const;
 
 export const LIST = {

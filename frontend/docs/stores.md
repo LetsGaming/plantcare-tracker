@@ -163,14 +163,14 @@ is not in `seen.ids` (sales opened since). A fresh install starts with the water
 the watermark are pruned. Price history is no longer kept in the store: it comes from the server
 per sale.
 
-## moreInfo
+## care
 
-AI care guide and links per plant name and language (key `lang:name`). Persisted: `more_info_data`.
+Care profile and links per species and language (key `lang:species`), the 30 most recently used. Persisted:
+`care_data`.
 
-`ensureInfo(plantName, { force })` streams the guide; `infoFor(plantName)` returns the running
-draft, else the stored guide. A stream that ends with any status other than `completed` is a failure:
-nothing is cached or persisted, and the partial draft stays available for display. Leaving the page
-aborts the stream. Entries written under an older shape are ignored.
+`loadProfile(species)` and `loadLinks(species)` are separate requests, so the profile does not wait for other
+hosts. `profile: null` is an answer (no profile for the genus). An empty link list is asked again.
+`loadCached(species)` shows a stored guide without a request. Failures are shown inline, not toasted.
 
 ## adminHealth
 

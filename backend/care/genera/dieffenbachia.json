@@ -1,0 +1,76 @@
+{
+  "genus": "Dieffenbachia",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, filtered light is ideal and it tolerates low light with slower growth. Protect it from strong direct sun; Clemson allows direct sun only in winter.",
+      "de": "Helles, gefiltertes Licht ist ideal, wenig Licht wird bei langsamerem Wuchs vertragen. Vor starker direkter Sonne schützen; laut Clemson ist direkte Sonne nur im Winter günstig.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+        "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/",
+        "https://edis.ifas.ufl.edu/ep137"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly, then let the top 2 to 3 cm of soil dry before watering again. Keep it moist rather than wet, and water less from autumn to late winter.",
+      "de": "Gieße durchdringend und lass dann die oberen 2 bis 3 cm der Erde abtrocknen. Die Erde soll eher feucht als nass sein; von Herbst bis Spätwinter weniger gießen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/",
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?basic=Dumb+cane&isprofile=1&taxonid=276553"
+      ]
+    },
+    "humidity": {
+      "en": "It prefers high humidity but copes with somewhat drier air. A tray of wet pebbles helps.",
+      "de": "Sie bevorzugt hohe Luftfeuchtigkeit, verträgt aber auch etwas trockenere Luft. Eine Schale mit nassen Kieseln hilft.",
+      "sources": [
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?basic=Dumb+cane&isprofile=1&taxonid=276553",
+        "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+      ]
+    },
+    "temperature": {
+      "en": "Warm room temperatures of about 16 to 29 °C suit it. Avoid draughts and sudden changes; below about 13 °C it can suffer chilling damage.",
+      "de": "Warme Zimmertemperaturen von etwa 16 bis 29 °C sind passend. Vermeide Zugluft und plötzliche Wechsel; unter etwa 13 °C drohen Kälteschäden.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+        "https://edis.ifas.ufl.edu/ep137"
+      ],
+      "minC": 16,
+      "maxC": 29
+    },
+    "substrate": {
+      "en": "Use a loose, well-drained potting mix rich in organic matter, for example a peaty one.",
+      "de": "Verwende eine lockere, gut durchlässige und humusreiche Erde, zum Beispiel mit Torf oder Torfersatz.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?basic=Dumb+cane&isprofile=1&taxonid=276553",
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed from March to September with a foliage plant fertiliser, liquid at half strength every two to four weeks or as slow-release. Too much burns the leaf edges.",
+      "de": "Dünge von März bis September mit Grünpflanzendünger, flüssig in halber Dosis alle zwei bis vier Wochen oder als Langzeitdünger. Zu viel verbrennt die Blattränder.",
+      "sources": ["https://hgic.clemson.edu/factsheet/dieffenbachia/"]
+    },
+    "toxicity": {
+      "en": "Toxic to people, dogs and cats. The sap causes intense burning of the mouth and throat, drooling, trouble swallowing and possibly swelling; it also irritates skin and eyes, so wear gloves.",
+      "de": "Giftig für Menschen, Hunde und Katzen. Der Saft verursacht starkes Brennen in Mund und Rachen, Speicheln, Schluckbeschwerden und womöglich Schwellungen; er reizt auch Haut und Augen, daher Handschuhe tragen.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dieffenbachia",
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?basic=Dumb+cane&isprofile=1&taxonid=276553",
+        "https://edis.ifas.ufl.edu/ep137"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Watch for spider mites, scale, mealybugs, aphids and fungus gnats. Overwatering causes root rot and leaf spots; very low light makes it leggy and dulls the leaf pattern.",
+      "de": "Achte auf Spinnmilben, Schildläuse, Wollläuse, Blattläuse und Trauermücken. Zu viel Wasser verursacht Wurzelfäule und Blattflecken; bei sehr wenig Licht vergeilt sie und die Blattzeichnung verblasst.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/",
+        "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+        "https://edis.ifas.ufl.edu/ep137"
+      ]
+    }
+  }
+}

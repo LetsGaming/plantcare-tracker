@@ -1,0 +1,80 @@
+{
+  "genus": "Zamioculcas",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light is best, but it also copes with very low light and then grows more slowly. Avoid direct sun, especially in the afternoon.",
+      "de": "Helles, indirektes Licht ist am besten, sie kommt aber auch mit sehr wenig Licht zurecht und wächst dann langsamer. Direkte Sonne vermeiden, besonders am Nachmittag.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://yardandgarden.extension.iastate.edu/faq/i-recently-purchased-zz-plant-how-do-i-care-it",
+        "https://edis.ifas.ufl.edu/ep480"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly only after the soil has dried out, roughly once or twice a month in summer and less in winter. Never leave it standing in water.",
+      "de": "Gieße erst durchdringend, wenn die Erde ausgetrocknet ist, im Sommer etwa ein- bis zweimal im Monat, im Winter seltener. Nie im Wasser stehen lassen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://yardandgarden.extension.iastate.edu/faq/i-recently-purchased-zz-plant-how-do-i-care-it"
+      ]
+    },
+    "humidity": {
+      "en": "Normal room humidity is enough.",
+      "de": "Normale Raumluftfeuchte reicht völlig.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/"
+      ]
+    },
+    "temperature": {
+      "en": "Warm rooms of about 18 to 32 °C suit it. Keep it above 16 °C where possible; below 10 °C damage can occur.",
+      "de": "Warme Räume mit etwa 18 bis 32 °C sind passend. Halte sie möglichst über 16 °C; unter 10 °C drohen Schäden.",
+      "sources": [
+        "https://edis.ifas.ufl.edu/ep480",
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/"
+      ],
+      "minC": 16,
+      "maxC": 32
+    },
+    "substrate": {
+      "en": "Use a coarse, well-drained mix, for example half peat or coir potting soil with a quarter perlite and a quarter sand.",
+      "de": "Verwende eine grobe, gut durchlässige Mischung, etwa halb torf- oder kokosbasierte Erde, ein Viertel Perlit und ein Viertel Sand.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://edis.ifas.ufl.edu/ep480"
+      ]
+    },
+    "fertilizer": {
+      "en": "It grows slowly and needs little: a balanced or weak liquid fertiliser once or twice a year or per growing season. Iowa State suggests more often.",
+      "de": "Sie wächst langsam und braucht wenig: ein- bis zweimal im Jahr bzw. pro Wachstumszeit ausgewogener oder schwacher Flüssigdünger. Iowa State empfiehlt häufigere Gaben.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://edis.ifas.ufl.edu/ep480",
+        "https://yardandgarden.extension.iastate.edu/faq/i-recently-purchased-zz-plant-how-do-i-care-it"
+      ]
+    },
+    "toxicity": {
+      "en": "Poisonous to people and pets if eaten. NC State rates the toxicity to cats and dogs as medium.",
+      "de": "Beim Verzehr giftig für Menschen und Haustiere. NC State stuft die Giftigkeit für Katzen und Hunde als mittel ein.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/faq/i-recently-purchased-zz-plant-how-do-i-care-it",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Pests and diseases are rare, though scale can occur. Overwatering or poor drainage causes root rot; dark spots on the stems are normal.",
+      "de": "Schädlinge und Krankheiten sind selten, gelegentlich Schildläuse. Zu viel Wasser oder schlechter Abzug führt zu Wurzelfäule; dunkle Flecken auf den Stielen sind normal.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+        "https://edis.ifas.ufl.edu/ep480"
+      ]
+    }
+  }
+}

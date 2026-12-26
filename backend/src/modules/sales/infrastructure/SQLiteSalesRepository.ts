@@ -20,6 +20,7 @@ import { recordPrices, trimPrices, upsertItems } from './salesSnapshotSql';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SALES_HISTORY_LIMIT = 30;
+const NAME_MATCH_LIMIT = 500;
 export const PRICE_POINT_RETENTION_DAYS = 180;
 
 const ITEM_COLUMNS = [
@@ -105,6 +106,17 @@ export class SQLiteSalesRepository implements SalesRepository {
       sort: SALES_SORT,
       key: (row) => ({ v: row.first_seen_at, id: row.sale_id }),
     });
+  }
+
+  async findActiveByName(term: string): Promise<SaleRow[]> {
+    const pattern = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+    return getKysely()
+      .selectFrom('sales_items')
+      .select(ITEM_COLUMNS)
+      .where(isActive)
+      .where(sql<SqlBool>`name LIKE ${pattern} ESCAPE '\\'`)
+      .limit(NAME_MATCH_LIMIT)
+      .execute();
   }
 
   async findById(saleId: string): Promise<SaleRow | null> {

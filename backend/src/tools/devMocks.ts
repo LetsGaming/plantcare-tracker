@@ -2,10 +2,10 @@ import type { CacheService } from '../core/cache/CacheService';
 import type { SourceHealthTracker, SourceIssue } from '../core/scrapeHealth';
 import type { RawSaleItem } from '../modules/sales/domain/Sale';
 import type { SalesSource } from '../modules/sales/domain/SalesSource';
-import type { PlantGuideStreamer, PlantLinkSearcher } from '../modules/moreInfo/domain/PlantInfo';
+import type { LinkSource } from '../modules/care/domain/links';
 import type { RecognitionDeps } from '../modules/recognition';
 import { createPixelEmbedder } from '../modules/recognition/infrastructure/PixelEmbedder';
-import type { MoreInfoRouterDeps } from '../modules/moreInfo/presentation/moreInfoRoutes';
+import type { CareRouterDeps } from '../modules/care/presentation/careRoutes';
 
 const SHOP_PLANTS = [
   'Monstera deliciosa Albo',
@@ -74,7 +74,7 @@ const source = (
     fetchPage: async (page) => {
       if (delayMs > 0) await pause(delayMs);
       if (behaviour === 'failing') {
-        tracker.record({
+        await tracker.record({
           key,
           seller,
           kind: 'sales',
@@ -103,7 +103,7 @@ const source = (
       }
       const half = Math.ceil(items.length / 2);
       const slice = behaviour === 'ok' ? items.slice((page - 1) * half, page * half) : items;
-      tracker.record({
+      await tracker.record({
         key,
         seller,
         kind: 'sales',
@@ -130,53 +130,27 @@ export const createMockSalesSources = (
   ];
 };
 
-const GUIDES: Record<string, string[]> = {
-  en: [
-    '## Light\n',
-    'Bright, indirect light suits most aroids. ',
-    'Avoid direct midday sun.\n\n',
-    '## Watering\n',
-    'Water when the top 3 cm of the substrate are dry. ',
-    'Use less in winter.\n\n',
-    '## Substrate\n',
-    'A chunky, well-draining mix with bark and perlite.\n\n',
-    '## Common problems\n',
-    '- Yellow leaves usually mean too much water.\n',
-    '- Brown tips point to dry air.\n',
-  ],
-  de: [
-    '## Licht\n',
-    'Die meisten Aronstabgewächse mögen helles, indirektes Licht. ',
-    'Direkte Mittagssonne vermeiden.\n\n',
-    '## Gießen\n',
-    'Gießen, wenn die obersten 3 cm des Substrats trocken sind. ',
-    'Im Winter weniger.\n\n',
-    '## Substrat\n',
-    'Eine grobe, gut drainierende Mischung mit Rinde und Perlit.\n',
-  ],
-};
-
-const STREAM_DELAY_MS = 150;
-
-/** A plant name containing "fail" ends its stream with an error after the first chunk. */
-const guideStreamer: PlantGuideStreamer = {
-  async streamPlantCare(plantName, _htmlFormatting, onChunk, language = 'en') {
-    const chunks = GUIDES[language.slice(0, 2)] ?? GUIDES.en;
-    for (const [index, chunk] of chunks.entries()) {
-      await pause(STREAM_DELAY_MS);
-      if (index === 1 && /fail/i.test(plantName)) throw new Error('Mock guide failure');
-      await onChunk(chunk);
-    }
+/** A plant known by its genus alone is sold by no shop. */
+const linkSources: LinkSource[] = [
+  {
+    key: 'mockLeafy',
+    name: 'Leafy Rarities',
+    find: async (plant) =>
+      plant.epithet === null
+        ? null
+        : { url: `https://leafy.example/${encodeURIComponent(plant.key)}`, title: plant.key },
   },
-};
-
-const linkSearchers: PlantLinkSearcher[] = [
-  async (name) => `https://wiki.example/${encodeURIComponent(name)}`,
-  async (name) =>
-    /unknown/i.test(name) ? null : `https://plants.example/care/${encodeURIComponent(name)}`,
+  {
+    key: 'mockWiki',
+    name: 'Wikipedia',
+    find: async (plant) => ({
+      url: `https://wiki.example/${encodeURIComponent(plant.key)}`,
+      title: plant.key,
+    }),
+  },
 ];
 
-export const createMockMoreInfo = (): MoreInfoRouterDeps => ({ guideStreamer, linkSearchers });
+export const createMockCare = (): CareRouterDeps => ({ linkSources });
 
 export const createMockRecognition = (): RecognitionDeps =>
   process.env.RECOGNITION_MODEL_PATH ? {} : { embedder: createPixelEmbedder() };

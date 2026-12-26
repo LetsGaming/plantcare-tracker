@@ -44,16 +44,7 @@ import localizationService from "@/shared/services/general/LocalizationService";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSalesStore } from "@/features/sales/stores/sales";
 import { useAdminHealthStore } from "@/features/admin/stores/adminHealth";
-
-const IDLE_TIMEOUT_MS = 2000;
-
-const whenIdle = (task: () => Promise<unknown>): Promise<unknown> =>
-  new Promise((resolve, reject) => {
-    const run = () => task().then(resolve, reject);
-    if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
-    } else setTimeout(run, IDLE_TIMEOUT_MS);
-  });
+import { whenIdle } from "@/shared/utils/whenIdle";
 
 export default defineComponent({
   name: "TabsPage",

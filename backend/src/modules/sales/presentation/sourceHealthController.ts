@@ -29,7 +29,7 @@ export const createSourceHealthController = (
   refresher: SourceRefresh,
 ): SourceHealthController => ({
   listHealth: async () => {
-    const rows = tracker.list(
+    const rows = await tracker.list(
       sources.map((s) => ({ key: s.key, seller: s.seller, kind: 'sales' as const })),
     );
     const body: SourceHealthListResponse = {

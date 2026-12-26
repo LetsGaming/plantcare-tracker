@@ -73,7 +73,7 @@ afterAll(async () => {
 describe('persistent session store', () => {
   it('keeps a session across a restart on the same database file', async () => {
     const { id } = createUser();
-    const sid = sessions.sessionStore.create(id);
+    const sid = await sessions.sessionStore.create(id);
     const firstConnection = db.getSqlite();
 
     await db.closeDb();
@@ -81,92 +81,124 @@ describe('persistent session store', () => {
     await load();
 
     expect(db.getSqlite()).not.toBe(firstConnection);
-    expect(sessions.sessionStore.has(id, sid)).toBe(true);
-    expect(sessions.sessionStore.count(id)).toBe(1);
+    expect(await sessions.sessionStore.has(id, sid)).toBe(true);
+    expect(await sessions.sessionStore.count(id)).toBe(1);
   });
 
-  it('evicts the oldest session once the cap is reached', () => {
+  it('evicts the oldest session once the cap is reached', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const start = Date.now();
     const { id } = createUser();
-    const sids = [0, 1, 2, 3].map((i) => {
+    const sids: string[] = [];
+    for (const i of [0, 1, 2, 3]) {
       vi.setSystemTime(start + i * 1000);
-      return sessions.sessionStore.create(id);
-    });
-    expect(sessions.sessionStore.has(id, sids[0])).toBe(false);
-    expect(sids.slice(1).every((sid) => sessions.sessionStore.has(id, sid))).toBe(true);
+      sids.push(await sessions.sessionStore.create(id));
+    }
+    expect(await sessions.sessionStore.has(id, sids[0])).toBe(false);
+    expect(
+      (await Promise.all(sids.slice(1).map((sid) => sessions.sessionStore.has(id, sid)))).every(
+        Boolean,
+      ),
+    ).toBe(true);
     expect(storedRows(id)).toBe(sessions.USER_SESSION_POLICY.maxSessions);
   });
 
-  it('breaks equal creation times by insertion order', () => {
+  it('breaks equal creation times by insertion order', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { id } = createUser();
     const policy = { maxSessions: 2, ttlMs: 60_000 };
-    const sids = [0, 1, 2].map(() => sessions.sessionStore.create(id, policy));
-    expect(sessions.sessionStore.has(id, sids[0])).toBe(false);
-    expect(sessions.sessionStore.has(id, sids[1])).toBe(true);
-    expect(sessions.sessionStore.has(id, sids[2])).toBe(true);
+    const sids: string[] = [];
+    for (let i = 0; i < 3; i++) sids.push(await sessions.sessionStore.create(id, policy));
+    expect(await sessions.sessionStore.has(id, sids[0])).toBe(false);
+    expect(await sessions.sessionStore.has(id, sids[1])).toBe(true);
+    expect(await sessions.sessionStore.has(id, sids[2])).toBe(true);
   });
 
-  it('lets many guests share one account', () => {
+  it('lets many guests share one account', async () => {
     const { id } = createUser();
-    const sids = Array.from({ length: 50 }, () =>
-      sessions.sessionStore.create(id, sessions.GUEST_SESSION_POLICY),
-    );
-    expect(sessions.sessionStore.count(id)).toBe(50);
-    expect(sids.every((sid) => sessions.sessionStore.has(id, sid))).toBe(true);
+    const sids: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      sids.push(await sessions.sessionStore.create(id, sessions.GUEST_SESSION_POLICY));
+    }
+    expect(await sessions.sessionStore.count(id)).toBe(50);
+    expect(
+      (await Promise.all(sids.map((sid) => sessions.sessionStore.has(id, sid)))).every(Boolean),
+    ).toBe(true);
   });
 
-  it('treats expired sessions as dead and prunes them on the next create', () => {
+  it('treats expired sessions as dead and prunes them on the next create', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { id } = createUser();
     const other = createUser();
-    const sid = sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
+    const sid = await sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
     vi.setSystemTime(Date.now() + 1001);
-    expect(sessions.sessionStore.has(id, sid)).toBe(false);
-    expect(sessions.sessionStore.count(id)).toBe(0);
+    expect(await sessions.sessionStore.has(id, sid)).toBe(false);
+    expect(await sessions.sessionStore.count(id)).toBe(0);
     expect(storedRows(id)).toBe(1);
 
-    sessions.sessionStore.create(other.id);
+    await sessions.sessionStore.create(other.id);
     expect(storedRows(id)).toBe(0);
   });
 
-  it('sweeps every expired session', () => {
+  it('sweeps every expired session', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    sessions.sweepSessions();
+    await sessions.sweepSessions();
     const { id } = createUser();
-    sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
-    sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
-    const live = sessions.sessionStore.create(id);
+    await sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
+    await sessions.sessionStore.create(id, { maxSessions: 3, ttlMs: 1000 });
+    const live = await sessions.sessionStore.create(id);
     vi.setSystemTime(Date.now() + 1001);
-    expect(sessions.sweepSessions()).toBe(2);
+    expect(await sessions.sweepSessions()).toBe(2);
     expect(storedRows(id)).toBe(1);
-    expect(sessions.sessionStore.has(id, live)).toBe(true);
+    expect(await sessions.sessionStore.has(id, live)).toBe(true);
   });
 
-  it('requires the matching user id to read or end a session', () => {
+  it('requires the matching user id to read or end a session', async () => {
     const owner = createUser();
     const stranger = createUser();
-    const sid = sessions.sessionStore.create(owner.id);
-    expect(sessions.sessionStore.has(stranger.id, sid)).toBe(false);
-    sessions.sessionStore.end(stranger.id, sid);
-    expect(sessions.sessionStore.has(owner.id, sid)).toBe(true);
-    sessions.sessionStore.end(owner.id, sid);
+    const sid = await sessions.sessionStore.create(owner.id);
+    expect(await sessions.sessionStore.has(stranger.id, sid)).toBe(false);
+    await sessions.sessionStore.end(stranger.id, sid);
+    expect(await sessions.sessionStore.has(owner.id, sid)).toBe(true);
+    await sessions.sessionStore.end(owner.id, sid);
     expect(storedRows(owner.id)).toBe(0);
   });
 
   it('removes the sessions of a deleted account', async () => {
     const { id } = createUser();
-    sessions.sessionStore.create(id);
-    sessions.sessionStore.create(id);
+    await sessions.sessionStore.create(id);
+    await sessions.sessionStore.create(id);
     const remover = { removeFiles: vi.fn().mockResolvedValue(undefined) };
     await authFor(remover).deleteProfile(id);
     expect(storedRows(id)).toBe(0);
   });
 
-  it('cascades a raw user delete to the sessions table', () => {
+  it('keeps a session written while another transaction rolls back', async () => {
     const { id } = createUser();
-    sessions.sessionStore.create(id);
+    let started!: () => void;
+    let release!: () => void;
+    const inside = new Promise<void>((resolve) => (started = resolve));
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const rolledBack = db
+      .getKysely()
+      .transaction()
+      .execute(async () => {
+        started();
+        await gate;
+        throw new Error('rollback');
+      });
+    await inside;
+
+    const created = sessions.sessionStore.create(id);
+    release();
+    await expect(rolledBack).rejects.toThrow('rollback');
+
+    expect(await sessions.sessionStore.has(id, await created)).toBe(true);
+  });
+
+  it('cascades a raw user delete to the sessions table', async () => {
+    const { id } = createUser();
+    await sessions.sessionStore.create(id);
     db.getSqlite().prepare('DELETE FROM users WHERE id = ?').run(id);
     expect(storedRows(id)).toBe(0);
   });

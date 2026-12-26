@@ -1,0 +1,77 @@
+{
+  "genus": "Goeppertia",
+  "synonyms": ["Calathea"],
+  "fields": {
+    "light": {
+      "en": "Give a bright spot without direct sun, for example near a north or east window in summer and on a south windowsill in winter. Direct sun scorches the leaves and too little light fades them.",
+      "de": "Ein heller Platz ohne direkte Sonne ist richtig, im Sommer etwa am Nord- oder Ostfenster, im Winter auf der Südfensterbank. Direkte Sonne verbrennt die Blätter, zu wenig Licht lässt sie verblassen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/calathea/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/"
+      ]
+    },
+    "water": {
+      "en": "Keep the compost evenly moist but not soggy. In autumn and winter let the surface dry before watering again, without letting it dry out completely. Rainwater or distilled water is best.",
+      "de": "Halte die Erde gleichmäßig feucht, aber nicht nass. Im Herbst und Winter darf die Oberfläche vor dem nächsten Gießen antrocknen, der Ballen soll aber nie ganz austrocknen. Am besten eignet sich Regenwasser oder destilliertes Wasser.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/calathea/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+      ]
+    },
+    "humidity": {
+      "en": "Keep humidity high, ideally at least 60 percent. A humidifier, a tray of damp gravel or grouping plants together helps.",
+      "de": "Sorge für hohe Luftfeuchtigkeit, möglichst mindestens 60 Prozent. Ein Luftbefeuchter, eine Schale mit feuchtem Kies oder eine Pflanzengruppe helfen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/",
+        "https://www.rhs.org.uk/plants/calathea/growing-guide"
+      ]
+    },
+    "temperature": {
+      "en": "A steady 16 to 24 °C suits it. Avoid cold draughts, sudden changes and direct heat from radiators.",
+      "de": "Gleichmäßige 16 bis 24 °C sind passend. Vermeide kalte Zugluft, plötzliche Schwankungen und direkte Heizungswärme.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/calathea/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+      ],
+      "minC": 16,
+      "maxC": 24
+    },
+    "substrate": {
+      "en": "Use a free-draining but moisture-retentive, slightly acidic mix, preferably peat-free. Perlite, vermiculite or about ten percent potting grit improves drainage.",
+      "de": "Verwende eine durchlässige, aber wasserhaltende, leicht saure Erde, am besten torffrei. Perlit, Vermiculit oder rund zehn Prozent Pflanzgranulat verbessern den Wasserabzug.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/calathea/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed once a month from about April to September with a balanced liquid houseplant fertiliser. Do not feed in autumn and winter.",
+      "de": "Dünge von etwa April bis September einmal im Monat mit einem ausgewogenen flüssigen Zimmerpflanzendünger. Im Herbst und Winter wird nicht gedüngt.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/calathea/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists the rattlesnake plant (Goeppertia insignis, under an older name) as non-toxic to dogs, cats and horses. This entry covers that species, not the whole genus.",
+      "de": "Die ASPCA führt die Klapperschlangen-Calathea (Goeppertia insignis, unter einem älteren Namen) als ungiftig für Hunde, Katzen und Pferde. Der Eintrag betrifft diese Art, nicht die ganze Gattung.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/calathea-lancifolia-2",
+        "https://www.rhs.org.uk/plants/calathea/growing-guide"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Brown tips and edges usually come from dry air or fluoride in tap water, and curling leaves from dryness. Overwatering can cause root rot; watch for spider mites, mealybugs, aphids and scale.",
+      "de": "Braune Spitzen und Ränder kommen meist von trockener Luft oder Fluorid im Leitungswasser, eingerollte Blätter von Trockenheit. Zu viel Wasser kann Wurzelfäule verursachen; achte auf Spinnmilben, Wollläuse, Blattläuse und Schildläuse.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/",
+        "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/",
+        "https://www.rhs.org.uk/plants/calathea/growing-guide"
+      ]
+    }
+  }
+}

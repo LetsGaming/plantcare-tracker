@@ -43,10 +43,6 @@ NAS_PATH=/mnt/nas/plantcare/uploads
 # Defaults to the origin of each request.
 PUBLIC_BASE_URL=https://api.example.com
 
-# OpenAI
-# Optional: without it /more-info ends its stream with an error event
-OPENAI_API_KEY=sk-...
-
 # Server
 PORT=5000                     # integer 1 to 65535, anything else stops the boot
 NODE_ENV=development          # or production
@@ -139,7 +135,7 @@ pnpm run typecheck
 | Script | Command | Description |
 |--------|---------|-------------|
 | `dev` | `tsx watch server.ts` | Development server with hot reload |
-| `src/tools/devServer.ts` | `tsx src/tools/devServer.ts` | The real app with mocked shop scrapers, AI guide, link searchers and a model-free image embedder (the real model when `RECOGNITION_MODEL_PATH` is set); started by `scripts/dev-up.mjs` with its own database, never reads `.env`, lifts the sign-in rate limits |
+| `src/tools/devServer.ts` | `tsx src/tools/devServer.ts` | The real app with mocked shop scrapers, link sources and a model-free image embedder (the real model when `RECOGNITION_MODEL_PATH` is set); started by `scripts/dev-up.mjs` with its own database, never reads `.env`, lifts the sign-in rate limits |
 | `images:backfill` | `tsx src/tools/backfillImageVariants.ts` | Create the 160 and 480 px variants for images stored before variants existed (`-- --dry-run`, `-- --batch <1-1000>`), see [Deployment](./deployment.md#image-variants) |
 | `db:vacuum` | `tsx src/tools/vacuumDb.ts` | Rebuild the database file to reclaim free pages; stop the server first |
 | `db:import` | `tsx src/tools/importMysqlDumpCli.ts` | Import a MySQL dump into a fresh SQLite file |

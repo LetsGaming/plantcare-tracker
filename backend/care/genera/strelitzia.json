@@ -1,0 +1,80 @@
+{
+  "genus": "Strelitzia",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Place it as bright as possible; Strelitzia reginae in particular needs full sun to flower. Screen very strong summer sun indoors and get the plant used to outdoor light slowly.",
+      "de": "Stelle sie so hell wie möglich; vor allem Strelitzia reginae braucht volle Sonne zum Blühen. Drinnen im Sommer vor sehr starker Sonne schützen und im Freien langsam an das Licht gewöhnen.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b569",
+        "https://hort.extension.wisc.edu/articles/bird-of-paradise-strelitzia-reginae/",
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly and generously in spring and summer, letting the mix dry slightly before the next watering. Keep it drier in winter.",
+      "de": "Gieße im Frühjahr und Sommer reichlich und durchdringend und lass die Erde vor dem nächsten Mal leicht antrocknen. Im Winter trockener halten.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/strelitzia-reginae/",
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-nicolai/"
+      ]
+    },
+    "humidity": {
+      "en": "Moderate to high humidity is good, around 60 percent for Strelitzia reginae. A humidifier or a tray of wet pebbles helps in dry winter air.",
+      "de": "Mittlere bis höhere Luftfeuchtigkeit ist günstig, bei Strelitzia reginae etwa 60 Prozent. Bei trockener Winterluft helfen ein Luftbefeuchter oder eine Schale mit nassen Kieseln.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-nicolai/"
+      ]
+    },
+    "temperature": {
+      "en": "Strelitzia reginae likes about 18 to 21 °C by day and cooler nights of 10 to 13 °C. Strelitzia nicolai prefers 18 to 29 °C and should not go below 10 °C.",
+      "de": "Strelitzia reginae mag tagsüber etwa 18 bis 21 °C und kühlere Nächte bei 10 bis 13 °C. Strelitzia nicolai bevorzugt 18 bis 29 °C und sollte nicht unter 10 °C kommen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-nicolai/"
+      ],
+      "minC": 10,
+      "maxC": 29
+    },
+    "substrate": {
+      "en": "Use a fertile, loamy, well-drained potting mix. Poor drainage can lead to root rot.",
+      "de": "Verwende eine nährstoffreiche, lehmhaltige und gut durchlässige Erde. Schlechter Abzug kann Wurzelfäule verursachen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/strelitzia-reginae/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b569",
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed regularly in spring and summer; it is a hungry plant, and Clemson and Wisconsin extension advise feeding every two weeks or more often then. Advice for winter differs, from monthly feeding to none.",
+      "de": "Dünge im Frühjahr und Sommer regelmäßig; die Pflanze ist nährstoffhungrig, Beratungsstellen empfehlen dann alle zwei Wochen oder öfter. Für den Winter gehen die Angaben auseinander, von monatlich bis gar nicht.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/bird-of-paradise-strelitzia-reginae/",
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-reginae/"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists Strelitzia reginae as toxic to dogs, cats and horses (mild nausea, vomiting, drowsiness, mainly from fruit and seeds). NC State also rates Strelitzia nicolai toxic, including to humans, with possible skin irritation.",
+      "de": "Die ASPCA führt Strelitzia reginae als giftig für Hunde, Katzen und Pferde (leichte Übelkeit, Erbrechen, Benommenheit, vor allem durch Früchte und Samen). Auch Strelitzia nicolai gilt laut NC State als giftig, auch für Menschen, mit möglicher Hautreizung.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/bird-paradise-flower",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-nicolai/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-reginae/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Pests are not very common but include scale, mealybugs, spider mites and aphids. Root rot comes from overwatering or poor drainage, and weak light is a frequent reason for no flowers.",
+      "de": "Schädlinge sind nicht sehr häufig, möglich sind Schildläuse, Wollläuse, Spinnmilben und Blattläuse. Wurzelfäule entsteht durch zu viel Wasser oder schlechten Abzug, Lichtmangel ist ein häufiger Grund für fehlende Blüten.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/strelitzia-reginae/",
+        "https://plants.ces.ncsu.edu/plants/strelitzia-nicolai/",
+        "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+        "https://hort.extension.wisc.edu/articles/bird-of-paradise-strelitzia-reginae/"
+      ]
+    }
+  }
+}

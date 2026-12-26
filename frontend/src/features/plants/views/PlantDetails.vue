@@ -65,7 +65,7 @@
 
         <plant-substrate class="area-substrate" :substrate-id="substrateRefId" />
 
-        <more-info class="area-guide" :plantName="plant.name" :active="pageActive" />
+        <care-guide class="area-guide" :species="plant.speciesName" />
       </article>
 
       <plant-dialogs ref="dialogs" :plant-id="plantId" :plant="plant" />
@@ -83,7 +83,6 @@ import { useSessionStore } from "@/features/account/stores/session";
 import { useWateringStore } from "@/features/watering/stores/watering";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { icons } from "@/shared/theme/icons";
-import { pageActive } from "@/shared/utils/pageActive";
 import { type LoadPhase, phaseFromError } from "@/shared/utils/loadPhase";
 
 import DetailsHeader from "@/shared/components/details/DetailsHeader.vue";
@@ -94,7 +93,7 @@ import PlantTag from "@/features/plants/components/PlantTag.vue";
 import PlantSubstrate from "@/features/plants/components/PlantSubstrate.vue";
 import WateringStatus from "@/features/watering/components/WateringStatus.vue";
 import WateringRecords from "@/features/watering/components/WateringRecords.vue";
-import MoreInfo from "@/features/plants/components/MoreInfo.vue";
+import CareGuide from "@/features/plants/components/CareGuide.vue";
 import PlantDialogs from "@/features/plants/components/PlantDialogs.vue";
 
 const NO_IMAGES: readonly ImageView[] = Object.freeze([]);
@@ -115,10 +114,9 @@ export default defineComponent({
     PlantSubstrate,
     WateringStatus,
     WateringRecords,
-    MoreInfo,
+    CareGuide,
     PlantDialogs,
   },
-  mixins: [pageActive],
 
   props: {
     id: { type: String, required: true },

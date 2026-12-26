@@ -14,7 +14,7 @@ import { HeuristicStrategy } from './strategies/HeuristicStrategy';
 import { JsonLdStrategy } from './strategies/JsonLdStrategy';
 import { SelectorStrategy } from './strategies/SelectorStrategy';
 import { ShopifyJsonStrategy } from './strategies/ShopifyJsonStrategy';
-import type { ExtractionStrategy, ScraperConfig, StrategyContext } from './types';
+import type { ExtractionStrategy, ScraperConfig, ShopDefinition, StrategyContext } from './types';
 
 export type { ScraperConfig, ScraperSelectors } from './types';
 
@@ -82,6 +82,20 @@ export abstract class BaseScraper implements SalesSource {
       .filter((strategy) => strategy.isApplicable(config));
   }
 
+  get shop(): ShopDefinition {
+    const { shopifyCollectionUrl, shopifyCountry, selectors } = this.config;
+    return {
+      key: this.key,
+      seller: this.seller,
+      origin: new URL(shopifyCollectionUrl ?? this.baseUrl).origin,
+      isShopify: shopifyCollectionUrl !== undefined,
+      shopifyCountry,
+      selectors,
+      searchUrlPattern: this.config.searchUrlPattern,
+      searchForbidden: this.config.searchForbidden ?? false,
+    };
+  }
+
   async fetchPage(page: number, options: FetchOptions = {}): Promise<RawSaleItem[]> {
     const cacheKey = `${this.key}_${page}`;
     if (!options.bypassCache) {
@@ -96,11 +110,15 @@ export abstract class BaseScraper implements SalesSource {
       this.config.urlTemplate,
     );
     let document: Promise<FetchedDocument | null> | undefined;
+    let pageMissing = false;
+    const onNotFound = (): void => {
+      pageMissing = true;
+    };
     const ctx: StrategyContext = {
       config: this.config,
       page,
       pageUrl,
-      loadHtml: () => (document ??= fetchDocument(pageUrl, this.useChromium)),
+      loadHtml: () => (document ??= fetchDocument(pageUrl, this.useChromium, onNotFound)),
     };
 
     const failures: string[] = [];
@@ -125,6 +143,12 @@ export abstract class BaseScraper implements SalesSource {
       }
     }
 
+    // Some shops answer 404 for the page after the last one.
+    if (!accepted && page > 1 && pageMissing) {
+      this.cache.set(cacheKey, []);
+      return [];
+    }
+
     if (accepted && accepted !== this.strategies[0]) {
       this.log.warn(`Page ${page} served by fallback "${accepted.name}"`, {
         failures,
@@ -136,7 +160,7 @@ export abstract class BaseScraper implements SalesSource {
     if (page === 1) {
       const issues = accepted ? await checkFields(items, this.imageProbe) : [];
       if (issues.length > 0) this.log.warn('Scrape result has field issues', { issues });
-      this.report(accepted, items.length, failures, issues);
+      await this.report(accepted, items.length, failures, issues);
     }
     // A page every strategy failed on throws, so callers never read it as the end of the list.
     if (!accepted) {
@@ -200,13 +224,13 @@ export abstract class BaseScraper implements SalesSource {
     return { strategy: shopify, items: result.items };
   }
 
-  private report(
+  private async report(
     accepted: ExtractionStrategy | null,
     itemCount: number,
     failures: string[],
     issues: SourceIssue[],
-  ): void {
-    this.health?.record({
+  ): Promise<void> {
+    await this.health?.record({
       key: this.key,
       seller: this.seller,
       kind: 'sales',

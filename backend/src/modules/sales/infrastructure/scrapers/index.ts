@@ -3,6 +3,8 @@
 import type { CacheService } from '../../../../core/cache/CacheService';
 import type { SourceHealthReporter } from '../../../../core/scrapeHealth/SourceHealth';
 import type { BaseScraper } from './BaseScraper';
+import type { ShopDefinition } from './types';
+import { NodeCacheAdapter } from '../../../../core/cache';
 import { FoliageDreamsScraper } from './shops/FoliageDreams';
 import { WhiteLeafPlantsScraper } from './shops/WhiteLeafPlants';
 import { PalmenmannScraper } from './shops/Palmenmann';
@@ -54,3 +56,7 @@ export const createAllScrapers = (
   new BlattmanufakturScraper(cache, health),
   new MgPlantsScraper(cache, health),
 ];
+
+/** Every sale source as a shop, so a new one brings its plant link search with it. */
+export const listShops = (): ShopDefinition[] =>
+  createAllScrapers(new NodeCacheAdapter()).map((scraper) => scraper.shop);

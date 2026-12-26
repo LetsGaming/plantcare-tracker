@@ -1,8 +1,7 @@
 /** The substrate component picker: one row component per catalogue entry, stable order, selection in a Set. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, reactive } from "vue";
-import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 
 vi.mock("@/shared/services/general/LocalizationService", () => ({
   default: {
@@ -13,102 +12,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 }));
 
 import { SEARCH_DEBOUNCE_MS } from "@/shared/components/SearchBar.vue";
-import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
-
-const passthrough = (tag = "div") =>
-  defineComponent({
-    render() {
-      return h(tag, this.$slots.default?.());
-    },
-  });
-
-const IonCheckboxStub = defineComponent({
-  emits: ["ionChange"],
-  render() {
-    return h("label", [
-      h("input", { type: "checkbox", onChange: () => this.$emit("ionChange") }),
-      this.$slots.default?.(),
-    ]);
-  },
-});
-
-const IonInputStub = defineComponent({
-  emits: ["ionInput", "ionBlur"],
-  render() {
-    return h("input", {
-      class: "part-field",
-      onInput: (event: Event) =>
-        this.$emit("ionInput", { detail: { value: (event.target as HTMLInputElement).value } }),
-      onBlur: () => this.$emit("ionBlur"),
-    });
-  },
-});
-
-const IonSearchbarStub = defineComponent({
-  emits: ["ionInput"],
-  render() {
-    return h("input", {
-      class: "search-field",
-      onInput: (event: Event) =>
-        this.$emit("ionInput", { detail: { value: (event.target as HTMLInputElement).value } }),
-    });
-  },
-});
-
-const stubs = {
-  IonItem: passthrough(),
-  IonCheckbox: IonCheckboxStub,
-  IonInput: IonInputStub,
-  IonSearchbar: IonSearchbarStub,
-};
-
-const catalogue = (count: number) =>
-  Array.from({ length: count }, (_, i) => ({
-    id: i + 1,
-    name: `Component ${String(i + 1).padStart(2, "0")}`,
-    fineness: "Fine",
-    searchText: `component ${String(i + 1).padStart(2, "0")}\nfine`,
-  }));
-
-const mountPicker = (
-  options: {
-    count?: number;
-    selected?: number[];
-    parts?: Record<number, number | string>;
-    components?: ReturnType<typeof catalogue>;
-    loading?: boolean;
-  } = {},
-) => {
-  const updates: string[] = [];
-  const selectedIds = reactive(options.selected ?? [1, 2, 3]);
-  const parts = reactive<Record<number, number | string>>(
-    options.parts ?? { 1: "1", 2: "2", 3: "3" },
-  );
-  const wrapper = mount(ComponentSelection, {
-    props: {
-      title: "Select",
-      components: options.components ?? catalogue(options.count ?? 40),
-      selectedComponentIds: selectedIds,
-      componentParts: parts,
-      loading: options.loading,
-    },
-    global: {
-      stubs,
-      mixins: [
-        {
-          updated() {
-            const name = (this as { $options: { name?: string } }).$options.name;
-            if (name === "ComponentPartRow") updates.push(name);
-          },
-        },
-      ],
-    },
-  });
-  return { wrapper, updates, selectedIds, parts };
-};
-
-const rowNames = (wrapper: ReturnType<typeof mountPicker>["wrapper"]) =>
-  wrapper.findAll(".part-name").map((node) => node.text());
+import { catalogue, mountPicker, rowNames } from "./helpers/componentPicker";
 
 afterEach(() => {
   vi.useRealTimers();

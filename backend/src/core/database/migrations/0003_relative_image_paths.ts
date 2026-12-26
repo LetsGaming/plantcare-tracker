@@ -15,3 +15,6 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     WHERE image_url LIKE 'http%' AND INSTR(image_url, '/uploads/') > 0
   `.execute(db);
 };
+
+/** No-op: the old origins and separators were not kept, and the relative paths stay valid. */
+export const down = async (): Promise<void> => {};

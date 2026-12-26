@@ -19,19 +19,27 @@ export interface RegisteredSource {
 }
 
 export class SourceHealthTracker implements SourceHealthReporter {
+  // One write at a time: each reads the previous row to count the failures in a row.
+  private writes: Promise<void> = Promise.resolve();
+
   constructor(
     private readonly repo: SourceHealthRepository,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  record(outcome: ScrapeOutcome): void {
+  record(outcome: ScrapeOutcome): Promise<void> {
+    this.writes = this.writes.then(() => this.write(outcome));
+    return this.writes;
+  }
+
+  private async write(outcome: ScrapeOutcome): Promise<void> {
     try {
-      const previous = this.repo.findByKey(outcome.key);
+      const previous = await this.repo.findByKey(outcome.key);
       const status = statusFromOutcome(outcome);
       const timestamp = this.now().toISOString();
       const failed = status === 'failing';
 
-      this.repo.upsert({
+      await this.repo.upsert({
         source_key: outcome.key,
         kind: outcome.kind,
         seller: outcome.seller,
@@ -50,8 +58,9 @@ export class SourceHealthTracker implements SourceHealthReporter {
     }
   }
 
-  list(registered: RegisteredSource[]): SourceHealth[] {
-    const rows = new Map(this.repo.findAll().map((r) => [r.source_key, r]));
+  async list(registered: RegisteredSource[]): Promise<SourceHealth[]> {
+    await this.writes;
+    const rows = new Map((await this.repo.findAll()).map((r) => [r.source_key, r]));
     const placeholders = registered
       .filter((s) => !rows.has(s.key))
       .map<SourceHealth>((s) => ({
@@ -71,7 +80,8 @@ export class SourceHealthTracker implements SourceHealthReporter {
     return [...rows.values(), ...placeholders];
   }
 
-  get(key: string): SourceHealth | null {
+  async get(key: string): Promise<SourceHealth | null> {
+    await this.writes;
     return this.repo.findByKey(key);
   }
 }

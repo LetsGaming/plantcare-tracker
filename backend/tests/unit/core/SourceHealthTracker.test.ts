@@ -15,13 +15,13 @@ class InMemoryRepository implements SourceHealthRepository {
   readonly rows = new Map<string, SourceHealth>();
   failOnUpsert = false;
 
-  findAll() {
+  async findAll() {
     return [...this.rows.values()];
   }
-  findByKey(key: string) {
+  async findByKey(key: string) {
     return this.rows.get(key) ?? null;
   }
-  upsert(row: SourceHealth) {
+  async upsert(row: SourceHealth) {
     if (this.failOnUpsert) throw new Error('disk full');
     this.rows.set(row.source_key, row);
   }
@@ -39,7 +39,7 @@ const outcome = (overrides: Partial<ScrapeOutcome> = {}): ScrapeOutcome => ({
 });
 
 describe('statusFromOutcome', () => {
-  it('maps primary, fallback and no strategy to ok, degraded and failing', () => {
+  it('maps primary, fallback and no strategy to ok, degraded and failing', async () => {
     expect(statusFromOutcome(outcome())).toBe('ok');
     expect(statusFromOutcome(outcome({ strategy: 'selector', usedFallback: true }))).toBe(
       'degraded',
@@ -47,7 +47,7 @@ describe('statusFromOutcome', () => {
     expect(statusFromOutcome(outcome({ strategy: null }))).toBe('failing');
   });
 
-  it('degrades a working primary strategy that reports field issues', () => {
+  it('degrades a working primary strategy that reports field issues', async () => {
     expect(
       statusFromOutcome(outcome({ issues: [{ code: 'images_missing', affected: 12, total: 19 }] })),
     ).toBe('degraded');
@@ -65,10 +65,10 @@ describe('SourceHealthTracker', () => {
     tracker = new SourceHealthTracker(repo, () => clock);
   });
 
-  it('records a healthy run', () => {
-    tracker.record(outcome());
+  it('records a healthy run', async () => {
+    await tracker.record(outcome());
 
-    expect(repo.findByKey('jungleLeaves')).toMatchObject({
+    expect(await repo.findByKey('jungleLeaves')).toMatchObject({
       status: 'ok',
       active_strategy: 'shopifyJson',
       last_item_count: 3,
@@ -78,14 +78,18 @@ describe('SourceHealthTracker', () => {
     });
   });
 
-  it('counts consecutive failures and keeps the last success time', () => {
-    tracker.record(outcome());
+  it('counts consecutive failures and keeps the last success time', async () => {
+    await tracker.record(outcome());
     clock = new Date('2026-10-06T11:00:00.000Z');
-    tracker.record(outcome({ strategy: null, itemCount: 0, error: 'selector: no items found' }));
+    await tracker.record(
+      outcome({ strategy: null, itemCount: 0, error: 'selector: no items found' }),
+    );
     clock = new Date('2026-10-06T12:00:00.000Z');
-    tracker.record(outcome({ strategy: null, itemCount: 0, error: 'selector: no items found' }));
+    await tracker.record(
+      outcome({ strategy: null, itemCount: 0, error: 'selector: no items found' }),
+    );
 
-    expect(repo.findByKey('jungleLeaves')).toMatchObject({
+    expect(await repo.findByKey('jungleLeaves')).toMatchObject({
       status: 'failing',
       consecutive_failures: 2,
       last_success_at: '2026-10-06T10:00:00.000Z',
@@ -94,12 +98,12 @@ describe('SourceHealthTracker', () => {
     });
   });
 
-  it('resets the failure streak on recovery but keeps the last error for reference', () => {
-    tracker.record(outcome({ strategy: null, itemCount: 0, error: 'boom' }));
+  it('resets the failure streak on recovery but keeps the last error for reference', async () => {
+    await tracker.record(outcome({ strategy: null, itemCount: 0, error: 'boom' }));
     clock = new Date('2026-10-06T11:00:00.000Z');
-    tracker.record(outcome());
+    await tracker.record(outcome());
 
-    expect(repo.findByKey('jungleLeaves')).toMatchObject({
+    expect(await repo.findByKey('jungleLeaves')).toMatchObject({
       status: 'ok',
       consecutive_failures: 0,
       last_error: 'boom',
@@ -107,8 +111,8 @@ describe('SourceHealthTracker', () => {
     });
   });
 
-  it('marks a fallback run as degraded without counting it as a failure', () => {
-    tracker.record(
+  it('marks a fallback run as degraded without counting it as a failure', async () => {
+    await tracker.record(
       outcome({
         strategy: 'selector',
         usedFallback: true,
@@ -116,21 +120,21 @@ describe('SourceHealthTracker', () => {
       }),
     );
 
-    expect(repo.findByKey('jungleLeaves')).toMatchObject({
+    expect(await repo.findByKey('jungleLeaves')).toMatchObject({
       status: 'degraded',
       consecutive_failures: 0,
     });
   });
 
-  it('never throws when persistence fails', () => {
+  it('never throws when persistence fails', async () => {
     repo.failOnUpsert = true;
-    expect(() => tracker.record(outcome())).not.toThrow();
+    await expect(tracker.record(outcome())).resolves.toBeUndefined();
   });
 
-  it('lists stored rows plus unknown placeholders for sources never scraped', () => {
-    tracker.record(outcome());
+  it('lists stored rows plus unknown placeholders for sources never scraped', async () => {
+    await tracker.record(outcome());
 
-    const list = tracker.list([
+    const list = await tracker.list([
       { key: 'jungleLeaves', seller: 'Jungle Leaves', kind: 'sales' },
       { key: 'plnts', seller: 'PLNTS', kind: 'sales' },
     ]);

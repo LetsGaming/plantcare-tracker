@@ -1,0 +1,74 @@
+{
+  "genus": "Echeveria",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give it as much light as you can. RHS and Iowa State advise bright light without harsh direct sun indoors, while Florida extension recommends full sun for plants grown outdoors. Too little light makes it pale and leggy.",
+      "de": "Gib ihr so viel Licht wie möglich. Drinnen empfehlen RHS und Iowa State sehr helles Licht ohne pralle Sonne, für Pflanzen im Freien nennt die Beratung in Florida volle Sonne. Bei Lichtmangel wird sie blass und lang.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/echeveria",
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/echeveria/"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly only when the soil has dried, and never leave it standing in water. In winter give just enough to stop shrivelling. Avoid water sitting in the rosette.",
+      "de": "Gieße erst durchdringend, wenn die Erde abgetrocknet ist, und lass sie nie im Wasser stehen. Im Winter nur so viel, dass sie nicht schrumpelt. Kein Wasser in der Rosette stehen lassen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/echeveria",
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/echeveria/"
+      ]
+    },
+    "humidity": {
+      "en": "Dry room air is fine; extra humidity is rarely needed.",
+      "de": "Trockene Zimmerluft ist in Ordnung, zusätzliche Luftfeuchtigkeit ist selten nötig.",
+      "sources": ["https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors"]
+    },
+    "temperature": {
+      "en": "About 13 to 24 °C suits it, with cooler nights. Keep it above 10 °C and protect it from frost.",
+      "de": "Etwa 13 bis 24 °C mit kühleren Nächten sind passend. Halte sie über 10 °C und schütze sie vor Frost.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors",
+        "https://www.rhs.org.uk/plants/echeveria",
+        "https://plants.ces.ncsu.edu/plants/echeveria-secunda/"
+      ],
+      "minC": 10,
+      "maxC": 24
+    },
+    "substrate": {
+      "en": "Use a gritty, sharply draining cactus or succulent mix, or mix one part organic material with two parts mineral material. The pot needs drainage holes.",
+      "de": "Verwende eine grobe, sehr durchlässige Kakteen- oder Sukkulentenerde oder mische einen Teil organisches mit zwei Teilen mineralischem Material. Der Topf braucht Abzugslöcher.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/echeveria",
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors",
+        "https://plants.ces.ncsu.edu/plants/echeveria-secunda/"
+      ]
+    },
+    "fertilizer": {
+      "en": "It needs little. Feed only in spring and summer, using cactus feed or a general fertiliser at a quarter to half strength.",
+      "de": "Sie braucht wenig. Dünge nur im Frühjahr und Sommer, mit Kakteendünger oder Universaldünger in einem Viertel bis zur Hälfte der Dosis.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors",
+        "https://www.rhs.org.uk/plants/types/cacti-succulents/houseplants/growing-guide"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists Echeveria elegans and Echeveria glauca as non-toxic to dogs, cats and horses.",
+      "de": "Die ASPCA führt Echeveria elegans und Echeveria glauca als ungiftig für Hunde, Katzen und Pferde.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/hens-and-chickens",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/blue-echeveria"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "The main risk is rot from wet or cold conditions, especially in winter. Warm, wet winters and weak light cause spindly growth, and fluoride in tap water can damage leaves.",
+      "de": "Das Hauptrisiko ist Fäulnis durch Nässe oder Kälte, besonders im Winter. Warme, feuchte Winter und wenig Licht führen zu langem, schwachem Wuchs, Fluorid im Leitungswasser kann die Blätter schädigen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/echeveria",
+        "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/echeveria/"
+      ]
+    }
+  }
+}

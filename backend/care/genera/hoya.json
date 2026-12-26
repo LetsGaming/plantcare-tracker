@@ -1,0 +1,77 @@
+{
+  "genus": "Hoya",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright light without hot direct sun. Sun or very strong light can scorch or redden the leaves, while too little light gives thin growth and no flowers.",
+      "de": "Helles Licht ohne heiße direkte Sonne. Sonne oder sehr starkes Licht kann die Blätter verbrennen oder röten, zu wenig Licht führt zu dünnem Wuchs ohne Blüten.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow",
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://extension.psu.edu/hoyas-as-houseplants"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly, then let the mix dry out well before watering again, but not to the point of staying bone dry. Water much less in autumn and winter.",
+      "de": "Gieße durchdringend und lass die Erde dann gut abtrocknen, aber nicht dauerhaft staubtrocken werden. Im Herbst und Winter deutlich weniger gießen.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow",
+        "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+      ]
+    },
+    "humidity": {
+      "en": "Hoyas cope with average indoor air; Iowa State names 40 to 60 percent as ideal. Very dry air during the growing season is not liked and encourages spider mites.",
+      "de": "Hoyas kommen mit normaler Raumluft zurecht; Iowa State nennt 40 bis 60 Prozent als ideal. Sehr trockene Luft in der Wachstumszeit mögen sie nicht, sie begünstigt Spinnmilben.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow"
+      ]
+    },
+    "temperature": {
+      "en": "Warm room temperatures of about 18 to 27 °C are good, and they should not drop below about 13 °C. Hoya carnosa can rest cooler in winter, down to 10 °C; Hoya bella needs at least 16 °C.",
+      "de": "Warme Raumtemperaturen von etwa 18 bis 27 °C sind gut, unter etwa 13 °C sollte es nicht fallen. Hoya carnosa kann im Winter kühler ruhen, bis 10 °C; Hoya bella braucht mindestens 16 °C.",
+      "minC": 13,
+      "maxC": 27,
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow"
+      ]
+    },
+    "substrate": {
+      "en": "Use an airy, fast draining mix, for example equal parts orchid bark, potting compost and coarse perlite. A slightly snug pot is fine and helps flowering.",
+      "de": "Verwende eine luftige, schnell abtrocknende Mischung, etwa zu gleichen Teilen Orchideenrinde, Blumenerde und grobes Perlit. Ein etwas enger Topf ist in Ordnung und fördert die Blüte.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow",
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed lightly in spring and summer with a half or quarter strength all purpose or orchid fertiliser. Iowa State advises none in winter; the RHS allows once a month.",
+      "de": "Dünge in Frühling und Sommer sparsam mit Universal- oder Orchideendünger in halber oder viertel Dosis. Iowa State rät, im Winter gar nicht zu düngen, die RHS erlaubt einmal im Monat.",
+      "sources": [
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow"
+      ]
+    },
+    "toxicity": {
+      "en": "Sources differ. The ASPCA lists Hoya carnosa as non-toxic to cats and dogs, while the RHS warns that the milky sap of hoyas is toxic and can irritate skin. Wear gloves when cutting and keep pets from chewing it.",
+      "de": "Die Quellen sind uneinig. Die ASPCA führt Hoya carnosa als ungiftig für Katzen und Hunde, die RHS warnt, dass der Milchsaft von Hoyas giftig ist und die Haut reizen kann. Trage beim Schneiden Handschuhe und lass Tiere nicht daran knabbern.",
+      "level": "unknown",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/wax-plant",
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow"
+      ]
+    },
+    "problems": {
+      "en": "Watch for mealybugs, scale, spider mites and whitefly. Overwatering or cold wet soil rots the roots and makes leaves drop. Buds can fall if the plant is moved or care changes.",
+      "de": "Achte auf Wollläuse, Schildläuse, Spinnmilben und Weiße Fliegen. Zu viel Wasser oder kalte, nasse Erde lässt die Wurzeln faulen und Blätter abfallen. Knospen können abfallen, wenn die Pflanze umgestellt wird oder sich die Pflege ändert.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/hoya/how-to-grow",
+        "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+        "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+      ]
+    }
+  }
+}

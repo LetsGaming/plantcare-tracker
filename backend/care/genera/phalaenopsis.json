@@ -1,0 +1,73 @@
+{
+  "genus": "Phalaenopsis",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give bright light without direct summer sun, ideally at an east window; a west window also works in winter. Direct sun can burn the leaves.",
+      "de": "Ein heller Platz ohne direkte Sommersonne ist richtig, ideal am Ostfenster, im Winter geht auch ein Westfenster. Direkte Sonne kann die Blätter verbrennen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627",
+        "https://hgic.clemson.edu/general-care-for-phalaenopsis-orchids/"
+      ]
+    },
+    "water": {
+      "en": "Water about once a week, a little less in winter, and let the water drain fully. The roots should neither stay wet nor dry out completely. Keep water out of the crown.",
+      "de": "Gieße etwa einmal pro Woche, im Winter etwas seltener, und lass das Wasser gut ablaufen. Die Wurzeln sollen weder nass stehen noch ganz austrocknen. Kein Wasser ins Herz der Pflanze laufen lassen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627",
+        "https://hgic.clemson.edu/general-care-for-phalaenopsis-orchids/"
+      ]
+    },
+    "humidity": {
+      "en": "About 50 to 60 percent is good. A tray of damp gravel helps, without the pot base standing in water.",
+      "de": "Etwa 50 bis 60 Prozent sind günstig. Eine Schale mit feuchtem Kies hilft, wobei der Topfboden nicht im Wasser stehen darf.",
+      "sources": [
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627",
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide"
+      ]
+    },
+    "temperature": {
+      "en": "Keep it warm, about 19 to 30 °C by day and 16 to 19 °C at night, away from draughts and radiators. A cooler month helps trigger a new flower stem.",
+      "de": "Halte sie warm, tagsüber etwa 19 bis 30 °C und nachts 16 bis 19 °C, ohne Zugluft und Heizungsnähe. Ein kühlerer Monat regt einen neuen Blütentrieb an.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627",
+        "https://hgic.clemson.edu/general-care-for-phalaenopsis-orchids/"
+      ],
+      "minC": 16,
+      "maxC": 30
+    },
+    "substrate": {
+      "en": "Use a coarse, airy bark-based orchid mix, never ordinary potting soil. Renew it about every two years; a clear pot helps you check the roots.",
+      "de": "Verwende grobe, luftige Orchideenerde auf Rindenbasis, niemals normale Blumenerde. Erneuere sie etwa alle zwei Jahre; ein durchsichtiger Topf hilft, die Wurzeln zu prüfen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed lightly and regularly with orchid fertiliser from spring to autumn, sparingly or not at all in winter. Water without fertiliser now and then to flush out salts.",
+      "de": "Dünge von Frühjahr bis Herbst schwach, aber regelmäßig mit Orchideendünger, im Winter kaum oder gar nicht. Gieße zwischendurch ohne Dünger, um Salze auszuspülen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+        "https://hgic.clemson.edu/general-care-for-phalaenopsis-orchids/",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b627"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists moth orchids (Phalaenopsis) as non-toxic to dogs, cats and horses.",
+      "de": "Die ASPCA führt Schmetterlingsorchideen (Phalaenopsis) als ungiftig für Hunde, Katzen und Pferde.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/phalaenopsis-orchid"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Root rot from too much water or old, compacted bark is the main risk, and dry roots shrivel. Mealybugs occur occasionally.",
+      "de": "Das größte Risiko ist Wurzelfäule durch zu viel Wasser oder verdichtete alte Rinde, zu trockene Wurzeln schrumpfen. Gelegentlich treten Wollläuse auf.",
+      "sources": ["https://www.rhs.org.uk/plants/phalaenopsis/growing-guide"]
+    }
+  }
+}

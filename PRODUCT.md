@@ -10,13 +10,13 @@ web
 Hobby plant owners (assumed from the product, unconfirmed) who keep a collection of houseplants and track watering, fertilizer, substrates and photos on a phone, usually one-handed next to the plant. A smaller group are collectors who follow plant sales from specialist shops. One admin role curates the component catalogue and watches the scraper health. Guests can browse public plants read-only.
 
 ## Product Purpose
-PlantCare Tracker records what each plant needs and what it got: watering history with fertilizer, substrates built from components, a photo timeline, an AI care guide per plant name, and a streamed overview of discounted plants from several shops. Success is that the owner knows at a glance which plant to water next and can log it in one step.
+PlantCare Tracker records what each plant needs and what it got: watering history with fertilizer, substrates built from components, a photo timeline, a care guide per plant genus with cited sources, and a streamed overview of discounted plants from several shops. Success is that the owner knows at a glance which plant to water next and can log it in one step.
 
 ## Positioning
 A personal plant logbook that joins care history, substrate recipes and shop sales in one app, with public and private sharing of plants and substrates.
 
 ## Operating Context
-Mobile-first installable web app (Ionic Vue), also used on desktop. German and English UI. Light and dark. Data comes from a Fastify and SQLite backend; shop sales and the AI guide stream over server-sent events.
+Mobile-first installable web app (Ionic Vue), also used on desktop. German and English UI. Light and dark. Data comes from a Fastify and SQLite backend; shop sales stream over server-sent events.
 
 ## Capabilities and Constraints
 - Frontend stays on the Vue Options API and Pinia stores; Ionic components.

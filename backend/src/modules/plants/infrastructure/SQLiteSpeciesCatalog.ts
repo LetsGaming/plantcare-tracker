@@ -1,13 +1,15 @@
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import { getKysely } from '../../../core/database/db';
 import type { Database } from '../../../core/database/schema';
 import type { SpeciesCatalog, SpeciesEntry } from '../domain/SpeciesResolver';
 
 export interface SpeciesCache {
   entries: SpeciesEntry[] | null;
+  /** SQLite's data_version at the time of the read: it changes when another connection commits. */
+  version: number | null;
 }
 
-export const createSpeciesCache = (): SpeciesCache => ({ entries: null });
+export const createSpeciesCache = (): SpeciesCache => ({ entries: null, version: null });
 
 export class SQLiteSpeciesCatalog implements SpeciesCatalog {
   private hasInserted = false;
@@ -18,14 +20,16 @@ export class SQLiteSpeciesCatalog implements SpeciesCatalog {
   ) {}
 
   async all(): Promise<SpeciesEntry[]> {
-    if (this.cache.entries) return this.cache.entries;
+    const pragma = await sql<{ data_version: number }>`PRAGMA data_version`.execute(this.db);
+    const version = pragma.rows[0].data_version;
+    if (this.cache.entries && this.cache.version === version) return this.cache.entries;
     const entries = await this.db
       .selectFrom('species')
       .select(['id', 'name'])
       .orderBy('id')
       .execute();
     // Rows read after an insert of the surrounding transaction can still be rolled back.
-    if (!this.hasInserted) this.cache.entries = entries;
+    if (!this.hasInserted) Object.assign(this.cache, { entries, version });
     return entries;
   }
 

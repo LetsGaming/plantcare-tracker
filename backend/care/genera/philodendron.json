@@ -1,0 +1,79 @@
+{
+  "genus": "Philodendron",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light is best and summer sun should be avoided. Many philodendrons also tolerate low light, but then grow leggy with fewer, smaller leaves.",
+      "de": "Helles, indirektes Licht ist ideal, Sommersonne sollte nicht direkt auf die Blätter fallen. Viele Philodendren vertragen auch wenig Licht, werden dann aber lang und bilden weniger und kleinere Blätter.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/philodendron/"
+      ]
+    },
+    "water": {
+      "en": "Water when the top of the mix has started to dry and never leave the pot standing in water. Clemson advises keeping the soil evenly moist but not soggy. Use rainwater or filtered water if your tap water is hard.",
+      "de": "Gieße, wenn die Erde oben anzutrocknen beginnt, und lass den Topf nie im Wasser stehen. Clemson rät, die Erde gleichmäßig feucht, aber nicht nass zu halten. Bei hartem Leitungswasser besser Regenwasser oder gefiltertes Wasser nehmen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/"
+      ]
+    },
+    "humidity": {
+      "en": "They grow best in moderately to highly humid air but cope with normal indoor humidity. In very dry rooms use a humidifier or a tray with pebbles and water.",
+      "de": "Sie wachsen bei mittlerer bis hoher Luftfeuchtigkeit am besten, kommen aber mit normaler Raumluft zurecht. In sehr trockenen Räumen helfen ein Luftbefeuchter oder eine Kiesschale mit Wasser.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/philodendron/"
+      ]
+    },
+    "temperature": {
+      "en": "Normal warm room temperatures of about 18 to 29 °C are good, and at least 15 °C. Keep them away from cold draughts and hot radiators.",
+      "de": "Normale, warme Raumtemperaturen von etwa 18 bis 29 °C sind gut, mindestens 15 °C. Halte sie fern von kalter Zugluft und heißen Heizkörpern.",
+      "minC": 15,
+      "maxC": 29,
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/philodendron/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a loose, well draining mix rich in organic matter, ideally slightly acidic. The RHS suggests two parts orchid compost to one part ericaceous compost. Climbing types like a moss pole.",
+      "de": "Verwende eine lockere, gut durchlässige, humusreiche Mischung, am besten leicht sauer. Die RHS schlägt zwei Teile Orchideensubstrat und einen Teil Moorbeeterde vor. Kletternde Arten mögen einen Moosstab.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/philodendron/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed from April to September with a general houseplant fertiliser, diluted or as a slow release product. Too much fertiliser can curl and brown the leaf tips.",
+      "de": "Dünge von April bis September mit einem Zimmerpflanzendünger, verdünnt oder als Langzeitdünger. Zu viel Dünger kann die Blattspitzen einrollen und bräunen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/"
+      ]
+    },
+    "toxicity": {
+      "en": "All parts are toxic to people and pets because of calcium oxalate crystals. Eating them causes burning and swelling of the mouth and throat, drooling, vomiting and trouble swallowing; the sap can irritate skin.",
+      "de": "Alle Teile sind wegen Calciumoxalat-Kristallen giftig für Menschen und Haustiere. Verschlucken verursacht Brennen und Schwellungen in Mund und Hals, Speichelfluss, Erbrechen und Schluckbeschwerden; der Saft kann die Haut reizen.",
+      "level": "toxic",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+        "https://plants.ces.ncsu.edu/plants/philodendron/",
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/horsehead-philodendron"
+      ]
+    },
+    "problems": {
+      "en": "Watch for aphids, mealybugs, scale, spider mites and thrips. Overwatering or a poorly draining mix causes root rot and yellow leaves; yellow lower leaves can also mean too little light.",
+      "de": "Achte auf Blattläuse, Wollläuse, Schildläuse, Spinnmilben und Thripse. Zu viel Wasser oder schlecht durchlässige Erde führt zu Wurzelfäule und gelben Blättern; gelbe untere Blätter können auch Lichtmangel bedeuten.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+        "https://www.rhs.org.uk/plants/philodendron/growing-guide",
+        "https://plants.ces.ncsu.edu/plants/philodendron/"
+      ]
+    }
+  }
+}

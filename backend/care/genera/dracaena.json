@@ -1,0 +1,80 @@
+{
+  "genus": "Dracaena",
+  "synonyms": ["Sansevieria"],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light without direct summer sun. Snake plants (formerly Sansevieria) also cope with low light.",
+      "de": "Helles, indirektes Licht ohne direkte Sommersonne. Bogenhanf (früher Sansevieria) kommt auch mit wenig Licht zurecht.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+        "https://extension.psu.edu/snake-plant-a-forgiving-low-maintenance-houseplant"
+      ]
+    },
+    "water": {
+      "en": "Dragon plants: water when the top 5 cm feel dry, preferably with rainwater or filtered water. Snake plants: water only once the mix has dried out and hardly at all in winter. Both rot if kept wet.",
+      "de": "Drachenbäume: gießen, wenn die obersten 5 cm trocken sind, am besten mit Regen- oder gefiltertem Wasser. Bogenhanf: erst gießen, wenn die Erde durchgetrocknet ist, im Winter kaum. Beide faulen bei dauernder Nässe.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+        "https://extension.psu.edu/snake-plant-a-forgiving-low-maintenance-houseplant"
+      ]
+    },
+    "humidity": {
+      "en": "Dragon plants enjoy humid air. Snake plants prefer dry air, so do not mist them or put them in a steamy bathroom.",
+      "de": "Drachenbäume mögen feuchte Luft. Bogenhanf bevorzugt trockene Luft, also nicht besprühen und nicht ins dampfige Bad stellen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      ]
+    },
+    "temperature": {
+      "en": "Dragon plants like 18 to 30 °C, snake plants about 15 to 24 °C. Keep both away from cold draughts and radiators.",
+      "de": "Drachenbäume mögen 18 bis 30 °C, Bogenhanf etwa 15 bis 24 °C. Beide vor kalter Zugluft und Heizkörpern schützen.",
+      "minC": 15,
+      "maxC": 30,
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      ]
+    },
+    "substrate": {
+      "en": "Dragon plants: a loose, fast draining, slightly acidic mix, for example with perlite and orchid bark. Snake plants: a free draining cactus compost. Always use a pot with drainage holes.",
+      "de": "Drachenbäume: eine lockere, gut durchlässige, leicht saure Mischung, etwa mit Perlit und Orchideenrinde. Bogenhanf: durchlässige Kakteenerde. Immer ein Topf mit Abzugslöchern.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+        "https://extension.psu.edu/snake-plant-a-forgiving-low-maintenance-houseplant"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed from spring to early autumn with a liquid houseplant fertiliser; for snake plants once a month, at half strength according to Penn State. Do not overfeed.",
+      "de": "Dünge von Frühling bis Frühherbst mit flüssigem Zimmerpflanzendünger; Bogenhanf einmal im Monat, laut Penn State in halber Dosis. Nicht überdüngen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+        "https://extension.psu.edu/snake-plant-a-forgiving-low-maintenance-houseplant"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to cats and dogs because of saponins, causing vomiting and drooling; the RHS advises keeping them away from children too. The sap of snake plants can irritate skin.",
+      "de": "Wegen Saponinen giftig für Katzen und Hunde, mit Erbrechen und Speichelfluss; die RHS rät, sie auch von Kindern fernzuhalten. Der Saft des Bogenhanfs kann die Haut reizen.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dracaena",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/snake-plant",
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      ]
+    },
+    "problems": {
+      "en": "Root rot from overwatering is the main risk. Brown leaf tips on dragon plants can come from fluoride in tap water, dry air, too much sun, cold or uneven watering. Watch for mealybugs, spider mites and scale.",
+      "de": "Das größte Risiko ist Wurzelfäule durch zu viel Wasser. Braune Blattspitzen bei Drachenbäumen können von Fluorid im Leitungswasser, trockener Luft, zu viel Sonne, Kälte oder falschem Gießen kommen. Achte auf Wollläuse, Spinnmilben und Schildläuse.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena",
+        "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+        "https://extension.psu.edu/snake-plant-a-forgiving-low-maintenance-houseplant"
+      ]
+    }
+  }
+}

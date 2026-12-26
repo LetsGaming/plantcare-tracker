@@ -5,12 +5,13 @@
  * `TestClient` interface only; this file is the single place that knows how
  * to reach the application (Fastify `inject`). The tests
  * run against a real SQLite file built by the migrations; only the
- * network-facing collaborators (scrapers, OpenAI, link searchers) are fakes.
+ * network-facing collaborators (scrapers and link sources) are fakes.
  */
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { randomUUID } from 'crypto';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
 import type { FastifyInstance } from 'fastify';
@@ -167,6 +168,7 @@ export interface ContractApp {
 type SqlParam = string | number | boolean | null | Buffer;
 
 const ROLE_ID = { admin: 1, user: 2, guest: 3 } as const;
+const SESSION_TTL_MS = 60 * 60 * 1000;
 
 let counter = 0;
 
@@ -216,7 +218,16 @@ export const createContractApp = async (deps: AppDeps = {}): Promise<ContractApp
   const hash = await bcrypt.hash('contract-password', 4);
 
   const session: ContractApp['session'] = (user) => {
-    const { accessToken, refreshToken } = authModule.issueSession(user);
+    // Written directly so that tests can sign in without awaiting.
+    const sid = randomUUID();
+    const now = Date.now();
+    db.execute('INSERT INTO sessions (sid, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)', [
+      sid,
+      user.id,
+      now + SESSION_TTL_MS,
+      now,
+    ]);
+    const { accessToken, refreshToken } = authModule.generateTokens(user, sid);
     return {
       accessToken,
       refreshToken,

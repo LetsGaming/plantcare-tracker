@@ -482,7 +482,8 @@ describe('query plans and speed', () => {
       scope: 'public',
       q: 'Plant 1',
       joins: false,
-      index: /USING COVERING INDEX idx_plants_public_/,
+      // The search index hands over the ids, so the rows are read by primary key.
+      index: /SEARCH p USING INTEGER PRIMARY KEY/,
     },
     { scope: 'mine', q: null, joins: false, index: /USING COVERING INDEX idx_plants_user_/ },
     { scope: 'mine', q: 'Plant 1', joins: true, index: /USING (COVERING )?INDEX idx_plants_user_/ },

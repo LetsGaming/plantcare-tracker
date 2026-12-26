@@ -4,7 +4,6 @@ import { createTestingPinia } from "@pinia/testing";
 
 interface DetailsVm {
   canEdit: boolean;
-  pageActive: boolean;
 }
 
 const session = vi.hoisted(() => ({ role: "user", userId: 1 }));
@@ -89,14 +88,10 @@ describe("PlantDetails watering visibility", () => {
     expect(vmOf<DetailsVm>(wrapper).canEdit).toBe(false);
   });
 
-  it("tells the care guide when the page is hidden", async () => {
+  it("gives the care guide the species of the plant, not its name", async () => {
     const wrapper = mountDetails(1);
     await flushPromises();
-    const guide = () => wrapper.findComponent({ name: "MoreInfo" });
-    expect(guide().props("active")).toBe(true);
-    vmOf<DetailsVm>(wrapper).pageActive = false;
-    await flushPromises();
-    expect(guide().props("active")).toBe(false);
+    expect(wrapper.findComponent({ name: "CareGuide" }).props("species")).toBeNull();
   });
 
   it("does the same for a guest", async () => {

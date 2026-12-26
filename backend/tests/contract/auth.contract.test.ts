@@ -560,10 +560,18 @@ describe('token handling', () => {
 
   it('evicts the oldest of more than three sessions of one user', async () => {
     const user = await app.createUser('user');
-    const sessions = [1, 2, 3, 4].map(() => app.session(user));
+    const headers: Record<string, string>[] = [];
+    for (let i = 0; i < 4; i++) {
+      const res = await app.client.request({
+        method: 'post',
+        url: `${API}/auth/login`,
+        json: { username: user.username, password: 'contract-password' },
+      });
+      headers.push({ Authorization: `Bearer ${res.body.data.accessToken}` });
+    }
     const statuses = await Promise.all(
-      sessions.map((s) =>
-        app.client.request({ method: 'get', url: `${API}/components`, headers: s.auth }),
+      headers.map((h) =>
+        app.client.request({ method: 'get', url: `${API}/components`, headers: h }),
       ),
     );
     expect(statuses.map((r) => r.status)).toEqual([401, 200, 200, 200]);

@@ -1,6 +1,7 @@
 /** Mirrors the DDL in migrations/. Columns with a database default are `Generated`. */
 
 import type { Generated } from 'kysely';
+import type { HealthKind, HealthStatus, ReportedStrategy } from '../scrapeHealth/SourceHealth';
 
 export interface RolesTable {
   id: Generated<number>;
@@ -118,6 +119,14 @@ export interface SalesSourceStateTable {
   next_due_at: number | null;
 }
 
+export interface PlantLinksTable {
+  species_key: string;
+  source: string;
+  url: string | null;
+  title: string | null;
+  fetched_at: number;
+}
+
 export interface SessionsTable {
   sid: string;
   user_id: number;
@@ -125,7 +134,23 @@ export interface SessionsTable {
   created_at: number;
 }
 
+export interface ScrapeSourceHealthTable {
+  source_key: string;
+  kind: HealthKind;
+  seller: string;
+  status: HealthStatus;
+  active_strategy: ReportedStrategy | null;
+  last_item_count: number | null;
+  consecutive_failures: number;
+  last_success_at: string | null;
+  last_failure_at: string | null;
+  last_error: string | null;
+  issues: string;
+  updated_at: string;
+}
+
 export interface Database {
+  scrape_source_health: ScrapeSourceHealthTable;
   roles: RolesTable;
   users: UsersTable;
   species: SpeciesTable;
@@ -141,5 +166,6 @@ export interface Database {
   sales_items: SalesItemsTable;
   sales_price_points: SalesPricePointsTable;
   sales_source_state: SalesSourceStateTable;
+  plant_links: PlantLinksTable;
   sessions: SessionsTable;
 }

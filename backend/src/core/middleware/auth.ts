@@ -22,7 +22,7 @@ export const authenticateToken: Hook = async (request) => {
   if (!token) throw new UnauthorizedError('Missing authentication token');
   if (!isValidAccessToken(token)) throw new UnauthorizedError('Invalid or expired token');
 
-  const session = readAccessSession(token);
+  const session = await readAccessSession(token);
   if (!session) throw new UnauthorizedError('Invalid session. Please log in again.');
 
   request.user = session;
@@ -42,38 +42,17 @@ export const optionalAuthenticateToken: Hook = async (request) => {
 
 // EventSource cannot send an Authorization header, so SSE uses a one-time ticket in the query.
 
-export interface SseAuthOptions {
-  /** Without this, request.user carries only the id (empty username, role "user"). */
-  loadUserFromDb?: boolean;
-}
+export const authenticateSSE: Hook = async (request) => {
+  const { ticket } = request.query as { ticket?: string };
 
-export const makeAuthenticateSSE =
-  ({ loadUserFromDb = false }: SseAuthOptions = {}): Hook =>
-  async (request) => {
-    const { ticket } = request.query as { ticket?: string };
+  if (!ticket) throw new UnauthorizedError('No authentication ticket provided');
 
-    if (!ticket) throw new UnauthorizedError('No authentication ticket provided');
+  const userId = ticketStore.validateAndBurn(ticket);
+  if (userId === null) throw new UnauthorizedError('Invalid or expired ticket');
 
-    const userId = ticketStore.validateAndBurn(ticket);
-    if (userId === null) throw new UnauthorizedError('Invalid or expired ticket');
-
-    if (!loadUserFromDb) {
-      request.user = { id: userId, username: '', role: ROLE.USER };
-      return;
-    }
-
-    // Lazy import: unit tests run this path without loading the native db binding.
-    const { getKysely } = await import('../database/db');
-    const user = await getKysely()
-      .selectFrom('users')
-      .leftJoin('roles', 'users.role_id', 'roles.id')
-      .select(['users.id', 'users.username', 'roles.name as role'])
-      .where('users.id', '=', userId)
-      .executeTakeFirst();
-    if (!user) throw new UnauthorizedError('User not found');
-
-    request.user = { id: user.id, username: user.username, role: user.role ?? '' };
-  };
+  // Streams read public data only, so the id is all they need.
+  request.user = { id: userId, username: '', role: ROLE.USER };
+};
 
 export const viewerOf = (request: FastifyRequest): Viewer | null =>
   request.user ? { id: request.user.id, isGuest: isGuestRole(request.user.role) } : null;
@@ -104,7 +83,7 @@ export const makeGuestReadOnly =
     const relative = pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
     if (GUEST_WRITE_ALLOWLIST.has(relative.replace(/\/+$/, ''))) return;
     const token = bearerToken(request);
-    const session = token ? readAccessSession(token) : null;
+    const session = token ? await readAccessSession(token) : null;
     if (session && isGuestRole(session.role)) {
       throw new ForbiddenError('Guests are not allowed to perform this action');
     }

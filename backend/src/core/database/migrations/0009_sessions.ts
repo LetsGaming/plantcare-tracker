@@ -18,3 +18,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await sql`DROP TABLE sessions`.execute(db);
+};

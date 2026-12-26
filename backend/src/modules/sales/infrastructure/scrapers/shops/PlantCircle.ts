@@ -13,6 +13,7 @@ export class PlantCircleScraper extends BaseScraper {
         shopifyCollectionUrl: 'https://plantcircle.com/de/collections/houseplant-sale',
         pagePattern: '&page={{page}}',
         maxPages: 2,
+        searchForbidden: true,
         selectors: {
           container: '.card--product',
           oldPrice: '.price-item--regular span',

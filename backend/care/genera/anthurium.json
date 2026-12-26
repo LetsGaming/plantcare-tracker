@@ -1,0 +1,81 @@
+{
+  "genus": "Anthurium",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light, for example at an east or west window or behind a sheer curtain at a south window. Direct summer sun scorches the leaves, and too little light means slow growth and few flowers.",
+      "de": "Helles, indirektes Licht, zum Beispiel am Ost- oder Westfenster oder hinter einem dünnen Vorhang am Südfenster. Direkte Sommersonne verbrennt die Blätter, zu wenig Licht bremst Wachstum und Blüte.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/"
+      ]
+    },
+    "water": {
+      "en": "Water when the mix is nearly dry, about when the top 2.5 to 5 cm feel dry. Rainwater or filtered water at room temperature is best, especially in hard water areas. Waterlogged soil rots the roots.",
+      "de": "Gieße, wenn die Erde fast trocken ist, also wenn sich die obersten 2,5 bis 5 cm trocken anfühlen. Am besten eignet sich zimmerwarmes Regenwasser oder gefiltertes Wasser, besonders bei hartem Leitungswasser. Staunässe lässt die Wurzeln faulen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/"
+      ]
+    },
+    "humidity": {
+      "en": "Anthuriums want humid air; for the flamingo flower (Anthurium andraeanum) 60 to 80 percent is recommended. Use a tray of damp gravel or group plants together. Brown leaf tips and edges indicate dry air.",
+      "de": "Anthurien brauchen feuchte Luft; für die Flamingoblume (Anthurium andraeanum) werden 60 bis 80 Prozent empfohlen. Eine Schale mit feuchtem Kies oder mehrere Pflanzen nebeneinander helfen. Braune Blattspitzen und Ränder deuten auf trockene Luft.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/"
+      ]
+    },
+    "temperature": {
+      "en": "Keep it warm all year, about 18 to 30 °C, without cold draughts, sudden changes or direct heat from a radiator.",
+      "de": "Halte sie ganzjährig warm, etwa 18 bis 30 °C, ohne kalte Zugluft, plötzliche Wechsel oder direkte Heizungswärme.",
+      "minC": 18,
+      "maxC": 30,
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/"
+      ]
+    },
+    "substrate": {
+      "en": "Use an open, slightly acidic mix that holds some moisture but drains sharply, for example peat free ericaceous compost mixed with orchid bark or grit. Choose a pot only one size larger when repotting.",
+      "de": "Verwende eine lockere, leicht saure Mischung, die etwas Feuchte hält, aber schnell abläuft, etwa torffreie Moorbeeterde mit Orchideenrinde oder Splitt. Beim Umtopfen nur eine Topfgröße höher wählen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed during the growing season. The RHS suggests an orchid fertiliser from April to October; NC State recommends liquid feed, weekly for the flamingo flower, and notes that extra phosphorus encourages flowers.",
+      "de": "Dünge in der Wachstumszeit. Die RHS empfiehlt Orchideendünger von April bis Oktober, NC State Flüssigdünger, bei der Flamingoblume wöchentlich, und weist darauf hin, dass mehr Phosphor die Blüte fördert.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats, dogs and horses because of calcium oxalate crystals. Chewing causes mouth pain and swelling, drooling, vomiting and trouble swallowing; the sap can irritate skin and eyes.",
+      "de": "Giftig für Menschen, Katzen, Hunde und Pferde wegen Calciumoxalat-Kristallen. Kauen verursacht Schmerzen und Schwellungen im Mund, Speichelfluss, Erbrechen und Schluckbeschwerden; der Saft kann Haut und Augen reizen.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/flamingo-flower",
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/",
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums"
+      ]
+    },
+    "problems": {
+      "en": "Watch for mealybugs, spider mites, scale, aphids and thrips. Overwatering causes root rot, and wet leaves with poor air flow can cause leaf spots. Yellow leaves often come from too much water, poor drainage or lack of nutrients.",
+      "de": "Achte auf Wollläuse, Spinnmilben, Schildläuse, Blattläuse und Thripse. Zu viel Wasser führt zu Wurzelfäule, nasses Laub bei wenig Luftbewegung zu Blattflecken. Gelbe Blätter kommen oft von zu viel Wasser, schlechtem Abzug oder Nährstoffmangel.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/anthurium/",
+        "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/common-name/anthurium/",
+        "https://www.rhs.org.uk/plants/anthuriums/how-to-grow-anthuriums"
+      ]
+    }
+  }
+}
