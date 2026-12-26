@@ -68,6 +68,8 @@ const prepare = (db: SqliteDatabase): SessionStatements => ({
   sweep: db.prepare<[number]>('DELETE FROM sessions WHERE expires_at <= ?'),
 });
 
+// The raw handle skips Kysely's connection lock: a call made while a Kysely transaction is open
+// joins that transaction and is undone by its rollback.
 const statementCache = new WeakMap<SqliteDatabase, SessionStatements>();
 
 const statements = (): SessionStatements => {

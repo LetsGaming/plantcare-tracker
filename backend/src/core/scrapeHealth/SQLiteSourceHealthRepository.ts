@@ -19,6 +19,8 @@ const parseIssues = (json: string): SourceIssue[] => {
 
 const fromRow = (row: StoredHealth): SourceHealth => ({ ...row, issues: parseIssues(row.issues) });
 
+// The raw handle skips Kysely's connection lock: a call made while a Kysely transaction is open
+// joins that transaction and is undone by its rollback.
 export class SQLiteSourceHealthRepository implements SourceHealthRepository {
   findAll(): SourceHealth[] {
     return getSqlite()

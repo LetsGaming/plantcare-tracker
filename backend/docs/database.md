@@ -38,7 +38,7 @@ Every `NNNN_name.ts` file in `migrations/` is a migration. They are applied in n
 | `0012_image_url_index` | Creates `idx_images_url` on `images(image_url)`, used to find the owner of an uploaded file |
 
 Add a schema change as a new numbered file; never edit an applied migration. Keep `schema.ts` in step.
-There are no `down` migrations: restore from a backup instead. Take a copy of the database and the uploads
+Migrations have no `down` step, so a rollback restores the backup taken before the upgrade. Take a copy of the database and the uploads
 folder before deploying a release that adds a data migration (0002 deletes rows and files, 0011 copies substrates). The server also writes a `.bak` snapshot of the database before it applies pending migrations, see [Operations](./operations.md#automatic-snapshot-before-migrations).
 
 ## Tables
