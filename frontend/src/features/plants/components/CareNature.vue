@@ -23,6 +23,7 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
+import { lifeformText } from "@/features/plants/utils/lifeform";
 import localizationService from "@/shared/services/general/LocalizationService";
 import type { CareAttribution, CareNature } from "@/features/plants/types/care";
 
@@ -43,7 +44,7 @@ export default defineComponent({
       const { family, lifeform, areas, climate, tempC, humidity } = this.nature;
       return [
         { label: "care.nature.family", value: family },
-        { label: "care.nature.lifeform", value: lifeform && this.term("lifeform", lifeform) },
+        { label: "care.nature.lifeform", value: lifeform && this.lifeform(lifeform) },
         { label: "care.nature.areas", value: areas?.join(", ") },
         { label: "care.nature.climate", value: climate && this.term("climate", climate) },
         { label: "care.nature.temperature", value: tempC && this.range(tempC, "°C") },
@@ -68,6 +69,10 @@ export default defineComponent({
     },
     range([min, max]: [number, number], unit: string): string {
       return this.t("care.range", { min, max, unit });
+    },
+    lifeform(value: string): string {
+      const whole = this.term("lifeform", value);
+      return whole === value ? lifeformText(value) : whole;
     },
     /** Kew's English terms; one without a translation is shown as it is. */
     term(kind: "climate" | "lifeform", value: string): string {
