@@ -1,0 +1,17 @@
+{
+  "genus": "Monstera",
+  "varieties": [
+    {
+      "match": [
+        "thai constellation"
+      ],
+      "species": "deliciosa",
+      "variety": "Thai Constellation",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    }
+  ],
+  "species": {}
+}

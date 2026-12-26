@@ -1,0 +1,39 @@
+{
+  "genus": "Philodendron",
+  "varieties": [
+    {
+      "match": [
+        "pink princess"
+      ],
+      "species": "erubescens",
+      "variety": "Pink Princess",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    },
+    {
+      "match": [
+        "white princess"
+      ],
+      "species": null,
+      "variety": "White Princess",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    },
+    {
+      "match": [
+        "ring of fire"
+      ],
+      "species": null,
+      "variety": "Ring of Fire",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    }
+  ],
+  "species": {}
+}

@@ -5,7 +5,14 @@ import path from 'node:path';
 import type { z } from 'zod';
 import { createModuleLogger } from '../../../core/logging';
 import type { CareDataSource, GenusProfile, GenusSpecies } from '../domain/careData';
-import { areasSchema, genusProfileSchema, genusSpeciesSchema } from './careSchemas';
+import type { GenusCatalogue, VariegationType } from '../domain/catalogue';
+import {
+  areasSchema,
+  genusCatalogueSchema,
+  genusProfileSchema,
+  genusSpeciesSchema,
+  variegationSchema,
+} from './careSchemas';
 
 const log = createModuleLogger('CareData');
 
@@ -17,7 +24,13 @@ export class CareDataFiles implements CareDataSource {
   private areas: Record<string, string> | null = null;
   private readonly species = new Map<string, GenusSpecies | null>();
 
-  constructor(private readonly folder: string = CARE_DATA_DIR) {}
+  private readonly catalogues = new Map<string, GenusCatalogue | null>();
+  private variegation: VariegationType[] | null = null;
+
+  constructor(
+    private readonly folder: string = CARE_DATA_DIR,
+    private readonly catalogueFolder: string = folder,
+  ) {}
 
   profiles(): GenusProfile[] {
     this.genusProfiles ??= this.genusFiles()
@@ -36,6 +49,23 @@ export class CareDataFiles implements CareDataSource {
     return data;
   }
 
+  catalogueOf(genus: string): GenusCatalogue | null {
+    const file = genus.toLowerCase();
+    let catalogue = this.catalogues.get(file);
+    if (catalogue === undefined) {
+      const relative = path.join('varieties', `${file}.json`);
+      catalogue = this.read(relative, genusCatalogueSchema, this.catalogueFolder);
+      this.catalogues.set(file, catalogue);
+    }
+    return catalogue;
+  }
+
+  variegationTypes(): VariegationType[] {
+    this.variegation ??=
+      this.read('variegation.json', variegationSchema, this.catalogueFolder)?.types ?? [];
+    return this.variegation;
+  }
+
   areaName(code: string): string {
     this.areas ??= this.read(path.join('species', 'areas.json'), areasSchema) ?? {};
     return this.areas[code] ?? code;
@@ -50,8 +80,12 @@ export class CareDataFiles implements CareDataSource {
     return fs.readdirSync(folder).filter((file) => file.endsWith('.json'));
   }
 
-  private read<S extends z.ZodType>(file: string, schema: S): z.output<S> | null {
-    const full = path.join(this.folder, file);
+  private read<S extends z.ZodType>(
+    file: string,
+    schema: S,
+    folder: string = this.folder,
+  ): z.output<S> | null {
+    const full = path.join(folder, file);
     if (!fs.existsSync(full)) return null;
     try {
       return schema.parse(JSON.parse(fs.readFileSync(full, 'utf8')));

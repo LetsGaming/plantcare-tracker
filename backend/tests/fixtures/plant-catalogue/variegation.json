@@ -1,0 +1,71 @@
+{
+  "types": [
+    {
+      "key": "white",
+      "match": [
+        "albo",
+        "white"
+      ],
+      "label": {
+        "en": "white variegated",
+        "de": "weiß panaschiert"
+      },
+      "notes": {
+        "toxicity": {
+          "en": "white warning en",
+          "de": "white warning de",
+          "kind": "grower",
+          "sources": [
+            "https://example.org/n"
+          ]
+        }
+      }
+    },
+    {
+      "key": "pink",
+      "match": [
+        "pink"
+      ],
+      "label": {
+        "en": "pink variegated",
+        "de": "rosa panaschiert"
+      },
+      "notes": {}
+    },
+    {
+      "key": "yellow",
+      "match": [
+        "aurea",
+        "yellow"
+      ],
+      "label": {
+        "en": "yellow variegated",
+        "de": "gelb panaschiert"
+      },
+      "notes": {}
+    },
+    {
+      "key": "mint",
+      "match": [
+        "mint"
+      ],
+      "label": {
+        "en": "mint variegated",
+        "de": "mint panaschiert"
+      },
+      "notes": {}
+    },
+    {
+      "key": "variegated",
+      "match": [
+        "variegata",
+        "variegated"
+      ],
+      "label": {
+        "en": "variegated",
+        "de": "panaschiert"
+      },
+      "notes": {}
+    }
+  ]
+}
