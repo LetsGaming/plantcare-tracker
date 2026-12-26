@@ -1,9 +1,14 @@
 /**
- * A link to the wrong species is worse than no link: genus and species must both appear in a title,
- * and a hybrid or an accessory is not the plant.
+ * A link to the wrong plant is worse than no link: another species or variety is rejected, and a
+ * hybrid or an accessory is not the plant.
  */
 
-import { toWords, type PlantName } from './plantName';
+import { indexOfPhrase, readParts, without } from './nameParts';
+import type { PlantIdentity } from './plantIdentity';
+import { quotedWords, toWords } from './plantName';
+
+/** 'related' is the same variety in another variegation, or the same species. */
+export type MatchLevel = 'exact' | 'related';
 
 const ACCESSORIES = new Set([
   'pole',
@@ -45,33 +50,55 @@ const isHybridTitle = (words: string[]): boolean =>
       !/^\d/.test(words[i - 1] ?? ''),
   );
 
-export const matchesPlant = (name: PlantName, title: string): boolean => {
-  const words = toWords(title.replace(POT_SIZE, ' '));
-  // Without a species or cultivar only the genus itself is an honest answer.
-  if (name.required.length === 0) return words.length === 1 && words[0] === name.genus;
-  if (!words.includes(name.genus) || !name.required.every((word) => words.includes(word))) {
-    return false;
+const sameList = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((value, i) => value === b[i]);
+
+export const matchPlant = (plant: PlantIdentity, title: string): MatchLevel | null => {
+  const text = title.replace(POT_SIZE, ' ');
+  const words = toWords(text);
+  // Without a species or variety only the genus itself is an honest answer.
+  if (!plant.species && !plant.variety && plant.variegation.length === 0) {
+    return words.length === 1 && words[0] === plant.genus ? 'exact' : null;
   }
-  if (!name.hybrid && isHybridTitle(words)) return false;
-  return !words.some((word) => ACCESSORIES.has(word) && !name.cultivar.includes(word));
+  if (!words.includes(plant.genus) || (!plant.hybrid && isHybridTitle(words))) return null;
+
+  const alias = plant.aliases.find((phrase) => indexOfPhrase(words, phrase) >= 0);
+  const others = without(alias ? without(words, alias) : words, [plant.genus]);
+  if (others.some((word) => ACCESSORIES.has(word))) return null;
+
+  const parts = readParts(others, plant.knowledge, { varietyKnown: alias !== undefined });
+  if (parts.species && plant.species && parts.species !== plant.species) return null;
+  const sameVariegation = sameList(parts.variegation, plant.variegation);
+
+  if (alias) return sameVariegation ? 'exact' : 'related';
+  const namesVariety = parts.listed !== null || quotedWords(text).length > 0;
+  // A hybrid's name is in no species list, so the plant's own word counts wherever it stands.
+  const sameSpecies =
+    plant.species !== null && (parts.species === plant.species || others.includes(plant.species));
+  if (plant.variety) return sameSpecies && !namesVariety ? 'related' : null;
+  if (plant.species) {
+    if (!sameSpecies) return null;
+    return sameVariegation && !namesVariety ? 'exact' : 'related';
+  }
+  // Only the variegation is known beyond the genus.
+  return sameVariegation ? 'exact' : null;
 };
 
-const score = (name: PlantName, title: string): number => {
-  const words = toWords(title);
-  const wanted = name.cultivar.filter((word) => words.includes(word)).length;
-  return wanted * 100 - words.length;
-};
+/** Higher is better: an exact hit, then the shortest title. */
+const score = (level: MatchLevel, title: string): number =>
+  (level === 'exact' ? 1000 : 0) - toWords(title).length;
 
 export const findBestMatch = <T>(
-  name: PlantName,
+  plant: PlantIdentity,
   candidates: readonly T[],
   titleOf: (candidate: T) => string,
 ): T | null => {
   let best: { candidate: T; score: number } | null = null;
   for (const candidate of candidates) {
     const title = titleOf(candidate);
-    if (!matchesPlant(name, title)) continue;
-    const value = score(name, title);
+    const level = matchPlant(plant, title);
+    if (!level) continue;
+    const value = score(level, title);
     if (!best || value > best.score) best = { candidate, score: value };
   }
   return best?.candidate ?? null;

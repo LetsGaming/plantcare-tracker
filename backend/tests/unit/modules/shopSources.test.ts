@@ -8,12 +8,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const { mockRequest } = vi.hoisted(() => ({ mockRequest: vi.fn() }));
 vi.mock('axios', () => ({ default: mockRequest }));
 
-import { parsePlantName } from '../../../src/modules/care/domain/plantName';
+import { plant } from '../../helpers/plants';
 import { createShopSources } from '../../../src/modules/care/infrastructure/links/shopSources';
 import { listShops } from '../../../src/modules/sales/infrastructure/scrapers';
 import type { ScrapeOutcome } from '../../../src/core/scrapeHealth';
 
-const monstera = parsePlantName('Monstera deliciosa')!;
+const monstera = plant('Monstera deliciosa');
 
 const suggest = (...products: { handle: string; title: string; available?: boolean }[]) => ({
   data: { resources: { results: { products } } },

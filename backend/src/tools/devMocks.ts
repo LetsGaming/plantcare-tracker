@@ -136,16 +136,19 @@ const linkSources: LinkSource[] = [
     key: 'mockLeafy',
     name: 'Leafy Rarities',
     find: async (plant) =>
-      plant.epithet === null
+      plant.species === null && plant.variety === null
         ? null
-        : { url: `https://leafy.example/${encodeURIComponent(plant.key)}`, title: plant.key },
+        : {
+            url: `https://leafy.example/${encodeURIComponent(plant.searchTerm)}`,
+            title: plant.searchTerm,
+          },
   },
   {
     key: 'mockWiki',
     name: 'Wikipedia',
     find: async (plant) => ({
-      url: `https://wiki.example/${encodeURIComponent(plant.key)}`,
-      title: plant.key,
+      url: `https://wiki.example/${encodeURIComponent(plant.searchTerm)}`,
+      title: plant.searchTerm,
     }),
   },
 ];

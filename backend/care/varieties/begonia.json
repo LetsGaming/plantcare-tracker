@@ -1,0 +1,40 @@
+{
+  "genus": "Begonia",
+  "varieties": [
+    {
+      "match": ["iron cross"],
+      "species": "masoniana",
+      "variety": "Iron Cross",
+      "sources": ["https://plants.ces.ncsu.edu/plants/begonia-masoniana/"],
+      "notes": {}
+    }
+  ],
+  "species": {
+    "maculata": {
+      "notes": {
+        "temperature": {
+          "en": "The ideal temperature indoors is about 19 °C.",
+          "de": "Ideal sind drinnen etwa 19 °C.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/112222/begonia-maculata-c/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a balanced liquid feed at every other watering.",
+          "de": "Die RHS empfiehlt bei jedem zweiten Gießen ausgewogenen Flüssigdünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/112222/begonia-maculata-c/details"]
+        }
+      }
+    },
+    "masoniana": {
+      "notes": {
+        "water": {
+          "en": "Keep it evenly moist while growing; when growth slows, let the top of the soil nearly dry.",
+          "de": "Im Wachstum gleichmäßig feucht halten; wenn es nachlässt, die oberste Erde fast abtrocknen lassen.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/begonia-masoniana/"]
+        }
+      }
+    }
+  }
+}

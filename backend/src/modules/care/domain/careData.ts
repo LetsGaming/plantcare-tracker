@@ -1,3 +1,5 @@
+import type { GenusCatalogue, VariegationType } from './catalogue';
+
 export const CARE_FIELD_KEYS = [
   'light',
   'water',
@@ -57,4 +59,6 @@ export interface CareDataSource {
   profiles(): GenusProfile[];
   speciesOf(genus: string): GenusSpecies | null;
   areaName(code: string): string;
+  catalogueOf(genus: string): GenusCatalogue | null;
+  variegationTypes(): VariegationType[];
 }

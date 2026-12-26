@@ -88,10 +88,13 @@ describe("PlantDetails watering visibility", () => {
     expect(vmOf<DetailsVm>(wrapper).canEdit).toBe(false);
   });
 
-  it("gives the care guide the species of the plant, not its name", async () => {
+  it("gives the care guide the species and the name of the plant", async () => {
     const wrapper = mountDetails(1);
     await flushPromises();
-    expect(wrapper.findComponent({ name: "CareGuide" }).props("species")).toBeNull();
+    expect(wrapper.findComponent({ name: "CareGuide" }).props()).toMatchObject({
+      species: null,
+      name: "Monty",
+    });
   });
 
   it("does the same for a guest", async () => {

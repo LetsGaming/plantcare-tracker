@@ -1,4 +1,4 @@
-import type { CareLink, CareProfile } from "@/features/plants/types/care";
+import type { CareLink, CareNote, CareProfile } from "@/features/plants/types/care";
 
 const field = (text: string | null) => ({
   text,
@@ -37,6 +37,15 @@ export const careProfile = (over: Partial<CareProfile> = {}): CareProfile => ({
       license: "CC BY 4.0",
     },
   ],
+  ...over,
+});
+
+export const careNote = (over: Partial<CareNote> = {}): CareNote => ({
+  section: "light",
+  text: "Variegated leaves need more light.",
+  kind: "science",
+  appliesTo: "Albo",
+  sources: ["https://example.org/papers/variegation"],
   ...over,
 });
 

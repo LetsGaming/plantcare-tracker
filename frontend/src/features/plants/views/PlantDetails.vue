@@ -65,7 +65,7 @@
 
         <plant-substrate class="area-substrate" :substrate-id="substrateRefId" />
 
-        <care-guide class="area-guide" :species="plant.speciesName" />
+        <care-guide class="area-guide" :species="plant.speciesName" :name="plant.name" />
       </article>
 
       <plant-dialogs ref="dialogs" :plant-id="plantId" :plant="plant" />

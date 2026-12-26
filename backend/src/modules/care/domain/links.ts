@@ -1,4 +1,5 @@
-import type { PlantName } from './plantName';
+import type { MatchLevel } from './linkMatching';
+import type { PlantIdentity } from './plantIdentity';
 
 export interface FoundLink {
   url: string;
@@ -9,7 +10,7 @@ export interface LinkSource {
   key: string;
   name: string;
   /** Null means the source has nothing for this plant. A rejection means it could not be asked. */
-  find(plant: PlantName): Promise<FoundLink | null>;
+  find(plant: PlantIdentity): Promise<FoundLink | null>;
 }
 
 export interface LinkStore {
@@ -21,6 +22,7 @@ export interface LinkStore {
 export interface PlantLink extends FoundLink {
   source: string;
   sourceName: string;
+  match: MatchLevel;
   price?: number;
   onSale?: boolean;
 }

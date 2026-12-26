@@ -1,77 +1,70 @@
-/** Reads the free text a user typed as species into the parts that identify the plant. */
+/** Splits the free text a user or a shop wrote into the genus and the words after it. */
 
 export interface PlantName {
   genus: string;
-  /** Null for "sp.", a genus alone or a quoted cultivar. */
-  epithet: string | null;
   hybrid: boolean;
-  /** Every further word, quoted cultivar names included. */
-  cultivar: string[];
-  /** The words a title must contain besides the genus. */
-  required: string[];
-  /** Lower case, stable across spellings: the cache key and the search term. */
-  key: string;
+  /** Every word after the genus, quoted ones included, in reading order. */
+  words: string[];
+  /** The words that stood in quotes, which mark a variety. */
+  quoted: string[];
+  /** The word that followed a hybrid mark, which names the hybrid like a species. */
+  hybridName: string | null;
 }
 
 const UNNAMED = new Set(['sp', 'spec', 'species', 'spp']);
 const HYBRID_MARKS = new Set(['x', '×']);
-const QUOTED = /(?:^|\s)['"‘’“”„‚]([^'"‘’“”„‚]+)['"‘’“”„‚](?=\s|$)/g;
+/** Some shops write accent marks for quotes. */
+const QUOTE = '\'"`´‘’“”„‚';
+export const QUOTED = new RegExp(
+  `(?<=^|[\\s(-])[${QUOTE}]([^${QUOTE}]+)[${QUOTE}](?=[\\s),-]|$)`,
+  'g',
+);
 const PARENTHESES = /\([^)]*\)/g;
-const CAPITALIZED = /^\p{Lu}\p{Ll}+$/u;
 
 export const toWords = (text: string): string[] =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/ß/g, 'ss')
     .replace(/×/g, ' × ')
     .split(/[^a-z0-9×]+/)
     .filter(Boolean);
 
+export const quotedWords = (text: string): string[] =>
+  [...text.matchAll(QUOTED)].flatMap((match) => toWords(match[1]!));
+
+/** A remark in parentheses is not part of a plant's name. Null when the text has no genus. */
 export const parsePlantName = (raw: string): PlantName | null => {
-  const quoted: string[] = [];
-  const bare = raw.replace(PARENTHESES, ' ').replace(QUOTED, (_match, cultivar: string) => {
-    quoted.push(...toWords(cultivar));
-    return ' ';
-  });
-  const originals = bare.split(/[\s,;]+/).filter((token) => toWords(token).length > 0);
+  const bare = raw.replace(PARENTHESES, ' ');
+  const tokens = toWords(bare);
 
   let hybrid = false;
   const skipHybridMark = (): void => {
-    while (originals.length > 0 && HYBRID_MARKS.has(originals[0].toLowerCase())) {
-      originals.shift();
+    while (tokens.length > 0 && HYBRID_MARKS.has(tokens[0]!)) {
+      tokens.shift();
       hybrid = true;
     }
   };
 
+  const startsQuoted = new RegExp(`^\\s*[${QUOTE}]`).test(bare);
   skipHybridMark();
-  const genus = toWords(originals.shift() ?? '')[0];
-  if (!genus || !/^[a-z]{2,}$/.test(genus)) return null;
-  skipHybridMark();
+  const genus = tokens.shift();
+  if (startsQuoted || !genus || !/^[a-z]{2,}$/.test(genus)) return null;
 
-  let epithet: string | null = null;
-  const second = originals[0];
-  const [word] = toWords(second ?? '');
-  if (word && UNNAMED.has(word)) originals.shift();
-  else if (word && /^[a-z]{3,}$/.test(word)) {
-    epithet = word;
-    originals.shift();
+  let hybridName: string | null = null;
+  if (tokens.length > 0 && HYBRID_MARKS.has(tokens[0]!)) {
+    skipHybridMark();
+    hybridName = tokens[0] ?? null;
   }
-
-  // "Pink Princess" without quotes: two capitalized words name one trade variety.
-  const tradeName =
-    epithet !== null && CAPITALIZED.test(second) && CAPITALIZED.test(originals[0] ?? '');
-  const rest = originals.flatMap(toWords);
-  const cultivar = [...rest, ...quoted];
-  const required =
-    epithet === null ? cultivar : [epithet, ...(tradeName ? toWords(originals[0]) : [])];
 
   return {
     genus,
-    epithet,
     hybrid,
-    cultivar,
-    required,
-    key: [genus, epithet, ...cultivar].filter(Boolean).join(' '),
+    words: tokens.filter(
+      (word) => !UNNAMED.has(word) && !HYBRID_MARKS.has(word) && !/^\d+$/.test(word),
+    ),
+    quoted: quotedWords(bare),
+    hybridName,
   };
 };

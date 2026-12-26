@@ -1,0 +1,22 @@
+{
+  "genus": "Syngonium",
+  "varieties": [
+    {
+      "match": ["neon robusta"],
+      "species": "podophyllum",
+      "variety": "Neon Robusta",
+      "sources": [
+        "https://www.rhs.org.uk/plants/361707/syngonium-podophyllum-neon-robusta/details"
+      ],
+      "notes": {}
+    },
+    {
+      "match": ["pink splash"],
+      "species": "podophyllum",
+      "variety": "Pink Splash",
+      "sources": ["https://www.aroidpedia.com/archive/syngonium-podophyllum-pink-splash-allusion"],
+      "notes": {}
+    }
+  ],
+  "species": {}
+}

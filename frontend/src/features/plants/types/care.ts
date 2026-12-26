@@ -11,6 +11,12 @@ export const CARE_FIELD_KEYS = [
 
 export type CareFieldKey = (typeof CARE_FIELD_KEYS)[number];
 
+/** What the plant is looked up by. The species may be empty: the name can start with a genus. */
+export interface CareSubject {
+  species: string;
+  name: string;
+}
+
 export interface CareField {
   /** Null means there is no reliable source. */
   text: string | null;
@@ -18,6 +24,24 @@ export interface CareField {
   minC?: number | null;
   maxC?: number | null;
   level?: "toxic" | "nontoxic" | "unknown";
+}
+
+/** What the server read from species and name. */
+export interface CareIdentity {
+  genus: string;
+  species: string | null;
+  variety: string | null;
+  variegation: string[];
+  label: string;
+}
+
+/** Advice for a narrower group than the genus the sections describe. */
+export interface CareNote {
+  section: CareFieldKey;
+  text: string;
+  kind: "science" | "grower";
+  appliesTo: string;
+  sources: string[];
 }
 
 export interface CareNature {
@@ -45,6 +69,8 @@ export interface CareProfile {
   fields: Record<CareFieldKey, CareField>;
   nature: CareNature | null;
   attribution: CareAttribution[];
+  identity?: CareIdentity | null;
+  notes?: CareNote[];
 }
 
 export interface CareLink {
@@ -52,6 +78,8 @@ export interface CareLink {
   sourceName: string;
   url: string;
   title: string;
+  /** Absent in older answers, which only held exact hits. */
+  match?: "exact" | "related";
   price?: number;
   onSale?: boolean;
 }

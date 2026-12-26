@@ -1,0 +1,83 @@
+{
+  "genus": "Alocasia",
+  "varieties": [
+    {
+      "match": [
+        "black velvet"
+      ],
+      "species": "reginula",
+      "variety": "Black Velvet",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {
+        "light": {
+          "en": "variety light en",
+          "de": "variety light de",
+          "kind": "grower",
+          "sources": [
+            "https://example.org/n"
+          ]
+        }
+      }
+    },
+    {
+      "match": [
+        "dragon scale"
+      ],
+      "species": "baginda",
+      "variety": "Dragon Scale",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    },
+    {
+      "match": [
+        "polly"
+      ],
+      "species": null,
+      "variety": "Polly",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    },
+    {
+      "match": [
+        "red secret"
+      ],
+      "species": "cuprea",
+      "variety": "Red Secret",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    },
+    {
+      "match": [
+        "pink dragon"
+      ],
+      "species": null,
+      "variety": "Pink Dragon",
+      "sources": [
+        "https://example.org/v"
+      ],
+      "notes": {}
+    }
+  ],
+  "species": {
+    "reginula": {
+      "notes": {
+        "water": {
+          "en": "species water en",
+          "de": "species water de",
+          "kind": "grower",
+          "sources": [
+            "https://example.org/n"
+          ]
+        }
+      }
+    }
+  }
+}

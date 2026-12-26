@@ -1,0 +1,135 @@
+{
+  "genus": "Philodendron",
+  "varieties": [
+    {
+      "match": ["ring of fire"],
+      "species": null,
+      "variety": "Ring of Fire",
+      "sources": [
+        "https://chlorobase.com/us/plants/philodendron/ring-of-fire",
+        "https://monsteraholic.com/philodendron-ring-of-fire/"
+      ],
+      "notes": {
+        "light": {
+          "en": "Bright indirect light with at most an hour of direct sun; in low light the colours fade. Young leaves are colourful and turn green as they age.",
+          "de": "Helles indirektes Licht mit höchstens einer Stunde direkter Sonne; bei wenig Licht verblassen die Farben. Junge Blätter sind bunt und werden mit dem Alter grün.",
+          "kind": "grower",
+          "sources": [
+            "https://chlorobase.com/us/plants/philodendron/ring-of-fire",
+            "https://monsteraholic.com/philodendron-ring-of-fire/"
+          ]
+        },
+        "humidity": {
+          "en": "50 to 70 percent is recommended.",
+          "de": "Empfohlen werden 50 bis 70 Prozent.",
+          "kind": "grower",
+          "sources": [
+            "https://chlorobase.com/us/plants/philodendron/ring-of-fire",
+            "https://monsteraholic.com/philodendron-ring-of-fire/"
+          ]
+        },
+        "temperature": {
+          "en": "Below 15 °C the plant gets stressed.",
+          "de": "Unter 15 °C gerät die Pflanze in Stress.",
+          "kind": "grower",
+          "sources": ["https://monsteraholic.com/philodendron-ring-of-fire/"]
+        }
+      }
+    },
+    {
+      "match": ["pink princess"],
+      "species": null,
+      "variety": "Pink Princess",
+      "sources": [
+        "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192",
+        "https://www.rhs.org.uk/plants/272080/philodendron-pink-princess-v/details",
+        "https://plants.ces.ncsu.edu/plants/philodendron-erubescens/"
+      ],
+      "notes": {
+        "light": {
+          "en": "Too much shade reduces the pink and makes it leggy; avoid harsh afternoon sun.",
+          "de": "Zu viel Schatten verringert das Rosa und macht sie langtriebig; pralle Nachmittagssonne meiden.",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
+        },
+        "problems": {
+          "en": "Cut out stems that have reverted to plain green.",
+          "de": "Triebe, die rein grün geworden sind, herausschneiden.",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
+        }
+      }
+    },
+    {
+      "match": ["white princess"],
+      "species": null,
+      "variety": "White Princess",
+      "sources": [
+        "https://www.rhs.org.uk/plants/521506/philodendron-white-princess-v/details",
+        "https://plants.ces.ncsu.edu/plants/philodendron-erubescens/",
+        "https://planthouseandgarden.com/philodendron-white-princess-care-guide/"
+      ],
+      "notes": {
+        "light": {
+          "en": "Give bright indirect light without direct sun: low light fades the white and can lead to all-green growth.",
+          "de": "Helles indirektes Licht ohne direkte Sonne: Bei wenig Licht verblasst das Weiß und es können rein grüne Triebe wachsen.",
+          "kind": "grower",
+          "sources": ["https://planthouseandgarden.com/philodendron-white-princess-care-guide/"]
+        },
+        "problems": {
+          "en": "Sun leaves brown patches on the white areas.",
+          "de": "Sonne hinterlässt braune Flecken auf den weißen Stellen.",
+          "kind": "grower",
+          "sources": ["https://planthouseandgarden.com/philodendron-white-princess-care-guide/"]
+        }
+      }
+    },
+    {
+      "match": ["birkin", "white wave"],
+      "species": null,
+      "variety": "Birkin",
+      "sources": ["https://plants.ces.ncsu.edu/plants/philodendron-birkin/"],
+      "notes": {
+        "light": {
+          "en": "Bright, filtered light: too little fades the stripes and makes it leggy. The stripes get clearer as the plant matures.",
+          "de": "Helles, gefiltertes Licht: Zu wenig lässt die Streifen verblassen und die Pflanze vergeilen. Mit dem Alter werden die Streifen deutlicher.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/philodendron-birkin/"]
+        },
+        "humidity": {
+          "en": "50 to 60 percent suits it.",
+          "de": "50 bis 60 Prozent sind passend.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/philodendron-birkin/"]
+        }
+      }
+    },
+    {
+      "match": ["brasil"],
+      "species": "hederaceum",
+      "variety": "Brasil",
+      "sources": [
+        "https://www.rhs.org.uk/plants/382446/philodendron-hederaceum-brasil-v/details",
+        "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+      ],
+      "notes": {
+        "problems": {
+          "en": "The variegation is unstable and can change.",
+          "de": "Die Panaschierung ist instabil und kann sich verändern.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"]
+        }
+      }
+    },
+    {
+      "match": ["micans"],
+      "species": "hederaceum",
+      "variety": "Micans",
+      "sources": [
+        "https://www.rhs.org.uk/plants/521633/philodendron-hederaceum-var-hederaceum-micans-lime/details"
+      ],
+      "notes": {}
+    }
+  ],
+  "species": {}
+}

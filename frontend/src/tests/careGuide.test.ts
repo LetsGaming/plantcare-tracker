@@ -20,8 +20,10 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 }));
 
 import CareGuide from "@/features/plants/components/CareGuide.vue";
-import { useCareStore, type CareEntry } from "@/features/plants/stores/care";
-import { careLink, careProfile } from "./careFixtures";
+import guideSource from "@/features/plants/components/CareGuide.vue?raw";
+import scrollSource from "@/features/plants/components/CareScroll.vue?raw";
+import { careKey, useCareStore, type CareEntry } from "@/features/plants/stores/care";
+import { careLink, careNote, careProfile } from "./careFixtures";
 
 const settle = async () => {
   for (let i = 0; i < 8; i++) await nextTick();
@@ -37,6 +39,7 @@ const entry = (over: Partial<CareEntry> = {}): CareEntry => ({
 
 const mountGuide = async ({
   species = "Monstera deliciosa" as string | null,
+  name = "Monty",
   loaded = entry(),
   cached = false,
   profileFails = false,
@@ -44,7 +47,7 @@ const mountGuide = async ({
 } = {}) => {
   const pinia = createTestingPinia({ createSpy: vi.fn, stubActions: true });
   const store = useCareStore(pinia);
-  const commit = () => (store.entries[`en:${species}`] = loaded);
+  const commit = () => (store.entries[careKey({ species: species ?? "", name })] = loaded);
   vi.mocked(store.loadCached).mockImplementation(async () => {
     if (cached) commit();
     return cached;
@@ -57,7 +60,7 @@ const mountGuide = async ({
     if (linksFail) throw new Error("down");
   });
   const wrapper = mount(CareGuide, {
-    props: { species },
+    props: { species, name },
     global: {
       plugins: [pinia],
       stubs: {
@@ -70,6 +73,8 @@ const mountGuide = async ({
   await settle();
   return { wrapper, store };
 };
+
+const SUBJECT = { species: "Monstera deliciosa", name: "Monty" };
 
 type Wrapper = Awaited<ReturnType<typeof mountGuide>>["wrapper"];
 const button = (wrapper: Wrapper, text: string) =>
@@ -88,8 +93,8 @@ describe("CareGuide", () => {
     expect(store.loadProfile).not.toHaveBeenCalled();
     expect(store.loadLinks).not.toHaveBeenCalled();
     await show(wrapper);
-    expect(store.loadProfile).toHaveBeenCalledWith("Monstera deliciosa", { force: false });
-    expect(store.loadLinks).toHaveBeenCalledWith("Monstera deliciosa", { force: false });
+    expect(store.loadProfile).toHaveBeenCalledWith(SUBJECT, { force: false });
+    expect(store.loadLinks).toHaveBeenCalledWith(SUBJECT, { force: false });
     expect(button(wrapper, "careGuide.show")).toBeUndefined();
   });
 
@@ -98,10 +103,28 @@ describe("CareGuide", () => {
     expect(section(wrapper, "light").text()).toContain("Bright light.");
   });
 
-  it("asks for a species when the plant has none", async () => {
-    const { wrapper } = await mountGuide({ species: null });
+  it("asks for a species when the plant has neither species nor name", async () => {
+    const { wrapper } = await mountGuide({ species: null, name: "" });
     expect(wrapper.text()).toContain("care.no_species");
     expect(button(wrapper, "careGuide.show")).toBeUndefined();
+  });
+
+  it("goes by the name when the species is empty", async () => {
+    const { wrapper, store } = await mountGuide({ species: null, name: "Hoya kerrii" });
+    expect(wrapper.text()).toContain("care.by_name");
+    await show(wrapper);
+    expect(store.loadProfile).toHaveBeenCalledWith(
+      { species: "", name: "Hoya kerrii" },
+      { force: false },
+    );
+  });
+
+  it("starts over for another name", async () => {
+    const { wrapper } = await mountGuide();
+    await show(wrapper);
+    await wrapper.setProps({ name: "Fenster" });
+    await settle();
+    expect(button(wrapper, "careGuide.show")).toBeDefined();
   });
 
   it("shows every section with its sources reachable", async () => {
@@ -195,7 +218,7 @@ describe("CareGuide", () => {
     await show(wrapper);
     expect(wrapper.find('[role="alert"]').text()).toContain("care.error");
     await button(wrapper, "state.retry")!.trigger("click");
-    expect(store.loadProfile).toHaveBeenLastCalledWith("Monstera deliciosa", { force: true });
+    expect(store.loadProfile).toHaveBeenLastCalledWith(SUBJECT, { force: true });
   });
 
   it("keeps the profile when only the links fail", async () => {
@@ -219,5 +242,89 @@ describe("CareGuide", () => {
     expect(wrapper.find('p[role="status"]').exists()).toBe(true);
     await show(wrapper);
     expect(wrapper.find('p[role="status"]').text()).toContain("care.ready");
+  });
+  it("says what the plant was recognised as and how to correct it", async () => {
+    const profile = careProfile({
+      identity: {
+        genus: "Monstera",
+        species: "deliciosa",
+        variety: "Albo",
+        variegation: ["albo"],
+        label: "Monstera deliciosa 'Albo'",
+      },
+    });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    expect(wrapper.text()).toContain("care.recognised Monstera deliciosa 'Albo'");
+    expect(wrapper.text()).toContain("care.recognised_hint");
+  });
+
+  it("shows no recognition line for an answer without an identity", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    expect(wrapper.text()).not.toContain("care.recognised");
+    expect(wrapper.find(".care-note").exists()).toBe(false);
+  });
+
+  it("puts a note under its section, above the genus text, with its sources", async () => {
+    const profile = careProfile({ notes: [careNote()] });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    const light = section(wrapper, "light");
+    const note = light.find(".care-note");
+    expect(note.text()).toContain("care.note_for Albo");
+    expect(note.text()).toContain("Variegated leaves need more light.");
+    expect(note.text()).not.toContain("care.grower_advice");
+    expect(note.find("a").attributes("href")).toBe("https://example.org/papers/variegation");
+    expect(light.html().indexOf("Variegated")).toBeLessThan(light.html().indexOf("Bright light."));
+    expect(section(wrapper, "water").find(".care-note").exists()).toBe(false);
+  });
+
+  it("marks a grower note as grower advice", async () => {
+    const profile = careProfile({ notes: [careNote({ kind: "grower" })] });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    expect(wrapper.find(".care-note").text()).toContain("care.grower_advice");
+  });
+
+  it("shows a section that has a note and no genus text", async () => {
+    const profile = careProfile({ notes: [careNote({ section: "fertilizer" })] });
+    delete (profile.fields as Partial<typeof profile.fields>).water;
+    profile.notes!.push(careNote({ section: "water", text: "Keep it drier." }));
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    const fertilizer = section(wrapper, "fertilizer");
+    expect(fertilizer.find(".care-note").exists()).toBe(true);
+    expect(fertilizer.text()).not.toContain("care.no_source");
+    expect(section(wrapper, "water").text()).toContain("Keep it drier.");
+  });
+  it("scrolls the long content in a named, keyboard reachable area below the title", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    const area = wrapper.find(".care-scroll");
+    expect(area.attributes()).toMatchObject({
+      tabindex: "0",
+      role: "region",
+      "aria-label": "care.scroll_label",
+    });
+    expect(area.find(".guide-title").exists()).toBe(false);
+    expect(area.find("[data-field]").exists()).toBe(true);
+    expect(area.find(".link").exists()).toBe(true);
+  });
+
+  it("has no scroll area in the short states", async () => {
+    const { wrapper } = await mountGuide();
+    expect(wrapper.find(".care-scroll").exists()).toBe(false);
+  });
+
+  it("keeps a drag in the scrolled area away from the pull to refresh of the page", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    const reachedPage = vi.fn();
+    wrapper.element.addEventListener("touchstart", reachedPage);
+    const area = wrapper.find(".care-scroll");
+    await area.trigger("touchstart");
+    expect(reachedPage).toHaveBeenCalledTimes(1);
+    area.element.scrollTop = 40;
+    await area.trigger("touchstart");
+    expect(reachedPage).toHaveBeenCalledTimes(1);
+  });
+  // jsdom has no layout, so the two rules the scroll area stands on are pinned here.
+  it("caps the card and keeps hidden link texts from stretching the page", () => {
+    expect(guideSource).toContain("max-height: 70dvh;");
+    expect(scrollSource).toMatch(/\.care-scroll \{[^}]*position: relative;/);
   });
 });

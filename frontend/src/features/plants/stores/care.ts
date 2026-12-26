@@ -1,5 +1,5 @@
 /**
- * The care profile and the links of a species are separate requests: the profile answers at once, the links
+ * The care profile and the links of a plant are separate requests: the profile answers at once, the links
  * wait for other hosts. Both are cached per language and persisted. Failures are not toasted: the care guide
  * shows them inline.
  */
@@ -9,9 +9,9 @@ import { defineStore } from "pinia";
 import ApiUtils from "@/shared/utils/apiUtils";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { coalesced, isStale } from "@/shared/stores/resource";
-import type { CareLink, CareProfile } from "@/features/plants/types/care";
+import type { CareLink, CareProfile, CareSubject } from "@/features/plants/types/care";
 
-const MAX_SPECIES = 30;
+const MAX_ENTRIES = 30;
 
 export interface CareEntry {
   /** Undefined until loaded, null when there is no profile. */
@@ -21,7 +21,8 @@ export interface CareEntry {
   linksAt?: number;
 }
 
-export const careKey = (species: string): string => `${localizationService.getLocale()}:${species}`;
+export const careKey = ({ species, name }: CareSubject): string =>
+  `${localizationService.getLocale()}:${JSON.stringify([species, name])}`;
 
 const hasProfile = (entry?: CareEntry): boolean =>
   entry?.profile !== undefined && !isStale(entry.profileAt ?? null);
@@ -32,7 +33,7 @@ const hasLinks = (entry?: CareEntry): boolean =>
 
 /** Keys are in order of use, so the first ones are dropped. */
 const newest = (entries: Record<string, CareEntry>): Record<string, CareEntry> =>
-  Object.fromEntries(Object.entries(entries).slice(-MAX_SPECIES));
+  Object.fromEntries(Object.entries(entries).slice(-MAX_ENTRIES));
 
 export const useCareStore = defineStore("care", {
   state: () => ({
@@ -59,8 +60,8 @@ export const useCareStore = defineStore("care", {
   getters: {
     entryFor:
       (state) =>
-      (species: string): CareEntry | undefined =>
-        state.entries[careKey(species)],
+      (subject: CareSubject): CareEntry | undefined =>
+        state.entries[careKey(subject)],
   },
 
   actions: {
@@ -69,29 +70,29 @@ export const useCareStore = defineStore("care", {
       this.entries = newest({ ...others, [key]: { ...previous, ...patch } });
     },
 
-    /** True when a fresh profile is stored for this species. */
-    async loadCached(species: string): Promise<boolean> {
-      const key = careKey(species);
+    /** True when a fresh profile is stored for this plant. */
+    async loadCached(subject: CareSubject): Promise<boolean> {
+      const key = careKey(subject);
       if (Object.keys(this.entries).length === 0) await this.$hydrate();
       if (!hasProfile(this.entries[key])) return false;
       this.commit(key, {});
       return true;
     },
 
-    loadProfile(species: string, { force = false }: { force?: boolean } = {}): Promise<void> {
-      const key = careKey(species);
+    loadProfile(subject: CareSubject, { force = false }: { force?: boolean } = {}): Promise<void> {
+      const key = careKey(subject);
       if (!force && hasProfile(this.entries[key])) return Promise.resolve();
-      const params = new URLSearchParams({ species, lang: localizationService.getLocale() });
+      const params = new URLSearchParams({ ...subject, lang: localizationService.getLocale() });
       return coalesced(this, `profile ${key}`, async (isCurrent) => {
         const profile = await ApiUtils.get<CareProfile | null>(`/care?${params}`);
         if (isCurrent()) this.commit(key, { profile, profileAt: Date.now() });
       });
     },
 
-    loadLinks(species: string, { force = false }: { force?: boolean } = {}): Promise<void> {
-      const key = careKey(species);
+    loadLinks(subject: CareSubject, { force = false }: { force?: boolean } = {}): Promise<void> {
+      const key = careKey(subject);
       if (!force && hasLinks(this.entries[key])) return Promise.resolve();
-      const params = new URLSearchParams({ species });
+      const params = new URLSearchParams({ ...subject });
       return coalesced(this, `links ${key}`, async (isCurrent) => {
         const { links } = await ApiUtils.get<{ links: CareLink[] }>(`/care/links?${params}`);
         if (isCurrent()) this.commit(key, { links, linksAt: Date.now() });

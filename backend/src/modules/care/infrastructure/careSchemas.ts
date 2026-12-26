@@ -1,6 +1,7 @@
 /** The shape of the shipped care files. A text without a source does not parse. */
 
 import { z } from 'zod';
+import { CARE_FIELD_KEYS } from '../domain/careData';
 
 const sources = z.array(z.url({ protocol: /^https?$/ }));
 const text = z.string().trim().min(1).nullable();
@@ -57,3 +58,40 @@ export const genusSpeciesSchema = z.object({
 });
 
 export const areasSchema = z.record(z.string(), z.string());
+
+const note = z.strictObject({
+  en: z.string().trim().min(1),
+  de: z.string().trim().min(1),
+  kind: z.enum(['science', 'grower']),
+  sources: sources.min(1),
+});
+/** A note adds text only: it has no way to change a field or a toxicity level. */
+const notes = z.partialRecord(z.enum(CARE_FIELD_KEYS), note).default({});
+const matches = z.array(z.string().trim().min(1)).min(1);
+
+export const genusCatalogueSchema = z.object({
+  genus: z.string().min(1),
+  varieties: z
+    .array(
+      z.object({
+        match: matches,
+        species: z.string().min(1).nullable(),
+        variety: z.string().trim().min(1),
+        sources,
+        notes,
+      }),
+    )
+    .default([]),
+  species: z.record(z.string(), z.object({ notes })).default({}),
+});
+
+export const variegationSchema = z.object({
+  types: z.array(
+    z.object({
+      key: z.string().min(1),
+      match: matches,
+      label: z.object({ en: z.string().min(1), de: z.string().min(1) }),
+      notes,
+    }),
+  ),
+});

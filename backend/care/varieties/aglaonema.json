@@ -1,0 +1,26 @@
+{
+  "genus": "Aglaonema",
+  "varieties": [
+    {
+      "match": ["silver bay"],
+      "species": null,
+      "variety": "Silver Bay",
+      "sources": [
+        "https://www.rhs.org.uk/plants/303979/aglaonema-silver-bay-v/details",
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/"
+      ],
+      "notes": {}
+    },
+    {
+      "match": ["maria"],
+      "species": "commutatum",
+      "variety": "Maria",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+        "https://www.rhs.org.uk/plants/304057/aglaonema-maria/details"
+      ],
+      "notes": {}
+    }
+  ],
+  "species": {}
+}

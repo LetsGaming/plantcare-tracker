@@ -8,22 +8,17 @@
     >
       <h3 class="section-title">{{ t(`care.field.${section.key}`) }}</h3>
 
+      <care-section-note v-for="(note, index) in section.notes" :key="index" :note="note" />
+
       <div :class="section.level ? ['tox', `tox-${section.level}`] : null">
         <p v-if="section.level" class="tox-label">{{ t(`care.toxicity.${section.level}`) }}</p>
         <p v-if="section.text" class="section-text">{{ section.text }}</p>
-        <p v-else class="section-missing">{{ t("care.no_source") }}</p>
+        <p v-else-if="section.notes.length === 0" class="section-missing">
+          {{ t("care.no_source") }}
+        </p>
       </div>
 
-      <details v-if="section.sources.length > 0" class="sources">
-        <summary>{{ t("care.sources", { count: section.sources.length }) }}</summary>
-        <ul>
-          <li v-for="source in section.sources" :key="source">
-            <a :href="source" target="_blank" rel="noopener noreferrer" class="break-words">
-              {{ sourceLabel(source) }}
-            </a>
-          </li>
-        </ul>
-      </details>
+      <care-sources :sources="section.sources ?? []" />
     </section>
   </div>
 </template>
@@ -31,21 +26,31 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import localizationService from "@/shared/services/general/LocalizationService";
-import { CARE_FIELD_KEYS, type CareProfile } from "@/features/plants/types/care";
-import { sourceLabel } from "@/features/plants/utils/careText";
+import CareSectionNote from "@/features/plants/components/CareSectionNote.vue";
+import CareSources from "@/features/plants/components/CareSources.vue";
+import {
+  CARE_FIELD_KEYS,
+  type CareField,
+  type CareNote,
+  type CareProfile,
+} from "@/features/plants/types/care";
 
 export default defineComponent({
   name: "CareSections",
+  components: { CareSectionNote, CareSources },
   props: {
     fields: { type: Object as PropType<CareProfile["fields"]>, required: true },
+    notes: { type: Array as PropType<CareNote[]>, default: () => [] },
   },
   computed: {
     sections() {
-      return CARE_FIELD_KEYS.map((key) => ({ key, ...this.fields[key] }));
+      return CARE_FIELD_KEYS.map((key) => {
+        const field: CareField = this.fields[key] ?? { text: null, sources: [] };
+        return { key, ...field, notes: this.notes.filter((note) => note.section === key) };
+      });
     },
   },
   methods: {
-    sourceLabel,
     t(key: string, vars?: Record<string, string | number>) {
       return localizationService.t(key, vars, key);
     },
@@ -99,30 +104,5 @@ export default defineComponent({
 
 .tox-label {
   font-weight: 650;
-}
-
-.sources {
-  font-size: var(--text-xs);
-}
-
-/* A list item keeps the disclosure triangle, which a flex box drops. */
-.sources summary {
-  min-height: var(--tap-min);
-  padding-block: var(--space-3);
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.sources ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sources a {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  color: var(--ion-color-primary);
 }
 </style>

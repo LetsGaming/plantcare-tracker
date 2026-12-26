@@ -15,21 +15,26 @@
     <p v-else-if="links.length === 0" class="links-note">{{ t("care.links.none") }}</p>
 
     <template v-if="links.length > 0">
-      <ul class="link-list">
-        <li v-for="link in links" :key="link.url">
-          <a class="link" :href="link.url" target="_blank" rel="noopener noreferrer">
-            <span class="link-text">
-              <span class="link-source">{{ link.sourceName }}</span>
-              <span class="break-words">{{ link.title }}</span>
-              <span v-if="link.onSale && link.price !== undefined" class="link-price">
-                {{ t("care.links.on_sale", { price: formatPrice(link.price) }) }}
+      <template v-for="group in groups" :key="group.match">
+        <h4 v-if="group.match === 'related'" class="related-title">
+          {{ t("care.links.related") }}
+        </h4>
+        <ul class="link-list">
+          <li v-for="link in group.links" :key="link.url">
+            <a class="link" :href="link.url" target="_blank" rel="noopener noreferrer">
+              <span class="link-text">
+                <span class="link-source">{{ link.sourceName }}</span>
+                <span class="break-words">{{ link.title }}</span>
+                <span v-if="link.onSale && link.price !== undefined" class="link-price">
+                  {{ t("care.links.on_sale", { price: formatPrice(link.price) }) }}
+                </span>
               </span>
-            </span>
-            <ion-icon :icon="openOutline" aria-hidden="true" />
-            <span class="sr-only">{{ t("care.links.new_tab") }}</span>
-          </a>
-        </li>
-      </ul>
+              <ion-icon :icon="openOutline" aria-hidden="true" />
+              <span class="sr-only">{{ t("care.links.new_tab") }}</span>
+            </a>
+          </li>
+        </ul>
+      </template>
       <p class="links-note">{{ t("care.links.disclaimer") }}</p>
     </template>
   </section>
@@ -53,6 +58,16 @@ export default defineComponent({
   emits: ["load"],
   setup() {
     return { openOutline };
+  },
+  computed: {
+    groups(): { match: "exact" | "related"; links: CareLink[] }[] {
+      const related = this.links.filter((link) => link.match === "related");
+      const exact = this.links.filter((link) => link.match !== "related");
+      return [
+        { match: "exact" as const, links: exact },
+        { match: "related" as const, links: related },
+      ].filter((group) => group.links.length > 0);
+    },
   },
   methods: {
     formatPrice,
@@ -94,6 +109,12 @@ export default defineComponent({
   display: grid;
   justify-items: start;
   gap: var(--space-2);
+}
+
+.related-title {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
 }
 
 .link-list {

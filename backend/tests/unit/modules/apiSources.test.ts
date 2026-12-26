@@ -4,9 +4,9 @@ vi.mock('../../../src/modules/care/infrastructure/links/http', () => ({ fetchJso
 
 import { fetchJson } from '../../../src/modules/care/infrastructure/links/http';
 import { createApiSources } from '../../../src/modules/care/infrastructure/links/apiSources';
-import { parsePlantName } from '../../../src/modules/care/domain/plantName';
+import { plant } from '../../helpers/plants';
 
-const monstera = parsePlantName('Monstera deliciosa')!;
+const monstera = plant('Monstera deliciosa');
 const health = { record: vi.fn() };
 const [wikipedia, gbif, rhs] = createApiSources(health);
 
@@ -40,7 +40,7 @@ describe('reference sources', () => {
     await expect(gbif.find(monstera)).resolves.toMatchObject({
       url: 'https://www.gbif.org/species/42',
     });
-    await expect(gbif.find(parsePlantName('Monstera obliqua')!)).resolves.toBeNull();
+    await expect(gbif.find(plant('Monstera obliqua'))).resolves.toBeNull();
   });
 
   it('links the RHS plant without the markup of its botanical name', async () => {

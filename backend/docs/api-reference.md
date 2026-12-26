@@ -852,17 +852,29 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
 | GET | `/` | token | Sourced care profile of a species' genus |
 | GET | `/links` | token | Shop and reference links for a species |
 
-`species` is required on both (max. 100 characters). Cultivar names, `sp.`, hybrid marks and text in parentheses are understood.
+Both take `species` (the plant's species field) and `name` (the plant's name), max. 100 characters each; at least one must be filled. Cultivar names, `sp.`, hybrid marks and text in parentheses are understood.
 
-### `GET /care?species=Monstera+deliciosa&lang=de`
+Which plant is meant: a `species` that holds more than the genus wins. Otherwise `name` counts when it starts with that genus, or with a known genus when `species` is empty. A word counts as a species only if the Kew data or the variety catalogue has it; other words name the variety. The catalogue (`backend/care/varieties/<genus>.json`) maps trade names to species, and `backend/care/variegation.json` lists the kinds of variegation.
+
+### `GET /care?species=Alocasia&name=Alocasia+Black+Velvet+Pink+Variegata&lang=en`
 
 `lang` picks German for `de*` and English otherwise; without it the first valid `Accept-Language` entry counts. `data` is `null` when there is no profile for the genus. A species or cultivar unknown to the Kew data still gets the genus profile.
 
 ```json
 {
   "data": {
-    "genus": "Monstera",
-    "species": "Monstera deliciosa",
+    "identity": {
+      "genus": "Alocasia",
+      "species": "reginula",
+      "variety": "Black Velvet",
+      "variegation": ["pink variegated"],
+      "label": "Alocasia reginula 'Black Velvet', pink variegated"
+    },
+    "notes": [
+      { "section": "light", "text": "…", "kind": "grower", "appliesTo": "Black Velvet", "sources": ["https://…"] }
+    ],
+    "genus": "Alocasia",
+    "species": "Alocasia reginula",
     "fields": {
       "light": { "text": "…", "sources": ["https://…"] },
       "temperature": { "text": "…", "sources": ["https://…"], "minC": 16, "maxC": 29 },
@@ -884,21 +896,25 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
 }
 ```
 
+`notes` holds advice for the species, the variety and each variegation, in that order. `appliesTo` is the name of that group as shown to the user, and `kind` is `science` or `grower`. Notes only add text: the toxicity level always is the genus profile's.
+
 `fields` always holds `light`, `water`, `humidity`, `temperature`, `substrate`, `fertilizer`, `toxicity` and `problems`. A `text` of `null` means there is no reliable source. A toxicity `level` of `unknown` does not mean safe. `nature` describes the weather where the plant grows wild, not an indoor target; `scope` says whether the ranges are the species' or the genus'. It is `null` without species data.
 
-### `GET /care/links?species=…`
+### `GET /care/links?species=…&name=…`
 
 ```json
 {
   "data": {
     "links": [
-      { "source": "jungleLeaves", "sourceName": "Jungle Leaves", "url": "https://…", "title": "Monstera deliciosa", "price": 12.5, "onSale": true }
+      { "source": "jungleLeaves", "sourceName": "Jungle Leaves", "url": "https://…", "title": "Monstera deliciosa", "match": "exact", "price": 12.5, "onSale": true }
     ]
   }
 }
 ```
 
-Sources are every sale shop whose robots.txt allows its search, plus Wikipedia, GBIF and RHS. A shop with a matching item in the stored sales is answered from there, with `price` and `onSale`, and is not asked. Other results are stored for 7 days, "no link" included; a failed or throttled request is not stored. Each source gets one request at a time, and a `429` pauses it for 15 minutes. A title must name the genus and the species. The route is rate limited per user (`429`), and a guest gets stored results only.
+Sources are every sale shop whose robots.txt allows its search, plus Wikipedia, GBIF and RHS. A shop with a matching item in the stored sales is answered from there, with `price` and `onSale`, and is not asked. Other results are stored for 7 days, "no link" included; a failed or throttled request is not stored. Each source gets one request at a time, and a `429` pauses it for 15 minutes.
+
+`match` is `exact` (the variety or species with the same variegation) or `related` (the same variety in another variegation, or the same species); exact links come first. A title of another species or variety is never linked. Shops are searched by genus and variety or species, reference sources by species where known. A shop whose stored offer is only `related` is still searched. The route is rate limited per user (`429`), and a guest gets stored results only.
 
 ---
 

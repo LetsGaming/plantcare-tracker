@@ -1,0 +1,154 @@
+{
+  "genus": "Anthurium",
+  "varieties": [
+    {
+      "match": ["silver blush"],
+      "species": null,
+      "variety": "Silver Blush",
+      "sources": [
+        "https://foliagefriend.com/anthurium-crystal-hope-vs-silver-blush/",
+        "https://www.studioplant.com/en/shop/anthurium-silver-blush-3404"
+      ],
+      "notes": {
+        "light": {
+          "en": "Medium light suits it; bright indirect or morning sun is fine, but keep it out of full and midday sun.",
+          "de": "Mittleres Licht passt gut; helles indirektes Licht oder Morgensonne sind in Ordnung, volle Sonne und Mittagssonne nicht.",
+          "kind": "grower",
+          "sources": ["https://www.studioplant.com/en/shop/anthurium-silver-blush-3404"]
+        },
+        "water": {
+          "en": "Keep the mix lightly moist but never soggy, letting the upper layer dry between waterings.",
+          "de": "Halte die Erde leicht feucht, aber nie nass, und lass die obere Schicht zwischen dem Gießen antrocknen.",
+          "kind": "grower",
+          "sources": [
+            "https://www.studioplant.com/en/shop/anthurium-silver-blush-3404",
+            "https://foliagefriend.com/anthurium-crystal-hope-vs-silver-blush/"
+          ]
+        },
+        "humidity": {
+          "en": "It likes high humidity, ideally around 70 to 80 percent.",
+          "de": "Sie mag hohe Luftfeuchtigkeit, am besten etwa 70 bis 80 Prozent.",
+          "kind": "grower",
+          "sources": ["https://foliagefriend.com/anthurium-crystal-hope-vs-silver-blush/"]
+        }
+      }
+    }
+  ],
+  "species": {
+    "crystallinum": {
+      "notes": {
+        "water": {
+          "en": "Water freely while it grows and sparingly in winter.",
+          "de": "Während des Wachstums reichlich gießen, im Winter sparsam.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/25099/anthurium-crystallinum/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests an orchid fertiliser every two weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei Wochen Orchideendünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/25099/anthurium-crystallinum/details"]
+        }
+      }
+    },
+    "luxurians": {
+      "notes": {
+        "light": {
+          "en": "It copes with some shade, but too little light gives smaller, duller leaves on long stalks. Strong direct sun burns it.",
+          "de": "Sie verträgt etwas Schatten, bei zu wenig Licht werden die Blätter aber kleiner, matter und langstielig. Starke direkte Sonne verbrennt sie.",
+          "kind": "grower",
+          "sources": [
+            "https://www.anthuriumexpert.com/anthurium-luxurians-quilted-hearts-anthurium.html",
+            "https://ariumology.com/2026/01/23/anthurium-luxurians-hybrids-the-complete-guide-to-care-types-genetics/"
+          ]
+        },
+        "humidity": {
+          "en": "Aim for 60 to 80 percent; misting does not solve dry air for long.",
+          "de": "Ziel sind 60 bis 80 Prozent; Besprühen hilft gegen trockene Luft nur kurz.",
+          "kind": "grower",
+          "sources": [
+            "https://www.anthuriumexpert.com/anthurium-luxurians-quilted-hearts-anthurium.html"
+          ]
+        },
+        "temperature": {
+          "en": "Keep it at about 18 to 27 °C and never below 13 °C.",
+          "de": "Halte sie bei etwa 18 bis 27 °C und nie unter 13 °C.",
+          "kind": "grower",
+          "sources": [
+            "https://www.anthuriumexpert.com/anthurium-luxurians-quilted-hearts-anthurium.html"
+          ]
+        },
+        "fertilizer": {
+          "en": "Feed monthly in spring and summer with a balanced fertiliser at half strength.",
+          "de": "Im Frühling und Sommer monatlich mit ausgewogenem Dünger in halber Dosis düngen.",
+          "kind": "grower",
+          "sources": [
+            "https://www.anthuriumexpert.com/anthurium-luxurians-quilted-hearts-anthurium.html"
+          ]
+        },
+        "problems": {
+          "en": "Brown leaf tips can come from mineral-rich tap water as well as from dry air.",
+          "de": "Braune Blattspitzen können von kalkreichem Leitungswasser ebenso kommen wie von trockener Luft.",
+          "kind": "grower",
+          "sources": [
+            "https://www.anthuriumexpert.com/anthurium-luxurians-quilted-hearts-anthurium.html"
+          ]
+        }
+      }
+    },
+    "clarinervium": {
+      "notes": {
+        "water": {
+          "en": "Water freely while it grows and sparingly in winter.",
+          "de": "Während des Wachstums reichlich gießen, im Winter sparsam.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/84264/anthurium-clarinervium/details"]
+        },
+        "substrate": {
+          "en": "It can be grown as an epiphyte, or in an acidic mix of two parts ericaceous compost, one part grit and one part orchid bark.",
+          "de": "Sie kann als Aufsitzerpflanze kultiviert werden oder in saurer Mischung aus zwei Teilen Moorbeeterde, einem Teil Splitt und einem Teil Orchideenrinde.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/84264/anthurium-clarinervium/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests an orchid fertiliser every two weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei Wochen Orchideendünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/84264/anthurium-clarinervium/details"]
+        }
+      }
+    },
+    "warocqueanum": {
+      "notes": {
+        "water": {
+          "en": "Let the compost dry before watering thoroughly, preferably with rainwater, and do not leave it standing in water.",
+          "de": "Lass die Erde abtrocknen und gieße dann gründlich, am besten mit Regenwasser. Staunässe vermeiden.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/1361/anthurium-warocqueanum/details"]
+        },
+        "substrate": {
+          "en": "Use a light, open mix such as orchid compost.",
+          "de": "Nutze eine lockere, luftige Mischung wie Orchideenerde.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/1361/anthurium-warocqueanum/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests an orchid fertiliser from April to September.",
+          "de": "Die RHS empfiehlt Orchideendünger von April bis September.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/1361/anthurium-warocqueanum/details"]
+        }
+      }
+    },
+    "veitchii": {
+      "notes": {
+        "fertilizer": {
+          "en": "The RHS suggests an orchid fertiliser every two weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei Wochen Orchideendünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/26761/anthurium-veitchii/details"]
+        }
+      }
+    }
+  }
+}
