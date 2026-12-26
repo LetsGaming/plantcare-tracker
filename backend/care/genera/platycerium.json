@@ -1,0 +1,76 @@
+{
+  "genus": "Platycerium",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light or dappled shade suits it, with a few hours of filtered sun at most. Avoid full sun.",
+      "de": "Helles, indirektes Licht oder lichter Schatten passt, höchstens einige Stunden gefilterte Sonne. Pralle Sonne vermeiden.",
+      "sources": [
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b615",
+        "https://plants.ces.ncsu.edu/plants/platycerium-bifurcatum/",
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
+      ]
+    },
+    "water": {
+      "en": "Water the crown regularly or soak the root ball and shield fronds, then let it dry slightly, but never completely. Overwatering quickly causes rot; rainwater is best.",
+      "de": "Gieße regelmäßig von oben in den Wurzelbereich oder tauche den Ballen samt Schildblättern und lass ihn dann leicht antrocknen, aber nie ganz austrocknen. Zu viel Wasser führt schnell zu Fäulnis; Regenwasser ist am besten.",
+      "sources": [
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b615",
+        "https://plants.ces.ncsu.edu/plants/platycerium-bifurcatum/",
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/"
+      ]
+    },
+    "humidity": {
+      "en": "It prefers humid air with good circulation; a bright bathroom works well. In dry rooms, misting or a tray of damp gravel helps.",
+      "de": "Sie mag feuchte Luft mit guter Zirkulation, ein helles Badezimmer eignet sich gut. In trockenen Räumen helfen Besprühen oder eine Schale mit feuchtem Kies.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/",
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
+      ]
+    },
+    "temperature": {
+      "en": "Normal room warmth of about 16 to 30 °C is ideal. Keep it above 13 °C and away from cold draughts and radiators.",
+      "de": "Normale Zimmerwärme von etwa 16 bis 30 °C ist ideal. Halte ihn über 13 °C und fern von Zugluft und Heizkörpern.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns",
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/"
+      ],
+      "minC": 16,
+      "maxC": 30
+    },
+    "substrate": {
+      "en": "Mount it on wood or bark with sphagnum moss around the roots, or pot it in an epiphytic orchid mix. Drainage must be excellent.",
+      "de": "Binde ihn mit etwas Sphagnum-Moos auf Holz oder Rinde oder topfe ihn in eine Orchideen- bzw. Epiphytenmischung. Das Wasser muss sehr gut ablaufen.",
+      "sources": [
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b615",
+        "https://plants.ces.ncsu.edu/plants/platycerium-bifurcatum/",
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed lightly in the warmer months, for example monthly with a diluted balanced liquid fertiliser or with slow-release pellets. A weak orchid fertiliser from spring to autumn also works.",
+      "de": "Dünge in der warmen Jahreszeit schwach, etwa monatlich mit verdünntem ausgewogenem Flüssigdünger oder mit Langzeitdünger. Auch schwacher Orchideendünger von Frühjahr bis Herbst eignet sich.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/",
+        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists staghorn fern (Platycerium alcicorne) as non-toxic to dogs, cats and horses. The entry is for that species.",
+      "de": "Die ASPCA führt den Geweihfarn (Platycerium alcicorne) als ungiftig für Hunde, Katzen und Pferde. Der Eintrag gilt für diese Art.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/platycerium-alcicorne"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Scale, mealybugs, spider mites and aphids can occur, and too much humidity with poor airflow may cause black spot. Leave the brown shield fronds and the grey felt on the leaves in place.",
+      "de": "Schildläuse, Wollläuse, Spinnmilben und Blattläuse können auftreten, sehr hohe Luftfeuchtigkeit kann schwarze Flecken verursachen. Die braunen Schildblätter und den grauen Filz auf den Wedeln nicht entfernen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/platycerium-bifurcatum/",
+        "https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/",
+        "https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b615"
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "genus": "Thaumatophyllum",
+  "synonyms": [
+    "Philodendron bipinnatifidum",
+    "Philodendron selloum"
+  ],
+  "fields": {
+    "light": {
+      "en": "For Thaumatophyllum bipinnatifidum (tree philodendron), bright light without harsh direct sun is best; lower light is tolerated, but leaves stay smaller and less lobed. Direct sun can scorch them.",
+      "de": "Für Thaumatophyllum bipinnatifidum (Baumphilodendron) ist ein heller Platz ohne pralle Sonne am besten; weniger Licht wird vertragen, die Blätter bleiben dann kleiner und weniger gelappt. Direkte Sonne kann sie verbrennen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276569"
+      ]
+    },
+    "water": {
+      "en": "Keep the soil consistently moist but not waterlogged; it does not tolerate drought. Flush the soil now and then or use distilled water to prevent salt build-up.",
+      "de": "Halte die Erde gleichmäßig feucht, aber ohne Staunässe; Trockenheit verträgt die Art nicht. Spüle die Erde gelegentlich durch oder nutze destilliertes Wasser, damit sich keine Salze anreichern.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276569"
+      ]
+    },
+    "humidity": {
+      "en": "Moderate humidity is enough for Thaumatophyllum bipinnatifidum.",
+      "de": "Mittlere Luftfeuchtigkeit reicht für Thaumatophyllum bipinnatifidum aus.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/"
+      ]
+    },
+    "temperature": {
+      "en": "Indoors aim for above 21 °C by day in summer and above 16 °C in winter. Bring outdoor pots in before it drops below 16 °C.",
+      "de": "Drinnen sind im Sommer tagsüber über 21 °C und im Winter über 16 °C günstig. Draußen stehende Töpfe holst du herein, bevor es unter 16 °C wird.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276569",
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/"
+      ],
+      "minC": 16,
+      "maxC": null
+    },
+    "substrate": {
+      "en": "Use a well-drained soil high in organic matter.",
+      "de": "Verwende eine gut durchlässige, humusreiche Erde.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276569"
+      ]
+    },
+    "fertilizer": {
+      "en": null,
+      "de": null,
+      "sources": []
+    },
+    "toxicity": {
+      "en": "Toxic to dogs and cats. The calcium oxalate crystals cause burning of the mouth and throat, drooling, vomiting and trouble swallowing.",
+      "de": "Giftig für Hunde und Katzen. Die Calciumoxalat-Kristalle verursachen Brennen in Maul und Rachen, Speicheln, Erbrechen und Schluckbeschwerden.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/tree-philodendron"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Aphids, mealybugs, scale, thrips and spider mites appear occasionally. Overly damp soil causes root rot, and overwatering or low light leads to small, barely lobed leaves.",
+      "de": "Gelegentlich treten Blattläuse, Wollläuse, Schildläuse, Thripse und Spinnmilben auf. Zu nasse Erde verursacht Wurzelfäule, zu viel Wasser oder Lichtmangel führen zu kleinen, kaum gelappten Blättern.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=276569"
+      ]
+    }
+  }
+}

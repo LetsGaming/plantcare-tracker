@@ -1,0 +1,65 @@
+{
+  "genus": "Homalomena",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "It does best in partial shade or dappled light and tolerates shady spots.",
+      "de": "Am besten steht sie im Halbschatten bzw. im lichten Schatten, auch schattige Plätze werden vertragen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/homalomena/",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/1/2108"
+      ]
+    },
+    "water": {
+      "en": "Keep the soil moist but do not overwater, because soggy soil leads to root rot.",
+      "de": "Halte die Erde feucht, aber übergieße nicht, denn Staunässe führt zu Wurzelfäule.",
+      "sources": [
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/1/2108",
+        "https://plants.ces.ncsu.edu/plants/homalomena/"
+      ]
+    },
+    "humidity": {
+      "en": "It needs humid air. Use a humidifier, a tray of wet pebbles or regular misting.",
+      "de": "Sie braucht feuchte Luft. Ein Luftbefeuchter, eine Schale mit nassen Kieseln oder regelmäßiges Besprühen helfen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/homalomena/",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/1/2108"
+      ]
+    },
+    "temperature": {
+      "en": null,
+      "de": null,
+      "sources": [],
+      "minC": null,
+      "maxC": null
+    },
+    "substrate": {
+      "en": "Plant it in a fertile, well-drained mix, ideally slightly acidic.",
+      "de": "Pflanze sie in eine nährstoffreiche, gut durchlässige und möglichst leicht saure Erde.",
+      "sources": [
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/1/2108",
+        "https://plants.ces.ncsu.edu/plants/homalomena/"
+      ]
+    },
+    "fertilizer": {
+      "en": null,
+      "de": null,
+      "sources": []
+    },
+    "toxicity": {
+      "en": "Poisonous to people and pets if eaten.",
+      "de": "Beim Verzehr giftig für Menschen und Haustiere.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/homalomena/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Dry air makes it more prone to spider mites, scale and mealybugs. Poor airflow and overwatering can cause fungal disease and root rot.",
+      "de": "Bei trockener Luft ist sie anfälliger für Spinnmilben, Schildläuse und Wollläuse. Schlechte Luftzirkulation und zu viel Wasser begünstigen Pilzkrankheiten und Wurzelfäule.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/homalomena/"
+      ]
+    }
+  }
+}

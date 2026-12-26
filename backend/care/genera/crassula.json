@@ -1,0 +1,77 @@
+{
+  "genus": "Crassula",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "For the jade plant (Crassula ovata), a sunny window with four or more hours of direct sun is best; bright indirect light is tolerated. NC State advises some afternoon shade. Too little light makes it floppy.",
+      "de": "Für den Geldbaum (Crassula ovata) ist ein sonniges Fenster mit mindestens vier Stunden direkter Sonne am besten, helles indirektes Licht wird vertragen. NC State rät zu etwas Schatten am Nachmittag. Bei Lichtmangel werden die Triebe schlaff.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+        "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+      ]
+    },
+    "water": {
+      "en": "Water the jade plant thoroughly in spring and summer and let it dry slightly in between. In winter keep it much drier, and never leave it in water.",
+      "de": "Gieße den Geldbaum im Frühjahr und Sommer durchdringend und lass ihn dazwischen etwas abtrocknen. Im Winter deutlich trockener halten und nie im Wasser stehen lassen.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+      ]
+    },
+    "humidity": {
+      "en": "The dry air of most homes suits the jade plant; no extra humidity is needed.",
+      "de": "Die trockene Luft in den meisten Wohnungen passt dem Geldbaum gut, zusätzliche Luftfeuchtigkeit ist nicht nötig.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+        "https://hgic.clemson.edu/factsheet/jade-plant/"
+      ]
+    },
+    "temperature": {
+      "en": "Days of about 18 to 24 °C and cool nights of 10 to 13 °C suit the jade plant. Avoid frost, draughts and leaves touching cold windows.",
+      "de": "Tagsüber etwa 18 bis 24 °C und kühle Nächte von 10 bis 13 °C sind für den Geldbaum ideal. Vermeide Frost, Zugluft und Blattkontakt mit kalten Scheiben.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+      ],
+      "minC": 10,
+      "maxC": 24
+    },
+    "substrate": {
+      "en": "Use a very well-drained cactus or succulent mix, or add perlite or coarse sand to potting soil. A loam-rich mix also works if it drains well.",
+      "de": "Verwende sehr durchlässige Kakteen- oder Sukkulentenerde oder mische Perlit oder groben Sand unter Blumenerde. Auch eine lehmreiche, gut ablaufende Erde passt.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed little: a liquid houseplant fertiliser every three to four months (Wisconsin extension allows every two months during growth).",
+      "de": "Dünge sparsam: etwa alle drei bis vier Monate flüssigen Zimmerpflanzendünger (laut Wisconsin auch alle zwei Monate in der Wachstumszeit).",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists the jade plant as toxic to dogs, cats and horses, with vomiting, depression and poor coordination.",
+      "de": "Die ASPCA führt den Geldbaum als giftig für Hunde, Katzen und Pferde, mit Erbrechen, Niedergeschlagenheit und Koordinationsstörungen.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/jade-plant",
+        "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+      ],
+      "level": "toxic"
+    },
+    "problems": {
+      "en": "Overwatering causes leaf drop and rot, severe drought also drops leaves. Mealybugs are the most common pest; spider mites, scale and aphids can appear. Do not use insecticidal soap.",
+      "de": "Zu viel Wasser führt zu Blattfall und Fäulnis, starke Trockenheit ebenfalls zu Blattfall. Wollläuse sind der häufigste Schädling, auch Spinnmilben, Schildläuse und Blattläuse kommen vor. Keine Insektizidseife verwenden.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/jade-plant/",
+        "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+        "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "genus": "Nephrolepis",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give bright, indirect or medium bright light, for example an east window or behind a curtain. Keep direct sun off; some shade is tolerated.",
+      "de": "Ein heller bis mittelheller Platz ohne direkte Sonne ist richtig, etwa am Ostfenster oder hinter einer Gardine. Etwas Schatten wird vertragen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    },
+    "water": {
+      "en": "Keep the mix evenly moist but not waterlogged and do not let it dry out. Water a little less in winter.",
+      "de": "Halte das Substrat gleichmäßig feucht, ohne Staunässe, und lass es nicht austrocknen. Im Winter etwas weniger gießen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    },
+    "humidity": {
+      "en": "It needs high humidity, as found in kitchens or bathrooms. A tray of wet pebbles helps, especially in winter.",
+      "de": "Er braucht hohe Luftfeuchtigkeit, wie in Küche oder Bad. Eine Schale mit nassen Kieseln hilft, besonders im Winter.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    },
+    "temperature": {
+      "en": "About 16 to 21 °C is ideal for the Boston fern. Wisconsin extension gives nights of around 18 °C and tolerates much warmer days.",
+      "de": "Für den Schwertfarn sind etwa 16 bis 21 °C ideal. Die Beratungsstelle in Wisconsin nennt Nachttemperaturen um 18 °C und hält auch deutlich wärmere Tage für verträglich.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/"
+      ],
+      "minC": 16,
+      "maxC": 21
+    },
+    "substrate": {
+      "en": "Use a moisture-retaining but well-drained mix, for example a peaty one with vermiculite.",
+      "de": "Verwende eine wasserhaltende, aber durchlässige Mischung, etwa auf Torf- oder Torfersatzbasis mit Vermiculit.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed weakly while it grows, about every four to six weeks at half strength, and much less in winter. Too much browns the frond ends.",
+      "de": "Dünge während des Wachstums schwach, etwa alle vier bis sechs Wochen in halber Dosis, im Winter viel weniger. Zu viel Dünger lässt die Wedelspitzen braun werden.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists the Boston fern (Nephrolepis exaltata) as non-toxic to dogs and cats. The entry is for that species.",
+      "de": "Die ASPCA führt den Boston-Schwertfarn (Nephrolepis exaltata) als ungiftig für Hunde und Katzen. Der Eintrag gilt für diese Art.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/boston-fern"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Dry air browns the frond tips and favours scale and spider mites; mealybugs can also appear. Dry soil makes fronds drop, overwatering causes root rot.",
+      "de": "Trockene Luft lässt die Spitzen braun werden und begünstigt Schildläuse und Spinnmilben, auch Wollläuse kommen vor. Trockene Erde führt zu abfallenden Wedeln, zu viel Wasser zu Wurzelfäule.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+        "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=c548"
+      ]
+    }
+  }
+}

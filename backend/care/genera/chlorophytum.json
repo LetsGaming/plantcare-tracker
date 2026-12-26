@@ -1,0 +1,78 @@
+{
+  "genus": "Chlorophytum",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light is ideal and medium light is fine; it also survives shade. Keep strong midday sun off, which scorches the leaves.",
+      "de": "Helles, indirektes Licht ist ideal, mittleres Licht reicht auch, sogar Schatten wird vertragen. Starke Mittagssonne meiden, sie verbrennt die Blätter.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/",
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly and let the soil dry slightly in between; water less in winter. Its fleshy roots forgive irregular watering, and rainwater or distilled water helps prevent brown tips.",
+      "de": "Gieße durchdringend und lass die Erde dazwischen leicht antrocknen, im Winter weniger. Die dicken Wurzeln verzeihen Unregelmäßigkeit; Regenwasser oder destilliertes Wasser beugt braunen Spitzen vor.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+      ]
+    },
+    "humidity": {
+      "en": "Average room humidity is fine. In very dry air a humidifier or pebble tray helps.",
+      "de": "Normale Raumluftfeuchte genügt. Bei sehr trockener Luft hilft ein Luftbefeuchter oder eine Kieselschale.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+        "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+      ]
+    },
+    "temperature": {
+      "en": "About 18 to 24 °C by day and 10 to 13 °C at night is ideal. Keep it above 7 °C and away from winter draughts.",
+      "de": "Ideal sind tagsüber etwa 18 bis 24 °C und nachts 10 bis 13 °C. Halte sie über 7 °C und fern von Zugluft im Winter.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b547"
+      ],
+      "minC": 7,
+      "maxC": 24
+    },
+    "substrate": {
+      "en": "Use ordinary well-drained potting soil. It grows and makes plantlets best when slightly pot-bound, but repot before the thick roots crack the pot.",
+      "de": "Normale, gut durchlässige Blumenerde genügt. Etwas eng im Topf wächst sie gut und bildet Ableger, topfe aber um, bevor die dicken Wurzeln den Topf sprengen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b547"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed sparingly, every three to four months or at half strength more often, while it is growing. Too much causes brown tips and fewer plantlets.",
+      "de": "Dünge sparsam in der Wachstumszeit, etwa alle drei bis vier Monate oder öfter in halber Dosis. Zu viel führt zu braunen Spitzen und weniger Ablegern.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists the spider plant (Chlorophytum comosum) as non-toxic to dogs and cats.",
+      "de": "Die ASPCA führt die Grünlilie (Chlorophytum comosum) als ungiftig für Hunde und Katzen.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/spider-plant"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Brown tips come from dry soil or air, excess fertiliser, salts or fluoride in water. Waterlogging causes root rot; watch for scale, mealybugs, spider mites, whiteflies and aphids.",
+      "de": "Braune Spitzen kommen von trockener Erde oder Luft, zu viel Dünger, Salzen oder Fluorid im Wasser. Staunässe führt zu Wurzelfäule; achte auf Schildläuse, Wollläuse, Spinnmilben, Weiße Fliegen und Blattläuse.",
+      "sources": [
+        "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+        "https://hgic.clemson.edu/factsheet/spider-plant/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b547"
+      ]
+    }
+  }
+}

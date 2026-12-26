@@ -1,0 +1,72 @@
+{
+  "genus": "Maranta",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give it bright, indirect light and no strong direct sun, which bleaches the leaf colours. It also tolerates medium to low light, but leaves lose colour in very dim spots.",
+      "de": "Ein heller Platz ohne pralle Sonne ist ideal, denn direktes Sonnenlicht bleicht die Blattfarben aus. Auch mittleres bis wenig Licht wird vertragen, an sehr dunklen Plätzen verblassen die Blätter jedoch.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0"
+      ]
+    },
+    "water": {
+      "en": "Keep the soil evenly moist during the growing season. From autumn to late winter, water less and let the soil dry somewhat.",
+      "de": "Halte die Erde während der Wachstumszeit gleichmäßig feucht. Von Herbst bis Spätwinter gießt du weniger und lässt die Erde etwas abtrocknen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0"
+      ]
+    },
+    "humidity": {
+      "en": "It needs high humidity. A humidified room or a pot standing on a tray of wet pebbles helps.",
+      "de": "Die Pflanze braucht hohe Luftfeuchtigkeit. Ein befeuchteter Raum oder eine Schale mit nassen Kieseln unter dem Topf hilft.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0"
+      ]
+    },
+    "temperature": {
+      "en": "Keep it warm, preferably not below 16 °C. It does not tolerate frost or cold draughts.",
+      "de": "Halte sie warm, möglichst nicht unter 16 °C. Frost und kalte Zugluft verträgt sie nicht.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0",
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+      ],
+      "minC": 16,
+      "maxC": null
+    },
+    "substrate": {
+      "en": "Use a soil-based potting mix that stays moist but drains well. Waterlogged soil can cause root rot.",
+      "de": "Verwende eine Topferde auf Erdbasis, die Feuchtigkeit hält und trotzdem gut abläuft. Staunässe kann Wurzelfäule verursachen.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0",
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed monthly during the growing season and much less from autumn to late winter. Too much fertiliser can burn the leaves.",
+      "de": "Dünge in der Wachstumszeit monatlich, von Herbst bis Spätwinter deutlich seltener. Zu viel Dünger kann die Blätter verbrennen.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=249588&isprofile=0",
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+      ]
+    },
+    "toxicity": {
+      "en": "The ASPCA lists Maranta (prayer plant) as non-toxic to dogs, cats and horses.",
+      "de": "Die ASPCA führt Maranta (Pfeilwurz, Gebetspflanze) als ungiftig für Hunde, Katzen und Pferde.",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/maranta",
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/red-veined-prayer"
+      ],
+      "level": "nontoxic"
+    },
+    "problems": {
+      "en": "Spider mites and mealybugs appear occasionally, and poorly drained soil can lead to root rot. Fluoride in water and overfeeding can burn leaf tips and edges.",
+      "de": "Gelegentlich treten Spinnmilben und Wollläuse auf, schlecht durchlässige Erde kann zu Wurzelfäule führen. Fluorid im Wasser und Überdüngung können Blattspitzen und Ränder verbrennen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+      ]
+    }
+  }
+}
