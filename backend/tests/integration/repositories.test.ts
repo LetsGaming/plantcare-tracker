@@ -8,6 +8,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 process.env.DB_PATH = ':memory:';
 
 import { initDatabase, closeDb, getKysely, getSqlite } from '../../src/core/database/db';
+import { migrationProvider } from '../../src/core/database/migrations';
 import { SQLitePlantRepository } from '../../src/modules/plants/infrastructure/SQLitePlantRepository';
 import { SQLiteSpeciesCatalog } from '../../src/modules/plants/infrastructure/SQLiteSpeciesCatalog';
 import { SpeciesResolver } from '../../src/modules/plants/domain/SpeciesResolver';
@@ -43,20 +44,9 @@ describe('migrations', () => {
       .selectFrom('kysely_migration' as never)
       .selectAll()
       .execute();
-    expect(applied.map((m) => (m as { name: string }).name)).toEqual([
-      '0001_baseline',
-      '0002_purge_orphan_images',
-      '0003_relative_image_paths',
-      '0004_source_health_issues',
-      '0005_image_embeddings',
-      '0006_list_indexes',
-      '0007_image_variants',
-      '0008_sales',
-      '0009_sessions',
-      '0010_watering_history_id_index',
-      '0011_substrate_copy_on_use',
-      '0012_image_url_index',
-    ]);
+    expect(applied.map((m) => (m as { name: string }).name)).toEqual(
+      Object.keys(await migrationProvider.getMigrations()).sort(),
+    );
 
     const roles = await getKysely().selectFrom('roles').select('name').orderBy('id').execute();
     expect(roles.map((r) => r.name)).toEqual(['admin', 'user', 'guest']);

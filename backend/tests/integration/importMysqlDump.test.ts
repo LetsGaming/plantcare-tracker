@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { importMysqlDump, sanitizeDump } from '../../src/tools/importMysqlDump';
+import { migrationProvider } from '../../src/core/database/migrations';
 
 const dump = fs.readFileSync(path.join(__dirname, '../fixtures/mysql-dump.sql'), 'utf-8');
 
@@ -94,20 +95,11 @@ describe('importMysqlDump', () => {
   it('records the baseline migration so the app can start on the result', async () => {
     const file = targetPath();
     await importMysqlDump(dump, file);
-    expect(rows(file, 'SELECT name FROM kysely_migration')).toEqual([
-      { name: '0001_baseline' },
-      { name: '0002_purge_orphan_images' },
-      { name: '0003_relative_image_paths' },
-      { name: '0004_source_health_issues' },
-      { name: '0005_image_embeddings' },
-      { name: '0006_list_indexes' },
-      { name: '0007_image_variants' },
-      { name: '0008_sales' },
-      { name: '0009_sessions' },
-      { name: '0010_watering_history_id_index' },
-      { name: '0011_substrate_copy_on_use' },
-      { name: '0012_image_url_index' },
-    ]);
+    expect(rows(file, 'SELECT name FROM kysely_migration')).toEqual(
+      Object.keys(await migrationProvider.getMigrations())
+        .sort()
+        .map((name) => ({ name })),
+    );
   });
 
   it('names the failing statement when the dump cannot be loaded', async () => {

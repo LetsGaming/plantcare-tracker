@@ -62,4 +62,12 @@ Frontend:
 3. Put the texts in `features/notes/locales/en.ts` and `de.ts`. `pnpm run check-keys` fails
    when the two files differ.
 
+Building blocks a new screen can reuse, all in `frontend/src/shared`:
+`components/formcomponent/FormComponent.vue` for forms, `components/ui/StateBlock.vue` for
+loading, empty and error states, `components/overview/` for list screens, and `utils/apiUtils.ts`
+for requests (it returns the `data` field of the answer).
+
+Write one test per side. `backend/tests/contract` shows how to drive the API and
+`frontend/src/tests` how to mount a view.
+
 Run the gates listed in [development.md](development.md) before you commit.

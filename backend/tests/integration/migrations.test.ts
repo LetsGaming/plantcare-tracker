@@ -15,7 +15,11 @@ const open = () => {
 describe('baseline migration', () => {
   it('builds the full schema on an empty database', async () => {
     const { sqlite, db } = open();
-    expect(await applyMigrations(db)).toEqual([
+    const applied = await applyMigrations(db);
+    const onDisk = Object.keys(await migrationProvider.getMigrations()).sort();
+    expect(applied).toEqual(onDisk);
+    // Names that databases in the field have recorded. They must never change or reorder.
+    expect(applied.slice(0, 12)).toEqual([
       '0001_baseline',
       '0002_purge_orphan_images',
       '0003_relative_image_paths',
