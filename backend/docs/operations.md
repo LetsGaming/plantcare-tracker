@@ -114,7 +114,6 @@ The server never deletes snapshots. Each upgrade with pending migrations adds on
 |--------|-------|--------------------|
 | `JWT_SECRET` | `.env` | Signs access tokens. After a restart, every access token fails its signature check. Clients ask for a new one with their refresh cookie, which stays valid, so users should not notice |
 | `JWT_REFRESH_SECRET` | `.env` | Signs refresh tokens. After a restart, every refresh token is rejected and every user (guests too) signs in again. Rows in the `sessions` table stay until they expire |
-| `OPENAI_API_KEY` | `.env` | Used for each care guide request. No effect on sessions. Restart to load the new key |
 | User password | profile | A password change ends all sessions of that user |
 
 In production the server refuses to start unless both JWT secrets have at least 32 characters and differ from each other. Generate them with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.

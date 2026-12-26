@@ -43,7 +43,7 @@ registration, login, an authenticated read) on every push.
 | Location | Behaviour |
 |----------|-----------|
 | `/uploads/` | Proxied to the backend (`proxy_pass http://backend_api`), which checks the signed URL of private images and sets the cache headers (`public, max-age=86400` for public entities, `private, max-age=3600` for private ones). Query strings pass unchanged. nginx does not read the data volume, adds no cache header of its own and writes no access log |
-| `/api/v<N>/sales` and `/api/v<N>/more-info` | The server-sent-event streams: `proxy_buffering off`, `proxy_cache off`, `proxy_read_timeout 3600s`. Exactly these two paths; `/sales/summary`, `/sales/:id` and `/sales/health` are ordinary buffered requests |
+| `/api/v<N>/sales` | The server-sent-event stream: `proxy_buffering off`, `proxy_cache off`, `proxy_read_timeout 3600s`. Exactly this path; `/sales/summary`, `/sales/:id` and `/sales/health` are ordinary buffered requests |
 | `/api/` | Everything else, buffered, 60 s read timeout. The backend's `ETag` and `Cache-Control: private, no-cache` pass through untouched |
 | `/assets/`, `workbox-*.js` | Hashed files, one year, `immutable` |
 | `index.html`, `sw.js` | `no-cache` so a new build is picked up |
@@ -85,7 +85,7 @@ The backend runs periodic jobs in the background: expired sessions and SSE ticke
 - The backend is sized for a small host: about 384 MB of V8 heap inside a 2 GB container limit. Chromium (sales scraping) starts on demand and is closed after 10 idle minutes; the recognition model loads after the port opens.
 - `TRUST_PROXY_HOPS` (default `1`) must equal the number of reverse proxies between the client and the backend. The Docker stack has one (the bundled nginx); add one for a TLS proxy in front of it. A value that is too high lets clients spoof `X-Forwarded-For` and bypass the per-IP rate limits.
 - `LOG_TO_STDOUT=true` skips the log files entirely, for platforms that collect stdout. The compose file defaults it to `true`; outside Docker the default is `false`.
-- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `OPENAI_API_KEY`, `RECOGNITION_MODEL_PATH`, `LOW_MEMORY`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN`, `SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS` and `LOG_TO_STDOUT`. Each has the code default unless noted (`LOG_TO_STDOUT` defaults to `true` in the compose file). `.env.docker.example` lists them all. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. Any other variable in [Setup](./setup.md) is not forwarded: add it to the backend `environment` block to use it.
+- `docker-compose.yml` forwards these variables from `.env` to the backend: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `RECOGNITION_MODEL_PATH`, `LOW_MEMORY`, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `TRUST_PROXY_HOPS`, `SALES_REFRESH_ENABLED`, `SALES_REFRESH_INTERVAL_MIN`, `SALES_REFRESH_WARM_DELAY_MS`, `SALES_RETENTION_DAYS`, `SALES_PRICE_POINTS_MAX`, `IMAGE_BACKFILL_ON_START`, `UPLOAD_MAX_PIXELS` and `LOG_TO_STDOUT`. Each has the code default unless noted (`LOG_TO_STDOUT` defaults to `true` in the compose file). `.env.docker.example` lists them all. `NODE_ENV`, `UV_THREADPOOL_SIZE` and `NODE_OPTIONS` are fixed in the file, and the image sets `PORT`, `DB_PATH` and `NAS_PATH`. Any other variable in [Setup](./setup.md) is not forwarded: add it to the backend `environment` block to use it.
 
 ### Sales scraper limits
 
@@ -104,7 +104,7 @@ scripts/migrate-pm2-to-docker.sh --backend-dir /srv/plantcare/backend --http-por
 | Step | What happens |
 |------|--------------|
 | Docker | Installs Docker Engine and the Compose plugin when they are missing (the official `get.docker.com` script on Linux, the package manager for the plugin; asks first, needs root or sudo; on macOS it asks you to install Docker Desktop) |
-| Environment | Reads the old `backend/.env` (never sources it) and writes the compose `.env` from it: JWT secrets, token lifetimes, OpenAI key, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`. An existing `.env` is kept unless `--force` |
+| Environment | Reads the old `backend/.env` (never sources it) and writes the compose `.env` from it: JWT secrets, token lifetimes, `ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`. An existing `.env` is kept unless `--force` |
 | Port check | Fails before the long build when the HTTP port is taken by something other than the old PM2 frontend app (`--pm2-frontend-name`, default `plantcare-frontend`, which serves on 8080 by default and is stopped right before the new stack starts); pick another port with `--http-port` |
 | Stop and back up | Builds the images first, then stops the PM2 app so the SQLite file is consistent, and copies the database (including WAL files) and the old `.env` to a backup directory (`~/plantcare-migration-<time>`, mode 700) |
 | Copy | Copies the database and the uploads folder into the `plantcare-data` volume with a throwaway container; the old folders are mounted read-only and stay untouched. It refuses a volume that already holds a database unless `--force` |
@@ -169,7 +169,6 @@ Go through this before every production deployment:
 - [ ] `ALLOWED_ORIGINS`, restricted to your actual frontend domain(s)
 - [ ] `NAS_PATH`, points to persistent storage, not ephemeral container filesystem
 - [ ] `PUBLIC_BASE_URL`: set to the public API origin when a proxy rewrites the Host header
-- [ ] `OPENAI_API_KEY`, set if the `/more-info` endpoint is needed
 - [ ] `RECOGNITION_MODEL_PATH`: path to the plant recognition ONNX model. The Docker image bakes the model in at `/app/models/dinov2-small-q8.onnx`; outside Docker run `pnpm run model:fetch` (saves to `backend/models/`) and point the variable at it. Set it to an empty value to disable recognition, also under Docker (the API still starts and logs a warning if the file cannot be loaded)
 - [ ] `LOW_MEMORY`: set to `true` on a host with little RAM. Plant recognition and the local copies of shop photos are then off, and the sale sources that need Chromium are skipped, so the scraper health page does not list them. For a board with 512 MB RAM such as a Raspberry Pi Zero 2 W, start the stack with the second compose file, which sets this and the memory limits: `docker compose -f docker-compose.yml -f docker-compose.pi-zero.yml up -d`. Build the images on another machine
 - [ ] Migrations: they are applied automatically at startup; check the log for `Applied migration` lines after an upgrade
@@ -278,7 +277,7 @@ The server handles `SIGTERM` and `SIGINT` (Ctrl+C) gracefully:
 
 If shutdown takes longer than 25 seconds, the process releases its resources and force-exits with code `1` (`core/shutdown.ts`). The compose file sets `stop_grace_period: 30s` for the backend, so Docker sends `SIGKILL` only after that timer.
 
-Open server-sent-event streams (care guide and sales) end first with a final `done` event, because closing the HTTP server waits for open connections.
+Open server-sent-event streams (sales) end first with a final `done` event, because closing the HTTP server waits for open connections.
 
 PM2 sends `SIGTERM` before killing a process, so graceful shutdown works automatically with `pm2 reload` and `pm2 stop`.
 
@@ -302,8 +301,8 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Required for SSE (Server-Sent Events): only these two streams are unbuffered
-    location ~ ^/api/v[0-9]+/(sales|more-info)/?$ {
+    # Required for SSE (Server-Sent Events): only this stream is unbuffered
+    location ~ ^/api/v[0-9]+/sales/?$ {
         proxy_pass http://localhost:5000;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

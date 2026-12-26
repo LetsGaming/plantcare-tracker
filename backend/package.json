@@ -41,7 +41,6 @@
     "node-cache": "^5.1.2",
     "node-html-parser": "^9.0.23",
     "onnxruntime-node": "1.30.0",
-    "openai": "^6.42.0",
     "playwright": "^1.60.0",
     "sharp": "^0.35.5",
     "winston": "^3.19.0",

@@ -130,13 +130,13 @@ export const createMockSalesSources = (
   ];
 };
 
-/** A plant name containing "unknown" is sold by no shop. */
+/** A plant known by its genus alone is sold by no shop. */
 const linkSources: LinkSource[] = [
   {
     key: 'mockLeafy',
     name: 'Leafy Rarities',
     find: async (plant) =>
-      plant.key.includes('unknown')
+      plant.epithet === null
         ? null
         : { url: `https://leafy.example/${encodeURIComponent(plant.key)}`, title: plant.key },
   },

@@ -1,5 +1,5 @@
-/** Names double as test hooks: "Failing Fern" ends its mocked guide stream with an error, "Unknown Orchid"
- *  has no external link, the long name and the umlaut exercise layout, "Windowsill Cutting" has neither species
+/** Names double as test hooks: "Spike" has no care profile, "Unknown Orchid" (genus only) is sold by no
+ *  mock shop, the long name and the umlaut exercise layout, "Windowsill Cutting" has neither species
  *  nor substrate. The watering state of each plant is
  *  set in 05-watering.mjs. "Borrowed Aroid" and "Office Peat Fern" sit on public substrates of another owner, so
  *  their owners each get a private copy of it. */

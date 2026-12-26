@@ -36,7 +36,7 @@ checks, not part of the test run.
 
 ## Contract tests (HTTP level)
 
-`tests/contract/` drives the whole application through its public HTTP interface against a **real SQLite file** built by the migrations. Only the network-facing collaborators are replaced: sales sources, the OpenAI guide streamer and the link searchers are injected through `buildApp({ sales, moreInfo })`. Nothing in the database layer is mocked, so these tests see real constraints, the real body parser, real Sharp processing and the real error pipeline.
+`tests/contract/` drives the whole application through its public HTTP interface against a **real SQLite file** built by the migrations. Only the network-facing collaborators are replaced: sales sources, care data and link sources are injected through `buildApp({ sales, care })`. Nothing in the database layer is mocked, so these tests see real constraints, the real body parser, real Sharp processing and the real error pipeline.
 
 ```
 tests/contract/
@@ -50,7 +50,7 @@ tests/contract/
 ├── salesModel.contract.test.ts # replay from the database, /sales/summary, /sales/:id
 ├── sessions.contract.test.ts  # persisted sessions, eviction, restart
 ├── health.contract.test.ts    # /health loop figures, /health/ready
-├── moreInfo.contract.test.ts  # SSE stream, ticket handling, validation
+├── care.contract.test.ts      # care profiles and plant links
 └── routes.contract.test.ts    # 401 and guest 403 matrix over every authenticated route
 ```
 

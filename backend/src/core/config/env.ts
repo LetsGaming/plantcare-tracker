@@ -22,7 +22,6 @@ export interface AppConfig {
   /** Public origin for image URLs; null derives it from each request. */
   publicBaseUrl: string | null;
   jwt: JwtSettings;
-  openAiApiKey: string | null;
   recognitionModelPath: string | null;
   headlessBrowser: boolean;
   /** Number of reverse proxies in front of the server whose X-Forwarded-For is trusted. */
@@ -178,7 +177,6 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
       refreshExpiration,
       refreshTtlMs,
     },
-    openAiApiKey: env.OPENAI_API_KEY || null,
     recognitionModelPath: lowMemory ? null : env.RECOGNITION_MODEL_PATH || null,
     headlessBrowser: env.headless_browser === 'true' || isProduction,
     trustProxyHops: readInt(env, 'TRUST_PROXY_HOPS', 1, 0, 10),

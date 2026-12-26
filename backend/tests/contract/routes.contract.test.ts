@@ -116,8 +116,15 @@ describe('public route inventory', () => {
     }
   });
 
-  it('requires a ticket for the more-info stream', async () => {
+  it('requires a token for the care routes', async () => {
+    for (const url of [`${API}/care?species=a`, `${API}/care/links?species=a`]) {
+      const res = await app.client.request({ method: 'get', url });
+      expect(res.status, url).toBe(401);
+    }
+  });
+
+  it('has no more-info route any more', async () => {
     const res = await app.client.request({ method: 'get', url: `${API}/more-info?plantName=a` });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(404);
   });
 });

@@ -832,7 +832,7 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
 
 - `checking`: `true` while a refresh of this source runs, started by the schedule or by an admin.
 - `status`: `ok` (primary extraction strategy works and the data is sound), `degraded` (a fallback strategy carries the source, or `issues` is not empty), `failing` (no strategy produced usable data) or `unknown` (not scraped yet).
-- `kind`: `sales` for the shops above, `search` for the plant link searchers used by `/more-info`. Search rows use the key `search:<shop>`.
+- `kind`: `sales` for the shops above, `search` for the plant link searchers used by `/care/links`. Search rows use the key `search:<shop>`.
 - `active_strategy`: `shopifyJson`, `jsonLd`, `selector` or `heuristic`.
 - `last_error` keeps the most recent failure reason after a recovery. Show it only while `status` is not `ok`.
 - `issues`: field-level problems found in the latest page 1 scrape, as `{ code, affected, total }` objects. The list always reflects the latest run and is empty again once the source recovers. Search rows always have an empty list. Codes:
@@ -845,43 +845,60 @@ The server replays the active items newest first (by `sale_first_seen_at`), 100 
 
 ---
 
-## More Info: `/api/v2/more-info`
+## Care: `/api/v2/care`
 
 | Method | Path | Auth | Description |
 |--------|------|:----:|-------------|
-| GET | `/` | ticket | SSE stream: AI care guide + reference links |
+| GET | `/` | token | Sourced care profile of a species' genus |
+| GET | `/links` | token | Shop and reference links for a species |
 
-### Request
+`species` is required on both (max. 100 characters). Cultivar names, `sp.`, hybrid marks and text in parentheses are understood.
 
+### `GET /care?species=Monstera+deliciosa&lang=de`
+
+`lang` picks German for `de*` and English otherwise; without it the first valid `Accept-Language` entry counts. `data` is `null` when there is no profile for the genus. A species or cultivar unknown to the Kew data still gets the genus profile.
+
+```json
+{
+  "data": {
+    "genus": "Monstera",
+    "species": "Monstera deliciosa",
+    "fields": {
+      "light": { "text": "…", "sources": ["https://…"] },
+      "temperature": { "text": "…", "sources": ["https://…"], "minC": 16, "maxC": 29 },
+      "toxicity": { "text": "…", "sources": ["https://…"], "level": "toxic" }
+    },
+    "nature": {
+      "scope": "species",
+      "family": "Araceae",
+      "lifeform": "epiphyte",
+      "climate": "wet tropical",
+      "areas": ["Mexico Southeast"],
+      "records": 60,
+      "speciesCount": null,
+      "tempC": [20, 27],
+      "humidity": [70, 88]
+    },
+    "attribution": [{ "name": "GBIF", "citation": "…", "url": "https://www.gbif.org", "license": "…" }]
+  }
+}
 ```
-GET /api/v2/more-info?ticket=<ticket>&plantName=Monstera+deliciosa&htmlFormatting=true&lang=de
+
+`fields` always holds `light`, `water`, `humidity`, `temperature`, `substrate`, `fertilizer`, `toxicity` and `problems`. A `text` of `null` means there is no reliable source. A toxicity `level` of `unknown` does not mean safe. `nature` describes the weather where the plant grows wild, not an indoor target; `scope` says whether the ranges are the species' or the genus'. It is `null` without species data.
+
+### `GET /care/links?species=…`
+
+```json
+{
+  "data": {
+    "links": [
+      { "source": "jungleLeaves", "sourceName": "Jungle Leaves", "url": "https://…", "title": "Monstera deliciosa", "price": 12.5, "onSale": true }
+    ]
+  }
+}
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|:--------:|---------|-------------|
-| `plantName` | ✓ | none | Plant name to look up (max. 100 characters) |
-| `htmlFormatting` | no | `false` | Return HTML instead of Markdown chunks |
-| `lang` | no | `en` | Response language as a language tag such as `en` or `de-DE` (max. 35 characters). Falls back to the first valid `Accept-Language` entry; an invalid `lang` answers `400` |
-
-A missing or over-long `plantName` or a malformed `lang` is rejected **before** the stream opens with a regular JSON `400` error envelope. The ticket is consumed either way. Streams are rate limited per user (`429`).
-
-### Events
-
-```
-data: {"type":"ai_chunk","value":"## Light Requirements\n\nMonstera..."}
-
-data: {"type":"link","value":"https://en.wikipedia.org/wiki/Monstera"}
-
-event: done
-data: {"status":"completed"}
-
-event: error
-data: {"message":"Information stream interrupted"}
-```
-
-`ai_chunk` events arrive as text is generated. `link` events arrive as each of the 7 link scrapers completes (Wikipedia, GBIF, RHS, and 4 plant shop scrapers). Both streams run in parallel.
-
-When the AI provider fails or is not configured the stream ends with an `error` event and no `done` event. With `htmlFormatting=true`, model text is HTML-escaped before markup is added; live chunks are Markdown text and are escaped by the client when rendered.
+Sources are every sale shop whose robots.txt allows its search, plus Wikipedia, GBIF and RHS. A shop with a matching item in the stored sales is answered from there, with `price` and `onSale`, and is not asked. Other results are stored for 7 days, "no link" included; a failed or throttled request is not stored. Each source gets one request at a time, and a `429` pauses it for 15 minutes. A title must name the genus and the species. The route is rate limited per user (`429`), and a guest gets stored results only.
 
 ---
 
@@ -908,7 +925,7 @@ Registered under the versioned prefix.
     "version": "v2",
     "rss_mb": 212.5,
     "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
-    "migration": "0013_name_search_index",
+    "migration": "0014_plant_links",
     "data_free_mb": 20480,
     "sales_last_refresh": 1767225600000,
     "recognition": "ready"

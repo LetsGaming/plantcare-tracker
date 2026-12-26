@@ -23,8 +23,8 @@ The backend follows [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2
 | Layer | Knows about | Example files |
 |-------|-------------|---------------|
 | Domain | Nothing external | `Plant.ts`, `PlantRepository` interface, `ImageStorage` port |
-| Application | Domain only | `PlantUseCases.ts`, `SubstrateUseCases.ts`, `StreamPlantInfo.ts` |
-| Infrastructure | Domain (implements ports) | `SQLitePlantRepository.ts`, `LocalImageStorage.ts`, `OpenAIClient.ts` |
+| Application | Domain only | `PlantUseCases.ts`, `SubstrateUseCases.ts`, `findCareLinks.ts` |
+| Infrastructure | Domain (implements ports) | `SQLitePlantRepository.ts`, `LocalImageStorage.ts`, `CareDataFiles.ts` |
 | Presentation | Application + Infrastructure | `plantsRoutes.ts`, `plantsController.ts` |
 
 Zod input schemas live in the **application** layer next to the use cases that consume them; parsing goes through the shared `parseOrThrow` helper (`core/validation`), which turns issues into a `ValidationError` with a per-field `fields` map.
@@ -55,7 +55,7 @@ Two modules have additional ports beyond the repository:
 
 - **images**: `ImageStorage` (implemented by `LocalImageStorage`): decodes an upload once and writes three WebP variants (160, 480 and 1024 px) with a dominant-colour placeholder, extracts EXIF capture dates, deletes files and their variants. There is no resize-on-read route. The module's `uploadRoutes` serves the stored files on `GET /uploads/:type/:file`; `UploadAccess` decides per file: public entities are open, private ones need a URL signed for their owner (`core/auth/signedUrl.ts`), everything else answers `404`. Image DTOs carry signed URLs for signed-in callers. A future object-storage backend only has to satisfy this interface.
   The module also exports `EntityImageCleanup` (`createImageCleanup()`): plants, substrates and components call it after deleting an entity, which removes the image rows and files. Cleanup failures are logged, never raised, because the entity is already gone.
-- **moreInfo**: `PlantGuideStreamer` (OpenAI adapter) and `PlantLinkSearcher` (7 scraper/API adapters), orchestrated by the `StreamPlantInfoUseCase`.
+- **care**: `CareDataSource` (the files in `backend/care/`), `LinkSource` (one adapter per shop plus Wikipedia, GBIF and RHS) and `LinkStore`.
 
 ## Dependency Injection
 
@@ -101,7 +101,7 @@ Create and update use cases return the **full, freshly-read resource** (create �
 Single source of truth for values that must agree across files:
 
 - **`constants.ts`**: `HTTP_STATUS` (success codes used by controllers), `AUTH` (session limits, refresh cookie name/lifetimes, SSE ticket TTL), `AUTH_RATE_LIMIT`, `USER_RATE_LIMIT`, `SSE` (heartbeat interval, chunk size, event names)
-- **`env.ts`**: the only reader of `process.env`. `loadConfig()` returns a typed, validated `AppConfig` (ports, origins, database and upload paths, JWT settings, OpenAI key, headless flag, trusted proxy hops, sales refresher settings, image backfill and upload pixel limit, stdout logging) and throws when `JWT_SECRET` or `JWT_REFRESH_SECRET` is missing or a numeric setting is not a plain integer inside its bounds; `getConfig()` memoizes it. `server.ts` resolves it first thing so a misconfigured process fails at boot.
+- **`env.ts`**: the only reader of `process.env`. `loadConfig()` returns a typed, validated `AppConfig` (ports, origins, database and upload paths, JWT settings, headless flag, trusted proxy hops, sales refresher settings, image backfill and upload pixel limit, stdout logging) and throws when `JWT_SECRET` or `JWT_REFRESH_SECRET` is missing or a numeric setting is not a plain integer inside its bounds; `getConfig()` memoizes it. `server.ts` resolves it first thing so a misconfigured process fails at boot.
 - **`apiVersion.ts`**: `getApiVersionPath()` / `getApiBasePath()` resolve `/api/vX` from `API_VERSION_PATH` or package.json (used by `app.ts` and the auth module's cookie scoping)
 - **`uploads.ts`**: `STATIC_UPLOADS_ROUTE` + `getUploadsDirectory()`, plus `toStoredImagePath()` (the origin-free path persisted for an upload) and `toPublicImageUrl()` (adds `PUBLIC_BASE_URL`, else the request origin held in `requestContext`, to a stored path). Repositories apply it on read, so responses keep absolute URLs.
 
@@ -149,7 +149,7 @@ Scope predicates stay literals (`p.is_public = 1`, never a bound parameter) so S
 
 ### `core/middleware/`
 
-- **`auth.ts`**: Fastify hooks over `core/auth`: `authenticateToken`, `optionalAuthenticateToken`, `isAdmin`, `makeGuestReadOnly(basePath)`, `makeAuthenticateSSE({ loadUserFromDb })`. Hooks throw AppErrors.
+- **`auth.ts`**: Fastify hooks over `core/auth`: `authenticateToken`, `optionalAuthenticateToken`, `isAdmin`, `makeGuestReadOnly(basePath)`, `authenticateSSE`. Hooks throw AppErrors.
 - **`rateLimit.ts`**: `createLimiter(app, options)` returns a `preHandler` hook with its own bucket (several limiters can guard one route); `perUserKey`
 - **`requestId.ts`**: request id generation (a client id is honored only when short and URL-safe) and the `AsyncLocalStorage` request context
 - **`types.ts`**: `Handler`, `Hook`, `numericParam`, and the `request.user` augmentation
@@ -158,7 +158,7 @@ Scope predicates stay literals (`p.is_public = 1`, never a bound parameter) so S
 
 ### `core/sse/`
 
-Server-sent events, shared by the sales and moreInfo modules:
+Server-sent events, used by the sales module:
 
 - **`SseManager.ts`**: stream writer: headers, heartbeat, `send`, `sendUnique` (id-deduplicated, chunked), terminal `end` (`event: done`), `fail` (`event: error`), `dispose`
 - **`sseEndpoint.ts`**: `createSseEndpoint({ name, errorMessage, doneMessage?, prepare?, run })`: the shared lifecycle every SSE route uses. `prepare` runs **before** the stream opens, so validation failures still return a regular JSON 400; after the headers are on the wire, failures become `error` events.
@@ -246,27 +246,29 @@ The concurrency limiter prevents overloading Playwright by running at most 2 Chr
 
 A 404 on a page after the first ends the list, as some shops answer that for the page after their last one.
 
-Each page 1 scrape reports a `ScrapeOutcome` to `core/scrapeHealth`, which stores one row per source in `scrape_source_health` (created by the baseline migration). The plant link searchers of the MoreInfo module report to the same table under `search:<shop>` keys. Admins read the rows through `GET /sales/health` (see the API reference). Reporting failures are logged and never break a scrape.
+Each page 1 scrape reports a `ScrapeOutcome` to `core/scrapeHealth`, which stores one row per source in `scrape_source_health` (created by the baseline migration). The plant link searches of the care module report to the same table under `search:<shop>` keys. Admins read the rows through `GET /sales/health` (see the API reference). Reporting failures are logged and never break a scrape.
 
 Strategies are always tried in configuration order. A source stays `degraded` while a fallback carries it and returns to `ok` on its own once the primary strategy works again.
 
 After a strategy is accepted on page 1, `scrapers/fieldChecks.ts` inspects the items: too many without an image, old price or name (more than 20%), or sample image URLs that do not return an `image/*` response, become `issues` on the outcome. Any issue makes the source `degraded` even when the primary strategy works. Image URLs are normalized by `normalizeImageUrl`, which unwraps optimizer proxy URLs such as `/cdn-cgi/image/.../https://host/a.jpg` and resolves relative and protocol-relative values.
 
-## Module: MoreInfo
+## Module: Care
 
 ```
-GET /more-info?ticket=...&plantName=...
-  └── makeAuthenticateSSE({ loadUserFromDb: true })   ← DB lookup for full user data
-  └── rejectGuests                                    ← the AI guide costs money
-  └── createSseEndpoint
-        ├── prepare: parsePlantInfoQuery()             ← 400 as JSON before stream opens
-        └── run: StreamPlantInfoUseCase.execute()
-              ├── guideStreamer.streamPlantCare()      ← OpenAI GPT-4o-mini, chunked
-              └── linkSearchers[]                      ← 7 parallel link scrapers
-                    → onEvent({ type: 'ai_chunk' | 'link', value })
+GET /care?species=&lang=
+  └── getCareProfile()
+        ├── parsePlantName()                ← genus, species, cultivar
+        ├── genus profile (backend/care/genera, synonyms apply)
+        └── species facts (backend/care/species, when built)
+
+GET /care/links?species=
+  └── FindCareLinks.execute()
+        ├── stored sale items whose title matches (no request, current price)
+        └── every other source: plant_links (7 days) → source.find()
+              └── one request per source at a time, 15 minute pause after 429
 ```
 
-The OpenAI response is cached as raw Markdown (12h TTL). HTML conversion happens on read, so a cached entry can be served with or without `htmlFormatting`.
+The care files are data, not code, and the build copies them to `dist/care`. The shop search list is built from the sale source definitions (`listShops()`): a new Shopify shop is searched without further work, another shop needs `searchUrlPattern`, and `searchForbidden` leaves out a shop whose robots.txt disallows its search (Plant Circle, PLNTS).
 
 ---
 

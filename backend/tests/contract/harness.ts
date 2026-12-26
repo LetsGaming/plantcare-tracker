@@ -5,7 +5,7 @@
  * `TestClient` interface only; this file is the single place that knows how
  * to reach the application (Fastify `inject`). The tests
  * run against a real SQLite file built by the migrations; only the
- * network-facing collaborators (scrapers, OpenAI, link searchers) are fakes.
+ * network-facing collaborators (scrapers and link sources) are fakes.
  */
 
 import fs from 'fs';

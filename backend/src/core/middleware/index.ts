@@ -4,11 +4,10 @@ export { registerRateLimit, createLimiter, perUserKey } from './rateLimit';
 export {
   authenticateToken,
   optionalAuthenticateToken,
-  makeAuthenticateSSE,
+  authenticateSSE,
   isAdmin,
   viewerOf,
   makeGuestReadOnly,
 } from './auth';
-export type { SseAuthOptions } from './auth';
 export { numericParam } from './types';
 export type { Handler, Hook } from './types';

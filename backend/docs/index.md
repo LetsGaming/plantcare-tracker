@@ -39,7 +39,7 @@ pnpm run build && pnpm run start
 ### Core Concepts
 | | |
 |--|--|
-| [Architecture](./architecture.md) | Clean Architecture layers, dependency injection, core modules, Sales & MoreInfo internals |
+| [Architecture](./architecture.md) | Clean Architecture layers, dependency injection, core modules, Sales and Care internals |
 | [Authentication](./authentication.md) | JWT flow, session store, guest access, SSE tickets, middleware reference |
 | [Error Handling](./error-handling.md) | AppError hierarchy, global handler, adding new error types |
 
@@ -85,5 +85,5 @@ pnpm run build && pnpm run start
 | `/api/v2/images` | images | Upload, serve, delete via Sharp pipeline |
 | `/api/v2/recognition` | recognition | Match a photo against the caller's plants |
 | `/api/v2/sales` | sales | Live SSE stream of plant sale prices (14 sources) |
-| `/api/v2/more-info` | moreInfo | SSE stream: OpenAI care guide + 7 reference links |
+| `/api/v2/care` | care | Sourced care profiles and shop and reference links |
 | `/api/v2/health`, `/api/v2/health/ready` | none | Liveness and readiness probes |

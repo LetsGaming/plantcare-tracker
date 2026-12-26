@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { NodeCacheAdapter } from '../../../core/cache';
 import type { CacheService } from '../../../core/cache/CacheService';
 import { getConfig } from '../../../core/config';
-import { authenticateToken, isAdmin, makeAuthenticateSSE } from '../../../core/middleware';
+import { authenticateToken, isAdmin, authenticateSSE } from '../../../core/middleware';
 import { SourceHealthTracker, SQLiteSourceHealthRepository } from '../../../core/scrapeHealth';
 import { createAllScrapers } from '../infrastructure/scrapers';
 import { downloadPhoto } from '../infrastructure/HttpFetcher';
@@ -62,7 +62,7 @@ export const salesRoutes =
     const sales = createSalesController(repo, photos);
     const health = createSourceHealthController(sources, tracker, refresher);
 
-    app.get('/', { onRequest: makeAuthenticateSSE() }, sales.stream);
+    app.get('/', { onRequest: authenticateSSE }, sales.stream);
     app.get('/health', { onRequest: [authenticateToken, isAdmin] }, health.listHealth);
     app.post(
       '/health/:key/check',

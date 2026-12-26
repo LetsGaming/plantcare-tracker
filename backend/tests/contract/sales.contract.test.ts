@@ -4,6 +4,7 @@ import type { RawSaleItem } from '../../src/modules/sales/domain/Sale';
 import type { SalesRefresher } from '../../src/modules/sales/application/SalesRefresher';
 import { API, createContractApp, type ContractApp } from './harness';
 import { parseSse, ticketFor } from './support';
+import { AUTH } from '../../src/core/config';
 
 /** 'ok' answers the items, 'throw' rejects, 'hang' never settles, 'gate' waits for openGate. */
 type SourceMode = 'ok' | 'throw' | 'hang' | 'gate';
@@ -482,6 +483,19 @@ describe('ticket authentication', () => {
     const url = `${API}/sales?ticket=${ticket}`;
     expect((await app.client.request({ method: 'get', url })).status).toBe(200);
     expect((await app.client.request({ method: 'get', url })).status).toBe(401);
+  });
+
+  it('answers 401 for an expired ticket', async () => {
+    const session = await app.signIn('user');
+    const ticket = await ticketFor(app, session.auth);
+    const realNow = Date.now;
+    Date.now = () => realNow() + AUTH.SSE_TICKET_TTL_MS + 1000;
+    try {
+      const res = await app.client.request({ method: 'get', url: `${API}/sales?ticket=${ticket}` });
+      expect(res.status).toBe(401);
+    } finally {
+      Date.now = realNow;
+    }
   });
 
   it('lets guests stream with their ticket', async () => {

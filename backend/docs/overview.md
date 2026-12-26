@@ -13,7 +13,7 @@ app.ts     →  /api/v2/auth
            →  /api/v2/images
            →  /api/v2/recognition
            →  /api/v2/sales       (SSE)
-           →  /api/v2/more-info   (SSE)
+           →  /api/v2/care
 ```
 
 ## Technology Stack
@@ -28,7 +28,6 @@ app.ts     →  /api/v2/auth
 | Auth | JWT (`jsonwebtoken`), scrypt password hashes (bcrypt only for older hashes) |
 | Image processing | Sharp, exif-parser |
 | Web scraping | Playwright (Chromium), Axios, node-html-parser |
-| AI | OpenAI GPT-4o-mini |
 | Logging | Winston |
 | Caching | node-cache |
 | Testing | Vitest, Fastify `inject` |
@@ -64,7 +63,7 @@ backend/
 │   │   ├── images/            # Upload, serve, delete via Sharp pipeline
 │   │   ├── recognition/       # Plant recognition (ONNX embeddings, snap to log)
 │   │   ├── sales/             # Sale scrapers, background refresher, SSE stream
-│   │   └── moreInfo/          # OpenAI plant care guide + link search (SSE)
+│   │   └── care/              # Sourced care profiles + plant link search
 │   │
 │   └── types/
 │       └── exif-parser.d.ts   # Type declaration for exif-parser

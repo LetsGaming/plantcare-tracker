@@ -9,7 +9,6 @@ export const modules: Array<() => Promise<{ default: ModuleManifest }>> = [
   () => import('./substrate/module'),
   () => import('./components/module'),
   () => import('./images/module'),
-  () => import('./moreInfo/module'),
   () => import('./care/module'),
   () => import('./recognition/module'),
 ];

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Starts an isolated PlantCare stack for manual and browser testing: the backend with mocked
- * shop scrapers and AI guide on its own SQLite file and free port, the Vite frontend pointed at
+ * shop scrapers and link sources on its own SQLite file and free port, the Vite frontend pointed at
  * it, and a database filled with mock data through the real API.
  *
  * Everything mutable lives under data/agent-<id>/ and logs/agent-<id>/, so sessions sharing a
