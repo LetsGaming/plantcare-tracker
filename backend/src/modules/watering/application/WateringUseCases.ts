@@ -7,9 +7,10 @@ import {
   type WateringSummaries,
   type FertilizerType,
 } from '../domain/WateringRecord';
-import { parseTzOffset, type WateringSummary } from '../domain/wateringSummary';
+import { parseTimeZone, type WateringSummary } from '../domain/wateringSummary';
 import { NotFoundError, ValidationError } from '../../../core/errors';
-import { TzOffsetField, parseOrThrow } from '../../../core/validation';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
+import { TzNameField, TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { toEpochSeconds } from '../../../core/utils/time';
 
 export const BATCH_MAX = 200;
@@ -19,11 +20,13 @@ export const CreateWateringSchema = z.object({
   usedFertilizer: z.boolean().default(false),
   fertilizerTypeId: z.number().int().nullable().optional(),
   tz_offset: TzOffsetField,
+  tz_name: TzNameField,
 });
 
 export const CreateWateringBatchSchema = z.object({
   date: z.union([z.string(), z.number()]).optional(),
   tz_offset: TzOffsetField,
+  tz_name: TzNameField,
   entries: z
     .array(
       z.object({
@@ -42,6 +45,7 @@ export const CreateWateringBatchSchema = z.object({
 export const DeleteWateringBatchSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(BATCH_MAX),
   tz_offset: TzOffsetField,
+  tz_name: TzNameField,
 });
 
 export const UpdateWateringSchema = z
@@ -50,6 +54,7 @@ export const UpdateWateringSchema = z
     usedFertilizer: z.boolean().optional(),
     fertilizerTypeId: z.number().int().nullable().optional(),
     tz_offset: TzOffsetField,
+    tz_name: TzNameField,
   })
   .refine(
     (d) =>
@@ -78,9 +83,9 @@ const requireEpochSeconds = (date: string | number, nowSec = Date.now() / 1000):
 const summaryOf = async (
   repo: WateringRepository,
   plantId: number,
-  tzMinutes: number,
+  tz: TimeZoneRef,
 ): Promise<WateringSummary> => {
-  const summary = (await repo.summariesFor([plantId], tzMinutes)).get(plantId);
+  const summary = (await repo.summariesFor([plantId], tz)).get(plantId);
   if (!summary) throw new NotFoundError('Plant');
   return summary;
 };
@@ -147,7 +152,7 @@ export const wateringUseCases = (repo: WateringRepository) => {
       input: unknown,
     ): Promise<WateringWriteResult> => {
       const data = parseOrThrow(CreateWateringSchema, input, 'Invalid watering data');
-      const tz = parseTzOffset(data.tz_offset);
+      const tz = parseTimeZone(data.tz_offset, data.tz_name);
       const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
 
       const row = await repo.create(
@@ -170,7 +175,7 @@ export const wateringUseCases = (repo: WateringRepository) => {
       input: unknown,
     ): Promise<WateringWriteResult> => {
       const data = parseOrThrow(UpdateWateringSchema, input, 'Invalid watering data');
-      const tz = parseTzOffset(data.tz_offset);
+      const tz = parseTimeZone(data.tz_offset, data.tz_name);
       const dateSeconds = data.date !== undefined ? requireEpochSeconds(data.date) : undefined;
 
       const row = await repo.update(recordId, userId, {
@@ -187,8 +192,9 @@ export const wateringUseCases = (repo: WateringRepository) => {
       recordId: number,
       userId: number,
       rawTzOffset: unknown,
+      rawTzName?: unknown,
     ): Promise<{ summary: WateringSummary }> => {
-      const tz = parseTzOffset(rawTzOffset);
+      const tz = parseTimeZone(rawTzOffset, rawTzName);
       const plantId = await repo.delete(recordId, userId);
       if (plantId === null) throw new NotFoundError('Watering record');
       return { summary: await summaryOf(repo, plantId, tz) };
@@ -196,7 +202,7 @@ export const wateringUseCases = (repo: WateringRepository) => {
 
     createBatch: async (userId: number, input: unknown): Promise<WateringBatchResult> => {
       const data = parseOrThrow(CreateWateringBatchSchema, input, 'Invalid watering batch');
-      const tz = parseTzOffset(data.tz_offset);
+      const tz = parseTimeZone(data.tz_offset, data.tz_name);
       const epochSeconds = requireEpochSeconds(data.date ?? Date.now());
       const created = await repo.createMany(userId, data.entries, epochSeconds, tz);
       if (!created) throw new NotFoundError('Plant');
@@ -211,7 +217,7 @@ export const wateringUseCases = (repo: WateringRepository) => {
       input: unknown,
     ): Promise<{ summaries: WateringSummaries }> => {
       const data = parseOrThrow(DeleteWateringBatchSchema, input, 'Invalid watering batch');
-      const tz = parseTzOffset(data.tz_offset);
+      const tz = parseTimeZone(data.tz_offset, data.tz_name);
       const summaries = await repo.deleteMany(userId, data.ids, tz);
       if (!summaries) throw new NotFoundError('Watering record');
       return { summaries: Object.fromEntries(summaries) };

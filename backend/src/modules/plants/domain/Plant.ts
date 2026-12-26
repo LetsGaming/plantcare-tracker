@@ -1,6 +1,7 @@
 import type { Cursor } from '../../../core/pagination';
 import type { ImageDTO } from '../../images/domain/imageDto';
 import type { WateringSummary } from '../../watering/domain/wateringSummary';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 
 export type PlantSort = 'created' | 'name';
 export type PlantScope = 'mine' | 'public';
@@ -112,10 +113,9 @@ export interface PlantOwnership {
 }
 
 export interface PlantRepository {
-  /** `tz` is minutes east of UTC. */
-  listMine(userId: number, query: PlantListQuery, tz: number): Promise<PlantListPage>;
+  listMine(userId: number, query: PlantListQuery, tz: TimeZoneRef): Promise<PlantListPage>;
   listPublic(query: PlantListQuery): Promise<PlantListPage>;
-  findById(id: number, viewerId: number | null, tz: number): Promise<Plant | null>;
+  findById(id: number, viewerId: number | null, tz: TimeZoneRef): Promise<Plant | null>;
   findOwnership(id: number): Promise<PlantOwnership | null>;
   /**
    * Another user's substrate is replaced by the owner's private copy in the same transaction;

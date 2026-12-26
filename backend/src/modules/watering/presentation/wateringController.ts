@@ -46,8 +46,9 @@ export const createWateringController = (repo: WateringRepository) => {
       data(await watering.update(numericParam(req, 'id'), req.user!.id, req.body)),
 
     deleteRecord: async (req: FastifyRequest) => {
-      const tz = (req.query as Record<string, unknown> | undefined)?.tz_offset;
-      return data(await watering.remove(numericParam(req, 'id'), req.user!.id, tz));
+      const query = (req.query ?? {}) as Record<string, unknown>;
+      const id = numericParam(req, 'id');
+      return data(await watering.remove(id, req.user!.id, query.tz_offset, query.tz_name));
     },
 
     addBatch: async (req: FastifyRequest, reply: FastifyReply) =>

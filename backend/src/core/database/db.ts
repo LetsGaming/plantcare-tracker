@@ -8,6 +8,7 @@ import { Kysely, sql } from 'kysely';
 import { Migrator } from 'kysely/migration';
 import { logger } from '../logging';
 import { getConfig } from '../config';
+import { localDayNumber } from '../utils/timeZone';
 import type { Database } from './schema';
 import { migrationProvider } from './migrations';
 import { createCachedSqliteDialect } from './cachedSqliteDialect';
@@ -32,6 +33,10 @@ const openSqlite = (): SqliteDatabase => {
   db.pragma('temp_store = MEMORY');
   db.pragma('mmap_size = 134217728'); // 128 MB memory-mapped I/O
   db.pragma('journal_size_limit = 67108864'); // 64 MB
+
+  db.function('local_day', { deterministic: true }, (epochSec: unknown, zone: unknown) =>
+    localDayNumber(Number(epochSec), String(zone)),
+  );
 
   logger.debug(`SQLite database opened at ${dbPath}`);
   return db;

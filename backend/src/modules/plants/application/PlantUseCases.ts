@@ -7,9 +7,10 @@ import type {
   PlantScope,
 } from '../domain/Plant';
 import type { EntityImageCleanup } from '../../images/domain/Image';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 import { NotFoundError, InternalError } from '../../../core/errors';
 import { emptyPage } from '../../../core/pagination';
-import { TzOffsetField, parseOrThrow } from '../../../core/validation';
+import { TzNameField, TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { NAME_MAX_LENGTH } from '../../../core/config/constants';
 
 export const CreatePlantSchema = z.object({
@@ -23,6 +24,7 @@ export const CreatePlantSchema = z.object({
     .optional(),
   isPublic: z.boolean().default(false),
   tz_offset: TzOffsetField,
+  tz_name: TzNameField,
 });
 
 /** An empty or null species and a null substrateId clear the field. */
@@ -33,6 +35,7 @@ export const UpdatePlantSchema = z
     substrateId: z.number().int().positive().nullable().optional(),
     isPublic: z.boolean().optional(),
     tz_offset: TzOffsetField,
+    tz_name: TzNameField,
   })
   .refine(
     (data) =>
@@ -48,7 +51,7 @@ export const plantUseCases = (
   images: EntityImageCleanup,
   onDeleted?: (ownerUserId: number) => void,
 ) => {
-  const readBack = async (id: number, userId: number, tz: number): Promise<Plant> => {
+  const readBack = async (id: number, userId: number, tz: TimeZoneRef): Promise<Plant> => {
     const plant = await repo.findById(id, userId, tz);
     if (!plant) throw new NotFoundError('Plant');
     return plant;
@@ -59,21 +62,21 @@ export const plantUseCases = (
       scope: PlantScope,
       query: PlantListQuery,
       viewerId: number | null,
-      tz: number,
+      tz: TimeZoneRef,
     ): Promise<PlantListPage> => {
       if (scope === 'public') return repo.listPublic(query);
       if (viewerId === null) return emptyPage(query.cursor);
       return repo.listMine(viewerId, query, tz);
     },
 
-    get: async (id: number, userId: number | null, tz: number): Promise<Plant> => {
+    get: async (id: number, userId: number | null, tz: TimeZoneRef): Promise<Plant> => {
       const plant = await repo.findById(id, userId, tz);
       // A private plant answers exactly like a missing one, so ids cannot be probed.
       if (!plant || !plant.isVisibleTo(userId)) throw new NotFoundError('Plant');
       return plant;
     },
 
-    create: async (input: unknown, userId: number, tz: number): Promise<Plant> => {
+    create: async (input: unknown, userId: number, tz: TimeZoneRef): Promise<Plant> => {
       const data = parseOrThrow(CreatePlantSchema, input, 'Invalid plant data');
       const plantId = await repo.create({ ...data, userId });
       const plant = await repo.findById(plantId, userId, tz);
@@ -81,7 +84,7 @@ export const plantUseCases = (
       return plant;
     },
 
-    update: async (id: number, userId: number, input: unknown, tz: number): Promise<Plant> => {
+    update: async (id: number, userId: number, input: unknown, tz: TimeZoneRef): Promise<Plant> => {
       const data = parseOrThrow(UpdatePlantSchema, input, 'Invalid update data');
       const current = await repo.findOwnership(id);
       if (!current || current.userId !== userId) throw new NotFoundError('Plant');

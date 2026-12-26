@@ -1,5 +1,6 @@
 import type { Cursor } from '../../../core/pagination';
 import type { WateringSummary } from './wateringSummary';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 
 /** `date` is epoch seconds, as stored. */
 export interface WateringRecordRow {
@@ -89,15 +90,12 @@ export interface WateringRepository {
     userId: number,
     entries: NewWateringEntry[],
     date: number,
-    tzMinutes: number,
+    tz: TimeZoneRef,
   ): Promise<WateringBatchRows | null>;
   deleteMany(
     userId: number,
     ids: number[],
-    tzMinutes: number,
+    tz: TimeZoneRef,
   ): Promise<Map<number, WateringSummary> | null>;
-  summariesFor(
-    plantIds: readonly number[],
-    tzMinutes: number,
-  ): Promise<Map<number, WateringSummary>>;
+  summariesFor(plantIds: readonly number[], tz: TimeZoneRef): Promise<Map<number, WateringSummary>>;
 }

@@ -8,22 +8,25 @@ import {
 } from '../../../core/pagination';
 import { plantUseCases } from '../application/PlantUseCases';
 import type { PlantRepository, PlantScope, PlantSort } from '../domain/Plant';
-import { parseTzOffset } from '../../watering/domain/wateringSummary';
+import { parseTimeZone } from '../../watering/domain/wateringSummary';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 import type { EntityImageCleanup } from '../../images/domain/Image';
 import { created, data, noContent } from '../../../core/http/reply';
 
 const PLANT_SCOPES: readonly PlantScope[] = ['mine', 'public'];
 
-const tzOf = (req: FastifyRequest): number => {
-  const fromQuery = (req.query as Record<string, unknown> | undefined)?.tz_offset;
-  if (fromQuery !== undefined && fromQuery !== '') return parseTzOffset(fromQuery);
+/** The query wins over the body; an empty value counts as absent. */
+const tzField = (req: FastifyRequest, name: string): unknown => {
+  const fromQuery = (req.query as Record<string, unknown> | undefined)?.[name];
+  if (fromQuery !== undefined && fromQuery !== '') return fromQuery;
   const body = req.body;
-  const fromBody =
-    body !== null && typeof body === 'object'
-      ? (body as Record<string, unknown>).tz_offset
-      : undefined;
-  return parseTzOffset(fromBody);
+  return body !== null && typeof body === 'object'
+    ? (body as Record<string, unknown>)[name]
+    : undefined;
 };
+
+const tzOf = (req: FastifyRequest): TimeZoneRef =>
+  parseTimeZone(tzField(req, 'tz_offset'), tzField(req, 'tz_name'));
 
 export const createPlantsController = (
   repo: PlantRepository,

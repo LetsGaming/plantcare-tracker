@@ -225,6 +225,8 @@ A wrong or missing `currentPassword` answers `400` with `fields.currentPassword`
 
 `tz_offset` is the viewer's UTC offset in **minutes east of UTC** (`-new Date().getTimezoneOffset()` in a browser), an integer from `-840` to `840`; it defaults to `0`. It decides which local calendar days the watering summary counts. `POST` and `PATCH` take it in the JSON body as well; anything else, or a value out of range, answers `400`.
 
+`tz_name` is an optional IANA time zone name (`Europe/Berlin`), accepted wherever `tz_offset` is. When it names a known zone, every date is counted with the offset that applies on that date, so summer time does not shift the average, and `tz_offset` is only validated. Any other value is ignored and `tz_offset` applies.
+
 ### Plant Object
 
 The list items and the detail share one shape; the detail adds `images`.
@@ -340,7 +342,7 @@ The same summary the plant list carries, computed for the plant after the write:
 { "last_watered_at": 1717236000000, "last_fertilized_at": null, "avg_interval_days": 6.5 }
 ```
 
-Epoch milliseconds, `avg_interval_days` is `null` with fewer than two distinct local days. The local day boundary comes from `tz_offset` (minutes east of UTC, `-840` to `840`, default `0`), sent in the JSON body of POST, PATCH, `/batch` and `/batch/delete` and in the query of DELETE.
+Epoch milliseconds, `avg_interval_days` is `null` with fewer than two distinct local days. The local day boundary comes from `tz_offset` (minutes east of UTC, `-840` to `840`, default `0`), sent in the JSON body of POST, PATCH, `/batch` and `/batch/delete` and in the query of DELETE. The optional `tz_name` goes in the same place and replaces the fixed offset, see [Plants](#plants-apiv2plants).
 
 ### GET `/plant/:plantId`
 

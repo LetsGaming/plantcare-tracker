@@ -13,6 +13,7 @@ import type {
   NewWateringEntry,
   WateringBatchRows,
 } from '../domain/WateringRecord';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 import { loadSummaries } from './wateringSummary';
 
 interface StoredRow {
@@ -136,7 +137,7 @@ export class SQLiteWateringRepository implements WateringRepository {
     userId: number,
     entries: NewWateringEntry[],
     date: number,
-    tzMinutes: number,
+    tz: TimeZoneRef,
   ): Promise<WateringBatchRows | null> {
     return getKysely()
       .transaction()
@@ -165,14 +166,14 @@ export class SQLiteWateringRepository implements WateringRepository {
         const records = rows
           .map(mapRow)
           .sort((x, y) => (position.get(x.plant_id) ?? 0) - (position.get(y.plant_id) ?? 0));
-        return { records, summaries: await loadSummaries(plantIds, tzMinutes, trx) };
+        return { records, summaries: await loadSummaries(plantIds, tz, trx) };
       });
   }
 
   async deleteMany(
     userId: number,
     ids: number[],
-    tzMinutes: number,
+    tz: TimeZoneRef,
   ): Promise<Map<number, WateringSummary> | null> {
     const wanted = new Set(ids).size;
     try {
@@ -191,7 +192,7 @@ export class SQLiteWateringRepository implements WateringRepository {
             .execute();
           if (deleted.length !== wanted) throw new OwnershipRollback();
           const plantIds = [...new Set(deleted.map((r) => r.plant_id))];
-          return await loadSummaries(plantIds, tzMinutes, trx);
+          return await loadSummaries(plantIds, tz, trx);
         });
     } catch (err) {
       if (err instanceof OwnershipRollback) return null;
@@ -201,9 +202,9 @@ export class SQLiteWateringRepository implements WateringRepository {
 
   summariesFor(
     plantIds: readonly number[],
-    tzMinutes: number,
+    tz: TimeZoneRef,
   ): Promise<Map<number, WateringSummary>> {
-    return loadSummaries(plantIds, tzMinutes);
+    return loadSummaries(plantIds, tz);
   }
 }
 

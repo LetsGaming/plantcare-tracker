@@ -1,4 +1,5 @@
 import { ValidationError } from '../../../core/errors';
+import { localDayNumber, resolveTimeZone, type TimeZoneRef } from '../../../core/utils/timeZone';
 
 export interface WateringSummary {
   last_watered_at: number | null;
@@ -17,8 +18,6 @@ export interface WateringAggregates {
 
 export const TZ_OFFSET_MIN = -840;
 export const TZ_OFFSET_MAX = 840;
-const SECONDS_PER_DAY = 86400;
-const SECONDS_PER_MINUTE = 60;
 
 /** Minutes east of UTC (the negated Date#getTimezoneOffset). */
 export const parseTzOffset = (raw: unknown): number => {
@@ -36,18 +35,19 @@ export const parseTzOffset = (raw: unknown): number => {
   return value;
 };
 
-const localDayNumber = (epochSec: number, tzMinutes: number): number =>
-  Math.floor((epochSec + tzMinutes * SECONDS_PER_MINUTE) / SECONDS_PER_DAY);
+/** A known zone name wins over the offset, which is still validated. */
+export const parseTimeZone = (rawOffset: unknown, rawName: unknown): TimeZoneRef => {
+  const minutes = parseTzOffset(rawOffset);
+  return resolveTimeZone(rawName) ?? minutes;
+};
 
 const toMillis = (sec: number | null): number | null => (sec === null ? null : sec * 1000);
 
 /** Must match averageIntervalDays in the frontend. */
-export const toWateringSummary = (agg: WateringAggregates, tzMinutes: number): WateringSummary => {
+export const toWateringSummary = (agg: WateringAggregates, tz: TimeZoneRef): WateringSummary => {
   let avg: number | null = null;
   if (agg.distinctLocalDays >= 2 && agg.firstWateredSec !== null && agg.lastWateredSec !== null) {
-    const span =
-      localDayNumber(agg.lastWateredSec, tzMinutes) -
-      localDayNumber(agg.firstWateredSec, tzMinutes);
+    const span = localDayNumber(agg.lastWateredSec, tz) - localDayNumber(agg.firstWateredSec, tz);
     avg = span / (agg.distinctLocalDays - 1);
   }
   return {

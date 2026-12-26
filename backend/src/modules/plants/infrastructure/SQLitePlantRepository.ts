@@ -5,6 +5,7 @@ import { applyKeyset, toPage } from '../../../core/pagination';
 import { coverOf, loadCoverMap, loadEntityImages } from '../../images/infrastructure/imageRows';
 import { summaryColumns, summaryFromRow } from '../../watering/infrastructure/wateringSummary';
 import { resolveSubstrateFor } from './resolveSubstrate';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 import type { SpeciesResolver } from '../domain/SpeciesResolver';
 import type {
   PlantRepository,
@@ -35,7 +36,7 @@ export class SQLitePlantRepository implements PlantRepository {
   /** Built on the given executor so a species insert and the plant write share a transaction. */
   constructor(private readonly speciesFor: (db: Kysely<Database>) => SpeciesResolver) {}
 
-  listMine(userId: number, query: PlantListQuery, tz: number): Promise<PlantListPage> {
+  listMine(userId: number, query: PlantListQuery, tz: TimeZoneRef): Promise<PlantListPage> {
     return this.list({ kind: 'mine', userId }, query, tz);
   }
 
@@ -46,7 +47,7 @@ export class SQLitePlantRepository implements PlantRepository {
   private async list(
     scope: ListScope,
     query: PlantListQuery,
-    tz: number | null,
+    tz: TimeZoneRef | null,
   ): Promise<PlantListPage> {
     const cursor = query.cursor;
     const selected = filteredPlants(scope, query.q)
@@ -68,7 +69,7 @@ export class SQLitePlantRepository implements PlantRepository {
         imageCount.as('image_count'),
       ])
       .$if(tz !== null, (qb) => {
-        const summary = summaryColumns('p.id', tz as number);
+        const summary = summaryColumns('p.id', tz as TimeZoneRef);
         return qb.select([
           summary.last_watered_sec.as('last_watered_sec'),
           summary.last_fertilized_sec.as('last_fertilized_sec'),
@@ -116,7 +117,7 @@ export class SQLitePlantRepository implements PlantRepository {
     return result;
   }
 
-  async findById(id: number, viewerId: number | null, tz: number): Promise<Plant | null> {
+  async findById(id: number, viewerId: number | null, tz: TimeZoneRef): Promise<Plant | null> {
     const summary = ownerOnly(summaryColumns('p.id', tz), viewerId);
     const row = await getKysely()
       .selectFrom('plants as p')

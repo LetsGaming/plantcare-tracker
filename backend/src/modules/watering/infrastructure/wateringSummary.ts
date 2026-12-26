@@ -8,6 +8,7 @@ import {
   type WateringAggregates,
   type WateringSummary,
 } from '../domain/wateringSummary';
+import type { TimeZoneRef } from '../../../core/utils/timeZone';
 
 /** A NaN or fractional offset makes SQLite's date() return NULL and silently drops the average. */
 const assertTzMinutes = (tzMinutes: number): void => {
@@ -31,10 +32,14 @@ export interface SummaryColumns {
 }
 
 /** Each subquery is served by idx_watering_history without a full scan of the history. */
-export const summaryColumns = (plantIdRef: string, tzMinutes: number): SummaryColumns => {
-  assertTzMinutes(tzMinutes);
+export const summaryColumns = (plantIdRef: string, tz: TimeZoneRef): SummaryColumns => {
+  if (typeof tz === 'number') assertTzMinutes(tz);
   const plantId = sql.ref(plantIdRef);
-  const tz = tzModifier(tzMinutes);
+  // A named zone has no single offset, so SQLite's date() cannot be used for it.
+  const localDay =
+    typeof tz === 'number'
+      ? sql`date(wh.date, 'unixepoch', ${tzModifier(tz)})`
+      : sql`local_day(wh.date, ${tz})`;
   return {
     last_watered_sec: sql<
       number | null
@@ -45,7 +50,7 @@ export const summaryColumns = (plantIdRef: string, tzMinutes: number): SummaryCo
     first_watered_sec: sql<
       number | null
     >`(SELECT MIN(wh.date) FROM watering_records wh WHERE wh.plant_id = ${plantId})`,
-    distinct_local_days: sql<number>`(SELECT COUNT(DISTINCT date(wh.date, 'unixepoch', ${tz})) FROM watering_records wh WHERE wh.plant_id = ${plantId})`,
+    distinct_local_days: sql<number>`(SELECT COUNT(DISTINCT ${localDay}) FROM watering_records wh WHERE wh.plant_id = ${plantId})`,
   };
 };
 
@@ -56,26 +61,26 @@ export interface SummaryRow {
   distinct_local_days: number;
 }
 
-export const summaryFromRow = (row: SummaryRow, tzMinutes: number): WateringSummary => {
+export const summaryFromRow = (row: SummaryRow, tz: TimeZoneRef): WateringSummary => {
   const aggregates: WateringAggregates = {
     lastWateredSec: row.last_watered_sec,
     lastFertilizedSec: row.last_fertilized_sec,
     firstWateredSec: row.first_watered_sec,
     distinctLocalDays: row.distinct_local_days,
   };
-  return toWateringSummary(aggregates, tzMinutes);
+  return toWateringSummary(aggregates, tz);
 };
 
 /** Inside a transaction, pass it as `db`: it holds the only connection, so getKysely() would deadlock. */
 export const loadSummaries = async (
   plantIds: readonly number[],
-  tzMinutes: number,
+  tz: TimeZoneRef,
   db: Kysely<Database> | Transaction<Database> = getKysely(),
 ): Promise<Map<number, WateringSummary>> => {
-  assertTzMinutes(tzMinutes);
+  if (typeof tz === 'number') assertTzMinutes(tz);
   const result = new Map<number, WateringSummary>();
   if (plantIds.length === 0) return result;
-  const cols = summaryColumns('p.id', tzMinutes);
+  const cols = summaryColumns('p.id', tz);
   const rows = await db
     .selectFrom('plants as p')
     .select([
@@ -87,6 +92,6 @@ export const loadSummaries = async (
     ])
     .where('p.id', 'in', [...plantIds])
     .execute();
-  for (const row of rows) result.set(row.plant_id, summaryFromRow(row, tzMinutes));
+  for (const row of rows) result.set(row.plant_id, summaryFromRow(row, tz));
   return result;
 };
