@@ -5,7 +5,26 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import type { FastifyRequest } from 'fastify';
+import { numericParam } from '../../../src/core/middleware/types';
+import { fakeOf } from '../../helpers/fakes';
 import { formatToDBDate, ensureArray } from '../../../src/core/utils';
+
+describe('numericParam', () => {
+  const param = (id: string | undefined) =>
+    numericParam(fakeOf<FastifyRequest>({ params: { id } }), 'id');
+
+  it('reads plain digits', () => {
+    expect(param('42')).toBe(42);
+  });
+
+  it.each(['0x10', '1e1', ' 5', '5.0', '+5', '-1', '', 'abc', undefined])(
+    'rejects %j like any other junk id',
+    (value) => {
+      expect(param(value)).toBeNaN();
+    },
+  );
+});
 
 describe('formatToDBDate', () => {
   it('formats a timestamp number to a SQL datetime string', () => {
