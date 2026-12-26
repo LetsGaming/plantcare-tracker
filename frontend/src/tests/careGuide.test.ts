@@ -21,7 +21,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 
 import CareGuide from "@/features/plants/components/CareGuide.vue";
 import { careKey, useCareStore, type CareEntry } from "@/features/plants/stores/care";
-import { careLink, careProfile } from "./careFixtures";
+import { careLink, careNote, careProfile } from "./careFixtures";
 
 const settle = async () => {
   for (let i = 0; i < 8; i++) await nextTick();
@@ -240,5 +240,55 @@ describe("CareGuide", () => {
     expect(wrapper.find('p[role="status"]').exists()).toBe(true);
     await show(wrapper);
     expect(wrapper.find('p[role="status"]').text()).toContain("care.ready");
+  });
+  it("says what the plant was recognised as and how to correct it", async () => {
+    const profile = careProfile({
+      identity: {
+        genus: "Monstera",
+        species: "deliciosa",
+        variety: "Albo",
+        variegation: ["albo"],
+        label: "Monstera deliciosa 'Albo'",
+      },
+    });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    expect(wrapper.text()).toContain("care.recognised Monstera deliciosa 'Albo'");
+    expect(wrapper.text()).toContain("care.recognised_hint");
+  });
+
+  it("shows no recognition line for an answer without an identity", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    expect(wrapper.text()).not.toContain("care.recognised");
+    expect(wrapper.find(".care-note").exists()).toBe(false);
+  });
+
+  it("puts a note under its section, above the genus text, with its sources", async () => {
+    const profile = careProfile({ notes: [careNote()] });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    const light = section(wrapper, "light");
+    const note = light.find(".care-note");
+    expect(note.text()).toContain("care.note_for Albo");
+    expect(note.text()).toContain("Variegated leaves need more light.");
+    expect(note.text()).not.toContain("care.grower_advice");
+    expect(note.find("a").attributes("href")).toBe("https://example.org/papers/variegation");
+    expect(light.html().indexOf("Variegated")).toBeLessThan(light.html().indexOf("Bright light."));
+    expect(section(wrapper, "water").find(".care-note").exists()).toBe(false);
+  });
+
+  it("marks a grower note as grower advice", async () => {
+    const profile = careProfile({ notes: [careNote({ kind: "grower" })] });
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    expect(wrapper.find(".care-note").text()).toContain("care.grower_advice");
+  });
+
+  it("shows a section that has a note and no genus text", async () => {
+    const profile = careProfile({ notes: [careNote({ section: "fertilizer" })] });
+    delete (profile.fields as Partial<typeof profile.fields>).water;
+    profile.notes!.push(careNote({ section: "water", text: "Keep it drier." }));
+    const { wrapper } = await mountGuide({ cached: true, loaded: entry({ profile }) });
+    const fertilizer = section(wrapper, "fertilizer");
+    expect(fertilizer.find(".care-note").exists()).toBe(true);
+    expect(fertilizer.text()).not.toContain("care.no_source");
+    expect(section(wrapper, "water").text()).toContain("Keep it drier.");
   });
 });

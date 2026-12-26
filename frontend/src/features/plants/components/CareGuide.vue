@@ -25,8 +25,9 @@
 
     <template v-if="status === 'ready'">
       <template v-if="profile">
+        <care-identity v-if="profile.identity?.label" :label="profile.identity.label" />
         <guide-note :text="t('care.note')" />
-        <care-sections :fields="profile.fields" />
+        <care-sections :fields="profile.fields" :notes="profile.notes" />
         <care-nature
           v-if="profile.nature"
           :nature="profile.nature"
@@ -53,6 +54,7 @@ import { mapActions, mapState } from "pinia";
 import { useCareStore } from "@/features/plants/stores/care";
 import localizationService from "@/shared/services/general/LocalizationService";
 import GuideNote from "@/features/plants/components/GuideNote.vue";
+import CareIdentity from "@/features/plants/components/CareIdentity.vue";
 import CareSections from "@/features/plants/components/CareSections.vue";
 import CareNature from "@/features/plants/components/CareNature.vue";
 import CareLinks from "@/features/plants/components/CareLinks.vue";
@@ -66,7 +68,15 @@ let guideCount = 0;
 
 export default defineComponent({
   name: "CareGuide",
-  components: { IonButton, IonSpinner, GuideNote, CareSections, CareNature, CareLinks },
+  components: {
+    IonButton,
+    IonSpinner,
+    GuideNote,
+    CareIdentity,
+    CareSections,
+    CareNature,
+    CareLinks,
+  },
   props: {
     species: { type: String as PropType<string | null>, default: null },
     name: { type: String, default: "" },

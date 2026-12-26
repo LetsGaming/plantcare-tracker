@@ -26,6 +26,24 @@ export interface CareField {
   level?: "toxic" | "nontoxic" | "unknown";
 }
 
+/** What the server read from species and name. */
+export interface CareIdentity {
+  genus: string;
+  species: string | null;
+  variety: string | null;
+  variegation: string[];
+  label: string;
+}
+
+/** Advice for a narrower group than the genus the sections describe. */
+export interface CareNote {
+  section: CareFieldKey;
+  text: string;
+  kind: "science" | "grower";
+  appliesTo: string;
+  sources: string[];
+}
+
 export interface CareNature {
   scope: "species" | "genus" | null;
   family: string | null;
@@ -51,6 +69,8 @@ export interface CareProfile {
   fields: Record<CareFieldKey, CareField>;
   nature: CareNature | null;
   attribution: CareAttribution[];
+  identity?: CareIdentity | null;
+  notes?: CareNote[];
 }
 
 export interface CareLink {
