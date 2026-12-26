@@ -1,0 +1,65 @@
+{
+ "genus": "Goeppertia",
+ "synonyms": [
+  "Calathea"
+ ],
+ "fields": {
+  "light": {
+   "en": "Light",
+   "de": "de Light",
+   "sources": [
+    "https://example.org/light"
+   ]
+  },
+  "water": {
+   "en": "Water",
+   "de": "de Water",
+   "sources": [
+    "https://example.org/water"
+   ]
+  },
+  "humidity": {
+   "en": "Humidity",
+   "de": "de Humidity",
+   "sources": [
+    "https://example.org/humidity"
+   ]
+  },
+  "temperature": {
+   "en": "Temperature",
+   "de": "de Temperature",
+   "sources": [
+    "https://example.org/temperature"
+   ],
+   "minC": 16,
+   "maxC": null
+  },
+  "substrate": {
+   "en": "Substrate",
+   "de": "de Substrate",
+   "sources": [
+    "https://example.org/substrate"
+   ]
+  },
+  "fertilizer": {
+   "en": null,
+   "de": null,
+   "sources": []
+  },
+  "toxicity": {
+   "en": "Toxicity",
+   "de": "de Toxicity",
+   "sources": [
+    "https://example.org/toxicity"
+   ],
+   "level": "nontoxic"
+  },
+  "problems": {
+   "en": "Problems",
+   "de": "de Problems",
+   "sources": [
+    "https://example.org/problems"
+   ]
+  }
+ }
+}
