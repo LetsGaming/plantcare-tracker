@@ -255,13 +255,15 @@ After a strategy is accepted on page 1, `scrapers/fieldChecks.ts` inspects the i
 ## Module: Care
 
 ```
-GET /care?species=&lang=
+GET /care?species=&name=&lang=
+  └── resolvePlant()                        ← genus, species, variety, variegation
   └── getCareProfile()
-        ├── parsePlantName()                ← genus, species, cultivar
         ├── genus profile (backend/care/genera, synonyms apply)
-        └── species facts (backend/care/species, when built)
+        ├── species facts (backend/care/species, when built)
+        └── notes (backend/care/varieties, backend/care/variegation.json)
 
-GET /care/links?species=
+GET /care/links?species=&name=
+  └── resolvePlant()
   └── FindCareLinks.execute()
         ├── stored sale items whose title matches (no request, current price)
         └── every other source: plant_links (7 days) → source.find()
