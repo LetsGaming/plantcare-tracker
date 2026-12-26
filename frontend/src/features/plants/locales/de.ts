@@ -79,6 +79,7 @@ export default {
   "care.no_species": "Trage für diese Pflanze eine Art ein, um Pflegehinweise und Links zu sehen.",
   "care.by_name": "Keine Art eingetragen, darum richtet sich die Anleitung nach dem Pflanzennamen.",
   "care.no_profile": "Für diese Pflanze gibt es noch kein Pflegeprofil.",
+  "care.scroll_label": "Details der Pflegeanleitung",
   "care.note": "Eigene Zusammenfassungen der Quellen, die unter jedem Abschnitt stehen.",
   "care.no_source": "Dafür gibt es keine verlässliche Quelle.",
   "care.recognised": "Erkannt als {label}",

@@ -77,6 +77,7 @@ export default {
   "care.no_species": "Add a species to this plant to see care advice and links.",
   "care.by_name": "No species set, so the guide goes by the plant name.",
   "care.no_profile": "There is no care profile for this plant yet.",
+  "care.scroll_label": "Care guide details",
   "care.note": "Summaries of the sources listed under each section, in our own words.",
   "care.no_source": "No reliable source for this.",
   "care.recognised": "Recognised as {label}",

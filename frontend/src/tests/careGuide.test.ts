@@ -20,6 +20,8 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 }));
 
 import CareGuide from "@/features/plants/components/CareGuide.vue";
+import guideSource from "@/features/plants/components/CareGuide.vue?raw";
+import scrollSource from "@/features/plants/components/CareScroll.vue?raw";
 import { careKey, useCareStore, type CareEntry } from "@/features/plants/stores/care";
 import { careLink, careNote, careProfile } from "./careFixtures";
 
@@ -290,5 +292,39 @@ describe("CareGuide", () => {
     expect(fertilizer.find(".care-note").exists()).toBe(true);
     expect(fertilizer.text()).not.toContain("care.no_source");
     expect(section(wrapper, "water").text()).toContain("Keep it drier.");
+  });
+  it("scrolls the long content in a named, keyboard reachable area below the title", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    const area = wrapper.find(".care-scroll");
+    expect(area.attributes()).toMatchObject({
+      tabindex: "0",
+      role: "region",
+      "aria-label": "care.scroll_label",
+    });
+    expect(area.find(".guide-title").exists()).toBe(false);
+    expect(area.find("[data-field]").exists()).toBe(true);
+    expect(area.find(".link").exists()).toBe(true);
+  });
+
+  it("has no scroll area in the short states", async () => {
+    const { wrapper } = await mountGuide();
+    expect(wrapper.find(".care-scroll").exists()).toBe(false);
+  });
+
+  it("keeps a drag in the scrolled area away from the pull to refresh of the page", async () => {
+    const { wrapper } = await mountGuide({ cached: true });
+    const reachedPage = vi.fn();
+    wrapper.element.addEventListener("touchstart", reachedPage);
+    const area = wrapper.find(".care-scroll");
+    await area.trigger("touchstart");
+    expect(reachedPage).toHaveBeenCalledTimes(1);
+    area.element.scrollTop = 40;
+    await area.trigger("touchstart");
+    expect(reachedPage).toHaveBeenCalledTimes(1);
+  });
+  // jsdom has no layout, so the two rules the scroll area stands on are pinned here.
+  it("caps the card and keeps hidden link texts from stretching the page", () => {
+    expect(guideSource).toContain("max-height: 70dvh;");
+    expect(scrollSource).toMatch(/\.care-scroll \{[^}]*position: relative;/);
   });
 });

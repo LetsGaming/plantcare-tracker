@@ -23,27 +23,24 @@
       </ion-button>
     </div>
 
-    <template v-if="status === 'ready'">
-      <template v-if="profile">
-        <care-identity v-if="profile.identity?.label" :label="profile.identity.label" />
-        <guide-note :text="t('care.note')" />
-        <care-sections :fields="profile.fields" :notes="profile.notes" />
-        <care-nature
-          v-if="profile.nature"
-          :nature="profile.nature"
-          :attribution="profile.attribution"
-          :genus="profile.genus"
-        />
+    <care-scroll v-if="status === 'ready' || status === 'error'" :label="t('care.scroll_label')">
+      <template v-if="status === 'ready'">
+        <template v-if="profile">
+          <care-identity v-if="profile.identity?.label" :label="profile.identity.label" />
+          <guide-note :text="t('care.note')" />
+          <care-sections :fields="profile.fields" :notes="profile.notes" />
+          <care-nature
+            v-if="profile.nature"
+            :nature="profile.nature"
+            :attribution="profile.attribution"
+            :genus="profile.genus"
+          />
+        </template>
+        <p v-else class="guide-empty">{{ t("care.no_profile") }}</p>
       </template>
-      <p v-else class="guide-empty">{{ t("care.no_profile") }}</p>
-    </template>
 
-    <care-links
-      v-if="status === 'ready' || status === 'error'"
-      :links="links"
-      :status="linksStatus"
-      @load="loadLinks(true)"
-    />
+      <care-links :links="links" :status="linksStatus" @load="loadLinks(true)" />
+    </care-scroll>
   </section>
 </template>
 
@@ -57,6 +54,7 @@ import GuideNote from "@/features/plants/components/GuideNote.vue";
 import CareIdentity from "@/features/plants/components/CareIdentity.vue";
 import CareSections from "@/features/plants/components/CareSections.vue";
 import CareNature from "@/features/plants/components/CareNature.vue";
+import CareScroll from "@/features/plants/components/CareScroll.vue";
 import CareLinks from "@/features/plants/components/CareLinks.vue";
 import type { CareLink, CareProfile, CareSubject } from "@/features/plants/types/care";
 
@@ -76,6 +74,7 @@ export default defineComponent({
     CareSections,
     CareNature,
     CareLinks,
+    CareScroll,
   },
   props: {
     species: { type: String as PropType<string | null>, default: null },
@@ -190,8 +189,12 @@ export default defineComponent({
 
 <style scoped>
 .guide {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
+  /* Long content scrolls inside the card; the short states stay below this anyway. */
+  max-height: 70vh;
+  max-height: 70dvh;
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
