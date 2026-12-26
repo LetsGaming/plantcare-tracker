@@ -1,0 +1,69 @@
+{
+  "genus": "Syngonium",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Medium to bright indirect light; direct sun burns or bleaches the leaves. Low light is tolerated, but variegated forms then fade to plain green.",
+      "de": "Mittleres bis helles indirektes Licht; direkte Sonne verbrennt oder bleicht die Blätter. Wenig Licht wird vertragen, panaschierte Sorten vergrünen dann aber.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+      ]
+    },
+    "water": {
+      "en": "Let the potting mix dry slightly between waterings.",
+      "de": "Lass die Erde zwischen den Wassergaben leicht abtrocknen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/"
+      ]
+    },
+    "humidity": {
+      "en": "Average to high humidity suits it, ideally 50 percent or more. It also tolerates somewhat drier air.",
+      "de": "Mittlere bis hohe Luftfeuchtigkeit passt, ideal sind 50 Prozent oder mehr. Etwas trockenere Luft wird vertragen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+      ]
+    },
+    "temperature": {
+      "en": "Keep it warm, about 18 to 24 °C.",
+      "de": "Halte es warm, etwa 18 bis 24 °C.",
+      "minC": 18,
+      "maxC": 24,
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/"
+      ]
+    },
+    "substrate": {
+      "en": "Clemson recommends equal parts peat or coir, vermiculite and perlite, which stays moist yet drains well.",
+      "de": "Clemson empfiehlt zu gleichen Teilen Torf oder Kokosfaser, Vermiculit und Perlit, das bleibt feucht und lässt Wasser gut ablaufen.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/"
+      ]
+    },
+    "fertilizer": {
+      "en": "It is not a heavy feeder. In spring and summer give a balanced fertiliser about once a month at reduced strength, and less in low light or if you want to keep the young leaf shape.",
+      "de": "Es ist kein Starkzehrer. Dünge in Frühling und Sommer etwa einmal im Monat mit einem ausgewogenen Dünger in verringerter Dosis, weniger bei wenig Licht oder wenn die junge Blattform bleiben soll.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats, dogs and horses because of calcium oxalate crystals. It causes irritation, pain and swelling in the mouth, drooling, vomiting and trouble swallowing. Sources refer to Syngonium podophyllum.",
+      "de": "Giftig für Menschen, Katzen, Hunde und Pferde wegen Calciumoxalat-Kristallen. Es verursacht Reizungen, Schmerzen und Schwellungen im Mund, Speichelfluss, Erbrechen und Schluckbeschwerden. Die Quellen beziehen sich auf Syngonium podophyllum.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/arrow-head-vine",
+        "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for aphids, mealybugs and spider mites. Bacterial leaf spot and stem rot can occur. Leaves turning plain green mean the plant needs more light.",
+      "de": "Achte auf Blattläuse, Wollläuse und Spinnmilben. Bakterielle Blattflecken und Stängelfäule sind möglich. Vergrünende Blätter zeigen, dass mehr Licht nötig ist.",
+      "sources": [
+        "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/",
+        "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+      ]
+    }
+  }
+}

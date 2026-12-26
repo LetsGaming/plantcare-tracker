@@ -1,0 +1,79 @@
+{
+  "genus": "Monstera",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Give bright light, for example close to a sunny window, but keep the plant out of harsh direct sun. In too little light it grows leggy and the leaves do not form their holes. Variegated forms need more light than green ones.",
+      "de": "Stelle die Pflanze hell auf, etwa nahe einem sonnigen Fenster, aber ohne pralle Sonne. Bei zu wenig Licht wird sie lang und dünn und bildet keine Blattlöcher. Panaschierte Formen brauchen mehr Licht als grüne.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/cutleaf-philodendron/"
+      ]
+    },
+    "water": {
+      "en": "Water thoroughly, then let the upper layer of the mix dry before watering again, roughly the top 2.5 to 5 cm. Water less in winter. Constantly wet soil leads to root rot.",
+      "de": "Gieße durchdringend und lass dann die obere Erdschicht abtrocknen, etwa die obersten 2,5 bis 5 cm, bevor du wieder gießt. Im Winter seltener gießen. Dauernasse Erde führt zu Wurzelfäule.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/cutleaf-philodendron/"
+      ]
+    },
+    "humidity": {
+      "en": "Monstera likes humid air, ideally above 50 percent. In dry rooms a humidifier or a tray of wet pebbles helps. Brown leaf edges are a sign of air that is too dry.",
+      "de": "Die Monstera mag feuchte Luft, am besten über 50 Prozent. In trockenen Räumen helfen ein Luftbefeuchter oder eine Schale mit feuchten Kieseln. Braune Blattränder zeigen zu trockene Luft an.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/cutleaf-philodendron/"
+      ]
+    },
+    "temperature": {
+      "en": "A warm room of about 16 to 29 °C suits it. Protect it from cold draughts. Below 10 °C it stops growing, and frost kills it.",
+      "de": "Ein warmer Raum mit etwa 16 bis 29 °C ist passend. Schütze sie vor kalter Zugluft. Unter 10 °C wächst sie nicht mehr, Frost tötet sie.",
+      "minC": 16,
+      "maxC": 29,
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/cutleaf-philodendron/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining soilless potting mix rich in organic matter; bark, perlite or charcoal make it airier. A moss pole or bark support lets the aerial roots attach.",
+      "de": "Verwende eine gut durchlässige, humusreiche Zimmerpflanzenerde ohne Gartenerde; Rinde, Perlit oder Holzkohle machen sie luftiger. An einem Moosstab oder Rindenstab können sich die Luftwurzeln festhalten.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed regularly from spring to autumn, for example every two weeks, with a balanced houseplant fertiliser. In winter feed much less; one source suggests once a month.",
+      "de": "Dünge von Frühling bis Herbst regelmäßig, etwa alle zwei Wochen, mit einem ausgewogenen Zimmerpflanzendünger. Im Winter deutlich weniger; eine Quelle nennt einmal im Monat.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/"
+      ]
+    },
+    "toxicity": {
+      "en": "Toxic to people, cats and dogs if chewed or eaten, because of calcium oxalate crystals; only the fully ripe fruit is edible. It causes burning of the mouth, drooling and vomiting, and the sap can irritate skin. Sources refer to Monstera deliciosa.",
+      "de": "Giftig für Menschen, Katzen und Hunde beim Kauen oder Verschlucken, wegen Calciumoxalat-Kristallen; nur die vollreife Frucht ist essbar. Es kommt zu Brennen im Mund, Speichelfluss und Erbrechen, der Saft kann die Haut reizen. Die Quellen beziehen sich auf Monstera deliciosa.",
+      "level": "toxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/swiss-cheese-plant",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/cutleaf-philodendron/",
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for spider mites, mealybugs, scale, aphids and thrips. Overwatering causes root rot. Missing leaf holes and leggy growth point to too little light.",
+      "de": "Achte auf Spinnmilben, Wollläuse, Schildläuse, Blattläuse und Thripse. Zu viel Wasser verursacht Wurzelfäule. Fehlende Blattlöcher und langer, dünner Wuchs deuten auf Lichtmangel.",
+      "sources": [
+        "https://extension.psu.edu/monsteras-as-houseplants",
+        "https://hort.extension.wisc.edu/articles/monstera-deliciosa/"
+      ]
+    }
+  }
+}

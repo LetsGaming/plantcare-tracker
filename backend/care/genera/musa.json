@@ -1,0 +1,78 @@
+{
+  "genus": "Musa",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bananas need a lot of light. Indoors, place them at a large, bright window with as much sun as possible; outdoors, light shade in the midday heat is fine.",
+      "de": "Bananen brauchen viel Licht. Drinnen an ein großes, helles Fenster mit möglichst viel Sonne stellen; draußen ist in der Mittagshitze leichter Schatten in Ordnung.",
+      "sources": [
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a529",
+        "https://plants.ces.ncsu.edu/plants/musa-acuminata/"
+      ]
+    },
+    "water": {
+      "en": "In spring and summer keep the soil consistently moist but never waterlogged; warm days may call for daily watering. In winter water much less and let the mix dry first.",
+      "de": "Halte die Erde in Frühling und Sommer gleichmäßig feucht, aber nie nass; an warmen Tagen kann tägliches Gießen nötig sein. Im Winter viel weniger gießen und die Erde vorher abtrocknen lassen.",
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a529",
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden",
+        "https://www.rhs.org.uk/plants/banana/growing-guide"
+      ]
+    },
+    "humidity": {
+      "en": "Bananas like humid air. Brown leaf edges are a sign of too little water or air that is too dry.",
+      "de": "Bananen mögen feuchte Luft. Braune Blattränder zeigen Wassermangel oder zu trockene Luft an.",
+      "sources": [
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden",
+        "https://www.rhs.org.uk/plants/banana/growing-guide"
+      ]
+    },
+    "temperature": {
+      "en": "Keep them warm and do not expose them to less than 10 °C. They grow best in real warmth.",
+      "de": "Halte sie warm und nicht unter 10 °C. Am besten wachsen sie bei richtiger Wärme.",
+      "minC": 10,
+      "maxC": null,
+      "sources": [
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden",
+        "https://www.rhs.org.uk/plants/banana/growing-guide"
+      ]
+    },
+    "substrate": {
+      "en": "Use a deep, roomy pot with fertile, well draining mix, for example loam based compost with plenty of grit, or compost with perlite or sand.",
+      "de": "Verwende einen tiefen, großen Topf mit nährstoffreicher, gut durchlässiger Erde, etwa lehmhaltige Erde mit viel Splitt oder Kompost mit Perlit oder Sand.",
+      "sources": [
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden",
+        "https://www.rhs.org.uk/plants/banana/growing-guide",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a529"
+      ]
+    },
+    "fertilizer": {
+      "en": "Bananas are heavy feeders. Feed regularly in spring and summer with a general liquid fertiliser or a slow release feed, and less in winter.",
+      "de": "Bananen sind Starkzehrer. Dünge in Frühling und Sommer regelmäßig mit Flüssig- oder Langzeitdünger, im Winter weniger.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/banana/growing-guide",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a529",
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden"
+      ]
+    },
+    "toxicity": {
+      "en": "The banana (Musa acuminata) is listed as non-toxic to cats, dogs and horses.",
+      "de": "Die Banane (Musa acuminata) gilt als ungiftig für Katzen, Hunde und Pferde.",
+      "level": "nontoxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/banana",
+        "https://plants.ces.ncsu.edu/plants/musa-acuminata/"
+      ]
+    },
+    "problems": {
+      "en": "Indoors watch for spider mites, mealybugs, aphids, scale and thrips. Excess wet in winter causes rot; torn or damaged leaves come from wind, cold or sun scorch.",
+      "de": "Drinnen auf Spinnmilben, Wollläuse, Blattläuse, Schildläuse und Thripse achten. Nässe im Winter führt zu Fäulnis; eingerissene oder beschädigte Blätter kommen von Wind, Kälte oder Sonnenbrand.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/banana/growing-guide",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a529",
+        "https://extension.psu.edu/programs/master-gardener/counties/adams/news/banana-plant-a-bold-and-beautiful-tropical-addition-to-the-garden"
+      ]
+    }
+  }
+}

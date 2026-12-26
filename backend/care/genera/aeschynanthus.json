@@ -1,0 +1,72 @@
+{
+  "genus": "Aeschynanthus",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect or filtered light without full sun, which gives the best growth and flowering. It also grows well under plant lamps.",
+      "de": "Helles, indirektes oder gefiltertes Licht ohne pralle Sonne sorgt für das beste Wachstum und die meisten Blüten. Auch unter Pflanzenlampen wächst sie gut.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b542",
+        "https://www.rhs.org.uk/plants/562/aeschynanthus-radicans/details"
+      ]
+    },
+    "water": {
+      "en": "Water regularly in the growing season so the mix stays moist but drains freely. Water sparingly in winter.",
+      "de": "Gieße in der Wachstumszeit regelmäßig, sodass die Erde feucht bleibt, das Wasser aber gut abläuft. Im Winter sparsam gießen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b542",
+        "https://www.rhs.org.uk/plants/562/aeschynanthus-radicans/details"
+      ]
+    },
+    "humidity": {
+      "en": "It enjoys high humidity but needs moving air, because stagnant damp air encourages fungal disease.",
+      "de": "Sie mag hohe Luftfeuchtigkeit, braucht aber Luftbewegung, denn stehende feuchte Luft fördert Pilzkrankheiten.",
+      "sources": ["https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/"]
+    },
+    "temperature": {
+      "en": "Keep it warm, about 16 to 21 °C. It can be a little cooler and drier in winter, but below 10 °C it drops leaves.",
+      "de": "Halte sie warm, etwa 16 bis 21 °C. Im Winter darf es etwas kühler und trockener sein, unter 10 °C wirft sie Blätter ab.",
+      "minC": 16,
+      "maxC": 21,
+      "sources": [
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b542",
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/"
+      ]
+    },
+    "substrate": {
+      "en": "Use a freely draining mix rich in organic matter, for example African violet compost with sphagnum or charcoal.",
+      "de": "Verwende eine gut durchlässige, humusreiche Mischung, etwa Usambaraveilchenerde mit Sphagnum oder Holzkohle.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b542"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed in the growing season with a dilute liquid fertiliser, such as half strength once a month or an orchid feed.",
+      "de": "Dünge in der Wachstumszeit mit verdünntem Flüssigdünger, etwa monatlich in halber Dosis oder mit Orchideendünger.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/",
+        "https://www.rhs.org.uk/plants/562/aeschynanthus-radicans/details"
+      ]
+    },
+    "toxicity": {
+      "en": "The lipstick plant is listed as non-toxic to cats, dogs and horses. The ASPCA entry refers to Aeschynanthus humilis.",
+      "de": "Die Schamblume gilt als ungiftig für Katzen, Hunde und Pferde. Der ASPCA-Eintrag bezieht sich auf Aeschynanthus humilis.",
+      "level": "nontoxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lipstick-plant"
+      ]
+    },
+    "problems": {
+      "en": "Watch for aphids, mealybugs, scale and mites. Grey mould and leaf spot can occur. Draughts or wrong watering can make lower leaves drop. Cutting long stems back after flowering keeps it bushy.",
+      "de": "Achte auf Blattläuse, Wollläuse, Schildläuse und Milben. Grauschimmel und Blattflecken sind möglich. Zugluft oder falsches Gießen lassen untere Blätter abfallen. Ein Rückschnitt nach der Blüte hält sie buschig.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/aeschynanthus-radicans/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b542",
+        "https://www.rhs.org.uk/plants/562/aeschynanthus-radicans/details"
+      ]
+    }
+  }
+}

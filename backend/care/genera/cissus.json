@@ -1,0 +1,78 @@
+{
+  "genus": "Cissus",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light; grape ivy (Cissus alata, often sold as C. rhombifolia) and kangaroo vine (C. antarctica) also tolerate fairly shady spots.",
+      "de": "Helles, indirektes Licht; der Königswein (Cissus alata, oft als C. rhombifolia verkauft) und der Känguruwein (C. antarctica) vertragen auch recht schattige Plätze.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://plants.ces.ncsu.edu/plants/cissus-antarctica/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b583%2F1000"
+      ]
+    },
+    "water": {
+      "en": "From spring to autumn keep the plant supplied but let the mix dry before watering again. Water less in winter. Too wet and too dry both make leaves drop.",
+      "de": "Gieße von Frühling bis Herbst regelmäßig, aber lass die Erde vorher abtrocknen. Im Winter weniger gießen. Sowohl Nässe als auch Trockenheit führen zu Blattfall.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://plants.ces.ncsu.edu/plants/cissus-antarctica/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b583%2F1000"
+      ]
+    },
+    "humidity": {
+      "en": "Grape ivy tolerates dry indoor air. The RHS still suggests misting to raise humidity.",
+      "de": "Der Königswein verträgt trockene Raumluft. Die RHS empfiehlt trotzdem Besprühen, um die Feuchte zu erhöhen.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://www.rhs.org.uk/plants/72690/cissus-rhombifolia-ellen-danica/details"
+      ]
+    },
+    "temperature": {
+      "en": "Cool to normal room temperatures; keep above 10 °C. For kangaroo vine NC State gives 16 to 24 °C while growing and no more than 15 °C during winter rest. Keep away from draughts and heating vents.",
+      "de": "Kühle bis normale Raumtemperaturen, nicht unter 10 °C. Für den Känguruwein nennt NC State 16 bis 24 °C in der Wachstumszeit und höchstens 15 °C in der Winterruhe. Fern von Zugluft und Heizungsluft.",
+      "minC": 10,
+      "maxC": 24,
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://plants.ces.ncsu.edu/plants/cissus-antarctica/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b583%2F1000"
+      ]
+    },
+    "substrate": {
+      "en": "Use a well draining, peaty or loam based potting mix in a pot with good drainage.",
+      "de": "Verwende eine gut durchlässige, humose oder lehmhaltige Blumenerde in einem Topf mit gutem Wasserabzug.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://plants.ces.ncsu.edu/plants/cissus-antarctica/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b583%2F1000"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed during the growing season: NC State suggests four times a year for grape ivy, the RHS monthly liquid feed.",
+      "de": "Dünge in der Wachstumszeit: NC State empfiehlt für den Königswein viermal im Jahr, die RHS monatlich Flüssigdünger.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://www.rhs.org.uk/plants/72690/cissus-rhombifolia-ellen-danica/details"
+      ]
+    },
+    "toxicity": {
+      "en": "Grape ivy (Cissus rhombifolia/alata) is listed as non-toxic to cats, dogs and horses. These sources do not cover other Cissus species.",
+      "de": "Der Königswein (Cissus rhombifolia/alata) gilt als ungiftig für Katzen, Hunde und Pferde. Zu anderen Cissus-Arten sagen diese Quellen nichts.",
+      "level": "nontoxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/grape-ivy",
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for spider mites, mealybugs, scale and whitefly. Mildew, leaf spots and stem or root rot can occur, especially with too much water.",
+      "de": "Achte auf Spinnmilben, Wollläuse, Schildläuse und Weiße Fliegen. Mehltau, Blattflecken sowie Stängel- oder Wurzelfäule sind möglich, vor allem bei zu viel Wasser.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/cissus-alata/",
+        "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b583%2F1000",
+        "https://plants.ces.ncsu.edu/plants/cissus-antarctica/"
+      ]
+    }
+  }
+}

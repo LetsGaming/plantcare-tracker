@@ -1,0 +1,74 @@
+{
+  "genus": "Pilea",
+  "synonyms": [],
+  "fields": {
+    "light": {
+      "en": "Bright, indirect light, for example near an east or west window. Direct sun can turn leaves reddish brown, too little light makes growth leggy.",
+      "de": "Helles, indirektes Licht, etwa nahe einem Ost- oder Westfenster. Direkte Sonne kann die Blätter rotbraun färben, zu wenig Licht führt zu langem, dünnem Wuchs.",
+      "sources": [
+        "https://extension.psu.edu/pilea-as-a-houseplant",
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea",
+        "https://plants.ces.ncsu.edu/plants/pilea-peperomioides/"
+      ]
+    },
+    "water": {
+      "en": "Water when the top few centimetres start to dry, and less in winter. Pour away excess water, as waterlogged roots rot.",
+      "de": "Gieße, wenn die obersten Zentimeter anzutrocknen beginnen, im Winter weniger. Überschüssiges Wasser abgießen, da nasse Wurzeln faulen.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea",
+        "https://extension.psu.edu/pilea-as-a-houseplant"
+      ]
+    },
+    "humidity": {
+      "en": "Most pileas, including the Chinese money plant, manage with normal indoor air. Small and thin leaved kinds such as P. involucrata and P. cadierei prefer more humidity.",
+      "de": "Die meisten Pileas, auch die Ufopflanze, kommen mit normaler Raumluft zurecht. Kleine und dünnblättrige Arten wie P. involucrata und P. cadierei mögen es feuchter.",
+      "sources": [
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea",
+        "https://plants.ces.ncsu.edu/plants/pilea-peperomioides/",
+        "https://plants.ces.ncsu.edu/plants/pilea-cadierei/"
+      ]
+    },
+    "temperature": {
+      "en": "Normal room temperatures of about 18 to 24 °C are fine, and nights should stay above 13 °C. Avoid draughts and direct heat.",
+      "de": "Normale Raumtemperaturen von etwa 18 bis 24 °C sind gut, nachts sollten es über 13 °C sein. Zugluft und direkte Wärmequellen meiden.",
+      "minC": 13,
+      "maxC": 24,
+      "sources": [
+        "https://extension.psu.edu/pilea-as-a-houseplant",
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea"
+      ]
+    },
+    "substrate": {
+      "en": "A well draining houseplant compost works for most species; some cactus compost can be mixed in for those that like sharper drainage. Do not choose a much larger pot.",
+      "de": "Gut durchlässige Zimmerpflanzenerde passt für die meisten Arten; für Arten, die es durchlässiger mögen, etwas Kakteenerde zumischen. Keinen viel größeren Topf wählen.",
+      "sources": [
+        "https://extension.psu.edu/pilea-as-a-houseplant",
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea"
+      ]
+    },
+    "fertilizer": {
+      "en": "Feed occasionally, about every one to two months from April to September, with a balanced liquid fertiliser at the dose on the pack.",
+      "de": "Dünge gelegentlich, etwa alle ein bis zwei Monate von April bis September, mit ausgewogenem Flüssigdünger nach Packungsangabe.",
+      "sources": ["https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea"]
+    },
+    "toxicity": {
+      "en": "The friendship plant (Pilea involucrata) is listed as non-toxic to cats, dogs and horses, and NC State says the same of P. cadierei. These sources do not rate other species such as P. peperomioides.",
+      "de": "Die Freundschaftspflanze (Pilea involucrata) gilt als ungiftig für Katzen, Hunde und Pferde, NC State nennt dasselbe für P. cadierei. Andere Arten wie P. peperomioides bewerten diese Quellen nicht.",
+      "level": "nontoxic",
+      "sources": [
+        "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/friendship-plant",
+        "https://plants.ces.ncsu.edu/plants/pilea-cadierei/"
+      ]
+    },
+    "problems": {
+      "en": "Watch for mealybugs, spider mites, scale, aphids and fungus gnats. Overwatering causes root rot; high humidity with poor air flow can bring leaf spot or mould.",
+      "de": "Achte auf Wollläuse, Spinnmilben, Schildläuse, Blattläuse und Trauermücken. Zu viel Wasser führt zu Wurzelfäule; hohe Feuchte bei wenig Luftbewegung kann Blattflecken oder Schimmel bringen.",
+      "sources": [
+        "https://extension.psu.edu/pilea-as-a-houseplant",
+        "https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea",
+        "https://plants.ces.ncsu.edu/plants/pilea-peperomioides/",
+        "https://plants.ces.ncsu.edu/plants/pilea-cadierei/"
+      ]
+    }
+  }
+}
