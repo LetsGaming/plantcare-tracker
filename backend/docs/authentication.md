@@ -99,7 +99,7 @@ The `isAdmin` hook checks `request.user.role === 'admin'` (case-insensitive). Th
 
 ## Session Store
 
-Sessions are rows of the `sessions` table (`sid`, `user_id`, `expires_at`, `created_at`, times in epoch milliseconds). The store is synchronous: it runs prepared better-sqlite3 statements on the shared connection. `has` and `end` filter on both `user_id` and `sid`, so one user cannot end or confirm another user's session.
+Sessions are rows of the `sessions` table (`sid`, `user_id`, `expires_at`, `created_at`, times in epoch milliseconds). The store queries through Kysely, so a session written while another transaction is open survives that transaction rolling back. `has` and `end` filter on both `user_id` and `sid`, so one user cannot end or confirm another user's session.
 
 - **Max sessions per user:** 3. When exceeded, the oldest session (by `created_at`, then rowid) is evicted. The guest account uses a larger limit (1000) and a 1 h lifetime.
 - **Persistence:** sessions survive a server restart. The upgrade that introduced the table ended every earlier login once: tokens from before it carry no `sid` and answer `401`.

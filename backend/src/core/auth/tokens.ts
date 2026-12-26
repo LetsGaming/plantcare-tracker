@@ -58,9 +58,9 @@ export const generateTokens = (user: TokenIdentity, sid: string) => {
   };
 };
 
-export const issueSession = (user: TokenIdentity) => {
+export const issueSession = async (user: TokenIdentity) => {
   const policy = isGuestRole(user.role) ? GUEST_SESSION_POLICY : USER_SESSION_POLICY;
-  return generateTokens(user, sessionStore.create(user.id, policy));
+  return generateTokens(user, await sessionStore.create(user.id, policy));
 };
 
 const hasSessionClaims = (decoded: unknown): decoded is JwtPayload => {
@@ -83,11 +83,11 @@ export const isValidAccessToken = (token: string): boolean => {
   }
 };
 
-export const readAccessSession = (token: string): JwtPayload | null => {
+export const readAccessSession = async (token: string): Promise<JwtPayload | null> => {
   try {
     const decoded = jwt.verify(token, getConfig().jwt.secret, { algorithms: JWT_ALGORITHMS });
     if (!hasSessionClaims(decoded)) return null;
-    return sessionStore.has(decoded.id, decoded.sid) ? decoded : null;
+    return (await sessionStore.has(decoded.id, decoded.sid)) ? decoded : null;
   } catch {
     return null;
   }

@@ -53,11 +53,12 @@ export const statusFromOutcome = (outcome: ScrapeOutcome): HealthStatus => {
 };
 
 export interface SourceHealthReporter {
-  record(outcome: ScrapeOutcome): void;
+  /** May return a promise that settles once the outcome is stored. */
+  record(outcome: ScrapeOutcome): unknown;
 }
 
 export interface SourceHealthRepository {
-  findAll(): SourceHealth[];
-  findByKey(key: string): SourceHealth | null;
-  upsert(row: SourceHealth): void;
+  findAll(): Promise<SourceHealth[]>;
+  findByKey(key: string): Promise<SourceHealth | null>;
+  upsert(row: SourceHealth): Promise<void>;
 }

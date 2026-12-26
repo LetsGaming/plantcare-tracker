@@ -101,7 +101,7 @@ beforeAll(async () => {
         {
           ...fakeSource('reporting', 'Reporting Plants', []),
           fetchPage: async () => {
-            tracker.record({
+            await tracker.record({
               key: 'reporting',
               seller: 'Reporting Plants',
               kind: 'sales',

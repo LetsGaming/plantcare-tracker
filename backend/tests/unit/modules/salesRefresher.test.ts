@@ -241,7 +241,7 @@ describe('SalesRefresher runs', () => {
   it('treats an empty page 1 that health reports as failing as a failure', async () => {
     const source = fakeSource('a', [[]]);
     const { fns, states, repo } = fakeRepository([recentSuccess('a')]);
-    const health = { get: () => ({ status: 'failing' as const }) };
+    const health = { get: async () => ({ status: 'failing' as const }) };
     refresher = new SalesRefresher([source], repo, options({ health }));
 
     for (let run = 0; run < 3; run++) {
@@ -545,7 +545,7 @@ describe('SalesRefresher outcomes', () => {
   it('reads an empty page 1 that health reports as ok as an empty sale', async () => {
     const source = fakeSource('a', [[]]);
     const { fns, repo } = fakeRepository();
-    const health = { get: () => ({ status: 'ok' as const }) };
+    const health = { get: async () => ({ status: 'ok' as const }) };
     refresher = new SalesRefresher([source], repo, options({ health }));
 
     expect(await refresher.refreshSource('a')).toMatchObject({ status: 'empty', pages: 1 });

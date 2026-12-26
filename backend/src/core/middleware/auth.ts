@@ -22,7 +22,7 @@ export const authenticateToken: Hook = async (request) => {
   if (!token) throw new UnauthorizedError('Missing authentication token');
   if (!isValidAccessToken(token)) throw new UnauthorizedError('Invalid or expired token');
 
-  const session = readAccessSession(token);
+  const session = await readAccessSession(token);
   if (!session) throw new UnauthorizedError('Invalid session. Please log in again.');
 
   request.user = session;
@@ -104,7 +104,7 @@ export const makeGuestReadOnly =
     const relative = pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
     if (GUEST_WRITE_ALLOWLIST.has(relative.replace(/\/+$/, ''))) return;
     const token = bearerToken(request);
-    const session = token ? readAccessSession(token) : null;
+    const session = token ? await readAccessSession(token) : null;
     if (session && isGuestRole(session.role)) {
       throw new ForbiddenError('Guests are not allowed to perform this action');
     }

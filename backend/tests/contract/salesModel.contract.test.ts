@@ -42,7 +42,7 @@ const createSources = (_cache: unknown, healthTracker: SourceHealthTracker): Sal
         controls.fetchCalls++;
         if (controls.mode === 'throw') throw new Error('boom');
         if (controls.mode === 'hang') return new Promise<RawSaleItem[]>(() => {});
-        tracker.record({
+        await tracker.record({
           key: 'ctl',
           seller: CTL_SELLER,
           kind: 'sales',

@@ -146,7 +146,7 @@ export abstract class BaseScraper implements SalesSource {
     if (page === 1) {
       const issues = accepted ? await checkFields(items, this.imageProbe) : [];
       if (issues.length > 0) this.log.warn('Scrape result has field issues', { issues });
-      this.report(accepted, items.length, failures, issues);
+      await this.report(accepted, items.length, failures, issues);
     }
     // A page every strategy failed on throws, so callers never read it as the end of the list.
     if (!accepted) {
@@ -210,13 +210,13 @@ export abstract class BaseScraper implements SalesSource {
     return { strategy: shopify, items: result.items };
   }
 
-  private report(
+  private async report(
     accepted: ExtractionStrategy | null,
     itemCount: number,
     failures: string[],
     issues: SourceIssue[],
-  ): void {
-    this.health?.record({
+  ): Promise<void> {
+    await this.health?.record({
       key: this.key,
       seller: this.seller,
       kind: 'sales',

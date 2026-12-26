@@ -4,9 +4,9 @@
  */
 
 import crypto from 'crypto';
-import type { Database as SqliteDatabase, Statement } from 'better-sqlite3';
+import { sql } from 'kysely';
 import { AUTH, getConfig } from '../config';
-import { getSqlite } from '../database/db';
+import { getKysely } from '../database/db';
 
 export interface SessionPolicy {
   maxSessions: number;
@@ -28,85 +28,84 @@ export const GUEST_SESSION_POLICY: SessionPolicy = {
 
 const PRUNE_BATCH = 200;
 
-interface SessionStatements {
-  insert: Statement<[string, number, number, number]>;
-  pruneExpired: Statement<[number, number]>;
-  evictOldest: Statement<[number, number]>;
-  has: Statement<[string, number, number]>;
-  count: Statement<[number, number], number>;
-  end: Statement<[string, number]>;
-  deleteAll: Statement<[number]>;
-  sweep: Statement<[number]>;
-}
-
-const prepare = (db: SqliteDatabase): SessionStatements => ({
-  insert: db.prepare<[string, number, number, number]>(
-    'INSERT INTO sessions (sid, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)',
-  ),
-  pruneExpired: db.prepare<[number, number]>(
-    `DELETE FROM sessions WHERE rowid IN (
-       SELECT rowid FROM sessions WHERE expires_at <= ? LIMIT ?
-     )`,
-  ),
-  // Expired rows that are not pruned yet count toward the cap. They are the oldest and go first.
-  evictOldest: db.prepare<[number, number]>(
-    `DELETE FROM sessions WHERE rowid IN (
-       SELECT rowid FROM sessions WHERE user_id = ?
-       ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?
-     )`,
-  ),
-  has: db.prepare<[string, number, number]>(
-    'SELECT 1 FROM sessions WHERE sid = ? AND user_id = ? AND expires_at > ?',
-  ),
-  count: db
-    .prepare<[number, number], number>(
-      'SELECT COUNT(*) FROM sessions WHERE user_id = ? AND expires_at > ?',
-    )
-    .pluck(),
-  end: db.prepare<[string, number]>('DELETE FROM sessions WHERE sid = ? AND user_id = ?'),
-  deleteAll: db.prepare<[number]>('DELETE FROM sessions WHERE user_id = ?'),
-  sweep: db.prepare<[number]>('DELETE FROM sessions WHERE expires_at <= ?'),
-});
-
-// The raw handle skips Kysely's connection lock: a call made while a Kysely transaction is open
-// joins that transaction and is undone by its rollback.
-const statementCache = new WeakMap<SqliteDatabase, SessionStatements>();
-
-const statements = (): SessionStatements => {
-  const db = getSqlite();
-  let cached = statementCache.get(db);
-  if (!cached) {
-    cached = prepare(db);
-    statementCache.set(db, cached);
-  }
-  return cached;
-};
+const rowid = sql<number>`rowid`;
 
 export const sessionStore = {
-  create(userId: number, policy: SessionPolicy = USER_SESSION_POLICY): string {
-    const s = statements();
-    const now = Date.now();
-    s.pruneExpired.run(now, PRUNE_BATCH);
-    s.evictOldest.run(userId, Math.max(policy.maxSessions - 1, 0));
-    const sid = crypto.randomUUID();
-    s.insert.run(sid, userId, now + policy.ttlMs, now);
-    return sid;
+  create(userId: number, policy: SessionPolicy = USER_SESSION_POLICY): Promise<string> {
+    return getKysely()
+      .transaction()
+      .execute(async (trx) => {
+        const now = Date.now();
+        await trx
+          .deleteFrom('sessions')
+          .where(rowid, 'in', (eb) =>
+            eb
+              .selectFrom('sessions')
+              .select(rowid.as('rowid'))
+              .where('expires_at', '<=', now)
+              .limit(PRUNE_BATCH),
+          )
+          .execute();
+        // Expired rows that are not pruned yet count toward the cap. They are the oldest and go first.
+        await trx
+          .deleteFrom('sessions')
+          .where(rowid, 'in', (eb) =>
+            eb
+              .selectFrom('sessions')
+              .select(rowid.as('rowid'))
+              .where('user_id', '=', userId)
+              .orderBy('created_at', 'desc')
+              .orderBy(rowid, 'desc')
+              .limit(-1)
+              .offset(Math.max(policy.maxSessions - 1, 0)),
+          )
+          .execute();
+        const sid = crypto.randomUUID();
+        await trx
+          .insertInto('sessions')
+          .values({ sid, user_id: userId, expires_at: now + policy.ttlMs, created_at: now })
+          .execute();
+        return sid;
+      });
   },
-  has(userId: number, sid: string): boolean {
-    return statements().has.get(sid, userId, Date.now()) !== undefined;
+  async has(userId: number, sid: string): Promise<boolean> {
+    const row = await getKysely()
+      .selectFrom('sessions')
+      .select('sid')
+      .where('sid', '=', sid)
+      .where('user_id', '=', userId)
+      .where('expires_at', '>', Date.now())
+      .executeTakeFirst();
+    return row !== undefined;
   },
-  count(userId: number): number {
-    return statements().count.get(userId, Date.now()) ?? 0;
+  async count(userId: number): Promise<number> {
+    const row = await getKysely()
+      .selectFrom('sessions')
+      .select((eb) => eb.fn.countAll<number>().as('n'))
+      .where('user_id', '=', userId)
+      .where('expires_at', '>', Date.now())
+      .executeTakeFirstOrThrow();
+    return Number(row.n);
   },
-  end(userId: number, sid: string): void {
-    statements().end.run(sid, userId);
+  async end(userId: number, sid: string): Promise<void> {
+    await getKysely()
+      .deleteFrom('sessions')
+      .where('sid', '=', sid)
+      .where('user_id', '=', userId)
+      .execute();
   },
-  deleteAll(userId: number): void {
-    statements().deleteAll.run(userId);
+  async deleteAll(userId: number): Promise<void> {
+    await getKysely().deleteFrom('sessions').where('user_id', '=', userId).execute();
   },
 };
 
-export const sweepSessions = (): number => statements().sweep.run(Date.now()).changes;
+export const sweepSessions = async (): Promise<number> => {
+  const result = await getKysely()
+    .deleteFrom('sessions')
+    .where('expires_at', '<=', Date.now())
+    .executeTakeFirst();
+  return Number(result.numDeletedRows);
+};
 
 const tickets = new Map<string, { userId: number; expires: number }>();
 

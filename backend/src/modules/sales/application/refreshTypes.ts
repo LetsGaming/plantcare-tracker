@@ -34,7 +34,7 @@ export interface RefreshOutcome {
 }
 
 export interface SourceHealthLookup {
-  get(key: string): { status: HealthStatus } | null;
+  get(key: string): Promise<{ status: HealthStatus } | null>;
 }
 
 export interface SalesRefresherOptions {

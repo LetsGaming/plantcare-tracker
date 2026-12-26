@@ -189,7 +189,7 @@ interface CacheService {
 
 ### `core/database/`
 
-- **`db.ts`**: the better-sqlite3 connection (WAL, foreign keys on) and a Kysely instance over it. Repositories use `getKysely()` for typed queries and transactions; `getSqlite()` is the raw handle for health checks and the synchronous source-health store. `initDatabase()` applies pending migrations and must finish before the server listens.
+- **`db.ts`**: the better-sqlite3 connection (WAL, foreign keys on) and a Kysely instance over it. Repositories use `getKysely()` for typed queries and transactions; `getSqlite()` is the raw handle for health checks, pragmas and tools. Queries go through Kysely, so they wait for an open transaction instead of joining it. `initDatabase()` applies pending migrations and must finish before the server listens.
 - **`schema.ts`**: the `Database` interface (one type per table) that Kysely checks queries against. Keep it in step with the migrations.
 - **`migrations/`**: every `NNNN_name.ts` file in the folder, applied in file name order (`migrations.ts`). `0001_baseline` is idempotent, so it is simply recorded on databases created before migrations existed. Kysely keeps the history in the `kysely_migration` table. Add schema changes as new numbered files; never edit an applied one.
 

@@ -443,7 +443,7 @@ describe('SQLiteImageEntityLookup', () => {
 });
 
 describe('SQLiteSourceHealthRepository', () => {
-  it('upserts and reads source health rows', () => {
+  it('upserts and reads source health rows', async () => {
     const repo = new SQLiteSourceHealthRepository();
     const row = {
       source_key: 'shopA',
@@ -459,10 +459,10 @@ describe('SQLiteSourceHealthRepository', () => {
       issues: [{ code: 'images_missing' as const, affected: 3, total: 12 }],
       updated_at: '2026-10-08T10:00:00.000Z',
     };
-    repo.upsert(row);
-    expect(repo.findByKey('shopA')?.issues).toEqual(row.issues);
+    await repo.upsert(row);
+    expect(await (await repo.findByKey('shopA'))?.issues).toEqual(row.issues);
 
-    repo.upsert({
+    await repo.upsert({
       ...row,
       status: 'failing',
       consecutive_failures: 2,
@@ -470,13 +470,13 @@ describe('SQLiteSourceHealthRepository', () => {
       issues: [],
     });
 
-    expect(repo.findByKey('shopA')).toMatchObject({
+    expect(await repo.findByKey('shopA')).toMatchObject({
       status: 'failing',
       consecutive_failures: 2,
       issues: [],
     });
-    expect(repo.findAll().map((r) => r.source_key)).toContain('shopA');
-    expect(repo.findByKey('missing')).toBeNull();
+    expect((await repo.findAll()).map((r) => r.source_key)).toContain('shopA');
+    expect(await repo.findByKey('missing')).toBeNull();
   });
 });
 

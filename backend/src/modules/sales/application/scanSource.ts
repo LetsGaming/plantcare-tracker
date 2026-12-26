@@ -35,7 +35,7 @@ export const scanSource = async (
     pages++;
 
     if (raw.length === 0) {
-      if (page === 1 && health?.get(source.key)?.status === 'failing') {
+      if (page === 1 && (await health?.get(source.key))?.status === 'failing') {
         return { sales, pages, failedPage: 1 };
       }
       break;

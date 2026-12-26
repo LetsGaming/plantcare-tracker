@@ -158,8 +158,8 @@ describe('authUseCases.login', () => {
       username: 'alice',
       password: 'pass',
     });
-    expect(sessionStore.has(99, verifyRefreshToken(refreshToken)!.sid)).toBe(true);
-    sessionStore.deleteAll(99);
+    expect(await sessionStore.has(99, verifyRefreshToken(refreshToken)!.sid)).toBe(true);
+    await sessionStore.deleteAll(99);
   });
 
   it('upgrades a legacy bcrypt hash to scrypt after a successful login', async () => {
@@ -288,7 +288,7 @@ describe('authUseCases.guestLogin', () => {
     );
     const { accessToken } = await useCases({ users: repo }).guestLogin();
     expect(accessToken).toBeTruthy();
-    sessionStore.deleteAll(3);
+    await sessionStore.deleteAll(3);
   });
 
   it('throws NotFoundError when guest user is missing', async () => {
@@ -300,26 +300,26 @@ describe('authUseCases.guestLogin', () => {
 // ── authUseCases.logout ──────────────────────────────────────────────────────
 
 describe('authUseCases.logout', () => {
-  it('ends the session of the refresh token', () => {
-    const { refreshToken } = issueSession({ id: 50, username: 'u', role: 'user' });
+  it('ends the session of the refresh token', async () => {
+    const { refreshToken } = await issueSession({ id: 50, username: 'u', role: 'user' });
     const { sid } = verifyRefreshToken(refreshToken)!;
-    useCases().logout(refreshToken);
-    expect(sessionStore.has(50, sid)).toBe(false);
+    await useCases().logout(refreshToken);
+    expect(await sessionStore.has(50, sid)).toBe(false);
   });
 
-  it('ignores a token that is not a refresh token', () => {
-    expect(() => useCases().logout('not-a-token')).not.toThrow();
+  it('ignores a token that is not a refresh token', async () => {
+    await expect(useCases().logout('not-a-token')).resolves.toBeUndefined();
   });
 
-  it('does nothing when no token provided', () => {
-    expect(() => useCases().logout(undefined)).not.toThrow();
+  it('does nothing when no token provided', async () => {
+    await expect(useCases().logout(undefined)).resolves.toBeUndefined();
   });
 });
 
 // ── authUseCases.requestTicket ───────────────────────────────────────────────
 
 describe('authUseCases.requestTicket', () => {
-  it('returns a ticket string', () => {
+  it('returns a ticket string', async () => {
     const ticket = useCases().requestTicket(1);
     expect(typeof ticket).toBe('string');
     expect(ticket.length).toBeGreaterThan(10);
@@ -370,10 +370,10 @@ describe('authUseCases.updateProfile', () => {
   });
 
   it('invalidates all sessions after update', async () => {
-    sessionStore.create(1);
+    await sessionStore.create(1);
     const repo = makeMockRepo();
     await useCases({ users: repo }).updateProfile(1, { username: 'newname' });
-    expect(sessionStore.count(1)).toBe(0);
+    expect(await sessionStore.count(1)).toBe(0);
   });
 });
 
@@ -435,13 +435,13 @@ describe('authUseCases.deleteProfile', () => {
   const makeRemover = () => ({ removeFiles: vi.fn().mockResolvedValue(undefined) });
 
   it('deletes the account and clears sessions', async () => {
-    sessionStore.create(77);
+    await sessionStore.create(77);
     const repo = makeDeleter([]);
     await useCases({ accounts: repo, files: makeRemover(), users: makeMockRepo() }).deleteProfile(
       77,
     );
     expect(repo.deleteAccount).toHaveBeenCalledWith(77);
-    expect(sessionStore.count(77)).toBe(0);
+    expect(await sessionStore.count(77)).toBe(0);
   });
 
   it('throws NotFoundError when the account does not exist', async () => {

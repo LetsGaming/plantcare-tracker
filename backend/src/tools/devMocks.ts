@@ -74,7 +74,7 @@ const source = (
     fetchPage: async (page) => {
       if (delayMs > 0) await pause(delayMs);
       if (behaviour === 'failing') {
-        tracker.record({
+        await tracker.record({
           key,
           seller,
           kind: 'sales',
@@ -103,7 +103,7 @@ const source = (
       }
       const half = Math.ceil(items.length / 2);
       const slice = behaviour === 'ok' ? items.slice((page - 1) * half, page * half) : items;
-      tracker.record({
+      await tracker.record({
         key,
         seller,
         kind: 'sales',
