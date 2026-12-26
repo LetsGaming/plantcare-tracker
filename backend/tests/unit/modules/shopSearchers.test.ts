@@ -42,6 +42,15 @@ beforeEach(() => {
 });
 
 describe('shop link searchers', () => {
+  it('answers a cached "no link" with null', async () => {
+    mockRequest.mockResolvedValue(suggest());
+    const { search } = setup();
+
+    await expect(search('Unknownia')).resolves.toBeNull();
+    await expect(search('Unknownia')).resolves.toBeNull();
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the Shopify suggest endpoint and reports ok', async () => {
     mockRequest.mockResolvedValue(suggest('monstera-deliciosa-variegata', 'pilea'));
     const { search, outcomes } = setup();
@@ -175,6 +184,15 @@ describe('API link searchers', () => {
     expect(outcomes).toEqual([
       expect.objectContaining({ key: 'search:gbif', strategy: 'api', itemCount: 1, error: null }),
     ]);
+  });
+
+  it('answers a cached "no link" with null', async () => {
+    mockRequest.mockResolvedValue({ data: { results: [] } });
+    const { gbif } = setupApi();
+
+    await expect(gbif('Unknownia')).resolves.toBeNull();
+    await expect(gbif('Unknownia')).resolves.toBeNull();
+    expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
   it('does not cache a failure, so the next lookup retries', async () => {

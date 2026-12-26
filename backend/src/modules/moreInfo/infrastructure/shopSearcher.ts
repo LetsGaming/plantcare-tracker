@@ -58,7 +58,7 @@ export const shopSearcher =
   async (plantName) => {
     const cacheKey = linkCacheKey(config.key, plantName);
     const cached = config.cache.get<string>(cacheKey);
-    if (cached !== undefined) return cached;
+    if (cached !== undefined) return cached || null;
 
     const attempts: { strategy: StrategyName; find: () => Promise<string[] | null> }[] = [
       { strategy: 'shopifyJson', find: () => suggestSearchLinks(config, plantName) },

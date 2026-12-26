@@ -14,7 +14,7 @@ const cached = async (
   load: () => Promise<string | null>,
 ): Promise<string | null> => {
   const hit = cache.get<string>(key);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) return hit || null;
   const result = await load();
   cache.set(key, result ?? '', LINK_CACHE_TTL_S);
   return result;
