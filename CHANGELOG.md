@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.8.0] - 2026-12-27
+
+No migration and no upgrade steps.
+
+### Added
+
+- The app reads the variety from the plant name, such as "Alocasia Black Velvet Pink Variegata", and shows what it recognised.
+- Care notes for species, varieties and variegation, each marked as from a scientific or a grower source.
+
+### Changed
+
+- Shop links put exact hits first and list close relatives separately.
+- The care guide card has a maximum height and scrolls.
+
+### Fixed
+
+- Plants with only a genus in the species field showed no shop links.
+
 ## [3.7.0] - 2026-12-26
 
 Before you upgrade: the OpenAI key is no longer used. Remove `OPENAI_API_KEY` from your `.env`.

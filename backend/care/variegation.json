@@ -53,7 +53,7 @@
     },
     {
       "key": "yellow",
-      "match": ["aurea", "yellow"],
+      "match": ["aurea", "lime", "yellow"],
       "label": {
         "en": "yellow variegated",
         "de": "gelb panaschiert"
