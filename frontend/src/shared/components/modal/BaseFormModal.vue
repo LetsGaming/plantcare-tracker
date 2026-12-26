@@ -31,23 +31,15 @@
     </IonContent>
   </IonModal>
 
-  <ConfirmDialog
-    :is-open="showDiscard"
-    :title="t('form.discard_title', 'Discard your changes?')"
-    :message="t('form.discard_message', 'What you entered has not been saved yet.')"
-    :confirm-label="t('form.discard_confirm', 'Discard')"
-    :cancel-label="t('form.keep_editing', 'Keep editing')"
-    danger
-    @confirm="discard"
-    @cancel="showDiscard = false"
-  />
+  <DiscardDialog :is-open="showDiscard" @confirm="discard" @cancel="showDiscard = false" />
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { IonModal, IonContent } from "@ionic/vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
-import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import DiscardDialog from "@/shared/components/modal/DiscardDialog.vue";
+import { unsavedGuard } from "@/shared/components/modal/unsavedGuard";
 import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import localizationService from "@/shared/services/general/LocalizationService";
 import { useMountWhileOpen } from "@/shared/components/modal/useMountWhileOpen";
@@ -59,7 +51,7 @@ export default defineComponent({
     IonModal,
     IonContent,
     ModalHeader,
-    ConfirmDialog,
+    DiscardDialog,
     FormComponent,
   },
   props: {
@@ -76,62 +68,26 @@ export default defineComponent({
     deleteLabel: { type: String, default: "" },
     deleteConsequence: { type: String, default: "" },
     fieldErrors: { type: Object as PropType<Record<string, string>>, default: () => ({}) },
-    guardUnsaved: { type: Boolean, default: true },
   },
   emits: ["close", "submit"],
   setup(props) {
     return useMountWhileOpen(() => props.isOpen);
   },
-  data() {
-    return {
-      baseline: null as string | null,
-      showDiscard: false,
-    };
-  },
+  mixins: [unsavedGuard],
   computed: {
     translatedTitle(): string {
       return this.t(this.modalTitle, this.modalTitle);
-    },
-    isDirty(): boolean {
-      return this.baseline !== null && formSnapshot(this.formData) !== this.baseline;
-    },
-  },
-  watch: {
-    isOpen(open: boolean) {
-      this.baseline = null;
-      if (!open) this.showDiscard = false;
     },
   },
   methods: {
     t(key: string, fallback: string) {
       return localizationService.t(key, undefined, fallback);
     },
-    captureBaseline() {
-      this.baseline = formSnapshot(this.formData);
+    currentSnapshot(): string {
+      return formSnapshot(this.formData);
     },
     submitHandler() {
       this.$emit("submit", this.formData);
-    },
-    canDismissModal(): Promise<boolean> {
-      if (!this.isOpen) return Promise.resolve(true);
-      if (this.isLoading) return Promise.resolve(false);
-      if (this.guardUnsaved && this.isDirty) {
-        this.showDiscard = true;
-        return Promise.resolve(false);
-      }
-      return Promise.resolve(true);
-    },
-    requestClose() {
-      if (this.isLoading) return;
-      if (this.guardUnsaved && this.isDirty) {
-        this.showDiscard = true;
-        return;
-      }
-      this.$emit("close");
-    },
-    discard() {
-      this.showDiscard = false;
-      this.$emit("close");
     },
     onDidDismiss() {
       this.$emit("close");

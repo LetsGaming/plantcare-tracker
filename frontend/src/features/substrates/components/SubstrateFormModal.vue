@@ -48,16 +48,7 @@
     />
   </IonModal>
 
-  <ConfirmDialog
-    :is-open="showDiscard"
-    :title="t('form.discard_title')"
-    :message="t('form.discard_message')"
-    :confirm-label="t('form.discard_confirm')"
-    :cancel-label="t('form.keep_editing')"
-    danger
-    @confirm="discard"
-    @cancel="showDiscard = false"
-  />
+  <DiscardDialog :is-open="showDiscard" @confirm="discard" @cancel="showDiscard = false" />
 </template>
 
 <script lang="ts">
@@ -66,7 +57,8 @@ import { defineComponent, PropType } from "vue";
 import { mapActions, mapState } from "pinia";
 import { IonModal, IonContent } from "@ionic/vue";
 import ModalHeader from "@/shared/components/modal/ModalHeader.vue";
-import ConfirmDialog from "@/shared/components/modal/ConfirmDialog.vue";
+import DiscardDialog from "@/shared/components/modal/DiscardDialog.vue";
+import { unsavedGuard } from "@/shared/components/modal/unsavedGuard";
 import FormComponent from "@/shared/components/formcomponent/FormComponent.vue";
 import ComponentSelection from "@/features/substrates/components/ComponentSelection.vue";
 import FormSteps from "@/features/substrates/components/FormSteps.vue";
@@ -92,7 +84,7 @@ export default defineComponent({
     IonModal,
     IonContent,
     ModalHeader,
-    ConfirmDialog,
+    DiscardDialog,
     FormComponent,
     ComponentSelection,
     FormSteps,
@@ -110,6 +102,7 @@ export default defineComponent({
   setup(props) {
     return useMountWhileOpen(() => props.isOpen);
   },
+  mixins: [unsavedGuard],
   data() {
     return {
       step: 1,
@@ -117,8 +110,6 @@ export default defineComponent({
       selectedComponentIds: [] as number[],
       componentParts: {} as Record<number, number | string>,
       showPartErrors: false,
-      baseline: null as string | null,
-      showDiscard: false,
     };
   },
   created() {
@@ -174,17 +165,12 @@ export default defineComponent({
         ? this.t("substrate.select_component_required")
         : this.t("component.selection.error_positive");
     },
-    isDirty(): boolean {
-      return this.baseline !== null && this.currentSnapshot() !== this.baseline;
-    },
   },
   watch: {
     isOpen(open: boolean) {
-      this.baseline = null;
-      if (open) {
-        this.resetDraft();
-        this.loadCatalogue();
-      } else this.showDiscard = false;
+      if (!open) return;
+      this.resetDraft();
+      this.loadCatalogue();
     },
     "substrate.id"() {
       this.resetDraft();
@@ -207,9 +193,6 @@ export default defineComponent({
         [...this.selectedComponentIds].sort(),
         this.selectedComponentIds.map((id) => [id, String(this.componentParts[id] ?? "")]),
       ])}`;
-    },
-    captureBaseline() {
-      this.baseline = this.currentSnapshot();
     },
     resetDraft() {
       this.step = 1;
@@ -255,27 +238,6 @@ export default defineComponent({
     },
     emitDelete() {
       this.$emit("delete", this.substrate?.id);
-    },
-    requestClose() {
-      if (this.isLoading) return;
-      if (this.isDirty) {
-        this.showDiscard = true;
-        return;
-      }
-      this.$emit("close");
-    },
-    discard() {
-      this.showDiscard = false;
-      this.$emit("close");
-    },
-    canDismissModal(): Promise<boolean> {
-      if (!this.isOpen) return Promise.resolve(true);
-      if (this.isLoading) return Promise.resolve(false);
-      if (this.isDirty) {
-        this.showDiscard = true;
-        return Promise.resolve(false);
-      }
-      return Promise.resolve(true);
     },
     onDidDismiss() {
       this.$emit("close");
