@@ -1,6 +1,13 @@
 import { sql, type RawBuilder, type SqlBool } from 'kysely';
 import { getKysely } from '../../../core/database/db';
-import { containsLike, type KeysetOptions } from '../../../core/pagination';
+import {
+  containsLike,
+  containsText,
+  indexedIds,
+  trigramPhrase,
+  type KeysetOptions,
+  type SearchTarget,
+} from '../../../core/pagination';
 import { newestImageIdSql } from '../../images/infrastructure/imageRows';
 import type { SummaryColumns, SummaryRow } from '../../watering/infrastructure/wateringSummary';
 import type { PlantSort, SubstrateRef } from '../domain/Plant';
@@ -65,32 +72,36 @@ export const visibleSubstrate = (viewerId: number | null) =>
 export const scopePredicate = (scope: ListScope) =>
   scope.kind === 'mine' ? sql<SqlBool>`p.user_id = ${scope.userId}` : sql<SqlBool>`p.is_public = 1`;
 
+const PLANT_NAME: SearchTarget = { column: 'p.name', idColumn: 'p.id', fts: 'plants_fts' };
+
+/** Own plants are also found by species name. */
+const ownPlantSearch = (q: string): RawBuilder<SqlBool> => {
+  const like = sql<SqlBool>`(${containsLike('p.name', q)} OR ${containsLike('species.name', q)})`;
+  const phrase = trigramPhrase(q);
+  if (phrase === null) return like;
+  return sql<SqlBool>`(p.id IN (${indexedIds('plants_fts', phrase)}
+    UNION ALL SELECT sp.id FROM plants sp WHERE sp.species_id IN (${indexedIds('species_fts', phrase)}))
+    AND ${like})`;
+};
+
+const searchPredicate = (scope: ListScope, q: string) =>
+  scope.kind === 'mine' ? ownPlantSearch(q) : containsText(q, PLANT_NAME);
+
 /** The public predicate is a literal so the partial indexes apply. */
 export const filteredPlants = (scope: ListScope, q: string | null) => {
   let qb = getKysely()
     .selectFrom('plants as p')
     .leftJoin('species', 'p.species_id', 'species.id')
     .where(scopePredicate(scope));
-  if (q) {
-    qb = qb.where((eb) =>
-      scope.kind === 'mine'
-        ? eb.or([containsLike('p.name', q), containsLike('species.name', q)])
-        : containsLike('p.name', q),
-    );
-  }
+  if (q) qb = qb.where(searchPredicate(scope, q));
   return qb;
 };
 
 export const countPlants = (scope: ListScope, q: string | null) => {
-  const base = getKysely().selectFrom('plants as p');
-  if (q && scope.kind === 'mine') {
-    return base
-      .leftJoin('species', 'p.species_id', 'species.id')
-      .where(scopePredicate(scope))
-      .where((eb) => eb.or([containsLike('p.name', q), containsLike('species.name', q)]))
-      .select(sql<number>`COUNT(*)`.as('n'));
-  }
-  let qb = base.where(scopePredicate(scope));
-  if (q) qb = qb.where(containsLike('p.name', q));
-  return qb.select(sql<number>`COUNT(*)`.as('n'));
+  const count = sql<number>`COUNT(*)`.as('n');
+  // Only the own search reads the species name, so only it needs the join.
+  if (q && scope.kind === 'mine') return filteredPlants(scope, q).select(count);
+  let qb = getKysely().selectFrom('plants as p').where(scopePredicate(scope));
+  if (q) qb = qb.where(containsText(q, PLANT_NAME));
+  return qb.select(count);
 };

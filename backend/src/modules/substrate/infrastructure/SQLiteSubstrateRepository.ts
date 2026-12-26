@@ -1,6 +1,6 @@
 import { sql, type SqlBool } from 'kysely';
 import { getKysely } from '../../../core/database/db';
-import { applyKeyset, containsLike, toPage } from '../../../core/pagination';
+import { applyKeyset, containsText, toPage, type SearchTarget } from '../../../core/pagination';
 import { cloneSubstrateIn, findOwnCopyIn } from './substrateCopy';
 import { insertMix, replaceMix } from './substrateMix';
 
@@ -33,6 +33,7 @@ interface BaseRow {
 }
 
 const MS_PER_SECOND = 1000;
+const SUBSTRATE_NAME: SearchTarget = { column: 's.name', idColumn: 's.id', fts: 'substrates_fts' };
 
 type Scope = { kind: 'mine'; userId: number } | { kind: 'public' };
 
@@ -42,7 +43,7 @@ const filteredSubstrates = (scope: Scope, params: SubstrateListParams) => {
     scope.kind === 'mine'
       ? qb.where('s.user_id', '=', scope.userId)
       : qb.where(sql<SqlBool>`s.is_public = 1`);
-  if (params.q) qb = qb.where(containsLike('s.name', params.q));
+  if (params.q) qb = qb.where(containsText(params.q, SUBSTRATE_NAME));
   if (params.componentId !== null) {
     qb = qb.where(
       sql<SqlBool>`EXISTS (SELECT 1 FROM substrate_components sc WHERE sc.substrate_id = s.id AND sc.component_id = ${params.componentId})`,

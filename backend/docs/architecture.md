@@ -136,7 +136,7 @@ Framework-free authentication primitives, importable from application code: the 
 
 The shared contract of every paged list:
 
-- **`listQuery.ts`**: `parseListQuery(query, { sorts, defaultSort, scopes?, defaultScope?, cursorParam?, defaultLimit? })` validates `limit` (default 30, clamped to 100), `cursor`, `q` (at most 100 characters), `sort` and `scope` and throws `ValidationError` for anything malformed. `escapeLike` / `containsLike` build escaped contains searches.
+- **`listQuery.ts`**: `parseListQuery(query, { sorts, defaultSort, scopes?, defaultScope?, cursorParam?, defaultLimit? })` validates `limit` (default 30, clamped to 100), `cursor`, `q` (at most 100 characters), `sort` and `scope` and throws `ValidationError` for anything malformed. `escapeLike` / `containsLike` build escaped contains searches; `containsText` narrows one with the trigram index of the column (see [Database](./database.md#name-search)).
 - **`cursor.ts`**: `encodeCursor` / `decodeCursor`. A cursor is opaque base64url JSON `{ s, v, id }` (sort, last sort value, last id), bound to the sort that issued it and type-checked on decode.
 - **`keyset.ts`**: `applyKeyset(qb, { column, idColumn, direction, cursor, limit, collateNoCase? })` adds the row-value comparison `(col, id) < (?, ?)` and `ORDER BY col, id LIMIT limit + 1`; `toPage(rows, { limit, sort, key })` trims the extra row and encodes `next_cursor` from the **raw stored** sort value (seconds in the table, not the millisecond DTO value).
 - **`envelope.ts`**: `toEnvelope(page, total)` produces `{ data: { items, next_cursor, total? } }` (`total` on the first page only) and `privateRevalidate(reply)` sets `Cache-Control: private, no-cache` so the weak ETag from `@fastify/etag` turns repeat reads into `304`.

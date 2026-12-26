@@ -164,6 +164,11 @@ const COPY_STATEMENTS = [
   `INSERT OR REPLACE INTO watering_records (id, plant_id, date, used_fertilizer, fertilizer_type_id)
      SELECT id, plant_id, strftime('%s', date), used_fertilizer, fertilizer_type_id
      FROM raw.watering_records`,
+  // REPLACE deletes without firing the delete triggers, which leaves the search index stale.
+  `INSERT INTO plants_fts (plants_fts) VALUES ('rebuild')`,
+  `INSERT INTO species_fts (species_fts) VALUES ('rebuild')`,
+  `INSERT INTO substrates_fts (substrates_fts) VALUES ('rebuild')`,
+  `INSERT INTO components_fts (components_fts) VALUES ('rebuild')`,
 ];
 
 export interface ImportResult {

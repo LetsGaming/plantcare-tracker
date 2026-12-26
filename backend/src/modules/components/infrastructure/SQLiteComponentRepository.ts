@@ -1,6 +1,12 @@
 import { sql } from 'kysely';
 import { getKysely } from '../../../core/database/db';
-import { applyKeyset, containsLike, toPage, type Page } from '../../../core/pagination';
+import {
+  applyKeyset,
+  containsText,
+  toPage,
+  type Page,
+  type SearchTarget,
+} from '../../../core/pagination';
 import {
   coverOf,
   loadCoverMap,
@@ -15,6 +21,8 @@ import type {
   FinenessLevel,
 } from '../domain/Component';
 
+const COMPONENT_NAME: SearchTarget = { column: 'c.name', idColumn: 'c.id', fts: 'components_fts' };
+
 export class SQLiteComponentRepository implements ComponentRepository {
   async findPage(query: ComponentPageQuery, sort: string): Promise<Page<ComponentListItem>> {
     let qb = getKysely()
@@ -27,7 +35,7 @@ export class SQLiteComponentRepository implements ComponentRepository {
         'fl.name as fineness_name',
         newestImageIdSql('component', 'c.id').as('cover_id'),
       ]);
-    if (query.q) qb = qb.where(containsLike('c.name', query.q));
+    if (query.q) qb = qb.where(containsText(query.q, COMPONENT_NAME));
 
     const rows = await applyKeyset(qb, {
       column: 'c.name',
@@ -62,7 +70,7 @@ export class SQLiteComponentRepository implements ComponentRepository {
     let qb = getKysely()
       .selectFrom('components as c')
       .select(sql<number>`COUNT(*)`.as('n'));
-    if (q) qb = qb.where(containsLike('c.name', q));
+    if (q) qb = qb.where(containsText(q, COMPONENT_NAME));
     const row = await qb.executeTakeFirstOrThrow();
     return Number(row.n);
   }

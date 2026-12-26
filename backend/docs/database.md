@@ -36,6 +36,7 @@ Every `NNNN_name.ts` file in `migrations/` is a migration. They are applied in n
 | `0010_watering_history_id_index` | Rebuilds `idx_watering_history` as `plant_id, date DESC, id DESC` |
 | `0011_substrate_copy_on_use` | Adds `substrates.source_substrate_id` and `idx_substrates_user_source`. Gives every user with plants on another user's substrate a private copy (same name and mix, no photos) and repoints those plants. Fails when a cross-owner link remains |
 | `0012_image_url_index` | Creates `idx_images_url` on `images(image_url)`, used to find the owner of an uploaded file |
+| `0013_name_search_index` | Creates the trigram search indexes `plants_fts`, `species_fts`, `substrates_fts` and `components_fts` with their triggers, fills them from the existing rows and creates `idx_plants_species` |
 
 Add a schema change as a new numbered file; never edit an applied migration. Keep `schema.ts` in step.
 Migrations have no `down` step, so a rollback restores the backup taken before the upgrade. Take a copy of the database and the uploads
@@ -182,6 +183,7 @@ endpoints.
 | `idx_plants_user_name` | `plants` | `user_id, name COLLATE NOCASE, id`; own plants by name |
 | `idx_plants_public_created` | `plants` | `created_at DESC, id DESC` where `is_public = 1`; public plants, newest first |
 | `idx_plants_public_name` | `plants` | `name COLLATE NOCASE, id` where `is_public = 1`; public plants by name |
+| `idx_plants_species` | `plants` | `species_id` where `species_id IS NOT NULL`; own plants found by species name |
 | `idx_plants_substrate` | `plants` | `substrate_id` where `substrate_id IS NOT NULL`; plants using a substrate |
 | `idx_substrates_user_created` | `substrates` | `user_id, created_at DESC, id DESC`; own substrates, newest first |
 | `idx_substrates_user_name` | `substrates` | `user_id, name COLLATE NOCASE, id`; own substrates by name |
@@ -191,6 +193,17 @@ endpoints.
 | `idx_substrate_components_component` | `substrate_components` | `component_id`; substrates using a component |
 | `idx_components_name` | `components` | `name COLLATE NOCASE, id`; components by name |
 | `idx_watering_history` | `watering_records` | `plant_id, date DESC, id DESC`; history keyset paging and MAX/MIN date per plant without a sort |
+
+## Name search
+
+The `q` filter of the plant, substrate and component lists is a case-insensitive contains search (`LIKE`, which folds
+ASCII letters only). From three characters on, an FTS5 trigram table per searched name narrows the rows first and `LIKE`
+still decides, so the results do not depend on the index. Shorter queries use `LIKE` alone. Triggers keep the indexes
+current. A migration that rebuilds one of these tables must create its triggers again, and a bulk `INSERT OR REPLACE`
+must be followed by `INSERT INTO <name>_fts (<name>_fts) VALUES ('rebuild')`.
+
+A term that matches a large share of a very large table is slower with the index than without it (tens of
+milliseconds at 100,000 rows); rare terms are much faster.
 
 ## Reading related rows
 
