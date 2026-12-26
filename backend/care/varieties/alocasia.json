@@ -1,0 +1,272 @@
+{
+  "genus": "Alocasia",
+  "varieties": [
+    {
+      "match": ["black velvet"],
+      "species": "reginula",
+      "variety": "Black Velvet",
+      "sources": [
+        "https://www.botanicalboys.com/pages/care-guide-alocasia-reginula",
+        "https://www.aroidpedia.com/journal/alocasia-reginula"
+      ],
+      "notes": {
+        "water": {
+          "en": "Keep it evenly moist without waterlogging, watering when the top 2.5 cm feel dry, and less in winter.",
+          "de": "Halte sie gleichmäßig feucht ohne Staunässe: gießen, wenn die obersten 2,5 cm trocken sind, im Winter weniger.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-reginula"]
+        },
+        "humidity": {
+          "en": "About 60 to 70 percent suits it.",
+          "de": "Etwa 60 bis 70 Prozent sind passend.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-reginula"]
+        },
+        "fertilizer": {
+          "en": "Feed every two to three weeks in spring and summer and about once a month in winter.",
+          "de": "Im Frühling und Sommer alle zwei bis drei Wochen düngen, im Winter etwa einmal im Monat.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-reginula"]
+        }
+      }
+    },
+    {
+      "match": ["red secret"],
+      "species": "cuprea",
+      "variety": "Red Secret",
+      "sources": [
+        "https://www.aroidpedia.com/archive/alocasia-cuprea",
+        "https://www.rhs.org.uk/plants/915/alocasia-cuprea/details"
+      ],
+      "notes": {}
+    },
+    {
+      "match": ["dragon scale"],
+      "species": "baginda",
+      "variety": "Dragon Scale",
+      "sources": [
+        "https://www.aroidpedia.com/archive/alocasia-baginda",
+        "https://www.botanicalboys.com/pages/care-guide-alocasia-baginda"
+      ],
+      "notes": {
+        "water": {
+          "en": "Water when the top 2.5 cm are dry and do not let the pot dry out completely.",
+          "de": "Gieße, wenn die obersten 2,5 cm trocken sind, und lass den Topf nie ganz austrocknen.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-baginda"]
+        },
+        "humidity": {
+          "en": "About 60 to 70 percent suits it.",
+          "de": "Etwa 60 bis 70 Prozent sind passend.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-baginda"]
+        },
+        "temperature": {
+          "en": "Keep it at about 18 to 29 °C and not below 15 °C.",
+          "de": "Halte sie bei etwa 18 bis 29 °C und nicht unter 15 °C.",
+          "kind": "grower",
+          "sources": ["https://www.botanicalboys.com/pages/care-guide-alocasia-baginda"]
+        }
+      }
+    },
+    {
+      "match": ["silver dragon"],
+      "species": "baginda",
+      "variety": "Silver Dragon",
+      "sources": [
+        "https://www.aroidpedia.com/archive/alocasia-baginda",
+        "https://www.aroidpedia.com/journal/alocasia-baginda-silver-dragon"
+      ],
+      "notes": {
+        "humidity": {
+          "en": "In very dry air growth can stall and new leaves may stick. Still, damp air invites rot, so keep the air moving.",
+          "de": "Bei sehr trockener Luft kann das Wachstum stocken und neue Blätter bleiben stecken. Stehende feuchte Luft fördert Fäulnis, also für Luftbewegung sorgen.",
+          "kind": "grower",
+          "sources": ["https://www.aroidpedia.com/journal/alocasia-baginda-silver-dragon"]
+        }
+      }
+    },
+    {
+      "match": ["pink dragon"],
+      "species": "baginda",
+      "variety": "Pink Dragon",
+      "sources": [
+        "https://www.rhs.org.uk/plants/388779/alocasia-baginda-pink-dragon/details",
+        "https://www.rhs.org.uk/plants/524624/alocasia-pink-dragon/details"
+      ],
+      "notes": {
+        "temperature": {
+          "en": "The RHS advises keeping it above 15 °C.",
+          "de": "Die RHS rät, sie über 15 °C zu halten.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/388779/alocasia-baginda-pink-dragon/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a general liquid fertiliser every two to three weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei bis drei Wochen Flüssig-Universaldünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/388779/alocasia-baginda-pink-dragon/details"]
+        }
+      }
+    },
+    {
+      "match": ["polly", "amazonica"],
+      "species": null,
+      "variety": "Polly",
+      "sources": [
+        "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=250070",
+        "https://plants.ces.ncsu.edu/plants/alocasia-x-mortfontanensis/"
+      ],
+      "notes": {
+        "water": {
+          "en": "Missouri Botanical Garden advises keeping the soil consistently moist, with less water in winter.",
+          "de": "Der Missouri Botanical Garden rät, die Erde gleichmäßig feucht zu halten und im Winter weniger zu gießen.",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=250070"]
+        },
+        "substrate": {
+          "en": "An organically rich, soil-based mix may suit it better than a soilless one, as it holds moisture.",
+          "de": "Eine humose Mischung mit Erde eignet sich womöglich besser als erdefreies Substrat, weil sie Feuchtigkeit hält.",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=250070"]
+        }
+      }
+    },
+    {
+      "match": ["frydek", "freydek", "freydyk"],
+      "species": "micholitziana",
+      "variety": "Frydek",
+      "sources": [
+        "https://www.rhs.org.uk/plants/522537/alocasia-micholitziana-freydyk-v/details",
+        "https://www.aroidpedia.com/archive/alocasia-micholitziana-frydek"
+      ],
+      "notes": {
+        "temperature": {
+          "en": "The RHS advises keeping it above 15 °C.",
+          "de": "Die RHS rät, sie über 15 °C zu halten.",
+          "kind": "science",
+          "sources": [
+            "https://www.rhs.org.uk/plants/522537/alocasia-micholitziana-freydyk-v/details"
+          ]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a general liquid fertiliser every two to three weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei bis drei Wochen Flüssig-Universaldünger.",
+          "kind": "science",
+          "sources": [
+            "https://www.rhs.org.uk/plants/522537/alocasia-micholitziana-freydyk-v/details"
+          ]
+        },
+        "problems": {
+          "en": "Besides sap-sucking pests such as aphids, check for caterpillars.",
+          "de": "Neben Saugschädlingen wie Blattläusen auch auf Raupen achten.",
+          "kind": "science",
+          "sources": [
+            "https://www.rhs.org.uk/plants/522537/alocasia-micholitziana-freydyk-v/details"
+          ]
+        }
+      }
+    },
+    {
+      "match": ["jacklyn"],
+      "species": "tandurusa",
+      "variety": "Jacklyn",
+      "sources": [
+        "https://www.aroidpedia.com/journal/alocasia-tandurusa",
+        "https://www.healthyhouseplants.com/indoor-houseplants/alocasia-jacklyn-alocasia-tandurusa-care-guide/"
+      ],
+      "notes": {
+        "water": {
+          "en": "Keep it evenly moist, watering when the top 2.5 cm dry, and reduce in autumn and winter.",
+          "de": "Gleichmäßig feucht halten: gießen, wenn die obersten 2,5 cm trocken sind, im Herbst und Winter weniger.",
+          "kind": "grower",
+          "sources": [
+            "https://www.healthyhouseplants.com/indoor-houseplants/alocasia-jacklyn-alocasia-tandurusa-care-guide/"
+          ]
+        },
+        "humidity": {
+          "en": "60 to 80 percent is preferred.",
+          "de": "Am liebsten 60 bis 80 Prozent.",
+          "kind": "grower",
+          "sources": [
+            "https://www.healthyhouseplants.com/indoor-houseplants/alocasia-jacklyn-alocasia-tandurusa-care-guide/"
+          ]
+        }
+      }
+    },
+    {
+      "match": ["splash", "macrorrhiza splash", "macrorrhizos splash"],
+      "species": "macrorrhizos",
+      "variety": "Splash",
+      "sources": ["https://www.root-houseplants.com/shop/alocasia-macrorrhiza-splash-variegated/"],
+      "notes": {
+        "light": {
+          "en": "Bright indirect light keeps the splashes distinct; direct sun scorches and low light weakens the pattern.",
+          "de": "Helles indirektes Licht erhält die Flecken; direkte Sonne verbrennt, wenig Licht schwächt das Muster.",
+          "kind": "grower",
+          "sources": [
+            "https://www.root-houseplants.com/shop/alocasia-macrorrhiza-splash-variegated/"
+          ]
+        },
+        "water": {
+          "en": "Keep the mix consistently moist but not waterlogged, letting the top 2.5 to 5 cm dry slightly.",
+          "de": "Die Erde stetig feucht, aber nicht nass halten; die obersten 2,5 bis 5 cm dürfen leicht antrocknen.",
+          "kind": "grower",
+          "sources": [
+            "https://www.root-houseplants.com/shop/alocasia-macrorrhiza-splash-variegated/"
+          ]
+        }
+      }
+    }
+  ],
+  "species": {
+    "cuprea": {
+      "notes": {
+        "temperature": {
+          "en": "The RHS advises keeping it above 18 °C.",
+          "de": "Die RHS rät, sie über 18 °C zu halten.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/915/alocasia-cuprea/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a general liquid fertiliser every two to three weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei bis drei Wochen Flüssig-Universaldünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/915/alocasia-cuprea/details"]
+        }
+      }
+    },
+    "zebrina": {
+      "notes": {
+        "temperature": {
+          "en": "The RHS advises keeping it above 15 °C.",
+          "de": "Die RHS rät, sie über 15 °C zu halten.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/136827/alocasia-zebrina/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a general liquid fertiliser every two to three weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei bis drei Wochen Flüssig-Universaldünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/136827/alocasia-zebrina/details"]
+        }
+      }
+    },
+    "azlanii": {
+      "notes": {
+        "temperature": {
+          "en": "The RHS advises keeping it above 18 °C.",
+          "de": "Die RHS rät, sie über 18 °C zu halten.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/517752/alocasia-azlanii/details"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a general liquid fertiliser every two to three weeks from spring to autumn.",
+          "de": "Die RHS empfiehlt von Frühling bis Herbst alle zwei bis drei Wochen Flüssig-Universaldünger.",
+          "kind": "science",
+          "sources": ["https://www.rhs.org.uk/plants/517752/alocasia-azlanii/details"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "types": [
+    {
+      "key": "white",
+      "match": ["albo", "white"],
+      "label": {
+        "en": "white variegated",
+        "de": "weiß panaschiert"
+      },
+      "notes": {
+        "light": {
+          "en": "White variegated plants generally need more light, without strong direct sun. In Monstera deliciosa the variegated form also grows more slowly and stays smaller.",
+          "de": "Weiß panaschierte Pflanzen brauchen meist mehr Licht, aber keine starke direkte Sonne. Bei Monstera deliciosa wächst die panaschierte Form außerdem langsamer und bleibt kleiner.",
+          "kind": "science",
+          "sources": [
+            "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/",
+            "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=443344"
+          ]
+        },
+        "problems": {
+          "en": "White or cream tissue is delicate and can brown in strong sun or dry air. All-green shoots can grow faster and take over, especially in low light.",
+          "de": "Weißes oder cremefarbenes Gewebe ist empfindlich und kann bei starker Sonne oder trockener Luft braun werden. Rein grüne Triebe wachsen oft schneller und überwuchern den Rest, besonders bei wenig Licht.",
+          "kind": "grower",
+          "sources": [
+            "https://www.plantblueprint.com/the-lab/monstera-thai-constellation-care/",
+            "https://planthouseandgarden.com/philodendron-white-princess-care-guide/",
+            "https://www.plantblueprint.com/the-lab/syngonium-albo-care/"
+          ]
+        }
+      }
+    },
+    {
+      "key": "pink",
+      "match": ["pink"],
+      "label": {
+        "en": "pink variegated",
+        "de": "rosa panaschiert"
+      },
+      "notes": {
+        "light": {
+          "en": "Too little light reduces the pink (documented for Philodendron Pink Princess).",
+          "de": "Zu wenig Licht verringert das Rosa (belegt für Philodendron Pink Princess).",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
+        },
+        "problems": {
+          "en": "Stems that turn plain green can be cut out (documented for Philodendron Pink Princess).",
+          "de": "Rein grün gewordene Triebe kann man herausschneiden (belegt für Philodendron Pink Princess).",
+          "kind": "science",
+          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
+        }
+      }
+    },
+    {
+      "key": "yellow",
+      "match": ["aurea", "yellow"],
+      "label": {
+        "en": "yellow variegated",
+        "de": "gelb panaschiert"
+      },
+      "notes": {
+        "problems": {
+          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green.",
+          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden.",
+          "kind": "grower",
+          "sources": ["https://www.aroidpedia.com/archive/alocasia-micholitziana-frydek"]
+        }
+      }
+    },
+    {
+      "key": "mint",
+      "match": ["mint"],
+      "label": {
+        "en": "mint variegated",
+        "de": "mintfarben panaschiert"
+      },
+      "notes": {
+        "problems": {
+          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green.",
+          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden.",
+          "kind": "grower",
+          "sources": ["https://www.aroidpedia.com/archive/alocasia-micholitziana-frydek"]
+        }
+      }
+    },
+    {
+      "key": "variegated",
+      "match": ["variegata", "variegated", "varigata", "variegiert"],
+      "label": {
+        "en": "variegated",
+        "de": "panaschiert"
+      },
+      "notes": {
+        "light": {
+          "en": "Variegated plants generally need more light than plain green ones; this source refers to Monstera deliciosa.",
+          "de": "Panaschierte Pflanzen brauchen in der Regel mehr Licht als rein grüne; die Quelle bezieht sich auf Monstera deliciosa.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"]
+        },
+        "problems": {
+          "en": "Variegation can be unstable: shoots or offsets may come out green, white or variegated.",
+          "de": "Die Panaschierung kann instabil sein: Triebe oder Kindel wachsen grün, weiß oder panaschiert.",
+          "kind": "grower",
+          "sources": ["https://variegated.co/alocasia-macrorrhizos-variegata/"]
+        }
+      }
+    }
+  ]
+}

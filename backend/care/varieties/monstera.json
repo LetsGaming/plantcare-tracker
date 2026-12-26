@@ -1,0 +1,64 @@
+{
+  "genus": "Monstera",
+  "varieties": [
+    {
+      "match": ["thai constellation"],
+      "species": "deliciosa",
+      "variety": "Thai Constellation",
+      "sources": [
+        "https://www.rhs.org.uk/plants/520520/monstera-deliciosa-thai-constellation-v/details",
+        "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+      ],
+      "notes": {
+        "light": {
+          "en": "As a variegated form it needs more light than a green Monstera deliciosa, without harsh direct sun.",
+          "de": "Als panaschierte Form braucht sie mehr Licht als eine grüne Monstera deliciosa, aber keine pralle Sonne.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"]
+        },
+        "fertilizer": {
+          "en": "The RHS suggests a balanced liquid feed once a month while it is growing.",
+          "de": "Die RHS empfiehlt während des Wachstums einmal im Monat ausgewogenen Flüssigdünger.",
+          "kind": "science",
+          "sources": [
+            "https://www.rhs.org.uk/plants/520520/monstera-deliciosa-thai-constellation-v/details"
+          ]
+        },
+        "problems": {
+          "en": "The cream parts are delicate and can turn brown in strong sun or dry air. All-green shoots are a sign of reversion.",
+          "de": "Die cremefarbenen Stellen sind empfindlich und werden bei starker Sonne oder trockener Luft schnell braun. Rein grüne Triebe zeigen eine Rückmutation an.",
+          "kind": "grower",
+          "sources": ["https://www.plantblueprint.com/the-lab/monstera-thai-constellation-care/"]
+        }
+      }
+    }
+  ],
+  "species": {
+    "adansonii": {
+      "notes": {
+        "water": {
+          "en": "NC State advises keeping the mix moist but well drained.",
+          "de": "NC State rät, die Erde feucht, aber gut durchlässig zu halten.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/monstera-adansonii/"]
+        }
+      }
+    },
+    "siltepecana": {
+      "notes": {
+        "humidity": {
+          "en": "40 to 60 percent is suggested; drier air browns the leaf tips.",
+          "de": "Empfohlen werden 40 bis 60 Prozent; trockenere Luft bräunt die Blattspitzen.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/monstera-siltepecana/"]
+        },
+        "light": {
+          "en": "Trailing plants keep the small silvery juvenile leaves; with a support it forms larger, greener leaves with holes.",
+          "de": "Hängend bleiben die kleinen silbrigen Jugendblätter erhalten; an einer Stütze bildet sie größere, grünere Blätter mit Löchern.",
+          "kind": "science",
+          "sources": ["https://plants.ces.ncsu.edu/plants/monstera-siltepecana/"]
+        }
+      }
+    }
+  }
+}
