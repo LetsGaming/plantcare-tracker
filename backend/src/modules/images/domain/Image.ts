@@ -75,7 +75,8 @@ export interface ImageRepository {
     uploadDate?: number,
     meta?: ImageVariantMeta,
   ): Promise<number>;
-  update(imageId: number, fields: UpdateImageDTO): Promise<void>;
+  /** False when the row is gone or no longer points at `expectedUrl`. */
+  update(imageId: number, fields: UpdateImageDTO, expectedUrl?: string): Promise<boolean>;
   delete(imageId: number): Promise<void>;
   deleteByEntity(entityType: EntityType, entityId: number): Promise<ImageRecord[]>;
 }

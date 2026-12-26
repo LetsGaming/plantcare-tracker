@@ -67,7 +67,7 @@ const makeMockRepo = (): ImageRepository => ({
   findById: vi.fn().mockResolvedValue(null),
   countByEntity: vi.fn().mockResolvedValue(0),
   create: vi.fn().mockResolvedValue(10),
-  update: vi.fn().mockResolvedValue(undefined),
+  update: vi.fn().mockResolvedValue(true),
   delete: vi.fn().mockResolvedValue(undefined),
   deleteByEntity: vi.fn().mockResolvedValue([]),
 });
@@ -399,6 +399,22 @@ describe('imageUseCases.update', () => {
     expect(onStored).not.toHaveBeenCalled();
   });
 
+  it('drops its own files when another replace already swapped the photo', async () => {
+    const repo = makeMockRepo();
+    const storage = makeMockStorage();
+    const { policy } = makeAllowAll();
+    asMock(repo.findById).mockResolvedValue(makeImage());
+    asMock(repo.update).mockResolvedValue(false);
+    const onStored = vi.fn();
+
+    await expect(
+      useCases({ repo, storage, access: policy, onStored }).update({ actor, imageId: 10, file }),
+    ).rejects.toThrow(ConflictError);
+    expect(storage.remove).toHaveBeenCalledTimes(1);
+    expect(storage.remove).toHaveBeenCalledWith('plant', 'new-ef01.webp', 1);
+    expect(onStored).not.toHaveBeenCalled();
+  });
+
   it('deletes the old file only AFTER the database points at the new one', async () => {
     const repo = makeMockRepo();
     const storage = makeMockStorage();
@@ -418,14 +434,18 @@ describe('imageUseCases.update', () => {
     // New file processed under the EXISTING entity type
     expect(storage.processUpload).toHaveBeenCalledWith(file, 'plant');
     // DB update carries the new URL
-    expect(repo.update).toHaveBeenCalledWith(10, {
-      imageUrl: '/uploads/plant/new-ef01.webp',
-      uploadDate: undefined,
-      width: 1024,
-      height: 768,
-      placeholder: '#336699',
-      variants: 1,
-    });
+    expect(repo.update).toHaveBeenCalledWith(
+      10,
+      {
+        imageUrl: '/uploads/plant/new-ef01.webp',
+        uploadDate: undefined,
+        width: 1024,
+        height: 768,
+        placeholder: '#336699',
+        variants: 1,
+      },
+      existing.url,
+    );
     // Old file removed (with its variants), and strictly after the DB update
     expect(storage.remove).toHaveBeenCalledWith('plant', existing.url, 1);
     const updateOrder = asMock(repo.update).mock.invocationCallOrder[0];
@@ -469,7 +489,11 @@ describe('imageUseCases.update', () => {
       date: 1717236000000,
     });
 
-    expect(repo.update).toHaveBeenCalledWith(10, { imageUrl: undefined, uploadDate: 1717236000 });
+    expect(repo.update).toHaveBeenCalledWith(
+      10,
+      { imageUrl: undefined, uploadDate: 1717236000 },
+      undefined,
+    );
     expect(storage.processUpload).not.toHaveBeenCalled();
     expect(storage.remove).not.toHaveBeenCalled();
   });

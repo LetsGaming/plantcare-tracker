@@ -83,7 +83,7 @@ export class SQLiteImageRepository implements ImageRepository {
     return Number(result.insertId);
   }
 
-  async update(imageId: number, fields: UpdateImageDTO): Promise<void> {
+  async update(imageId: number, fields: UpdateImageDTO, expectedUrl?: string): Promise<boolean> {
     const changes: Updateable<ImagesTable> = {};
     if (fields.imageUrl !== undefined) changes.image_url = fields.imageUrl;
     if (fields.uploadDate !== undefined) changes.upload_date = fields.uploadDate;
@@ -91,15 +91,24 @@ export class SQLiteImageRepository implements ImageRepository {
     if (fields.height !== undefined) changes.height = fields.height;
     if (fields.placeholder !== undefined) changes.placeholder = fields.placeholder;
     if (fields.variants !== undefined) changes.variants = fields.variants;
-    if (!Object.keys(changes).length) return;
-    await getKysely()
+    if (!Object.keys(changes).length) return true;
+    return getKysely()
       .transaction()
       .execute(async (trx) => {
+        if (expectedUrl !== undefined) {
+          const current = await trx
+            .selectFrom('images')
+            .select('image_url')
+            .where('id', '=', imageId)
+            .executeTakeFirst();
+          if (!current || toPublicImageUrl(current.image_url) !== expectedUrl) return false;
+        }
         await trx.updateTable('images').set(changes).where('id', '=', imageId).execute();
         // The vector describes the old file; without a row the embedding backfill picks the image up.
         if (fields.imageUrl !== undefined) {
           await trx.deleteFrom('image_embeddings').where('image_id', '=', imageId).execute();
         }
+        return true;
       });
   }
 

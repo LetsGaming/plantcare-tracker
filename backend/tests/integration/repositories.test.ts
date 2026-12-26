@@ -414,6 +414,17 @@ describe('SQLiteImageRepository', () => {
   });
 });
 
+describe('SQLiteImageRepository conditional replace', () => {
+  it('swaps the file only while the row still points at the expected one', async () => {
+    const id = await images.create('plant', 987, '/uploads/plant/first.webp');
+    const before = (await images.findById(id))!.url;
+
+    expect(await images.update(id, { imageUrl: '/uploads/plant/second.webp' }, before)).toBe(true);
+    expect(await images.update(id, { imageUrl: '/uploads/plant/third.webp' }, before)).toBe(false);
+    expect((await images.findById(id))!.url).toContain('/uploads/plant/second.webp');
+  });
+});
+
 describe('SQLiteImageEntityLookup', () => {
   it('resolves owner and visibility per entity type', async () => {
     const lookup = new SQLiteImageEntityLookup();

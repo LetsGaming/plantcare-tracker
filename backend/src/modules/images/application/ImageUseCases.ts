@@ -165,7 +165,12 @@ export const imageUseCases = ({
     }
 
     try {
-      await repo.update(input.imageId, { imageUrl: newUrl, uploadDate, ...newMeta });
+      const applied = await repo.update(
+        input.imageId,
+        { imageUrl: newUrl, uploadDate, ...newMeta },
+        newUrl ? existing.url : undefined,
+      );
+      if (!applied) throw new ConflictError('This photo was changed in the meantime');
     } catch (err) {
       if (processed) {
         await storage.remove(existing.entityType, processed.filename, processed.variants);
