@@ -39,7 +39,7 @@ src/
   App.vue, main.ts, components/SideMenu.vue (with its Menu* parts), views/TabsPage.vue   app shell
 ```
 
-Features: `plants` (with the care guide, `moreInfo`), `watering` (records, calendar, watering round,
+Features: `plants` (with the care guide, `care`), `watering` (records, calendar, watering round,
 recognition), `substrates`, `components` (substrate component catalogue), `sales`, `admin`,
 `account`.
 
@@ -69,7 +69,7 @@ Each layer is a folder inside a feature, and inside `shared/` when several featu
 | Mappers | `mapping/` | Transform V2 API responses to frontend types |
 | Types | `types/*.d.ts` | TypeScript interfaces for both API and frontend |
 | ApiUtils | `shared/utils/apiUtils.ts` | Fetch wrapper, error handling, SSE streams |
-| Utils | `utils/` | Dates, search, config, `requestFeedback` (error toast wrapper), `markdown` (guide renderer) |
+| Utils | `utils/` | Dates, search, config, `requestFeedback` (error toast wrapper) |
 
 Dependencies point downwards only. The transport (`ApiUtils`) never imports a store: the
 session store hands it a refresh/teardown bridge at startup (`ApiUtils.configureAuth`).
@@ -77,8 +77,8 @@ session store hands it a refresh/teardown bridge at startup (`ApiUtils.configure
 
 ## Store pattern
 
-Every collection store (`plants`, `substrates`, `components`, `watering`, `sales`,
-`moreInfo`) follows the same shape:
+Every collection store (`plants`, `substrates`, `components`, `watering`, `sales`)
+follows the same shape:
 
 ```
 state:    items (or a dictionary), status: idle | loading | ready | error, fetchedAt
@@ -146,7 +146,7 @@ session down through an injected redirect.
 
 ## SSE Streaming
 
-Sales and MoreInfo data arrive via Server-Sent Events:
+Sales data arrives via Server-Sent Events:
 
 ```
 1. POST /auth/ticket           → { ticket: string }  (no body required in V2)
@@ -156,11 +156,8 @@ Sales and MoreInfo data arrive via Server-Sent Events:
 5. EventSource closed
 ```
 
-MoreInfo follows the same pattern with `{ type: "link"|"ai_chunk", value }` events and a `done`
-event with `{ status: "completed" }`. The stores accumulate a **draft** while a stream runs
-(`incoming` for sales, `drafts` for more-info) and commit it on `done`. A failed stream leaves the
-previous data untouched and never persists partial results. AI text is HTML-escaped by
-`features/plants/utils/markdown.ts` before it is rendered.
+The sales store accumulates a draft (`incoming`) while the stream runs and commits it on `done`. A failed
+stream leaves the previous data untouched and never persists partial results.
 
 ## Error Handling
 

@@ -7,7 +7,7 @@ installable PWA on phones and desktops, in German and English, in light and dark
 
 - A list of your plants with a watering line on every card, thirstiest first, and a Public tab for shared plants.
 - Plant detail with a watering status band: last watered, rhythm, and a "Jetzt gießen" button with Undo.
-- Watering calendar with fertilizer markers, photo gallery, substrate, and a streamed AI care guide.
+- Watering calendar with fertilizer markers, photo gallery, substrate, and a care guide with its sources and shop links.
 - Substrates mixed from components (with a composition chart), and a component catalogue managed by admins.
 - Sales from several shops with prices, discounts and a price history; admin screens for scraper health.
 - Reminders and categories in a side-menu calendar, profile editing, guest mode (read-only).
@@ -36,7 +36,7 @@ Settings are `VITE_*` variables in `frontend/.env` (`VITE_API_URL`, `VITE_APP_TI
 settings after updates without touching your values; every setting has a default. The Docker image builds with
 the relative `/api/v2`.
 
-For a complete local stack with mock data (backend with mocked shops and AI guide, seeded accounts), run from
+For a complete local stack with mock data (backend with mocked shops and link sources, seeded accounts), run from
 the repository root:
 
 ```bash

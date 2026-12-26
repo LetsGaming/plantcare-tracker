@@ -184,18 +184,11 @@ Sale times (`sale_first_seen_at`, `sale_scraped_at`) are epoch milliseconds. The
 
 ---
 
-## More Info: `/api/v2/more-info` (SSE)
+## Care: `/api/v2/care`
 
-```
-GET /api/v2/more-info?ticket=<ticket>&plantName=<name>&lang=<lang>
-// plantName is required and limited to 100 characters (JSON 400 otherwise)
-```
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `?species=<name>&lang=<lang>` | `{ data: CareProfile \| null }`, shapes in `features/plants/types/care.ts` |
+| GET | `/links?species=<name>` | `{ data: { links: [{ source, sourceName, url, title, price?, onSale? }] } }` |
 
-### Stream events
-
-| Event name | Data shape | Description |
-|------------|------------|-------------|
-| `message` | `{ type: "link", value: string }` | External resource link |
-| `message` | `{ type: "ai_chunk", value: string }` | Markdown text chunk |
-| `done` | `{ status: "completed" }` | Stream complete |
-| `error` | `{ message: string }` | Stream error |
+See the backend API reference for the fields.
