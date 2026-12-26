@@ -17,6 +17,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 import PlantSubstrate from "@/features/plants/components/PlantSubstrate.vue";
 import PlantStates from "@/features/plants/components/PlantStates.vue";
 import GalleryTile from "@/features/plants/components/GalleryTile.vue";
+import { careLink } from "./careFixtures";
 import CareLinks from "@/features/plants/components/CareLinks.vue";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { sourceLabel } from "@/features/plants/utils/careText";
@@ -91,5 +92,35 @@ describe("care links", () => {
   it("labels a source by site and page, and shows an unreadable one as it is", () => {
     expect(sourceLabel("https://www.example.org/")).toBe("example.org");
     expect(sourceLabel("not a url")).toBe("not a url");
+  });
+});
+
+describe("care link matches", () => {
+  const mountLinks = (links: ReturnType<typeof careLink>[]) =>
+    mount(CareLinks, {
+      props: { links, status: "ready" as const },
+      global: { stubs: { IonButton: true, IonSpinner: true, IonIcon: true } },
+    });
+
+  it("lists exact hits first and heads the related ones as not the exact plant", () => {
+    const wrapper = mountLinks([
+      careLink({ url: "https://a.example/1", title: "Cousin", match: "related" }),
+      careLink({ url: "https://a.example/2", title: "Mine", match: "exact" }),
+    ]);
+    const html = wrapper.html();
+    expect(html.indexOf("Mine")).toBeLessThan(html.indexOf("care.links.related"));
+    expect(html.indexOf("care.links.related")).toBeLessThan(html.indexOf("Cousin"));
+  });
+
+  it("treats a link without a match as exact", () => {
+    const wrapper = mountLinks([careLink()]);
+    expect(wrapper.findAll(".link")).toHaveLength(1);
+    expect(wrapper.text()).not.toContain("care.links.related");
+  });
+
+  it("heads related links also when there is no exact hit", () => {
+    const wrapper = mountLinks([careLink({ match: "related" })]);
+    expect(wrapper.find("h4").text()).toBe("care.links.related");
+    expect(wrapper.findAll(".link")).toHaveLength(1);
   });
 });

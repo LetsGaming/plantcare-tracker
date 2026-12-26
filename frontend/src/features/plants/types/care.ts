@@ -78,6 +78,8 @@ export interface CareLink {
   sourceName: string;
   url: string;
   title: string;
+  /** Absent in older answers, which only held exact hits. */
+  match?: "exact" | "related";
   price?: number;
   onSale?: boolean;
 }

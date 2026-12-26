@@ -141,6 +141,7 @@ export default {
   "care.links.loading": "Looking for links...",
   "care.links.find": "Look for links",
   "care.links.error": "The links could not be loaded",
+  "care.links.related": "Related, not your exact plant",
   "care.links.none": "No link found for this plant.",
   "care.links.on_sale": "On sale: {price}",
   "care.links.new_tab": "Opens in a new tab",

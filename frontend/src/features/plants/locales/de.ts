@@ -143,6 +143,7 @@ export default {
   "care.links.loading": "Links werden gesucht...",
   "care.links.find": "Links suchen",
   "care.links.error": "Die Links konnten nicht geladen werden",
+  "care.links.related": "Verwandt, nicht genau deine Pflanze",
   "care.links.none": "Kein Link für diese Pflanze gefunden.",
   "care.links.on_sale": "Im Angebot: {price}",
   "care.links.new_tab": "Öffnet in einem neuen Tab",
