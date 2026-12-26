@@ -2,14 +2,16 @@
   <section class="guide" :aria-labelledby="headingId">
     <h2 :id="headingId" class="guide-title">{{ t("care.title") }}</h2>
 
-    <p v-if="!species" class="guide-empty">{{ t("care.no_species") }}</p>
+    <p v-if="!species" class="guide-empty">
+      {{ t(subject ? "care.by_name" : "care.no_species") }}
+    </p>
 
     <div class="guide-status-row" :class="{ 'is-idle': !statusText }">
       <p class="guide-status" role="status">
         <ion-spinner v-if="status === 'loading'" name="dots" aria-hidden="true" />
         {{ statusText }}
       </p>
-      <ion-button v-if="species && status === 'idle'" size="small" fill="outline" @click="load()">
+      <ion-button v-if="subject && status === 'idle'" size="small" fill="outline" @click="load()">
         {{ t("careGuide.show") }}
       </ion-button>
     </div>
@@ -54,7 +56,7 @@ import GuideNote from "@/features/plants/components/GuideNote.vue";
 import CareSections from "@/features/plants/components/CareSections.vue";
 import CareNature from "@/features/plants/components/CareNature.vue";
 import CareLinks from "@/features/plants/components/CareLinks.vue";
-import type { CareLink, CareProfile } from "@/features/plants/types/care";
+import type { CareLink, CareProfile, CareSubject } from "@/features/plants/types/care";
 
 type GuideStatus = "idle" | "loading" | "error" | "ready";
 
@@ -67,6 +69,7 @@ export default defineComponent({
   components: { IonButton, IonSpinner, GuideNote, CareSections, CareNature, CareLinks },
   props: {
     species: { type: String as PropType<string | null>, default: null },
+    name: { type: String, default: "" },
   },
   data() {
     return {
@@ -85,17 +88,25 @@ export default defineComponent({
     this.reset();
   },
   watch: {
-    species() {
+    subjectKey() {
       void this.showCached();
     },
   },
   computed: {
     ...mapState(useCareStore, ["entryFor"]),
+    subject(): CareSubject | null {
+      const species = this.species?.trim() ?? "";
+      const name = this.name.trim();
+      return species || name ? { species, name } : null;
+    },
+    subjectKey(): string {
+      return JSON.stringify(this.subject);
+    },
     profile(): CareProfile | null {
-      return (this.species && this.entryFor(this.species)?.profile) || null;
+      return (this.subject && this.entryFor(this.subject)?.profile) || null;
     },
     links(): CareLink[] {
-      return (this.species && this.entryFor(this.species)?.links) || [];
+      return (this.subject && this.entryFor(this.subject)?.links) || [];
     },
     statusText(): string {
       if (this.status === "loading") return this.t("care.loading");
@@ -121,11 +132,12 @@ export default defineComponent({
     async showCached() {
       this.reset();
       const token = this.loadToken;
-      if (!this.species) return;
-      const cached = await this.loadCached(this.species);
+      const { subject } = this;
+      if (!subject) return;
+      const cached = await this.loadCached(subject);
       if (token !== this.loadToken || !cached) return;
       this.status = "ready";
-      if (this.entryFor(this.species)?.links) this.linksStatus = "ready";
+      if (this.entryFor(subject)?.links) this.linksStatus = "ready";
     },
     async load(force = false) {
       this.reset();
@@ -133,7 +145,7 @@ export default defineComponent({
       this.status = "loading";
       void this.loadLinks(force);
       try {
-        await this.fetchProfile(this.species as string, { force });
+        await this.fetchProfile(this.subject as CareSubject, { force });
         if (token !== this.loadToken) return;
         this.status = "ready";
         this.showDoneNotice();
@@ -146,7 +158,7 @@ export default defineComponent({
       const token = this.loadToken;
       this.linksStatus = "loading";
       try {
-        await this.fetchLinks(this.species as string, { force });
+        await this.fetchLinks(this.subject as CareSubject, { force });
         if (token === this.loadToken) this.linksStatus = "ready";
       } catch (error) {
         console.error("Failed to load the plant links:", error);

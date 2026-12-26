@@ -20,7 +20,7 @@ vi.mock("@/shared/services/general/LocalizationService", () => ({
 }));
 
 import CareGuide from "@/features/plants/components/CareGuide.vue";
-import { useCareStore, type CareEntry } from "@/features/plants/stores/care";
+import { careKey, useCareStore, type CareEntry } from "@/features/plants/stores/care";
 import { careLink, careProfile } from "./careFixtures";
 
 const settle = async () => {
@@ -37,6 +37,7 @@ const entry = (over: Partial<CareEntry> = {}): CareEntry => ({
 
 const mountGuide = async ({
   species = "Monstera deliciosa" as string | null,
+  name = "Monty",
   loaded = entry(),
   cached = false,
   profileFails = false,
@@ -44,7 +45,7 @@ const mountGuide = async ({
 } = {}) => {
   const pinia = createTestingPinia({ createSpy: vi.fn, stubActions: true });
   const store = useCareStore(pinia);
-  const commit = () => (store.entries[`en:${species}`] = loaded);
+  const commit = () => (store.entries[careKey({ species: species ?? "", name })] = loaded);
   vi.mocked(store.loadCached).mockImplementation(async () => {
     if (cached) commit();
     return cached;
@@ -57,7 +58,7 @@ const mountGuide = async ({
     if (linksFail) throw new Error("down");
   });
   const wrapper = mount(CareGuide, {
-    props: { species },
+    props: { species, name },
     global: {
       plugins: [pinia],
       stubs: {
@@ -70,6 +71,8 @@ const mountGuide = async ({
   await settle();
   return { wrapper, store };
 };
+
+const SUBJECT = { species: "Monstera deliciosa", name: "Monty" };
 
 type Wrapper = Awaited<ReturnType<typeof mountGuide>>["wrapper"];
 const button = (wrapper: Wrapper, text: string) =>
@@ -88,8 +91,8 @@ describe("CareGuide", () => {
     expect(store.loadProfile).not.toHaveBeenCalled();
     expect(store.loadLinks).not.toHaveBeenCalled();
     await show(wrapper);
-    expect(store.loadProfile).toHaveBeenCalledWith("Monstera deliciosa", { force: false });
-    expect(store.loadLinks).toHaveBeenCalledWith("Monstera deliciosa", { force: false });
+    expect(store.loadProfile).toHaveBeenCalledWith(SUBJECT, { force: false });
+    expect(store.loadLinks).toHaveBeenCalledWith(SUBJECT, { force: false });
     expect(button(wrapper, "careGuide.show")).toBeUndefined();
   });
 
@@ -98,10 +101,28 @@ describe("CareGuide", () => {
     expect(section(wrapper, "light").text()).toContain("Bright light.");
   });
 
-  it("asks for a species when the plant has none", async () => {
-    const { wrapper } = await mountGuide({ species: null });
+  it("asks for a species when the plant has neither species nor name", async () => {
+    const { wrapper } = await mountGuide({ species: null, name: "" });
     expect(wrapper.text()).toContain("care.no_species");
     expect(button(wrapper, "careGuide.show")).toBeUndefined();
+  });
+
+  it("goes by the name when the species is empty", async () => {
+    const { wrapper, store } = await mountGuide({ species: null, name: "Hoya kerrii" });
+    expect(wrapper.text()).toContain("care.by_name");
+    await show(wrapper);
+    expect(store.loadProfile).toHaveBeenCalledWith(
+      { species: "", name: "Hoya kerrii" },
+      { force: false },
+    );
+  });
+
+  it("starts over for another name", async () => {
+    const { wrapper } = await mountGuide();
+    await show(wrapper);
+    await wrapper.setProps({ name: "Fenster" });
+    await settle();
+    expect(button(wrapper, "careGuide.show")).toBeDefined();
   });
 
   it("shows every section with its sources reachable", async () => {
@@ -195,7 +216,7 @@ describe("CareGuide", () => {
     await show(wrapper);
     expect(wrapper.find('[role="alert"]').text()).toContain("care.error");
     await button(wrapper, "state.retry")!.trigger("click");
-    expect(store.loadProfile).toHaveBeenLastCalledWith("Monstera deliciosa", { force: true });
+    expect(store.loadProfile).toHaveBeenLastCalledWith(SUBJECT, { force: true });
   });
 
   it("keeps the profile when only the links fail", async () => {

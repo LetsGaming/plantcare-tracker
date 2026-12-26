@@ -77,6 +77,7 @@ export default {
   "care.ready": "Pflegeanleitung geladen",
   "care.error": "Pflegeanleitung konnte nicht geladen werden",
   "care.no_species": "Trage für diese Pflanze eine Art ein, um Pflegehinweise und Links zu sehen.",
+  "care.by_name": "Keine Art eingetragen, darum richtet sich die Anleitung nach dem Pflanzennamen.",
   "care.no_profile": "Für diese Pflanze gibt es noch kein Pflegeprofil.",
   "care.note": "Eigene Zusammenfassungen der Quellen, die unter jedem Abschnitt stehen.",
   "care.no_source": "Dafür gibt es keine verlässliche Quelle.",
@@ -138,7 +139,7 @@ export default {
   "care.links.loading": "Links werden gesucht...",
   "care.links.find": "Links suchen",
   "care.links.error": "Die Links konnten nicht geladen werden",
-  "care.links.none": "Kein Link für diese Art gefunden.",
+  "care.links.none": "Kein Link für diese Pflanze gefunden.",
   "care.links.on_sale": "Im Angebot: {price}",
   "care.links.new_tab": "Öffnet in einem neuen Tab",
   "care.links.disclaimer":

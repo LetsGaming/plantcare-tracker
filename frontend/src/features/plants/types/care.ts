@@ -11,6 +11,12 @@ export const CARE_FIELD_KEYS = [
 
 export type CareFieldKey = (typeof CARE_FIELD_KEYS)[number];
 
+/** What the plant is looked up by. The species may be empty: the name can start with a genus. */
+export interface CareSubject {
+  species: string;
+  name: string;
+}
+
 export interface CareField {
   /** Null means there is no reliable source. */
   text: string | null;

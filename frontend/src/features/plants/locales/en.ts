@@ -75,6 +75,7 @@ export default {
   "care.ready": "Care guide loaded",
   "care.error": "The care guide could not be loaded",
   "care.no_species": "Add a species to this plant to see care advice and links.",
+  "care.by_name": "No species set, so the guide goes by the plant name.",
   "care.no_profile": "There is no care profile for this plant yet.",
   "care.note": "Summaries of the sources listed under each section, in our own words.",
   "care.no_source": "No reliable source for this.",
@@ -136,7 +137,7 @@ export default {
   "care.links.loading": "Looking for links...",
   "care.links.find": "Look for links",
   "care.links.error": "The links could not be loaded",
-  "care.links.none": "No link found for this species.",
+  "care.links.none": "No link found for this plant.",
   "care.links.on_sale": "On sale: {price}",
   "care.links.new_tab": "Opens in a new tab",
   "care.links.disclaimer":
