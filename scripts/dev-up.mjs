@@ -8,7 +8,8 @@
  * checkout never collide. Pair every dev-up with `node scripts/dev-down.mjs --id <id>`.
  *
  * Usage: node scripts/dev-up.mjs [--id <name>] [--user <name>] [--no-seed] [--loggedout]
- *   --user      account the printed client url logs in as (admin, grower or newbie; default grower)
+ *   --user      account the printed client url logs in as (admin, grower, collector or newbie;
+ *               default grower)
  *   --no-seed   start with an empty database
  *   --loggedout print a plain url so the login flow can be exercised
  *
@@ -21,7 +22,8 @@ import {
   API_PATH,
   DEV_PASSWORD,
   getFreePort,
-  killPid,
+  isSessionRunning,
+  killSessionProcess,
   parseArgs,
   repoRoot,
   sessionPaths,
@@ -43,6 +45,9 @@ const main = async () => {
     throw new Error(`Unknown --user "${user}". Seeded users: ${USERS.map((u) => u.username).join(", ")}`);
   }
 
+  if (isSessionRunning(id)) {
+    throw new Error(`Session "${id}" is still running. Stop it with: node scripts/dev-down.mjs --id ${id}`);
+  }
   // A previous run under this id may have died before dev-down ran.
   fs.rmSync(dataDir, { recursive: true, force: true });
   fs.rmSync(logDir, { recursive: true, force: true });
@@ -65,8 +70,8 @@ const main = async () => {
   // Stops what this run started, so a failed start leaves no orphaned servers behind.
   const fail = (message) => {
     console.error(`[dev-up:${id}] ${message}`);
-    killPid(session.clientPid, "frontend", log);
-    killPid(session.backendPid, "backend", log);
+    killSessionProcess(session.clientPid, id, "frontend", log);
+    killSessionProcess(session.backendPid, id, "backend", log);
     process.exit(1);
   };
   const dbPath = path.join(dataDir, "plantcare.db");
@@ -77,6 +82,7 @@ const main = async () => {
   const backend = spawnBackground(path.join(repoRoot, "backend", "node_modules", "tsx", "dist", "cli.mjs"), ["src/tools/devServer.ts"], {
     cwd: path.join(repoRoot, "backend"),
     logFile: backendLog,
+    sessionId: id,
     env: {
       ...process.env,
       NODE_ENV: "development",
@@ -95,7 +101,7 @@ const main = async () => {
   session.backendPid = backend.pid;
   persist();
 
-  if (!(await waitForHttp(`http://127.0.0.1:${backendPort}${API_PATH}/health`, STARTUP_TIMEOUT_MS))) {
+  if (!(await waitForHttp(`http://127.0.0.1:${backendPort}${API_PATH}/health/ready`, STARTUP_TIMEOUT_MS))) {
     fail(`backend did not respond in time, see ${backendLog}`);
   }
   log("backend ready");
@@ -119,6 +125,7 @@ const main = async () => {
     {
       cwd: path.join(repoRoot, "frontend"),
       logFile: clientLog,
+      sessionId: id,
       env: { ...process.env, VITE_API_URL: apiUrl },
     },
   );

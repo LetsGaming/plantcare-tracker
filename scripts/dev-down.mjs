@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Stops the backend and frontend that dev-up started for one --id (by recorded pid only) and
- * deletes that id's data and log directories. Never touches another id.
+ * Stops the backend and frontend that dev-up started for one --id (by recorded pid, and only while
+ * that pid still runs for the id) and deletes that id's data and log directories. Never touches
+ * another id.
  *
  * Usage: node scripts/dev-down.mjs [--id <name>]
  */
 import fs from "node:fs";
-import { killPid, parseArgs, readSession, sessionPaths } from "./dev/lib/session.mjs";
+import { killSessionProcess, parseArgs, readSession, sessionPaths } from "./dev/lib/session.mjs";
 
 const { id } = parseArgs(process.argv.slice(2));
 const log = (message) => console.log(`[dev-down:${id}] ${message}`);
@@ -14,8 +15,8 @@ const { dataDir, logDir, sessionFile } = sessionPaths(id);
 
 if (fs.existsSync(sessionFile)) {
   const session = readSession(id);
-  killPid(session.clientPid, "frontend", log);
-  killPid(session.backendPid, "backend", log);
+  killSessionProcess(session.clientPid, id, "frontend", log);
+  killSessionProcess(session.backendPid, id, "backend", log);
 } else {
   log("no session file, nothing to stop");
 }

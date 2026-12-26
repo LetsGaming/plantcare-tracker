@@ -12,7 +12,7 @@ node scripts/dev-up.mjs --id <short-session-name>      # start, seed, print the 
 node scripts/dev-down.mjs --id <short-session-name>    # stop exactly that session and delete its state
 ```
 
-Options: `--user admin|grower|newbie` (account of the printed url), `--no-seed`, `--loggedout`.
+Options: `--user admin|grower|collector|newbie` (account of the printed url), `--no-seed`, `--loggedout`.
 Accounts all use the password `DevPass123!`; the guest is the "continue as guest" button.
 
 The backend runs `backend/src/tools/devServer.ts`: the real app with mocked shop scrapers
