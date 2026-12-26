@@ -14,6 +14,7 @@ export const plantFields = (isPublic: boolean, selectedName?: string): FormField
     type: "input",
     modelKey: "species",
     label: "plant.field.species",
+    hint: "plant.field.species_hint",
     autocapitalize: "words",
     maxlength: NAME_MAX_LENGTH,
     enterkeyhint: "next",

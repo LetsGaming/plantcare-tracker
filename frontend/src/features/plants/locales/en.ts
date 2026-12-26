@@ -33,6 +33,7 @@ export default {
 
   "plant.field.name": "Name",
   "plant.field.species": "Species",
+  "plant.field.species_hint": "All users share species names. Obvious typos are corrected.",
   "plant.field.substrate_placeholder": "Select substrate",
   "plant.species_unknown": "Unknown species",
   "plant.field.visibility": "Visibility",
