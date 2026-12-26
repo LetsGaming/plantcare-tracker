@@ -244,6 +244,8 @@ The concurrency limiter prevents overloading Playwright by running at most 2 Chr
 
 ### Source health
 
+A 404 on a page after the first ends the list, as some shops answer that for the page after their last one.
+
 Each page 1 scrape reports a `ScrapeOutcome` to `core/scrapeHealth`, which stores one row per source in `scrape_source_health` (created by the baseline migration). The plant link searchers of the MoreInfo module report to the same table under `search:<shop>` keys. Admins read the rows through `GET /sales/health` (see the API reference). Reporting failures are logged and never break a scrape.
 
 Strategies are always tried in configuration order. A source stays `degraded` while a fallback carries it and returns to `ok` on its own once the primary strategy works again.

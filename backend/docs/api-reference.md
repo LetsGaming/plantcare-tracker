@@ -908,7 +908,7 @@ Registered under the versioned prefix.
     "version": "v2",
     "rss_mb": 212.5,
     "event_loop_delay": { "p50_ms": 10.4, "p99_ms": 14.1, "max_ms": 31.7 },
-    "migration": "0012_image_url_index",
+    "migration": "0013_name_search_index",
     "data_free_mb": 20480,
     "sales_last_refresh": 1767225600000,
     "recognition": "ready"
