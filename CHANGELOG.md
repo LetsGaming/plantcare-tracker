@@ -3,6 +3,20 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.6.0] - 2026-12-26
+
+No migration and no upgrade steps.
+
+### Added
+
+- `LOW_MEMORY=true` for hosts with little RAM. Plant recognition is then off and shops that need a browser are skipped. The default is off.
+- `docker-compose.pi-zero.yml` adds memory limits for a 512 MB host.
+
+### Changed
+
+- The code is reorganised: each feature has its own folder, and a new feature registers with one line. `docs/README.md` shows where to look. The app behaves and looks as before.
+- The app loads less code at start. The reminder settings load when you first open them.
+
 ## [3.5.0] - 2026-12-22
 
 Frontend only. No migration and no upgrade steps.
