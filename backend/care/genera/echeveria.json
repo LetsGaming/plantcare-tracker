@@ -23,9 +23,7 @@
     "humidity": {
       "en": "Dry room air is fine; extra humidity is rarely needed.",
       "de": "Trockene Zimmerluft ist in Ordnung, zusätzliche Luftfeuchtigkeit ist selten nötig.",
-      "sources": [
-        "https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors"
-      ]
+      "sources": ["https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors"]
     },
     "temperature": {
       "en": "About 13 to 24 °C suits it, with cooler nights. Keep it above 10 °C and protect it from frost.",

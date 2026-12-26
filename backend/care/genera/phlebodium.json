@@ -29,9 +29,7 @@
     "temperature": {
       "en": "Keep it between 16 and 30 °C, away from cold draughts and hot radiators.",
       "de": "Halte sie zwischen 16 und 30 °C, fern von kalter Zugluft und heißen Heizkörpern.",
-      "sources": [
-        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
-      ],
+      "sources": ["https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"],
       "minC": 16,
       "maxC": 30
     },
@@ -46,9 +44,7 @@
     "fertilizer": {
       "en": "Feed with a weak orchid fertiliser from April to October.",
       "de": "Dünge von April bis Oktober mit schwach dosiertem Orchideendünger.",
-      "sources": [
-        "https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"
-      ]
+      "sources": ["https://www.rhs.org.uk/plants/epiphytic-ferns/how-to-grow-epiphytic-ferns"]
     },
     "toxicity": {
       "en": null,

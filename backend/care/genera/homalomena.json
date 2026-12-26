@@ -49,17 +49,13 @@
     "toxicity": {
       "en": "Poisonous to people and pets if eaten.",
       "de": "Beim Verzehr giftig für Menschen und Haustiere.",
-      "sources": [
-        "https://plants.ces.ncsu.edu/plants/homalomena/"
-      ],
+      "sources": ["https://plants.ces.ncsu.edu/plants/homalomena/"],
       "level": "toxic"
     },
     "problems": {
       "en": "Dry air makes it more prone to spider mites, scale and mealybugs. Poor airflow and overwatering can cause fungal disease and root rot.",
       "de": "Bei trockener Luft ist sie anfälliger für Spinnmilben, Schildläuse und Wollläuse. Schlechte Luftzirkulation und zu viel Wasser begünstigen Pilzkrankheiten und Wurzelfäule.",
-      "sources": [
-        "https://plants.ces.ncsu.edu/plants/homalomena/"
-      ]
+      "sources": ["https://plants.ces.ncsu.edu/plants/homalomena/"]
     }
   }
 }

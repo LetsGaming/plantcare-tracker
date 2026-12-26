@@ -23,9 +23,7 @@
     "humidity": {
       "en": "Avoid very dry air, which can cause brown leaf tips.",
       "de": "Vermeide sehr trockene Luft, sie kann zu braunen Blattspitzen führen.",
-      "sources": [
-        "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
-      ]
+      "sources": ["https://plants.ces.ncsu.edu/plants/spathiphyllum/"]
     },
     "temperature": {
       "en": "It likes about 20 to 29 °C by day and around 5 °C less at night. Avoid cold below about 16 °C and hot or cold draughts.",

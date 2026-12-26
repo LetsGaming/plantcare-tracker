@@ -1,8 +1,6 @@
 {
   "genus": "Schefflera",
-  "synonyms": [
-    "Heptapleurum"
-  ],
+  "synonyms": ["Heptapleurum"],
   "fields": {
     "light": {
       "en": "Give medium to bright filtered light, for example several hours at an east, west or curtained south window. Direct sun can burn the leaves; too little light causes yellowing and weak stems.",
@@ -52,9 +50,7 @@
     "fertilizer": {
       "en": "Feed regularly with a liquid or slow-release houseplant fertiliser, following the label. In low light it needs less.",
       "de": "Dünge regelmäßig mit flüssigem oder Langzeit-Zimmerpflanzendünger nach Packungsangabe. Bei wenig Licht braucht sie weniger.",
-      "sources": [
-        "https://hgic.clemson.edu/factsheet/schefflera-2/"
-      ]
+      "sources": ["https://hgic.clemson.edu/factsheet/schefflera-2/"]
     },
     "toxicity": {
       "en": "Toxic to dogs and cats. The calcium oxalate crystals cause burning and irritation of the mouth, drooling, vomiting and trouble swallowing.",

@@ -1,9 +1,6 @@
 {
   "genus": "Thaumatophyllum",
-  "synonyms": [
-    "Philodendron bipinnatifidum",
-    "Philodendron selloum"
-  ],
+  "synonyms": ["Philodendron bipinnatifidum", "Philodendron selloum"],
   "fields": {
     "light": {
       "en": "For Thaumatophyllum bipinnatifidum (tree philodendron), bright light without harsh direct sun is best; lower light is tolerated, but leaves stay smaller and less lobed. Direct sun can scorch them.",
@@ -24,9 +21,7 @@
     "humidity": {
       "en": "Moderate humidity is enough for Thaumatophyllum bipinnatifidum.",
       "de": "Mittlere Luftfeuchtigkeit reicht für Thaumatophyllum bipinnatifidum aus.",
-      "sources": [
-        "https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/"
-      ]
+      "sources": ["https://plants.ces.ncsu.edu/plants/philodendron-bipinnatifidum/"]
     },
     "temperature": {
       "en": "Indoors aim for above 21 °C by day in summer and above 16 °C in winter. Bring outdoor pots in before it drops below 16 °C.",

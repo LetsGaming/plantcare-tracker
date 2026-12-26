@@ -50,9 +50,7 @@
     "fertilizer": {
       "en": "Feed from March to September with a foliage plant fertiliser, liquid at half strength every two to four weeks or as slow-release. Too much burns the leaf edges.",
       "de": "Dünge von März bis September mit Grünpflanzendünger, flüssig in halber Dosis alle zwei bis vier Wochen oder als Langzeitdünger. Zu viel verbrennt die Blattränder.",
-      "sources": [
-        "https://hgic.clemson.edu/factsheet/dieffenbachia/"
-      ]
+      "sources": ["https://hgic.clemson.edu/factsheet/dieffenbachia/"]
     },
     "toxicity": {
       "en": "Toxic to people, dogs and cats. The sap causes intense burning of the mouth and throat, drooling, trouble swallowing and possibly swelling; it also irritates skin and eyes, so wear gloves.",

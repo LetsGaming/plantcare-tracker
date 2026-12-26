@@ -47,9 +47,7 @@
     "fertilizer": {
       "en": "Feed only while it is growing in spring and summer, with a little slow-release fertiliser once a year or an occasional weak liquid feed.",
       "de": "Dünge nur während des Wachstums im Frühjahr und Sommer, einmal jährlich mit etwas Langzeitdünger oder gelegentlich mit schwachem Flüssigdünger.",
-      "sources": [
-        "https://hgic.clemson.edu/peperomia-houseplants/"
-      ]
+      "sources": ["https://hgic.clemson.edu/peperomia-houseplants/"]
     },
     "toxicity": {
       "en": "The ASPCA lists Peperomia obtusifolia as non-toxic to dogs and cats. The entry is for that species.",

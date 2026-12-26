@@ -1,8 +1,6 @@
 {
   "genus": "Goeppertia",
-  "synonyms": [
-    "Calathea"
-  ],
+  "synonyms": ["Calathea"],
   "fields": {
     "light": {
       "en": "Give a bright spot without direct sun, for example near a north or east window in summer and on a south windowsill in winter. Direct sun scorches the leaves and too little light fades them.",
