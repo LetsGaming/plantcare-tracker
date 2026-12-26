@@ -3,6 +3,29 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.6.1] - 2026-12-26
+
+No migration. Before you upgrade: the browser now enforces the content security policy. If you
+serve the API from a different host than the app (`VITE_API_URL`), add that host to
+`connect-src` and `img-src` in `frontend/security-headers.conf`.
+
+### Added
+
+- Shop photos are stored on your server and load from there. A photo that could not be fetched still loads from the shop.
+- The species field says that species names are shared with all users and that obvious typos are corrected.
+
+### Changed
+
+- Species names are merged far more carefully: only for one missing, extra or swapped letter in a longer word. Two species that differ by a letter, such as "Hoya kerrii" and "Hoya keysii", stay apart.
+- "Check now" for a shop answers at once and the screen updates when the check is done.
+- The browser enforces the content security policy instead of only reporting.
+
+### Fixed
+
+- Dependencies with known vulnerabilities are updated.
+- The watering interval no longer shifts across the change to summer time.
+- Two replacements of the same photo at the same moment no longer leave a file behind.
+
 ## [3.6.0] - 2026-12-26
 
 No migration and no upgrade steps.
