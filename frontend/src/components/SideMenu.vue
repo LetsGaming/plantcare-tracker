@@ -79,11 +79,15 @@
     </ion-content>
   </ion-modal>
 
-  <calendar-settings-modal :is-open="showDateSettings" @close="showDateSettings = false" />
+  <calendar-settings-modal
+    v-if="dateSettingsOpened"
+    :is-open="showDateSettings"
+    @close="showDateSettings = false"
+  />
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from "vue";
+import { defineAsyncComponent, defineComponent, ref } from "vue";
 import {
   IonMenu,
   IonHeader,
@@ -103,7 +107,6 @@ import {
 import { icons } from "@/shared/theme/icons";
 
 import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
-import CalendarSettingsModal from "@/features/watering/components/CalendarSettingsModal.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
 import MenuAccountSections from "@/components/MenuAccountSections.vue";
 import MenuPreferences from "@/components/MenuPreferences.vue";
@@ -146,7 +149,9 @@ export default defineComponent({
     IonModal,
     ModalHeader,
     MenuCalendar,
-    CalendarSettingsModal,
+    CalendarSettingsModal: defineAsyncComponent(
+      () => import("@/features/watering/components/CalendarSettingsModal.vue"),
+    ),
     MenuAccountSections,
     MenuPreferences,
     MenuNavSection,
@@ -170,6 +175,7 @@ export default defineComponent({
       logOutIcon: icons.logout,
       calendarIcon: icons.calendar,
       showDateSettings: false,
+      dateSettingsOpened: false,
     };
   },
 
@@ -211,6 +217,7 @@ export default defineComponent({
     },
     openDateSettings() {
       this.showReminders = false;
+      this.dateSettingsOpened = true;
       this.showDateSettings = true;
     },
   },
