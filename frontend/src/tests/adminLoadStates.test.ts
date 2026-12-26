@@ -68,6 +68,7 @@ const row = (overrides: Partial<APISourceHealth> = {}): APISourceHealth => ({
   kind: "sales",
   seller: "Jungle Leaves",
   status: "failing",
+  checking: false,
   active_strategy: null,
   last_item_count: null,
   consecutive_failures: 3,

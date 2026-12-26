@@ -72,7 +72,7 @@
                 :source="source"
                 :result="results[source.key] ?? null"
                 :checkable="source.kind === 'sales'"
-                :checking="checking === source.key"
+                :checking="source.checking"
                 :disabled="busy"
                 @recheck="recheck"
               />

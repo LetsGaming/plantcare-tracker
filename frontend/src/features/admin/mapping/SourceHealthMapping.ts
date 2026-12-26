@@ -7,6 +7,7 @@ export default class SourceHealthMapper {
       kind: row.kind,
       seller: row.seller,
       status: row.status,
+      checking: row.checking,
       strategy: row.active_strategy,
       itemCount: row.last_item_count,
       consecutiveFailures: row.consecutive_failures,

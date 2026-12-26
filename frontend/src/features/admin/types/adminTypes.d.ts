@@ -13,6 +13,7 @@ interface SourceHealth {
   kind: SourceKind;
   seller: string;
   status: SourceStatus;
+  checking: boolean;
   strategy: string | null;
   itemCount: number | null;
   consecutiveFailures: number;
@@ -22,11 +23,17 @@ interface SourceHealth {
   issues: SourceIssue[];
 }
 
+interface APICheckAccepted {
+  key: string;
+  checking: boolean;
+}
+
 interface APISourceHealth {
   source_key: string;
   kind: SourceKind;
   seller: string;
   status: SourceStatus;
+  checking: boolean;
   active_strategy: string | null;
   last_item_count: number | null;
   consecutive_failures: number;

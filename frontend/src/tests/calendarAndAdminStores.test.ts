@@ -212,6 +212,7 @@ describe("admin health store", () => {
       kind,
       seller: key,
       status,
+      checking: false,
       active_strategy: null,
       last_item_count: null,
       consecutive_failures: 0,
@@ -239,19 +240,6 @@ describe("admin health store", () => {
     await store.load();
     expect(store.needingAttention).toBe(1);
     expect(store.hasFailing).toBe(false);
-  });
-
-  it("replaces one source with its re-checked health", async () => {
-    api.get.mockResolvedValue([row("a", "failing"), row("b", "ok")]);
-    await createInstalledPinia();
-    const store = useAdminHealthStore();
-    await store.load();
-    api.post.mockResolvedValue(row("a", "ok"));
-    const health = await store.recheck("a");
-    expect(api.post).toHaveBeenCalledWith("/sales/health/a/check");
-    expect(health.status).toBe("ok");
-    expect(store.needingAttention).toBe(0);
-    expect(store.sources).toHaveLength(2);
   });
 
   it("persists nothing", async () => {

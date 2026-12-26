@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { apiSale, createInstalledPinia, resetStore } from "./helpers";
+import { apiSale, resetStore } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
@@ -23,8 +23,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/shared/utils/apiUtils", () => ({ default: api }));
 
-import ToastService from "@/shared/services/general/ToastService";
-import { describeOutcome, useAdminHealthStore } from "@/features/admin/stores/adminHealth";
+import { describeOutcome } from "@/features/admin/stores/adminHealth";
 import SaleMapper from "@/features/sales/mapping/SaleMapping";
 import {
   countByStatus,
@@ -36,88 +35,12 @@ import { discountPercent, formatDiscount, formatPrice } from "@/features/sales/u
 // Loaded while collecting so the first test does not pay for importing @ionic/vue.
 import "@/shared/stores/pinia";
 
-const row = (key: string, status: string, kind = "sales"): APISourceHealth =>
-  ({
-    source_key: key,
-    kind,
-    seller: key,
-    status,
-    active_strategy: null,
-    last_item_count: null,
-    consecutive_failures: status === "failing" ? 2 : 0,
-    last_success_at: null,
-    last_failure_at: null,
-    last_error: status === "failing" ? "boom" : null,
-    updated_at: "2026-10-06T10:00:00.000Z",
-  }) as APISourceHealth;
-
-const apiError = (status: number) =>
-  Object.assign(new Error("failed"), { name: "ApiError", status });
-
 beforeEach(() => {
   resetStore();
   vi.clearAllMocks();
 });
 
 describe("recheck results", () => {
-  it("returns the recorded failing row without an error toast when the server answers 500", async () => {
-    api.get.mockResolvedValue([row("a", "failing"), row("b", "ok", "sales")]);
-    await createInstalledPinia();
-    const store = useAdminHealthStore();
-    await store.load();
-    api.post.mockRejectedValue(apiError(500));
-
-    const health = await store.recheck("a");
-
-    expect(health.status).toBe("failing");
-    expect(store.results.a.outcome).toBe("still_failing");
-    expect(ToastService.showError).not.toHaveBeenCalled();
-    expect(store.checking).toBeNull();
-  });
-
-  it("still reports a network error as a toast and rethrows", async () => {
-    api.get.mockResolvedValue([row("a", "failing")]);
-    await createInstalledPinia();
-    const store = useAdminHealthStore();
-    await store.load();
-    api.post.mockRejectedValue(new TypeError("Failed to fetch"));
-
-    await expect(store.recheck("a")).rejects.toThrow();
-    expect(ToastService.showError).toHaveBeenCalledTimes(1);
-  });
-
-  it("records a recovery and keeps failing sources first", async () => {
-    api.get.mockResolvedValue([row("a", "failing"), row("b", "failing"), row("c", "ok")]);
-    await createInstalledPinia();
-    const store = useAdminHealthStore();
-    await store.load();
-    api.post.mockResolvedValue(row("a", "ok"));
-
-    await store.recheck("a");
-
-    expect(store.results.a.outcome).toBe("recovered");
-    expect(store.sources.map((s) => s.key)).toEqual(["b", "a", "c"]);
-  });
-
-  it("checks every sale source in sequence and reports progress", async () => {
-    api.get.mockResolvedValue([
-      row("a", "failing"),
-      row("b", "degraded"),
-      row("s", "ok", "search"),
-    ]);
-    await createInstalledPinia();
-    const store = useAdminHealthStore();
-    await store.load();
-    api.post.mockImplementation(async (url: string) => row(url.split("/")[3], "ok"));
-
-    const failed = await store.recheckAll();
-
-    expect(failed).toBe(0);
-    expect(api.post).toHaveBeenCalledTimes(2);
-    expect(store.batch).toBeNull();
-    expect(store.needingAttention).toBe(0);
-  });
-
   it("describes outcomes from the status before and after", () => {
     expect(describeOutcome("failing", "failing")).toBe("still_failing");
     expect(describeOutcome("ok", "failing")).toBe("now_failing");

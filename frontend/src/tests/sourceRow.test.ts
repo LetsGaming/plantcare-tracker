@@ -16,6 +16,7 @@ const source = (status: SourceStatus): SourceHealth =>
     strategy: null,
     itemCount: null,
     consecutiveFailures: 0,
+    checking: false,
     issues: [],
   }) as SourceHealth;
 
@@ -36,6 +37,14 @@ describe("SourceRow re-check", () => {
   it("is never offered when the source is not checkable", () => {
     expect(mountRow("failing", false).find(".check").exists()).toBe(false);
     expect(mountRow("degraded", false).find(".check").exists()).toBe(false);
+  });
+
+  it("keeps the button, disabled, while a working source is being checked", () => {
+    const wrapper = shallowMount(SourceRow, {
+      props: { source: source("ok"), checkable: true, checking: true },
+      global: { renderStubDefaultSlot: true },
+    });
+    expect(wrapper.find(".check").attributes("disabled")).toBeDefined();
   });
 
   it("emits recheck with the source", async () => {

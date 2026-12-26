@@ -4,7 +4,6 @@ import { defineStore } from "pinia";
 import ApiUtils from "@/shared/utils/apiUtils";
 import SourceHealthMapper from "@/features/admin/mapping/SourceHealthMapping";
 import {
-  classifyFailure,
   handleRequest,
   showRequestFailure,
   withoutErrorToasts,
@@ -30,12 +29,19 @@ export const describeOutcome = (
   return before === "failing" || before === "degraded" ? "recovered" : "ok";
 };
 
+/** A check this client is waiting for. */
+interface PendingCheck {
+  before?: SourceStatus;
+  /** False until the server answered: a list requested earlier cannot tell that the check ended. */
+  accepted: boolean;
+}
+
 export const useAdminHealthStore = defineStore("adminHealth", {
   state: () => ({
     sources: [] as SourceHealth[],
     loaded: false,
-    checking: null as string | null,
-    batch: null as { done: number; total: number } | null,
+    pending: {} as Record<string, PendingCheck>,
+    batchKeys: null as string[] | null,
     results: {} as Record<string, RecheckResult>,
   }),
 
@@ -44,97 +50,98 @@ export const useAdminHealthStore = defineStore("adminHealth", {
       state.sources.filter((s) => s.status === "failing" || s.status === "degraded").length,
     hasFailing: (state): boolean => state.sources.some((s) => s.status === "failing"),
     checkable: (state): SourceHealth[] => state.sources.filter((s) => s.kind === "sales"),
-    busy: (state): boolean => state.checking !== null || state.batch !== null,
+    anyChecking: (state): boolean => state.sources.some((s) => s.checking),
+    busy: (state): boolean => state.batchKeys !== null || state.sources.some((s) => s.checking),
+    batch: (state): { done: number; total: number } | null =>
+      state.batchKeys && {
+        done: state.batchKeys.filter((key) => !(key in state.pending)).length,
+        total: state.batchKeys.length,
+      },
   },
 
   actions: {
     async load(): Promise<void> {
       const request = () => ApiUtils.get<APISourceHealth[]>(HEALTH_ENDPOINT);
+      const settleable = Object.keys(this.pending).filter((key) => this.pending[key].accepted);
       const rows = this.loaded
         ? await withoutErrorToasts(request)
         : await handleRequest(request(), RESOURCE_NAME);
       this.sources = SourceHealthMapper.convertToSourceHealth(rows);
       this.loaded = true;
+      for (const source of this.sources) {
+        const pending = this.pending[source.key];
+        if (source.checking) {
+          this.pending[source.key] = pending ?? { before: source.status, accepted: true };
+        } else if (pending && settleable.includes(source.key)) {
+          this.finishCheck(source);
+        } else if (pending) {
+          source.checking = true;
+        }
+      }
+      this.endBatchWhenDone();
     },
 
-    /** A source that still fails is a result, not an error: the row the server recorded is returned. */
-    async recheck(key: string): Promise<SourceHealth> {
-      this.checking = key;
+    /** Starts the check only: a later `load` reports how it ended. */
+    async recheck(key: string): Promise<void> {
+      this.expectCheck(key);
       try {
-        return await this.runRecheck(key);
+        await this.startCheck(key);
       } catch (error) {
         showRequestFailure(error, RESOURCE_NAME, ACTION_FAILED_KEY);
         throw error;
-      } finally {
-        this.checking = null;
       }
     },
 
     async recheckAll(): Promise<number> {
       const keys = this.checkable.map((source) => source.key);
-      this.batch = { done: 0, total: keys.length };
+      this.batchKeys = keys;
+      keys.forEach((key) => this.expectCheck(key));
       let failed = 0;
-      let done = 0;
-      try {
-        for (const key of keys) {
-          this.checking = key;
-          try {
-            await this.runRecheck(key);
-          } catch (error) {
-            failed += 1;
-            if (failed === 1) showRequestFailure(error, RESOURCE_NAME, ACTION_FAILED_KEY);
-          }
-          done += 1;
-          this.batch = { done, total: keys.length };
+      for (const key of keys) {
+        try {
+          await this.startCheck(key);
+        } catch (error) {
+          failed += 1;
+          if (failed === 1) showRequestFailure(error, RESOURCE_NAME, ACTION_FAILED_KEY);
         }
-      } finally {
-        this.checking = null;
-        this.batch = null;
       }
+      this.endBatchWhenDone();
       return failed;
     },
 
-    async runRecheck(key: string): Promise<SourceHealth> {
-      const before = this.sources.find((source) => source.key === key)?.status;
-      let health: SourceHealth;
+    expectCheck(key: string): void {
+      const source = this.sources.find((candidate) => candidate.key === key);
+      this.pending[key] = { before: source?.status, accepted: false };
+      delete this.results[key];
+      if (source) source.checking = true;
+    },
+
+    async startCheck(key: string): Promise<void> {
       try {
-        const row = await withoutErrorToasts(() =>
-          ApiUtils.post<undefined, APISourceHealth>(
+        await withoutErrorToasts(() =>
+          ApiUtils.post<undefined, APICheckAccepted>(
             `${HEALTH_ENDPOINT}/${encodeURIComponent(key)}/check`,
           ),
         );
-        health = SourceHealthMapper.mapSourceHealth(row);
+        if (this.pending[key]) this.pending[key].accepted = true;
       } catch (error) {
-        const recorded = await this.recordedFailure(key, error);
-        if (!recorded) throw error;
-        health = recorded;
+        delete this.pending[key];
+        const source = this.sources.find((candidate) => candidate.key === key);
+        if (source) source.checking = false;
+        throw error;
       }
-      this.store(health);
-      this.results[key] = {
-        outcome: describeOutcome(before, health.status),
+    },
+
+    finishCheck(source: SourceHealth): void {
+      this.results[source.key] = {
+        outcome: describeOutcome(this.pending[source.key].before, source.status),
         checkedAt: Date.now(),
       };
-      return health;
+      delete this.pending[source.key];
     },
 
-    async recordedFailure(key: string, error: unknown): Promise<SourceHealth | null> {
-      if (classifyFailure(error) !== "server") return null;
-      try {
-        const rows = await withoutErrorToasts(() =>
-          ApiUtils.get<APISourceHealth[]>(HEALTH_ENDPOINT),
-        );
-        const row = rows.find((candidate) => candidate.source_key === key);
-        return row && row.status === "failing" ? SourceHealthMapper.mapSourceHealth(row) : null;
-      } catch {
-        return null;
-      }
-    },
-
-    store(health: SourceHealth): void {
-      const index = this.sources.findIndex((source) => source.key === health.key);
-      if (index === -1) this.sources.push(health);
-      else this.sources[index] = health;
-      this.sources = SourceHealthMapper.sortByAttention(this.sources);
+    endBatchWhenDone(): void {
+      if (this.batchKeys?.every((key) => !(key in this.pending))) this.batchKeys = null;
     },
   },
 });

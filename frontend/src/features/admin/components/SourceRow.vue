@@ -79,7 +79,8 @@ export default defineComponent({
   computed: {
     showRecheck(): boolean {
       const { status } = this.source;
-      return this.checkable && (status === "failing" || status === "degraded");
+      const needsCheck = status === "failing" || status === "degraded";
+      return this.checkable && (needsCheck || this.checking);
     },
     cause(): string {
       return failureCause(this.source.lastError);
