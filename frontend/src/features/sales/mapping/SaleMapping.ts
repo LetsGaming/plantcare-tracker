@@ -2,10 +2,14 @@ const GENERATED_TILE_PREFIX = "data:image/svg";
 const DISPLAY_NAME_MAX = 45;
 const DISPLAY_NAME_CUT = 42;
 
-const realPhoto = (url: string | null | undefined): string | undefined =>
-  url && !url.startsWith(GENERATED_TILE_PREFIX)
-    ? url.replace(/^http:\/\//i, "https://")
-    : undefined;
+/** A photo cached by the own server keeps its scheme: that server may be reached over plain HTTP. */
+const CACHED_PHOTO_PATH = "/uploads/sales/";
+
+/** The content security policy only loads shop photos over HTTPS. */
+const realPhoto = (url: string | null | undefined): string | undefined => {
+  if (!url || url.startsWith(GENERATED_TILE_PREFIX)) return undefined;
+  return url.includes(CACHED_PHOTO_PATH) ? url : url.replace(/^http:\/\//i, "https://");
+};
 
 export default class SaleMapper {
   /** A newline separates name and shop because a typed query cannot contain one, so no match spans both. */

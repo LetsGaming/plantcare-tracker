@@ -102,4 +102,10 @@ describe("sale prices", () => {
     const sale = SaleMapper.mapSale(apiSale({ sale_image_url: "http://cdn.example.com/a.webp" }));
     expect(sale.imageUrl).toBe("https://cdn.example.com/a.webp");
   });
+
+  it("keeps the address of a photo the own server cached, also over plain HTTP", () => {
+    const url = "http://192.168.0.5:8088/uploads/sales/abc.webp";
+    const sale = SaleMapper.mapSale(apiSale({ sale_image_url: url }));
+    expect(sale.imageUrl).toBe(url);
+  });
 });
