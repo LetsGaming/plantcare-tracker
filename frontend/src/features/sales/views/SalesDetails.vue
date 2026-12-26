@@ -51,7 +51,7 @@
           <section v-if="detail" class="history" aria-labelledby="sale-history">
             <h2 id="sale-history" class="section-title">{{ t("sales.price_history") }}</h2>
             <p v-if="priceHistory.length < 2" class="history-hint">
-              {{ t("sales3.history_hint") }}
+              {{ t("sales.history_hint") }}
             </p>
             <p v-else-if="priceHistory.length === 2" class="text-soft">
               {{ priceTrendLabel }}

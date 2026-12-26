@@ -102,17 +102,13 @@ export default defineComponent({
 </style>
 
 <style>
-.field-box ion-select::part(placeholder),
-.field-box ion-select::part(text) {
-  color: var(--ink-soft);
-  opacity: 1;
-}
-
 .field-box ion-select::part(text) {
   color: var(--ion-text-color);
+  opacity: 1;
 }
 
 .field-box ion-select::part(placeholder) {
   color: var(--ink-soft);
+  opacity: 1;
 }
 </style>

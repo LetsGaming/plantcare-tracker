@@ -49,11 +49,11 @@ export default defineComponent({
   computed: {
     deleteLabel(): string {
       const date = formatDisplayDate(this.image.date_millis, localizationService.getLocale());
-      return localizationService.t("modal2.photo_delete_name", { date }, `Photo from ${date}`);
+      return localizationService.t("modal.photo_delete_name", { date }, `Photo from ${date}`);
     },
     deleteConsequence(): string {
       return localizationService.t(
-        "modal2.photo_delete_consequence",
+        "modal.photo_delete_consequence",
         undefined,
         "The photo is deleted for good and cannot be restored.",
       );

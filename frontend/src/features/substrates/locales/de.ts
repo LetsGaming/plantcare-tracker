@@ -67,12 +67,12 @@ export default {
   "subdetail.image_alt": "Foto des Substrats {name}",
   "component.selection.disabled_hint": "Erst auswählen",
   "component.selection.error_positive": "Gib eine Zahl größer als 0 ein.",
-  "modal2.substrate_delete_consequence":
+  "modal.substrate_delete_consequence":
     "Das Substrat wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
-  "modal2.step_of": "Schritt {current} von {total}",
-  "modal2.steps_label": "Fortschritt",
-  "modal2.step_details": "Details",
-  "modal2.step_components": "Komponenten",
+  "modal.step_of": "Schritt {current} von {total}",
+  "modal.steps_label": "Fortschritt",
+  "modal.step_details": "Details",
+  "modal.step_components": "Komponenten",
   "components.selected_count": "Ausgewählt ({count})",
   "page.substrate_details": "Substrat",
 };

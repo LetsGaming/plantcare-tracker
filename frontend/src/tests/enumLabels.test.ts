@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 
 const dictionary: Record<string, string> = {
-  "copy2.fertilizer.organic": "Organisch",
-  "copy2.fertilizer.synthetic": "Mineralisch",
-  "copy2.fineness.fine": "Fein",
-  "copy2.fineness.medium": "Mittel",
-  "copy2.fineness.coarse": "Grob",
-  "copy2.parts.one": "{count} Teil",
-  "copy2.parts.other": "{count} Teile",
+  "label.fertilizer.organic": "Organisch",
+  "label.fertilizer.synthetic": "Mineralisch",
+  "label.fineness.fine": "Fein",
+  "label.fineness.medium": "Mittel",
+  "label.fineness.coarse": "Grob",
+  "label.parts.one": "{count} Teil",
+  "label.parts.other": "{count} Teile",
 };
 
 vi.mock("@/shared/services/general/LocalizationService", () => ({

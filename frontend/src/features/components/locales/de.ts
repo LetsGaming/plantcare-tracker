@@ -38,10 +38,10 @@ export default {
   "compdetail.used_in_none": "Noch kein Substrat verwendet diesen Bestandteil.",
   "compdetail.open_substrate": "Substrat {name} öffnen",
   "compdetail.image_alt": "Foto des Bestandteils {name}",
-  "modal2.component_delete_consequence.none":
+  "modal.component_delete_consequence.none":
     "Kein Substrat verwendet diese Komponente. Sie wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
-  "modal2.component_delete_consequence.one":
+  "modal.component_delete_consequence.one":
     "{count} Substrat verwendet diese Komponente. Sie wird aus dieser Mischung entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
-  "modal2.component_delete_consequence.other":
+  "modal.component_delete_consequence.other":
     "{count} Substrate verwenden diese Komponente. Sie wird aus diesen Mischungen entfernt, auch aus privaten. Das lässt sich nicht rückgängig machen.",
 };

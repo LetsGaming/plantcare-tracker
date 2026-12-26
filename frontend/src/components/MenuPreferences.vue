@@ -6,7 +6,7 @@
         :label="t('shell.language')"
         label-placement="start"
         :cancel-text="t('common.cancel')"
-        :ok-text="t('copy2.select.ok')"
+        :ok-text="t('label.select.ok')"
         :value="selectedLocale"
         @ionChange="changeLocale"
       >

@@ -8,7 +8,7 @@
           :href="link"
           target="_blank"
           rel="noopener noreferrer"
-          :aria-label="t('moreinfo2.open_link', { link })"
+          :aria-label="t('moreinfo.open_link', { link })"
         >
           <span class="link-text break-words">{{ link }}</span>
           <ion-icon :icon="openOutline" aria-hidden="true" />

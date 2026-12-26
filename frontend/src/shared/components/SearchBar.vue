@@ -65,7 +65,7 @@ export default defineComponent({
       if (input && input.getAttribute("aria-label") !== hostLabel) {
         input.setAttribute("aria-label", hostLabel);
       }
-      const clearLabel = localizationService.t("copy2.search.clear");
+      const clearLabel = localizationService.t("label.search.clear");
       const clear = host.querySelector("button.searchbar-clear-button");
       if (clear && clear.getAttribute("aria-label") !== clearLabel) {
         clear.setAttribute("aria-label", clearLabel);

@@ -1,7 +1,7 @@
 <template>
   <form class="login-form" novalidate @submit.prevent="submit">
     <h2 class="form-heading">
-      {{ isRegisterMode ? t("login2.heading_register") : t("login2.heading_login") }}
+      {{ isRegisterMode ? t("login.heading_register") : t("login.heading_login") }}
     </h2>
 
     <p v-if="notice" class="form-notice" role="status">{{ notice }}</p>
@@ -151,19 +151,19 @@ export default defineComponent({
     },
 
     validateUsername(): boolean {
-      this.errors.username = this.username.trim() ? "" : this.t("login2.username_required");
+      this.errors.username = this.username.trim() ? "" : this.t("login.username_required");
       return !this.errors.username;
     },
     validatePassword(): boolean {
-      this.errors.password = this.password ? "" : this.t("login2.password_required");
+      this.errors.password = this.password ? "" : this.t("login.password_required");
       return !this.errors.password;
     },
     validateConfirm(): boolean {
       if (!this.isRegisterMode) return true;
       if (!this.confirmPassword) {
-        this.errors.confirmPassword = this.t("login2.confirm_required");
+        this.errors.confirmPassword = this.t("login.confirm_required");
       } else if (this.confirmPassword !== this.password) {
-        this.errors.confirmPassword = this.t("login2.passwords_mismatch");
+        this.errors.confirmPassword = this.t("login.passwords_mismatch");
       } else {
         this.errors.confirmPassword = "";
       }
@@ -211,7 +211,7 @@ export default defineComponent({
       } catch (error) {
         const kind = classifyFailure(error);
         if (kind === "unauthorized" || kind === "fixable") {
-          this.formError = this.t("login2.invalid_credentials");
+          this.formError = this.t("login.invalid_credentials");
           this.$nextTick(() => this.focusField("passwordInput"));
         } else {
           this.reportFailure(error, "auth.login_failed");
@@ -245,7 +245,7 @@ export default defineComponent({
         this.confirmPassword = "";
         this.errors = emptyErrors();
         this.isRegisterMode = false;
-        this.notice = this.t("login2.registered");
+        this.notice = this.t("login.registered");
       } catch (error) {
         const fields = fieldErrorsFrom(error);
         const fixable = describeUserFixableError(error);

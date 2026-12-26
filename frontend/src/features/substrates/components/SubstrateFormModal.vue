@@ -50,10 +50,10 @@
 
   <ConfirmDialog
     :is-open="showDiscard"
-    :title="t('form2.discard_title')"
-    :message="t('form2.discard_message')"
-    :confirm-label="t('form2.discard_confirm')"
-    :cancel-label="t('form2.keep_editing')"
+    :title="t('form.discard_title')"
+    :message="t('form.discard_message')"
+    :confirm-label="t('form.discard_confirm')"
+    :cancel-label="t('form.keep_editing')"
     danger
     @confirm="discard"
     @cancel="showDiscard = false"
@@ -164,7 +164,7 @@ export default defineComponent({
       return fields;
     },
     deleteConsequence(): string {
-      return this.t("modal2.substrate_delete_consequence");
+      return this.t("modal.substrate_delete_consequence");
     },
     selectionValid(): boolean {
       return selectionIsValid(this.selectedComponentIds, this.componentParts);

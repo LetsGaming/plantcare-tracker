@@ -65,12 +65,11 @@ export default {
   "subdetail.image_alt": "Photo of the substrate {name}",
   "component.selection.disabled_hint": "Select first",
   "component.selection.error_positive": "Enter a number greater than 0.",
-  "modal2.substrate_delete_consequence":
-    "The substrate is deleted for good. This cannot be undone.",
-  "modal2.step_of": "Step {current} of {total}",
-  "modal2.steps_label": "Progress",
-  "modal2.step_details": "Details",
-  "modal2.step_components": "Components",
+  "modal.substrate_delete_consequence": "The substrate is deleted for good. This cannot be undone.",
+  "modal.step_of": "Step {current} of {total}",
+  "modal.steps_label": "Progress",
+  "modal.step_details": "Details",
+  "modal.step_components": "Components",
   "components.selected_count": "Selected ({count})",
   "page.substrate_details": "Substrate",
 };

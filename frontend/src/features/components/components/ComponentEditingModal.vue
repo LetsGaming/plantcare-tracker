@@ -58,7 +58,7 @@ export default defineComponent({
     deleteConsequence(): string {
       if (this.usageCount === null) return "";
       const key = this.usageCount === 0 ? "none" : this.usageCount === 1 ? "one" : "other";
-      return localizationService.t(`modal2.component_delete_consequence.${key}`, {
+      return localizationService.t(`modal.component_delete_consequence.${key}`, {
         count: this.usageCount,
       });
     },

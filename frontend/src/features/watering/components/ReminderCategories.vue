@@ -1,9 +1,9 @@
 <template>
   <section class="settings-card">
-    <h2 class="settings-heading">{{ t("modal2.reminder_categories") }}</h2>
+    <h2 class="settings-heading">{{ t("modal.reminder_categories") }}</h2>
 
     <p v-if="localCategories.length === 0" class="settings-note">
-      {{ t("modal2.no_reminder_categories") }}
+      {{ t("modal.no_reminder_categories") }}
     </p>
 
     <ion-list v-if="localCategories.length > 0">
@@ -11,7 +11,7 @@
         <ion-item lines="full">
           <ion-input
             v-model="category.name"
-            :aria-label="t('calendar2.category_name')"
+            :aria-label="t('calendar.category_name')"
             :placeholder="t('calendar.category.name_placeholder')"
             autocapitalize="words"
             autocorrect="off"
@@ -22,12 +22,12 @@
             v-model="category.backgroundColor"
             type="color"
             class="color-input"
-            :aria-label="t('calendar2.color_for', { name: category.name })"
+            :aria-label="t('calendar.color_for', { name: category.name })"
             @input="debouncedUpdateCategories(index)"
           />
           <icon-button
             :icon="trashOutline"
-            :label="t('calendar2.delete_category', { name: category.name })"
+            :label="t('calendar.delete_category', { name: category.name })"
             color="danger"
             @press="$emit('delete', { index, name: category.name })"
           />
@@ -40,13 +40,13 @@
 
     <form class="new-category" novalidate @submit.prevent="addCategory">
       <label class="new-category-label" for="new-category-name">
-        {{ t("final2.category_name_label") }}
+        {{ t("calendar.category_name_label") }}
       </label>
       <ion-item>
         <ion-input
           id="new-category-name"
           v-model="newCategory.name"
-          :aria-label="t('final2.category_name_label')"
+          :aria-label="t('calendar.category_name_label')"
           :placeholder="t('calendar.category.new_placeholder')"
           autocapitalize="words"
           autocorrect="off"
@@ -58,8 +58,8 @@
           v-model="newCategory.backgroundColor"
           type="color"
           class="color-input"
-          :aria-label="t('final2.pick_color')"
-          :title="t('final2.pick_color')"
+          :aria-label="t('calendar.pick_color')"
+          :title="t('calendar.pick_color')"
         />
       </ion-item>
       <p v-if="newCategoryError" class="item-error" role="alert">{{ newCategoryError }}</p>
@@ -139,8 +139,8 @@ export default defineComponent({
       return localizationService.t(key, vars, key);
     },
     problemText(problem: "empty" | "duplicate" | null): string {
-      if (problem === "empty") return this.t("calendar2.name_required");
-      if (problem === "duplicate") return this.t("calendar2.name_taken");
+      if (problem === "empty") return this.t("calendar.name_required");
+      if (problem === "duplicate") return this.t("calendar.name_taken");
       return "";
     },
     otherNames(index: number): string[] {

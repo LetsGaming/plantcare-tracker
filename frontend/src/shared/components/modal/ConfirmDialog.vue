@@ -141,7 +141,7 @@ export default defineComponent({
     },
     mismatchText(): string {
       return localizationService.t(
-        "modal2.confirm_mismatch",
+        "modal.confirm_mismatch",
         { text: this.requireText },
         `That does not match yet. Type "${this.requireText}" exactly.`,
       );

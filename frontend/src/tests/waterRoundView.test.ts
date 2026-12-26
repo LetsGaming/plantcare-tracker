@@ -523,7 +523,7 @@ describe("WaterRound", () => {
     const { wrapper, watering } = mountRound();
     watering.fertilizerTypes = [{ id: 4, name: "organic" } as FertilizerType];
     await flushPromises();
-    expect(wrapper.find(".round-fertilizer").text()).toContain("copy2.fertilizer.organic");
+    expect(wrapper.find(".round-fertilizer").text()).toContain("label.fertilizer.organic");
   });
 
   it("tags each round fertilizer segment with its kind and leaves none untagged", async () => {

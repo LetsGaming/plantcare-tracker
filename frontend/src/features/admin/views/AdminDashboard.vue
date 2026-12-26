@@ -32,7 +32,7 @@
           <refresh-error-banner v-if="failed" :busy="loading" @retry="load" />
 
           <section class="group" aria-labelledby="attention-title">
-            <h2 id="attention-title" class="group-title">{{ t("admin3.dashboard.attention") }}</h2>
+            <h2 id="attention-title" class="group-title">{{ t("admin.dashboard.attention") }}</h2>
             <ul v-if="attention.length" class="rows">
               <source-row
                 v-for="source in attention"
@@ -45,7 +45,7 @@
                 @recheck="recheck"
               />
             </ul>
-            <p v-else class="note">{{ t("admin3.dashboard.nothing") }}</p>
+            <p v-else class="note">{{ t("admin.dashboard.nothing") }}</p>
           </section>
 
           <ion-button
@@ -54,7 +54,7 @@
             router-link="/tabs/admin/scrapers"
             router-direction="forward"
           >
-            {{ t("admin3.dashboard.view_all") }}
+            {{ t("admin.dashboard.view_all") }}
             <ion-icon slot="end" :icon="chevronForwardOutline" aria-hidden="true" />
           </ion-button>
         </template>

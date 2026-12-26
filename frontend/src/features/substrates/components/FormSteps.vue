@@ -1,7 +1,7 @@
 <template>
   <div class="steps-bar">
-    <p class="steps-label">{{ t("modal2.step_of", { current: step, total: 2 }) }}</p>
-    <ol class="steps" :aria-label="t('modal2.steps_label')">
+    <p class="steps-label">{{ t("modal.step_of", { current: step, total: 2 }) }}</p>
+    <ol class="steps" :aria-label="t('modal.steps_label')">
       <li
         v-for="(name, index) in stepNames"
         :key="name"
@@ -27,7 +27,7 @@ export default defineComponent({
   },
   computed: {
     stepNames(): string[] {
-      return [this.t("modal2.step_details"), this.t("modal2.step_components")];
+      return [this.t("modal.step_details"), this.t("modal.step_components")];
     },
   },
   methods: {

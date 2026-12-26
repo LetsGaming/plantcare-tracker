@@ -30,8 +30,8 @@
 
   <confirm-dialog
     :is-open="showDelete"
-    :title="t('modal2.watering_delete_title', { date: recordDateText })"
-    :message="t('modal2.watering_delete_message')"
+    :title="t('modal.watering_delete_title', { date: recordDateText })"
+    :message="t('modal.watering_delete_message')"
     :confirm-label="t('plantdetail.modal_delete')"
     :loading="pending"
     danger

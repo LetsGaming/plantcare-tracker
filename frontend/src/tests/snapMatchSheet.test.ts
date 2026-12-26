@@ -149,7 +149,7 @@ describe("SnapMatchSheet", () => {
       state: "logged",
       fertilizerTypes: [{ id: 7, name: "organic" }],
     });
-    expect(wrapper.find(".fertilizer-chip").text()).toBe("copy2.fertilizer.organic");
+    expect(wrapper.find(".fertilizer-chip").text()).toBe("label.fertilizer.organic");
   });
 
   it("tags each fertilizer chip with its kind", () => {

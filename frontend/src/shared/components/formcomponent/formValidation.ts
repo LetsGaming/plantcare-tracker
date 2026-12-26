@@ -13,8 +13,8 @@ export const isFieldValid = (field: FormField, value: unknown): boolean => {
 export const requiredMessage = (field: FormField): string => {
   const t = (key: string, fallback: string) => localizationService.t(key, undefined, fallback);
   if (field.type === "select" || field.type === "radio" || field.type === "substrate-picker") {
-    return t("form2.error_choose", "Please choose an option.");
+    return t("form.error_choose", "Please choose an option.");
   }
-  if (field.type === "file") return t("form2.error_file", "Please choose a file.");
-  return t("form2.error_required", "This field is required.");
+  if (field.type === "file") return t("form.error_file", "Please choose a file.");
+  return t("form.error_required", "This field is required.");
 };

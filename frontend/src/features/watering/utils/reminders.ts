@@ -24,11 +24,11 @@ export const shortDate = (day: string): string => {
 };
 
 export const reminderPopover = (item: CalendarDates): PopoverItem => ({
-  title: t("calendar2.reminder_on", { date: shortDate(item.date) }),
+  title: t("calendar.reminder_on", { date: shortDate(item.date) }),
   fields: [
-    { label: t("calendar2.category"), value: item.category.name },
-    { label: t("calendar2.text_color"), value: contrastTextColor(item.category.backgroundColor) },
-    { label: t("calendar2.background"), value: item.category.backgroundColor },
+    { label: t("calendar.category"), value: item.category.name },
+    { label: t("calendar.text_color"), value: contrastTextColor(item.category.backgroundColor) },
+    { label: t("calendar.background"), value: item.category.backgroundColor },
   ],
 });
 
@@ -45,7 +45,7 @@ export const reminderFields = (): FormField[] => [
     label: "calendar.reminder.form.category",
     type: "select",
     required: true,
-    placeholder: "final3.pick_category",
+    placeholder: "calendar.pick_category",
     hint: "",
     options: [] as { label: string; value: string }[],
   },

@@ -25,11 +25,11 @@
           }}
         </li>
       </ul>
-      <p v-if="source.status === 'failing'" class="cause">{{ t(`admin3.cause.${cause}`) }}</p>
+      <p v-if="source.status === 'failing'" class="cause">{{ t(`admin.cause.${cause}`) }}</p>
       <p class="result" role="status" aria-live="polite">{{ resultText }}</p>
       <details v-if="source.status !== 'ok' && source.lastError" class="tech">
         <summary>
-          <span>{{ t("admin3.tech_details") }}</span>
+          <span>{{ t("admin.tech_details") }}</span>
           <ion-icon class="chevron" :icon="icons.chevronDown" aria-hidden="true" />
         </summary>
         <pre class="error-text">{{ source.lastError }}</pre>
@@ -41,7 +41,7 @@
       class="check"
       fill="outline"
       :disabled="disabled || checking"
-      :aria-label="t('admin3.recheck_label', { seller: source.seller })"
+      :aria-label="t('admin.recheck_label', { seller: source.seller })"
       :aria-busy="checking ? 'true' : undefined"
       @click="$emit('recheck', source)"
     >
@@ -104,7 +104,7 @@ export default defineComponent({
       const time = DateTime.fromMillis(this.result.checkedAt)
         .setLocale(localizationService.getLocale())
         .toLocaleString(DateTime.TIME_SIMPLE);
-      return this.t(`admin3.result.${this.result.outcome}`, { time });
+      return this.t(`admin.result.${this.result.outcome}`, { time });
     },
   },
   methods: {
@@ -115,7 +115,7 @@ export default defineComponent({
       if (!this.source.lastSuccessAt) return this.t("admin.scrapers.never_succeeded");
       const time =
         relativePhrase(this.source.lastSuccessAt, localizationService.getLocale()) ??
-        this.t("final2.just_now");
+        this.t("calendar.just_now");
       return this.t("admin.scrapers.last_success", { time });
     },
   },

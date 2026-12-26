@@ -1,7 +1,7 @@
 <template>
   <div class="banner" role="alert">
     <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
-    <p class="text">{{ t("admin3.refresh_failed") }}</p>
+    <p class="text">{{ t("admin.refresh_failed") }}</p>
     <ion-button fill="clear" class="retry" :disabled="busy" @click="$emit('retry')">
       {{ t("state.retry") }}
     </ion-button>

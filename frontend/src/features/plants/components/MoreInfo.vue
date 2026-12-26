@@ -1,6 +1,6 @@
 <template>
   <section class="guide" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="guide-title">{{ t("moreinfo2.guide_title") }}</h2>
+    <h2 :id="headingId" class="guide-title">{{ t("moreinfo.guide_title") }}</h2>
 
     <div class="guide-status-row" :class="{ 'is-idle': !statusText }">
       <p class="guide-status" role="status">
@@ -11,7 +11,7 @@
         {{ t("careGuide.show") }}
       </ion-button>
       <ion-button v-else-if="status === 'loading'" size="small" fill="outline" @click="stop">
-        {{ t("moreinfo2.stop") }}
+        {{ t("moreinfo.stop") }}
       </ion-button>
       <ion-button v-else-if="status === 'stopped'" size="small" fill="outline" @click="load(true)">
         {{ t("state.retry") }}
@@ -19,15 +19,15 @@
     </div>
 
     <div v-if="status === 'error'" class="guide-error" role="alert">
-      <p class="guide-error-title">{{ t("moreinfo2.error") }}</p>
-      <p v-if="hasContent" class="guide-error-note">{{ t("moreinfo2.error_partial") }}</p>
+      <p class="guide-error-title">{{ t("moreinfo.error") }}</p>
+      <p v-if="hasContent" class="guide-error-note">{{ t("moreinfo.error_partial") }}</p>
       <ion-button size="small" fill="outline" @click="load(true)">
         {{ t("state.retry") }}
       </ion-button>
     </div>
 
     <p v-else-if="status === 'ready' && !hasContent" class="guide-empty">
-      {{ t("moreinfo2.empty") }}
+      {{ t("moreinfo.empty") }}
     </p>
 
     <template v-if="hasContent && status !== 'idle'">
@@ -128,14 +128,14 @@ export default defineComponent({
       return this.ai.length > 0 || this.links.length > 0;
     },
     statusText(): string {
-      if (this.status === "loading") return this.t("moreinfo2.writing");
-      if (this.status === "stopped") return this.t("moreinfo2.stopped");
-      return this.doneNotice ? this.t("moreinfo2.done") : "";
+      if (this.status === "loading") return this.t("moreinfo.writing");
+      if (this.status === "stopped") return this.t("moreinfo.stopped");
+      return this.doneNotice ? this.t("moreinfo.done") : "";
     },
     noteText(): string {
       const parts: string[] = [];
-      if (this.ai) parts.push(this.t("moreinfo2.disclaimer_ai"));
-      if (this.links.length > 0) parts.push(this.t("moreinfo2.disclaimer_links"));
+      if (this.ai) parts.push(this.t("moreinfo.guide_disclaimer_ai"));
+      if (this.links.length > 0) parts.push(this.t("moreinfo.guide_disclaimer_links"));
       return parts.join(" ");
     },
   },

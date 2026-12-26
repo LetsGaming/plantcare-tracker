@@ -5,10 +5,10 @@ const dictionary: Record<string, string> = {
   "profile.update_failed": "Profile update failed. Please try again.",
   "error.fetch_failed": "Failed to fetch {resource}.",
   "error.action_failed": "Failed to {action} {resource}.",
-  "toast2.action_failed": "{resource}: that did not work. Please try again.",
-  "toast2.network": "No connection.",
-  "toast2.rate_limited": "Too many attempts.",
-  "toast2.server": "Server problem.",
+  "toast.action_failed": "{resource}: that did not work. Please try again.",
+  "toast.network": "No connection.",
+  "toast.rate_limited": "Too many attempts.",
+  "toast.server": "Server problem.",
   "toast.retry": "Retry",
 };
 

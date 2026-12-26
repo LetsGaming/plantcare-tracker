@@ -2,14 +2,14 @@ import localizationService from "@/shared/services/general/LocalizationService";
 import { numberFormat, pluralRules } from "./intlCache";
 
 const FERTILIZER_KEYS: Record<string, string> = {
-  organic: "copy2.fertilizer.organic",
-  synthetic: "copy2.fertilizer.synthetic",
+  organic: "label.fertilizer.organic",
+  synthetic: "label.fertilizer.synthetic",
 };
 
 const FINENESS_KEYS: Record<string, string> = {
-  fine: "copy2.fineness.fine",
-  medium: "copy2.fineness.medium",
-  coarse: "copy2.fineness.coarse",
+  fine: "label.fineness.fine",
+  medium: "label.fineness.medium",
+  coarse: "label.fineness.coarse",
 };
 
 const labelFor = (keys: Record<string, string>, name: string | undefined | null): string => {
@@ -37,5 +37,5 @@ export const formatNumber = (value: number, locale?: string): string =>
 export const partsLabel = (count: number, locale?: string): string => {
   const active = locale ?? localizationService.getLocale();
   const category = pluralRules(active).select(count) === "one" ? "one" : "other";
-  return localizationService.t(`copy2.parts.${category}`, { count: formatNumber(count, active) });
+  return localizationService.t(`label.parts.${category}`, { count: formatNumber(count, active) });
 };

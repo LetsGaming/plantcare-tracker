@@ -304,9 +304,9 @@ describe("ComponentEditingModal", () => {
   });
 
   it("names the affected mixes by count", () => {
-    expect(consequenceFor(0)).toBe("modal2.component_delete_consequence.none");
-    expect(consequenceFor(1)).toBe("modal2.component_delete_consequence.one");
-    expect(consequenceFor(5)).toBe("modal2.component_delete_consequence.other");
+    expect(consequenceFor(0)).toBe("modal.component_delete_consequence.none");
+    expect(consequenceFor(1)).toBe("modal.component_delete_consequence.one");
+    expect(consequenceFor(5)).toBe("modal.component_delete_consequence.other");
   });
 });
 

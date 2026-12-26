@@ -6,7 +6,7 @@ const manifest: FeatureManifest = {
       path: "/login",
       name: "login",
       component: () => import("@/features/account/views/Login.vue"),
-      meta: titled("login2.heading_login", { requiresAuth: false }),
+      meta: titled("login.heading_login", { requiresAuth: false }),
     },
     {
       path: "/profile",

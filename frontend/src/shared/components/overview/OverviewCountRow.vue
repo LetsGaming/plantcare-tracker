@@ -4,7 +4,7 @@
       <p v-if="showCount" class="count" aria-live="polite">
         {{ count }} {{ t("overview.items") }}
         <strong v-if="showNewCount" class="count-new">
-          {{ t("sales3.new_total", { count: newInView }) }}
+          {{ t("sales.new_total", { count: newInView }) }}
         </strong>
       </p>
       <slot name="count-note" />

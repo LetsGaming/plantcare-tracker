@@ -69,7 +69,7 @@ describe("route titles", () => {
 
 describe("intended title keys", () => {
   it.each([
-    ["login", "login2.heading_login"],
+    ["login", "login.heading_login"],
     ["plant-details", "page.plant_details"],
     ["substrate-details", "page.substrate_details"],
     ["water-round", "water.title"],
@@ -105,7 +105,7 @@ describe("page title", () => {
     await router.replace("/nowhere-at-all");
     expect(document.title).toBe(`${en["state.not_found_title"]} · ${appTitle}`);
     await router.replace("/login");
-    expect(document.title).toBe(`${en["login2.heading_login"]} · ${appTitle}`);
+    expect(document.title).toBe(`${en["login.heading_login"]} · ${appTitle}`);
   });
 });
 

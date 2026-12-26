@@ -45,8 +45,8 @@ describe("RoundRow", () => {
     const wrapper = mountRow();
     await wrapper.find(".override-edit").trigger("click");
     const options = wrapper.findAll("ion-select-option-stub").map((o) => o.text());
-    expect(options).toContain("copy2.fertilizer.organic");
-    expect(options).toContain("copy2.fertilizer.synthetic");
+    expect(options).toContain("label.fertilizer.organic");
+    expect(options).toContain("label.fertilizer.synthetic");
   });
 
   it("labels a never watered row with its own chip", () => {
@@ -80,7 +80,7 @@ describe("RoundRow", () => {
     const wrapper = mountRow({ hasOverride: true, overrideId: 1 });
     expect(wrapper.find("ion-select-stub").exists()).toBe(false);
     const chip = wrapper.find(".override-chip");
-    expect(chip.text()).toBe("copy2.fertilizer.organic");
+    expect(chip.text()).toBe("label.fertilizer.organic");
     expect(chip.element.parentElement?.classList.contains("text")).toBe(true);
   });
 

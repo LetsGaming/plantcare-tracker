@@ -3,8 +3,7 @@ import { handleRequest } from "@/shared/utils/requestFeedback";
 import { capturedAtOf, captureDateParam } from "@/shared/utils/exifDate";
 
 const BASE_ENDPOINT = "/images";
-const RESOURCE_KEY = "image.title"; // Localization key for "Image"
-
+const RESOURCE_KEY = "image.title";
 const ImageService = {
   async uploadImage(
     image: File,

@@ -102,7 +102,7 @@ describe("MoreInfo start on request", () => {
     expect(store.ensureInfo).toHaveBeenCalledTimes(1);
     expect(store.ensureInfo).toHaveBeenCalledWith("Monty", { force: false });
     expect(buttonByText(wrapper, "careGuide.show")).toBeUndefined();
-    expect(buttonByText(wrapper, "moreinfo2.stop")).toBeDefined();
+    expect(buttonByText(wrapper, "moreinfo.stop")).toBeDefined();
     wrapper.unmount();
   });
 
@@ -154,7 +154,7 @@ describe("MoreInfo abort on leave", () => {
     const { wrapper, store } = mountGuide();
     await settle();
     await startGuide(wrapper);
-    expect(statusText(wrapper)).toBe("moreinfo2.writing");
+    expect(statusText(wrapper)).toBe("moreinfo.writing");
 
     await wrapper.setProps({ active: false });
     await settle();
@@ -172,7 +172,7 @@ describe("MoreInfo abort on leave", () => {
     pending.resolve();
     await settle();
     expect(statusText(wrapper)).toBe("");
-    expect(buttonByText(wrapper, "moreinfo2.stop")).toBeUndefined();
+    expect(buttonByText(wrapper, "moreinfo.stop")).toBeUndefined();
     expect(buttonByText(wrapper, "careGuide.show")).toBeDefined();
     wrapper.unmount();
   });
@@ -198,7 +198,7 @@ describe("MoreInfo error", () => {
     await settle();
     await startGuide(wrapper);
 
-    expect(wrapper.find('[role="alert"]').text()).toContain("moreinfo2.error");
+    expect(wrapper.find('[role="alert"]').text()).toContain("moreinfo.error");
     vi.mocked(store.ensureInfo).mockClear();
     await buttonByText(wrapper, "state.retry")!.trigger("click");
     expect(store.ensureInfo).toHaveBeenCalledWith("Failing Fern", { force: true });
@@ -212,7 +212,7 @@ describe("MoreInfo stop control", () => {
     await settle();
     await startGuide(wrapper);
 
-    const stop = wrapper.findAll("button").find((b) => b.text() === "moreinfo2.stop");
+    const stop = wrapper.findAll("button").find((b) => b.text() === "moreinfo.stop");
     expect(stop).toBeDefined();
     await stop!.trigger("click");
     expect(store.stopInfo).toHaveBeenCalledWith("Monty");
@@ -225,13 +225,13 @@ describe("MoreInfo stop control", () => {
     await startGuide(wrapper);
     await wrapper
       .findAll("button")
-      .find((b) => b.text() === "moreinfo2.stop")!
+      .find((b) => b.text() === "moreinfo.stop")!
       .trigger("click");
     pending.resolve();
     await settle();
 
-    expect(statusText(wrapper)).toBe("moreinfo2.stopped");
-    expect(wrapper.findAll("button").some((b) => b.text() === "moreinfo2.stop")).toBe(false);
+    expect(statusText(wrapper)).toBe("moreinfo.stopped");
+    expect(wrapper.findAll("button").some((b) => b.text() === "moreinfo.stop")).toBe(false);
 
     vi.mocked(store.ensureInfo).mockClear();
     await wrapper
@@ -278,15 +278,15 @@ describe("MoreInfo completion announcement", () => {
     });
     await settle();
     await startGuide(wrapper);
-    expect(statusText(wrapper)).toBe("moreinfo2.writing");
+    expect(statusText(wrapper)).toBe("moreinfo.writing");
 
     pending.resolve();
     await settle();
-    expect(statusText(wrapper)).toBe("moreinfo2.done");
+    expect(statusText(wrapper)).toBe("moreinfo.done");
 
     vi.advanceTimersByTime(3900);
     await settle();
-    expect(statusText(wrapper)).toBe("moreinfo2.done");
+    expect(statusText(wrapper)).toBe("moreinfo.done");
 
     vi.advanceTimersByTime(200);
     await settle();
@@ -303,7 +303,7 @@ describe("MoreInfo completion announcement", () => {
     await settle();
     pending.resolve();
     await settle();
-    expect(statusText(wrapper)).toBe("moreinfo2.done");
+    expect(statusText(wrapper)).toBe("moreinfo.done");
     wrapper.unmount();
   });
 
@@ -355,7 +355,7 @@ describe("MoreInfo content", () => {
 
     const notes = wrapper.findAll(".note");
     expect(notes).toHaveLength(1);
-    expect(notes[0].text()).toBe("moreinfo2.disclaimer_ai moreinfo2.disclaimer_links");
+    expect(notes[0].text()).toBe("moreinfo.guide_disclaimer_ai moreinfo.guide_disclaimer_links");
     wrapper.unmount();
   });
 

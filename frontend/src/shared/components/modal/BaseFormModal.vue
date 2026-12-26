@@ -33,10 +33,10 @@
 
   <ConfirmDialog
     :is-open="showDiscard"
-    :title="t('form2.discard_title', 'Discard your changes?')"
-    :message="t('form2.discard_message', 'What you entered has not been saved yet.')"
-    :confirm-label="t('form2.discard_confirm', 'Discard')"
-    :cancel-label="t('form2.keep_editing', 'Keep editing')"
+    :title="t('form.discard_title', 'Discard your changes?')"
+    :message="t('form.discard_message', 'What you entered has not been saved yet.')"
+    :confirm-label="t('form.discard_confirm', 'Discard')"
+    :cancel-label="t('form.keep_editing', 'Keep editing')"
     danger
     @confirm="discard"
     @cancel="showDiscard = false"

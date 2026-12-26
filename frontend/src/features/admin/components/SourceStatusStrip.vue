@@ -1,5 +1,5 @@
 <template>
-  <ul class="strip" :aria-label="t('admin3.strip_label')">
+  <ul class="strip" :aria-label="t('admin.strip_label')">
     <li
       v-for="chip in chips"
       :key="chip.status"
@@ -7,7 +7,7 @@
       :class="[`tone-${chip.tone}`, { empty: chip.count === 0 }]"
     >
       <ion-icon :icon="chip.icon" aria-hidden="true" />
-      {{ t(`admin3.chip.${chip.status}`, { count: chip.count }) }}
+      {{ t(`admin.chip.${chip.status}`, { count: chip.count }) }}
     </li>
   </ul>
 </template>

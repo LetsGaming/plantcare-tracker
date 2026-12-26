@@ -51,11 +51,11 @@ export const describeRequestFailure = (
     case "fixable":
       return describeUserFixableError(error) as string;
     case "network":
-      return t("toast2.network", undefined, "No connection. Check your network and try again.");
+      return t("toast.network", undefined, "No connection. Check your network and try again.");
     case "rate-limit":
-      return t("toast2.rate_limited", undefined, "Too many attempts. Please wait a moment.");
+      return t("toast.rate_limited", undefined, "Too many attempts. Please wait a moment.");
     case "server":
-      return t("toast2.server", undefined, "The server had a problem. Please try again later.");
+      return t("toast.server", undefined, "The server had a problem. Please try again later.");
     default:
       break;
   }
@@ -65,7 +65,7 @@ export const describeRequestFailure = (
     const specific = t(actionKey, vars, MISSING);
     if (specific !== MISSING && !UNRESOLVED_PLACEHOLDER.test(specific)) return specific;
   }
-  return t("toast2.action_failed", vars, `${vars.resource}: that did not work. Please try again.`);
+  return t("toast.action_failed", vars, `${vars.resource}: that did not work. Please try again.`);
 };
 
 export interface RequestFeedbackOptions {

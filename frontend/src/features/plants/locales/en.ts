@@ -75,23 +75,23 @@ export default {
   "plantdetail.hero_alt": "Photo of {name}",
   "plantdetail.gallery_alt": "{name}, photo from {date}",
   "plantdetail.loading": "Loading plant...",
-  "moreinfo2.guide_title": "Care guide",
-  "moreinfo2.writing": "Writing the care guide...",
-  "moreinfo2.stop": "Stop",
-  "moreinfo2.done": "Guide complete",
-  "moreinfo2.stopped": "Guide stopped",
-  "moreinfo2.error": "The care guide could not be loaded",
-  "moreinfo2.error_partial": "Showing what arrived before the connection broke.",
-  "moreinfo2.empty": "There is no care guide or link for this plant yet.",
-  "moreinfo2.disclaimer_ai":
+  "moreinfo.guide_title": "Care guide",
+  "moreinfo.writing": "Writing the care guide...",
+  "moreinfo.stop": "Stop",
+  "moreinfo.done": "Guide complete",
+  "moreinfo.stopped": "Guide stopped",
+  "moreinfo.error": "The care guide could not be loaded",
+  "moreinfo.error_partial": "Showing what arrived before the connection broke.",
+  "moreinfo.empty": "There is no care guide or link for this plant yet.",
+  "moreinfo.guide_disclaimer_ai":
     "Written by an AI. It can be wrong, so check important details before acting on them.",
-  "moreinfo2.disclaimer_links":
+  "moreinfo.guide_disclaimer_links":
     "These links open external websites. We are not responsible for their content.",
-  "moreinfo2.open_link": "Open {link} in a new tab",
-  "modal2.plant_delete_consequence":
+  "moreinfo.open_link": "Open {link} in a new tab",
+  "modal.plant_delete_consequence":
     "All photos and watering entries are lost with it. This cannot be undone.",
-  "modal2.photo_delete_name": "Photo from {date}",
-  "modal2.photo_delete_consequence": "The photo is deleted for good and cannot be restored.",
+  "modal.photo_delete_name": "Photo from {date}",
+  "modal.photo_delete_consequence": "The photo is deleted for good and cannot be restored.",
   "careGuide.show": "Show care guide",
   "page.plant_details": "Plant",
 };

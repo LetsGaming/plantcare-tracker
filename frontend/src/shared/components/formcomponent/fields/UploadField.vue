@@ -17,7 +17,7 @@
         </div>
         <IconButton
           :icon="closeCircleOutline"
-          :label="t('upload2.remove', 'Remove image')"
+          :label="t('upload.remove', 'Remove image')"
           @press="clearFile"
         />
       </div>
@@ -37,8 +37,8 @@
         <span :id="buttonTextId">
           {{
             file
-              ? t("modal2.file_change", "Choose another image")
-              : t("modal2.file_choose", "Choose an image")
+              ? t("modal.file_change", "Choose another image")
+              : t("modal.file_choose", "Choose an image")
           }}
         </span>
       </IonButton>
@@ -157,9 +157,9 @@ export default defineComponent({
 
       const problem = checkImageFile(chosen);
       if (problem === "type") {
-        this.localError = this.t("upload2.error_type", "Please choose a JPEG or PNG image.");
+        this.localError = this.t("upload.error_type", "Please choose a JPEG or PNG image.");
       } else if (problem === "size") {
-        this.localError = this.t("upload2.error_size", "This image is larger than {max} MB.", {
+        this.localError = this.t("upload.error_size", "This image is larger than {max} MB.", {
           max: MAX_IMAGE_BYTES / (1024 * 1024),
         });
       }

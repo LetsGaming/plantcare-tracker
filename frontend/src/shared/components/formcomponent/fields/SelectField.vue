@@ -5,7 +5,7 @@
       v-model="localValue"
       :placeholder="translatedPlaceholder"
       :cancel-text="t('common.cancel')"
-      :ok-text="t('copy2.select.ok')"
+      :ok-text="t('label.select.ok')"
       :aria-labelledby="labelId"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="describedBy"

@@ -37,10 +37,10 @@ export default {
   "compdetail.used_in_none": "No substrate uses this component yet.",
   "compdetail.open_substrate": "Open substrate {name}",
   "compdetail.image_alt": "Photo of the component {name}",
-  "modal2.component_delete_consequence.none":
+  "modal.component_delete_consequence.none":
     "No substrate uses this component. It is deleted for good. This cannot be undone.",
-  "modal2.component_delete_consequence.one":
+  "modal.component_delete_consequence.one":
     "{count} substrate uses this component. It is removed from that mix, including private ones. This cannot be undone.",
-  "modal2.component_delete_consequence.other":
+  "modal.component_delete_consequence.other":
     "{count} substrates use this component. It is removed from those mixes, including private ones. This cannot be undone.",
 };

@@ -10,7 +10,7 @@
       <span v-if="item.priceText" class="tag-price">
         <span class="price-now">{{ item.priceText }}</span>
         <span v-if="item.oldPriceText" class="price-old">
-          <span class="sr-only">{{ t("sales3.was", { price: item.oldPriceText }) }}</span>
+          <span class="sr-only">{{ t("sales.was", { price: item.oldPriceText }) }}</span>
           <s aria-hidden="true">{{ item.oldPriceText }}</s>
         </span>
         <span v-if="item.discountText" class="discount-chip">

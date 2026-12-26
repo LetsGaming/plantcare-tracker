@@ -28,7 +28,7 @@
           </div>
 
           <p v-if="submitAttempted && hasErrors" class="form-summary" role="alert">
-            {{ t("form2.fix_fields", undefined, "Some fields need your attention.") }}
+            {{ t("form.fix_fields", undefined, "Some fields need your attention.") }}
           </p>
 
           <IonButton expand="block" color="primary" type="submit" :disabled="isLoading">
@@ -170,16 +170,16 @@ export default defineComponent({
     deleteTitle(): string {
       return this.deleteName
         ? this.t(
-            "modal2.delete_title_named",
+            "modal.delete_title_named",
             { name: this.deleteName },
             `Delete "${this.deleteName}"?`,
           )
-        : this.t("modal2.delete_title_generic", undefined, "Delete this item?");
+        : this.t("modal.delete_title_generic", undefined, "Delete this item?");
     },
     deleteSentence(): string {
       return (
         this.deleteConsequence ||
-        this.t("modal2.delete_irreversible", undefined, "This cannot be undone.")
+        this.t("modal.delete_irreversible", undefined, "This cannot be undone.")
       );
     },
   },

@@ -16,7 +16,7 @@
     <div class="reminder-actions">
       <IonButton fill="outline" color="medium" @click="onAddClick">
         <IonIcon slot="start" :icon="icons.add" aria-hidden="true" />
-        {{ t("modal2.reminder_add") }}
+        {{ t("modal.reminder_add") }}
       </IonButton>
       <p class="reminder-hint">{{ addHint }}</p>
     </div>
@@ -24,9 +24,9 @@
 
   <ConfirmDialog
     :is-open="showNoCategories"
-    :title="t('modal2.no_category_title')"
-    :message="t('modal2.no_category_message')"
-    :confirm-label="t('modal2.no_category_action')"
+    :title="t('modal.no_category_title')"
+    :message="t('modal.no_category_message')"
+    :confirm-label="t('modal.no_category_action')"
     @confirm="openCategorySettings"
     @cancel="showNoCategories = false"
   />
@@ -34,7 +34,7 @@
   <BaseFormModal
     :is-open="isModalOpen"
     :is-loading="isLoading"
-    :modal-title="isEditing ? 'calendar2.reminder_edit_title' : 'calendar.reminder.add.title'"
+    :modal-title="isEditing ? 'calendar.reminder_edit_title' : 'calendar.reminder.add.title'"
     form-title="calendar.reminder.form.title"
     submit-label="action.save"
     :form-data="formData"
@@ -125,10 +125,10 @@ export default defineComponent({
     },
     addHint(): string {
       return this.selectedDate
-        ? this.t("modal2.reminder_hint_selected", {
+        ? this.t("modal.reminder_hint_selected", {
             date: this.shortDate(this.selectedDate),
           })
-        : this.t("modal2.reminder_hint");
+        : this.t("modal.reminder_hint");
     },
     deleteLabel(): string {
       return this.formData.date ? this.shortDate(dayKey(this.formData.date)) : "";
@@ -207,7 +207,7 @@ export default defineComponent({
       const category = this.categories.find((c) => c.name === this.formData.category);
       if (!category || !this.formData.date) {
         ToastService.showError({
-          key: "calendar2.reminder_incomplete",
+          key: "calendar.reminder_incomplete",
           fallback: "Choose a date and a category first.",
         });
         return;
@@ -228,10 +228,10 @@ export default defineComponent({
 
         this.saveDates(updated);
         this.isModalOpen = false;
-        ToastService.showSuccess({ key: "calendar2.reminder_saved", fallback: "Reminder saved." });
+        ToastService.showSuccess({ key: "calendar.reminder_saved", fallback: "Reminder saved." });
       } catch {
         ToastService.showError({
-          key: "calendar2.reminder_save_failed",
+          key: "calendar.reminder_save_failed",
           fallback: "The reminder could not be saved.",
         });
       } finally {
@@ -247,8 +247,8 @@ export default defineComponent({
       this.saveDates(previous.filter((d) => d.date !== dateKey));
       this.isModalOpen = false;
       ToastService.showToastWithAction(
-        { key: "calendar2.reminder_deleted", fallback: "Reminder deleted." },
-        localizationService.t("toast2.undo", undefined, "Undo"),
+        { key: "calendar.reminder_deleted", fallback: "Reminder deleted." },
+        localizationService.t("toast.undo", undefined, "Undo"),
         () => this.saveDates(previous),
         UNDO_TOAST_MS,
       );
@@ -265,7 +265,7 @@ export default defineComponent({
         label: c.name,
         value: c.name,
       }));
-      field.hint = this.categories.length === 0 ? "calendar2.no_categories" : "";
+      field.hint = this.categories.length === 0 ? "calendar.no_categories" : "";
     },
   },
 });

@@ -61,10 +61,10 @@
       <template #count-actions="{ newInView }">
         <span v-if="streaming" class="checking" role="status">
           <ion-spinner name="dots" aria-hidden="true" />
-          {{ t("sales2.checking") }}
+          {{ t("sales.checking") }}
         </span>
         <ion-button v-else-if="newInView > 0" fill="clear" class="mark-all" @click="markAllSeen">
-          {{ t("sales2.mark_all_seen") }}
+          {{ t("sales.mark_all_seen") }}
         </ion-button>
       </template>
     </items-overview>

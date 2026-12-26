@@ -9,7 +9,7 @@
     :formFields="formFields"
     :deleteHandler="onDelete"
     :deleteLabel="plant.name"
-    :deleteConsequence="t('modal2.plant_delete_consequence')"
+    :deleteConsequence="t('modal.plant_delete_consequence')"
     @submit="submit"
     @close="$emit('close')"
   />

@@ -4,7 +4,7 @@
       <template #actions>
         <icon-button
           :icon="reloadIcon"
-          :label="t('admin2.reload')"
+          :label="t('admin.reload')"
           :disabled="loading"
           @press="load"
         />
@@ -54,16 +54,16 @@
                 :disabled="busy"
                 @click="checkAll"
               >
-                {{ t("admin3.check_all") }}
+                {{ t("admin.check_all") }}
               </ion-button>
             </div>
 
             <p v-if="group.kind === 'sales'" class="progress" role="status" aria-live="polite">
               <template v-if="batch">
-                {{ t("admin3.check_all_progress", { done: batch.done, total: batch.total }) }}
+                {{ t("admin.check_all_progress", { done: batch.done, total: batch.total }) }}
               </template>
             </p>
-            <p v-else class="note">{{ t("admin3.search_note") }}</p>
+            <p v-else class="note">{{ t("admin.search_note") }}</p>
 
             <ul class="rows">
               <source-row

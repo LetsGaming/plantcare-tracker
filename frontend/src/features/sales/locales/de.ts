@@ -17,9 +17,9 @@ export default {
   "state.empty_sales_title": "Gerade keine Pflanzen im Angebot",
   "state.empty_sales_message": "Zieh nach unten, um die Shops erneut zu prüfen.",
   "tabs.sales": "Angebote",
-  "sales2.mark_all_seen": "Alle gesehen",
-  "sales2.checking": "Die Shops werden geprüft...",
-  "sales2.new_count": "{count} neu",
+  "sales.mark_all_seen": "Alle gesehen",
+  "sales.checking": "Die Shops werden geprüft...",
+  "sales.new_count": "{count} neu",
   "chart.line_summary":
     "Preisverlauf mit {count} Datenpunkten von {from} bis {to}. Niedrigster Preis {min}, höchster {max}, aktuell {last}.",
   "chart.reference_series": "Voriger Preis",
@@ -35,7 +35,7 @@ export default {
     "{name} im Shop von {seller} ansehen, öffnet sich in einem neuen Tab",
   "saledetail.history_caption": "Preisverlauf von {name}",
   "saledetail.image_alt": "Foto von {name}",
-  "sales3.history_hint":
+  "sales.history_hint":
     "Noch zu wenige Preise für einen Verlauf. Er baut sich mit den nächsten Aktualisierungen auf.",
   "sales.sort.label": "Sortieren",
   "sales.sort.new": "Neue zuerst",

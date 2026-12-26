@@ -17,7 +17,7 @@
               :label="t('calendar.settings.first_weekday_label')"
               :value="firstDayOfWeek"
               :cancel-text="t('common.cancel')"
-              :ok-text="t('copy2.select.ok')"
+              :ok-text="t('label.select.ok')"
               :placeholder="t('calendar.settings.first_weekday_placeholder')"
               @ionChange="saveFirstDayOfWeek($event.detail.value)"
             >
@@ -44,10 +44,10 @@
 
         <section class="settings-card">
           <div class="settings-heading-row">
-            <h2 class="settings-heading">{{ t("modal2.watering_categories") }}</h2>
+            <h2 class="settings-heading">{{ t("modal.watering_categories") }}</h2>
             <ion-button size="small" fill="outline" color="medium" @click="showResetConfirm = true">
               <ion-icon slot="start" :icon="refreshOutline" aria-hidden="true" />
-              {{ t("modal2.reset_colors") }}
+              {{ t("modal.reset_colors") }}
             </ion-button>
           </div>
 
@@ -58,7 +58,7 @@
                 :value="wateringColor(category)"
                 type="color"
                 class="color-input"
-                :aria-label="t('calendar2.color_for', { name: t(category.name) })"
+                :aria-label="t('calendar.color_for', { name: t(category.name) })"
                 @input="onWateringColor(index, $event)"
               />
             </ion-item>
@@ -74,17 +74,17 @@
 
   <confirm-dialog
     :is-open="showResetConfirm"
-    :title="t('calendar2.reset_title')"
-    :message="t('calendar2.reset_message')"
-    :confirm-label="t('calendar2.reset_confirm')"
+    :title="t('calendar.reset_title')"
+    :message="t('calendar.reset_message')"
+    :confirm-label="t('calendar.reset_confirm')"
     @confirm="confirmReset"
     @cancel="showResetConfirm = false"
   />
 
   <confirm-dialog
     :is-open="pendingDelete !== null"
-    :title="t('calendar2.delete_title', { name: pendingDelete?.name ?? '' })"
-    :message="t('calendar2.delete_message')"
+    :title="t('calendar.delete_title', { name: pendingDelete?.name ?? '' })"
+    :message="t('calendar.delete_message')"
     :confirm-label="t('modal.delete')"
     danger
     @confirm="confirmDelete"

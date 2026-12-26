@@ -75,23 +75,23 @@ export default {
   "plantdetail.hero_alt": "Foto von {name}",
   "plantdetail.gallery_alt": "{name}, Foto vom {date}",
   "plantdetail.loading": "Pflanze wird geladen...",
-  "moreinfo2.guide_title": "Pflegeanleitung",
-  "moreinfo2.writing": "Pflegeanleitung wird geschrieben...",
-  "moreinfo2.stop": "Anhalten",
-  "moreinfo2.done": "Pflegeanleitung fertig",
-  "moreinfo2.stopped": "Pflegeanleitung angehalten",
-  "moreinfo2.error": "Pflegeanleitung konnte nicht geladen werden",
-  "moreinfo2.error_partial": "Gezeigt wird, was vor dem Verbindungsabbruch ankam.",
-  "moreinfo2.empty": "Für diese Pflanze gibt es noch keine Pflegeanleitung und keine Links.",
-  "moreinfo2.disclaimer_ai":
+  "moreinfo.guide_title": "Pflegeanleitung",
+  "moreinfo.writing": "Pflegeanleitung wird geschrieben...",
+  "moreinfo.stop": "Anhalten",
+  "moreinfo.done": "Pflegeanleitung fertig",
+  "moreinfo.stopped": "Pflegeanleitung angehalten",
+  "moreinfo.error": "Pflegeanleitung konnte nicht geladen werden",
+  "moreinfo.error_partial": "Gezeigt wird, was vor dem Verbindungsabbruch ankam.",
+  "moreinfo.empty": "Für diese Pflanze gibt es noch keine Pflegeanleitung und keine Links.",
+  "moreinfo.guide_disclaimer_ai":
     "Von einer KI geschrieben. Sie kann sich irren, prüfe wichtige Angaben, bevor du danach handelst.",
-  "moreinfo2.disclaimer_links":
+  "moreinfo.guide_disclaimer_links":
     "Diese Links öffnen externe Webseiten. Für deren Inhalt sind wir nicht verantwortlich.",
-  "moreinfo2.open_link": "{link} in einem neuen Tab öffnen",
-  "modal2.plant_delete_consequence":
+  "moreinfo.open_link": "{link} in einem neuen Tab öffnen",
+  "modal.plant_delete_consequence":
     "Alle Fotos und Gießeinträge gehen verloren. Das lässt sich nicht rückgängig machen.",
-  "modal2.photo_delete_name": "Foto vom {date}",
-  "modal2.photo_delete_consequence":
+  "modal.photo_delete_name": "Foto vom {date}",
+  "modal.photo_delete_consequence":
     "Das Foto wird endgültig gelöscht und lässt sich nicht wiederherstellen.",
   "careGuide.show": "Pflegehinweise anzeigen",
   "page.plant_details": "Pflanze",

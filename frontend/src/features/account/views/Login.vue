@@ -3,14 +3,14 @@
     <ion-content>
       <div v-if="isCheckingLogin" class="login-loading" role="status">
         <ion-spinner />
-        <span class="sr-only">{{ t("login2.checking", "Checking your session") }}</span>
+        <span class="sr-only">{{ t("login.checking", "Checking your session") }}</span>
       </div>
 
       <div v-else class="login-shell">
         <header class="brand">
           <PlantPlaceholder kind="plant" seed="welcome" class="brand-art" />
-          <h1 class="brand-name">{{ t("login2.app_name", "PlantCare") }}</h1>
-          <p class="brand-welcome">{{ t("login2.welcome") }}</p>
+          <h1 class="brand-name">{{ t("login.app_name", "PlantCare") }}</h1>
+          <p class="brand-welcome">{{ t("login.welcome") }}</p>
         </header>
 
         <LoginForm @authenticated="redirectUser" />

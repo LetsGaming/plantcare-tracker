@@ -16,7 +16,7 @@ export class RequestTimeoutError extends TypeError {
   constructor() {
     super(
       localizationService.t(
-        "toast2.network",
+        "toast.network",
         undefined,
         "No connection. Check your network and try again.",
       ),
