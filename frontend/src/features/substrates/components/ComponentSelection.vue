@@ -13,7 +13,12 @@
       <p class="selected-count" role="status">
         {{ t("components.selected_count", { count: selectedComponentIds.length }) }}
       </p>
-      <ul v-if="selectedComponents.length > 0" class="selected-chips">
+      <ul
+        v-if="selectedComponents.length > 0"
+        class="selected-chips"
+        tabindex="0"
+        :aria-label="t('component.selection.selected_list')"
+      >
         <li v-for="component in selectedComponents" :key="component.id" class="selected-chip">
           {{ component.name }}
         </li>
@@ -22,7 +27,7 @@
 
     <ul v-if="filteredComponents.length > 0" class="parts-list">
       <ComponentPartRow
-        v-for="component in filteredComponents"
+        v-for="component in visibleComponents"
         :key="component.id"
         :component="component"
         :selected="selectedSet.has(component.id)"
@@ -35,12 +40,17 @@
     </ul>
     <p v-else-if="loading" class="no-matches">{{ t("state.loading") }}</p>
     <p v-else class="no-matches">{{ t("subdetail.no_matches") }}</p>
+
+    <IonInfiniteScroll v-if="canGrow" @ionInfinite="onInfinite($event, filteredComponents.length)">
+      <IonInfiniteScrollContent :loading-text="t('list.loading_more')" />
+    </IonInfiniteScroll>
   </section>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import { IonCheckbox, IonItem } from "@ionic/vue";
+import { IonCheckbox, IonInfiniteScroll, IonInfiniteScrollContent, IonItem } from "@ionic/vue";
+import { useListWindow } from "@/shared/components/overview/useListWindow";
 import SearchBar from "@/shared/components/SearchBar.vue";
 import ComponentPartRow from "@/features/substrates/components/ComponentPartRow.vue";
 import { parsePart } from "@/features/substrates/utils/substrateParts";
@@ -59,6 +69,8 @@ export default defineComponent({
   emits: ["toggle-component", "update-part"],
   components: {
     IonCheckbox,
+    IonInfiniteScroll,
+    IonInfiniteScrollContent,
     IonItem,
     SearchBar,
     ComponentPartRow,
@@ -95,6 +107,17 @@ export default defineComponent({
       default: false,
     },
   },
+  setup(props) {
+    const catalogue = {
+      get items() {
+        return props.components;
+      },
+      listKey: "",
+      hasMore: false,
+      loadingMore: false,
+    };
+    return useListWindow(catalogue, () => {});
+  },
   data() {
     return {
       searchQuery: "",
@@ -128,6 +151,28 @@ export default defineComponent({
         list = list.filter((component) => selected.has(component.id));
       }
       return list;
+    },
+    visibleComponents(): readonly PickableComponent[] {
+      return this.filteredComponents.slice(0, this.windowSize);
+    },
+    canGrow(): boolean {
+      return this.windowSize < this.filteredComponents.length;
+    },
+  },
+  watch: {
+    searchQuery() {
+      this.resetWindow();
+    },
+    showSelectedOnly() {
+      this.resetWindow();
+    },
+    /** A failed save must not leave the offending amount in an unmounted row. */
+    showErrors(show: boolean) {
+      if (!show) return;
+      const mounted = new Set(this.visibleComponents.map((component) => component.id));
+      if (this.selectedComponentIds.some((id) => !mounted.has(id) && this.partError(id))) {
+        this.showSelectedOnly = true;
+      }
     },
   },
   methods: {
@@ -190,6 +235,8 @@ export default defineComponent({
   gap: var(--space-2);
   margin: 0;
   padding: 0;
+  max-height: calc(var(--tap-min) * 3);
+  overflow-y: auto;
   list-style: none;
 }
 

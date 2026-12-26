@@ -4,6 +4,7 @@ export default {
   "component.selection.placeholder": "Teile",
   "component.search.placeholder": "Komponenten suchen...",
   "component.selection.only_selected": "Nur ausgewählte anzeigen",
+  "component.selection.selected_list": "Ausgewählte Zutaten",
 
   "component.fineness_prefix": "Feinheit:",
 
