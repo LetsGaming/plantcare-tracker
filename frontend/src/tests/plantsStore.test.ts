@@ -134,6 +134,9 @@ describe("own plants (mine)", () => {
     expect(calls[0].searchParams.get("scope")).toBe("mine");
     expect(calls[0].searchParams.get("limit")).toBe("100");
     expect(calls[0].searchParams.get("tz_offset")).toBe("120");
+    expect(calls[0].searchParams.get("tz_name")).toBe(
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
     expect(calls[1].searchParams.get("cursor")).toBe("c1");
     expect(ids(store.personalPlants)).toEqual([1, 2, 3]);
     expect(store.mine.status).toBe("ready");
@@ -337,6 +340,7 @@ describe("details", () => {
     const call = requested()[0];
     expect(call.pathname).toBe("/plants/77");
     expect(call.searchParams.has("tz_offset")).toBe(true);
+    expect(call.searchParams.has("tz_name")).toBe(true);
     expect(plant.images).toHaveLength(1);
     expect(store.byId(77)).toBe(plant);
     expect(ids(store.personalPlants)).toEqual([]);
@@ -552,6 +556,7 @@ describe("addPlant (optimistic)", () => {
       species: "S",
       substrateId: 5,
       tz_offset: expect.any(Number),
+      tz_name: expect.any(String),
     });
   });
 
@@ -569,6 +574,7 @@ describe("addPlant (optimistic)", () => {
       name: "Solo",
       species: "",
       tz_offset: expect.any(Number),
+      tz_name: expect.any(String),
     });
     expect(created).toMatchObject({ id: 3, speciesName: null, substrate: null });
   });

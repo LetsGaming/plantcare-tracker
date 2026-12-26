@@ -1,7 +1,7 @@
 import { toRaw } from "vue";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import { stripUrlQuery } from "@/features/plants/utils/stripUrlQuery";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { clientZone } from "@/shared/utils/localDate";
 import { commitList, idIndexOf } from "@/shared/stores/optimistic";
 import { type FetchPage, type PagedState } from "@/shared/stores/paged";
 import { positionsOf, type ListEdit } from "@/shared/stores/journal";
@@ -38,9 +38,7 @@ export const fetchScope = (scope: ListScope, target: PagedState<PlantView>): Fet
     resourceKey: RESOURCE_KEY,
     map: PlantMapper.mapListItem,
     extra: () =>
-      scope === "mine"
-        ? { scope, tz_offset: tzOffsetMinutes() }
-        : ({ scope } as Record<string, string>),
+      scope === "mine" ? { scope, ...clientZone() } : ({ scope } as Record<string, string>),
     finish: (items) => {
       const known = idIndexOf(target.items);
       return items.map((item) => carryImages(item, known.get(item.id)));

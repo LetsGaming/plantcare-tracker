@@ -1,7 +1,7 @@
 import ApiUtils from "@/shared/utils/apiUtils";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 import { handleRequest } from "@/shared/utils/requestFeedback";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { clientZoneQuery } from "@/shared/utils/localDate";
 import { optimisticWrite } from "@/shared/stores/optimistic";
 import { epoch } from "@/shared/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
@@ -119,7 +119,7 @@ export async function deleteWateringRecord(
     request: () =>
       handleRequest(
         ApiUtils.delete<APIWateringDeleteResponse>(
-          `${BASE_ENDPOINT}/${recordId}?tz_offset=${tzOffsetMinutes()}`,
+          `${BASE_ENDPOINT}/${recordId}?${clientZoneQuery()}`,
         ),
         RESOURCE_KEY,
         "watering.delete",

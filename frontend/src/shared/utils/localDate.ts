@@ -5,7 +5,25 @@
 
 import { dateTimeFormat } from "./intlCache";
 
-export const tzOffsetMinutes = (): number => Math.round(-new Date().getTimezoneOffset());
+export interface ClientZone {
+  /** Minutes east of UTC. */
+  tz_offset: number;
+  /** IANA zone, absent when the browser does not name one. */
+  tz_name?: string;
+}
+
+export const clientZone = (): ClientZone => {
+  const offset = Math.round(-new Date().getTimezoneOffset());
+  const name = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return name ? { tz_offset: offset, tz_name: name } : { tz_offset: offset };
+};
+
+export const clientZoneQuery = (): string => {
+  const { tz_offset, tz_name } = clientZone();
+  const params = new URLSearchParams({ tz_offset: String(tz_offset) });
+  if (tz_name) params.set("tz_name", tz_name);
+  return params.toString();
+};
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 

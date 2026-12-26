@@ -1,7 +1,7 @@
 import ApiUtils from "@/shared/utils/apiUtils";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
 import { handleRequest, withoutErrorToasts } from "@/shared/utils/requestFeedback";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { clientZone, type ClientZone } from "@/shared/utils/localDate";
 import { isTimeout } from "@/shared/utils/requestErrors";
 import { epoch } from "@/shared/stores/resource";
 import { usePlantsStore } from "@/features/plants/stores/plants";
@@ -30,10 +30,10 @@ export async function createWateringBatch(
   try {
     for (const chunk of chunked(entries)) {
       const created = await handleRequest(
-        ApiUtils.post<
-          { entries: WateringBatchEntry[]; tz_offset: number },
-          APIWateringBatchResponse
-        >(`${BASE_ENDPOINT}/batch`, { entries: chunk, tz_offset: tzOffsetMinutes() }),
+        ApiUtils.post<{ entries: WateringBatchEntry[] } & ClientZone, APIWateringBatchResponse>(
+          `${BASE_ENDPOINT}/batch`,
+          { entries: chunk, ...clientZone() },
+        ),
         RESOURCE_KEY,
         "watering.add",
       );
@@ -72,9 +72,9 @@ export async function deleteWateringBatch(
   const isCurrent = epoch.guard();
   for (const chunk of chunked(recordIds)) {
     const response = await handleRequest(
-      ApiUtils.post<{ ids: number[]; tz_offset: number }, APIWateringBatchDeleteResponse>(
+      ApiUtils.post<{ ids: number[] } & ClientZone, APIWateringBatchDeleteResponse>(
         `${BASE_ENDPOINT}/batch/delete`,
-        { ids: chunk, tz_offset: tzOffsetMinutes() },
+        { ids: chunk, ...clientZone() },
       ),
       RESOURCE_KEY,
       "watering.delete",

@@ -232,6 +232,7 @@ describe("writes", () => {
       usedFertilizer: false,
       fertilizerTypeId: undefined,
       tz_offset: -new Date().getTimezoneOffset(),
+      tz_name: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     expect(saved.id).toBe(9);
     expect(ids(store, 7)).toEqual([9, 1, 2]);
@@ -375,7 +376,7 @@ describe("writes", () => {
     await store.deleteRecord(7, 1);
     expect(api.delete).toHaveBeenCalledTimes(1);
     expect(api.delete).toHaveBeenCalledWith(
-      `/watering/1?tz_offset=${-new Date().getTimezoneOffset()}`,
+      `/watering/1?tz_offset=${-new Date().getTimezoneOffset()}&tz_name=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
     );
     expect(ids(store, 7)).toEqual([2]);
     expect(api.get).not.toHaveBeenCalled();
@@ -411,6 +412,7 @@ describe("writes", () => {
         { plantId: 8, usedFertilizer: false },
       ],
       tz_offset: -new Date().getTimezoneOffset(),
+      tz_name: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     expect(ids(store, 7)).toEqual([20, 1]);
     expect(store.isLoaded(8)).toBe(false);
@@ -434,6 +436,7 @@ describe("writes", () => {
     expect(api.post).toHaveBeenLastCalledWith("/watering/batch/delete", {
       ids: [20],
       tz_offset: -new Date().getTimezoneOffset(),
+      tz_name: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     expect(ids(store, 7)).toEqual([1]);
   });
@@ -501,6 +504,7 @@ describe("writes", () => {
     expect(api.post).toHaveBeenCalledWith("/watering/batch/delete", {
       ids: [1],
       tz_offset: -new Date().getTimezoneOffset(),
+      tz_name: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     expect(ids(store, 7)).toEqual([2]);
     expect(api.get).not.toHaveBeenCalled();

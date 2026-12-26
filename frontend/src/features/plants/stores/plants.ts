@@ -4,7 +4,7 @@ import ApiUtils from "@/shared/utils/apiUtils";
 import PlantMapper from "@/features/plants/mapping/PlantMapping";
 import ImageService from "@/shared/services/ImageService";
 import { handleRequest } from "@/shared/utils/requestFeedback";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { clientZone, clientZoneQuery, type ClientZone } from "@/shared/utils/localDate";
 import { useSessionStore } from "@/features/account/stores/session";
 import { useSubstratesStore } from "@/features/substrates/stores/substrates";
 import { useWateringStore } from "@/features/watering/stores/watering";
@@ -81,7 +81,7 @@ export const usePlantsStore = defineStore("plants", {
     async fetchOne(id: number): Promise<PlantView> {
       const isCurrent = epoch.guard();
       const response = await handleRequest(
-        ApiUtils.get<APIPlantDetail>(`${BASE_ENDPOINT}/${id}?tz_offset=${tzOffsetMinutes()}`),
+        ApiUtils.get<APIPlantDetail>(`${BASE_ENDPOINT}/${id}?${clientZoneQuery()}`),
         RESOURCE_KEY,
       );
       const plant = PlantMapper.mapDetail(response);
@@ -161,9 +161,9 @@ export const usePlantsStore = defineStore("plants", {
         async () =>
           PlantMapper.mapDetail(
             await handleRequest(
-              ApiUtils.post<typeof body & { tz_offset: number }, APIPlantDetail>(BASE_ENDPOINT, {
+              ApiUtils.post<typeof body & ClientZone, APIPlantDetail>(BASE_ENDPOINT, {
                 ...body,
-                tz_offset: tzOffsetMinutes(),
+                ...clientZone(),
               }),
               RESOURCE_KEY,
               "error.action_failed",
@@ -210,9 +210,9 @@ export const usePlantsStore = defineStore("plants", {
         async () =>
           PlantMapper.mapDetail(
             await handleRequest(
-              ApiUtils.patch<EditPlant & { tz_offset: number }, APIPlantDetail>(
+              ApiUtils.patch<EditPlant & ClientZone, APIPlantDetail>(
                 `${BASE_ENDPOINT}/${plantId}`,
-                { ...updatedPlantData, tz_offset: tzOffsetMinutes() },
+                { ...updatedPlantData, ...clientZone() },
               ),
               RESOURCE_KEY,
               "error.action_failed",

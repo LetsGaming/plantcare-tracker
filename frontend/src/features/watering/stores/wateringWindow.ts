@@ -1,7 +1,7 @@
 import { markRaw } from "vue";
 import ApiUtils from "@/shared/utils/apiUtils";
 import WateringMapper from "@/features/watering/mapping/WateringMapping";
-import { tzOffsetMinutes } from "@/shared/utils/localDate";
+import { clientZone, type ClientZone } from "@/shared/utils/localDate";
 import { epoch } from "@/shared/stores/resource";
 import type { ApiPage } from "@/shared/stores/paged";
 
@@ -17,11 +17,10 @@ export interface PlantHistory {
   readonly loadedAt: number;
 }
 
-export interface WriteBody {
+export interface WriteBody extends ClientZone {
   date?: number;
   usedFertilizer?: boolean;
   fertilizerTypeId?: number | null;
-  tz_offset: number;
 }
 
 /** Counts writes per plant, so a first page requested before a write is requested again. */
@@ -102,7 +101,7 @@ export const fetchHistoryPage = async (
 };
 
 export const writeBody = (data: AddWateringRecord | EditWateringRecord): WriteBody => {
-  const body: WriteBody = { tz_offset: tzOffsetMinutes() };
+  const body: WriteBody = { ...clientZone() };
   if (data.date !== undefined) body.date = toSeconds(data.date);
   body.usedFertilizer = data.usedFertilizer;
   body.fertilizerTypeId = data.fertilizerTypeId;

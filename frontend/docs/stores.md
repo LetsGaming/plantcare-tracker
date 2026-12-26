@@ -83,7 +83,7 @@ Two lists plus the plants opened by link. Persisted: `plants_mine` (mode "all"),
 |--------|-------------|
 | `mine`, `public`, `details` | State. `mine` is loaded completely (`scope=mine`), `public` is server paged, `details` holds up to 20 plants opened by link that are in neither list (true LRU) |
 | `personalPlants`, `publicPlants`, `byId(id)`, `isMineStale`, `isPublicStale` | Getters; `byId` looks in `mine`, `public`, then `details` |
-| `ensureMine({ force })`, `ensureLoaded` (alias) | Cache-first; guests make no request. Sends `tz_offset` (minutes east of UTC) |
+| `ensureMine({ force })`, `ensureLoaded` (alias) | Cache-first; guests make no request. Sends `tz_offset` (minutes east of UTC) and `tz_name` (IANA zone) |
 | `ensurePublic({ force })`, `setPublicQuery(q)`, `loadMorePublic()` | Public tab: first page, server search, next page |
 | `fetchOne(id)`, `getPlant(id, force)` | `GET /plants/:id` (the detail, with `images`), merged into whichever list holds the plant |
 | `applySummaries(map)` | One copy-on-write commit per list with new watering summaries; untouched plants keep their object identity |
@@ -110,7 +110,7 @@ are not persisted.
 | `addBatch(entries)`, `removeBatch(ids)` | One request per chunk of 200; summaries of all affected plants are applied once |
 | `dropPlant(id)` | Forget a deleted plant's window |
 
-Dates are sent in epoch seconds and `tz_offset` in the body (query for `DELETE`). A write that
+Dates are sent in epoch seconds and `tz_offset` and `tz_name` in the body (query for `DELETE`). A write that
 finishes after the account ended applies nothing.
 
 ## substrates
