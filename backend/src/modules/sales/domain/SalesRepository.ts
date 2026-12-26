@@ -68,6 +68,9 @@ export interface SalesRepository {
   /** Always keeps each item's newest price point. */
   pruneRetention(now: number): Promise<RetentionResult>;
 
+  /** Source URLs of the photos of every stored item, also of inactive ones. */
+  imageUrls(): Promise<string[]>;
+
   countActive(sourceKey: string): Promise<number>;
 
   deactivateSource(sourceKey: string): Promise<number>;

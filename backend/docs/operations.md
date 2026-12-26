@@ -15,6 +15,8 @@ Tasks for the person who runs a deployment. Setup and settings are in [Deploymen
 
 The database also holds the sessions, the stored sales and the image embeddings. The SSE tickets and the caches live in process memory and are lost on every restart. A restart costs at most a retried stream. On stop, open streams end first and the process exits within 25 seconds; the compose file waits 30 seconds before Docker kills it (see [Deployment](./deployment.md#graceful-shutdown)).
 
+`/data/uploads/sales` holds copies of shop photos. It needs no backup: the server downloads missing copies again after a source refresh.
+
 The database and the uploads folder belong together. Always back up and restore both from the same moment.
 
 ## Backup

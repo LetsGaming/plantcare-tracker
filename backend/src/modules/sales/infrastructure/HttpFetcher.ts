@@ -1,16 +1,21 @@
 import axios from 'axios';
 import type { Browser } from 'playwright';
 import dns from 'node:dns';
+import http from 'node:http';
+import https from 'node:https';
 import { createModuleLogger } from '../../../core/logging';
 import { getConfig } from '../../../core/config';
 import { OUTBOUND_LIMITS } from '../../../core/http/outbound';
-import { isSafePublicUrl } from './publicUrl';
+import { isSafePublicUrl, publicOnlyLookup } from './publicUrl';
 
 dns.setDefaultResultOrder('ipv4first');
 
 const log = createModuleLogger('HttpFetcher');
 
 export const BROWSER_IDLE_MS = 10 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 15_000;
+const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
 
 let browserPromise: Promise<Browser> | null = null;
 let idleTimer: NodeJS.Timeout | null = null;
@@ -99,12 +104,11 @@ const requestWithAxios = async <T>(
   try {
     const response = await axios.get<T>(url, {
       headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+        'User-Agent': USER_AGENT,
         Accept: accept,
         'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8',
       },
-      timeout: 15_000,
+      timeout: FETCH_TIMEOUT_MS,
       ...OUTBOUND_LIMITS,
     });
     const finalUrl =
@@ -134,8 +138,7 @@ const fetchWithChromium = (url: string): Promise<FetchedDocument | null> =>
 
 const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument | null> => {
   const context = await browser.newContext({
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+    userAgent: USER_AGENT,
     locale: 'de-DE',
   });
 
@@ -184,8 +187,7 @@ const isImageResponse = (headers: Record<string, unknown>): boolean =>
 export const probeImage = async (url: string): Promise<boolean> => {
   if (!(await isSafePublicUrl(url))) return false;
   const headers = {
-    'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+    'User-Agent': USER_AGENT,
     Accept: 'image/*,*/*;q=0.8',
   };
   try {
@@ -210,6 +212,34 @@ export const probeImage = async (url: string): Promise<boolean> => {
   } catch {
     return false;
   }
+};
+
+const publicHttpAgent = new http.Agent({ lookup: publicOnlyLookup });
+const publicHttpsAgent = new https.Agent({ lookup: publicOnlyLookup });
+
+/** Redirects are followed by hand, so that every target passes the public address check first. */
+export const downloadPhoto = async (url: string): Promise<Buffer> => {
+  let target = url;
+  for (let hop = 0; hop <= OUTBOUND_LIMITS.maxRedirects; hop++) {
+    if (!(await isSafePublicUrl(target))) throw new Error('Not a public web address');
+    const response = await axios.get<Buffer>(target, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'image/*' },
+      responseType: 'arraybuffer',
+      timeout: FETCH_TIMEOUT_MS,
+      // The timeout above only covers an idle socket, this one the whole request.
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      maxContentLength: OUTBOUND_LIMITS.maxContentLength,
+      maxRedirects: 0,
+      validateStatus: (status) => status < 400,
+      httpAgent: publicHttpAgent,
+      httpsAgent: publicHttpsAgent,
+    });
+    if (response.status < 300) return Buffer.from(response.data);
+    const location = response.headers['location'];
+    if (typeof location !== 'string') break;
+    target = new URL(location, target).toString();
+  }
+  throw new Error('Too many redirects');
 };
 
 export const fetchJson = async <T>(url: string): Promise<T | null> => {

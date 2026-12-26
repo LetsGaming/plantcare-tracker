@@ -11,6 +11,9 @@ import {
   type SalesRepository,
   type SalesSummary,
 } from '../domain/SalesRepository';
+import type { SaleRow } from '../domain/Sale';
+import type { SalesPhotos } from '../domain/SalesPhotos';
+import { toPublicImageUrl } from '../../../core/config';
 
 export const REPLAY_PAGE_SIZE = 100;
 
@@ -29,15 +32,26 @@ export interface ReplayContext {
 
 const yieldToLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
 
+/** Points at the local copy of the photo once there is one. */
+const toDto = (row: SaleRow, photos?: SalesPhotos): SaleDto => {
+  const dto = Sale.toDto(row);
+  const local = photos?.storedPath(row.image_url);
+  return local ? { ...dto, sale_image_url: toPublicImageUrl(local) } : dto;
+};
+
 export const replayActiveSales = async (
   repo: SalesRepository,
   { sse, isAborted }: ReplayContext,
+  photos?: SalesPhotos,
 ): Promise<void> => {
   let cursor: Cursor | null = null;
   while (!isAborted()) {
     const page = await repo.pageActive({ limit: REPLAY_PAGE_SIZE, cursor });
     if (isAborted()) return;
-    await sse.sendUnique(page.items.map(Sale.toDto), 'sale_id');
+    await sse.sendUnique(
+      page.items.map((row) => toDto(row, photos)),
+      'sale_id',
+    );
     if (page.nextCursor === null) return;
     cursor = decodeCursor(page.nextCursor, SALES_SORT, SALES_CURSOR_TYPES);
     await yieldToLoop();
@@ -62,12 +76,15 @@ export interface SalesController {
   detail: Handler;
 }
 
-export const createSalesController = (repo: SalesRepository): SalesController => ({
+export const createSalesController = (
+  repo: SalesRepository,
+  photos?: SalesPhotos,
+): SalesController => ({
   stream: createSseEndpoint({
     name: 'Sales',
     errorMessage: 'Stream interrupted',
     // No doneMessage: the default `{ total }` is the sales contract.
-    run: (ctx) => replayActiveSales(repo, ctx),
+    run: (ctx) => replayActiveSales(repo, ctx, photos),
   }),
 
   summary: async (request, reply) => {
@@ -82,7 +99,7 @@ export const createSalesController = (repo: SalesRepository): SalesController =>
     const row = await repo.findById(id);
     if (!row) throw new NotFoundError('Sale');
     const body: SaleDetailResponse = {
-      data: { ...Sale.toDto(row), history: await repo.history(id) },
+      data: { ...toDto(row, photos), history: await repo.history(id) },
     };
     privateRevalidate(reply);
     return body;

@@ -91,6 +91,7 @@ export class SalesRefresher {
     this.stopped = true;
     for (const timer of this.timers.values()) clearTimeout(timer);
     this.timers.clear();
+    this.options.photos?.stop();
     await this.writes.settle();
   }
 
@@ -176,6 +177,7 @@ export class SalesRefresher {
         }
         await new Promise<void>((resolve) => setImmediate(resolve));
         await this.repo.applySourceSnapshot(key, source.seller, scan.sales, runAt);
+        this.options.photos?.enqueue(scan.sales.map((sale) => sale.sale_image_url));
         this.emptyRuns.set(key, 0);
         this.deactivated.delete(key);
       } else {
@@ -275,6 +277,7 @@ export class SalesRefresher {
     this.lastPruneAt = now;
     try {
       await this.repo.pruneRetention(now);
+      await this.options.photos?.removeUnreferenced(await this.repo.imageUrls());
     } catch (err: unknown) {
       log.error('Could not prune old sales', { err });
     }

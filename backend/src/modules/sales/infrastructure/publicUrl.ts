@@ -32,6 +32,18 @@ export const isPublicAddress = (address: string): boolean => {
   return false;
 };
 
+/** For HTTP agents: the address is checked again when the socket connects. */
+export const publicOnlyLookup: net.LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, options, (err, address, family) => {
+    const resolved = Array.isArray(address) ? address : [{ address }];
+    if (!err && !resolved.every((entry) => isPublicAddress(entry.address))) {
+      callback(new Error(`${hostname} does not resolve to a public address`), address, family);
+      return;
+    }
+    callback(err, address, family);
+  });
+};
+
 export type HostLookup = (host: string) => Promise<{ address: string }[]>;
 
 const defaultLookup: HostLookup = (host) => dns.promises.lookup(host, { all: true });

@@ -1,4 +1,5 @@
 import type { Sale } from '../domain/Sale';
+import type { SalesPhotos } from '../domain/SalesPhotos';
 import type { HealthStatus } from '../../../core/scrapeHealth';
 import type { ScrapeLimiters } from './limiter';
 
@@ -41,6 +42,7 @@ export interface SalesRefresherOptions {
   warmDelayMs: number;
   warmStaggerMs?: number;
   health?: SourceHealthLookup;
+  photos?: SalesPhotos;
   limiters?: ScrapeLimiters;
   now?: () => number;
   random?: () => number;

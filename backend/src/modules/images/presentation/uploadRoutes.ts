@@ -6,7 +6,12 @@
 import fs from 'fs';
 import path from 'path';
 import type { FastifyPluginAsync } from 'fastify';
-import { getUploadsDirectory, STATIC_UPLOADS_ROUTE } from '../../../core/config';
+import {
+  SALES_PHOTO_DIR,
+  SALES_PHOTO_FILE,
+  STATIC_UPLOADS_ROUTE,
+  getUploadsDirectory,
+} from '../../../core/config';
 import { createLimiter } from '../../../core/middleware';
 import { isEntityType } from '../domain/Image';
 import { UploadAccess } from '../application/UploadAccess';
@@ -42,8 +47,9 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
       const { entityType, file } = request.params as { entityType: string; file: string };
       const filename = path.basename(file);
       const contentType = CONTENT_TYPES[path.extname(filename).toLowerCase()];
+      const isSalesPhoto = entityType === SALES_PHOTO_DIR && SALES_PHOTO_FILE.test(filename);
       if (
-        !isEntityType(entityType) ||
+        !(isEntityType(entityType) || isSalesPhoto) ||
         filename !== file ||
         !SAFE_FILENAME.test(filename) ||
         filename.includes('..') ||
@@ -52,11 +58,9 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
         return reply.callNotFound();
       }
 
-      const decision = await access.resolve(
-        entityType,
-        filename,
-        request.query as Record<string, unknown>,
-      );
+      const decision = isEntityType(entityType)
+        ? await access.resolve(entityType, filename, request.query as Record<string, unknown>)
+        : 'public';
       if (decision === 'denied') return reply.callNotFound();
 
       const localPath = path.join(getUploadsDirectory(), entityType, filename);

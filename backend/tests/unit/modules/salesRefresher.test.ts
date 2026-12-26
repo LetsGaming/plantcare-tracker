@@ -735,3 +735,48 @@ describe('SalesRefresher shutdown', () => {
     expect(fns.getSourceState).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('SalesRefresher photos', () => {
+  const fakePhotos = () => ({
+    enqueue: vi.fn(),
+    storedPath: vi.fn(() => null),
+    removeUnreferenced: vi.fn(async () => {}),
+    stop: vi.fn(),
+    settle: vi.fn(async () => {}),
+  });
+
+  it('queues the photos of a stored scan, sweeps after pruning and stops the queue', async () => {
+    const photos = fakePhotos();
+    const source = fakeSource('a', [[{ ...item(1), img: 'https://shop.example/1.jpg' }]]);
+    const { repo } = fakeRepository();
+    const imageUrls = vi.fn(async () => ['https://shop.example/1.jpg']);
+    refresher = new SalesRefresher(
+      [source],
+      Object.assign(repo, { imageUrls }),
+      options({ photos }),
+    );
+
+    await refresher.refreshSource('a');
+    await refresher.stop();
+
+    expect(photos.enqueue).toHaveBeenCalledExactlyOnceWith(['https://shop.example/1.jpg']);
+    expect(photos.removeUnreferenced).toHaveBeenCalledExactlyOnceWith([
+      'https://shop.example/1.jpg',
+    ]);
+    expect(photos.stop).toHaveBeenCalled();
+  });
+
+  it('queues nothing when the scan was not stored', async () => {
+    const photos = fakePhotos();
+    const { repo } = fakeRepository();
+    refresher = new SalesRefresher(
+      [fakeSource('a', [new Error('down')])],
+      Object.assign(repo, { imageUrls: vi.fn(async () => []) }),
+      options({ photos }),
+    );
+
+    await refresher.refreshSource('a');
+
+    expect(photos.enqueue).not.toHaveBeenCalled();
+  });
+});

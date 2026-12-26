@@ -9,6 +9,7 @@ vi.mock('axios', () => ({ default: { get: mocks.get, head: mocks.head } }));
 vi.mock('playwright', () => ({ chromium: { launch: mocks.launch } }));
 vi.mock('../../../src/modules/sales/infrastructure/publicUrl', () => ({
   isSafePublicUrl: mocks.isSafe,
+  publicOnlyLookup: vi.fn(),
 }));
 vi.mock('../../../src/core/logging', () => ({
   createModuleLogger: () => mocks.moduleLog,

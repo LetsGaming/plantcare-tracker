@@ -225,6 +225,8 @@ salesRoutes(deps)                              ← composition root
 
 Tables (migration `0008`): `sales_items` (one row per sale, `first_seen_at`, `last_seen_at`, `scraped_at`, `active`), `sales_price_points` (one point per distinct price and time, newest 30 kept) and per-source state (last run, failures, next due time). A successful complete run replaces a source's active set: items it no longer lists become inactive, new ones get `first_seen_at`. A failed or partial run keeps the stored items until the source has failed repeatedly for a day. Inactive items and old price points are pruned by the maintenance scheduler. The admin recheck (`POST /sales/health/:key/check`) answers `202` and runs `refresher.refreshSource(key)` in the background, so it shares the limiter and updates the stored items.
 
+After a stored scan the refresher queues the shop photos for `SalesPhotoCache`, which downloads each one once (two at a time, public addresses only), stores it as a WebP of at most 480 px under `uploads/sales/<sha256 of the URL>.webp` and drops the files of pruned items. Failures are retried by a later refresh. `LOW_MEMORY` turns the cache off.
+
 Scrapers inherit from `BaseScraper` and only provide config. `BaseScraper` runs the configured extraction strategies in order and accepts the first result that passes validation (at least one item for HTML strategies, and at least 80% of items with a link, a name and a real discount). A page change therefore degrades a source instead of silently emptying it.
 
 | Strategy | Source of data | Notes |

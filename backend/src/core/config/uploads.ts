@@ -13,6 +13,10 @@ export function getUploadsDirectory(): string {
   return getConfig().uploadsDir;
 }
 
+/** Cached shop photos: public, and no part of the user uploads. */
+export const SALES_PHOTO_DIR = 'sales';
+export const SALES_PHOTO_FILE = /^[a-f0-9]{64}\.webp$/;
+
 export const toStoredImagePath = (entityType: string, filename: string): string =>
   `${STATIC_UPLOADS_ROUTE}/${entityType}/${filename}`;
 

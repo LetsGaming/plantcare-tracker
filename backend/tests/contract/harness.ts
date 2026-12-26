@@ -188,6 +188,9 @@ export const createContractApp = async (deps: AppDeps = {}): Promise<ContractApp
     ...deps,
     sales: {
       ...deps.sales,
+      // Nothing leaves the machine in tests.
+      downloadPhoto:
+        deps.sales?.downloadPhoto ?? (() => Promise.reject(new Error('no network in tests'))),
       autoRefresh: deps.sales?.autoRefresh ?? false,
       onRefresher: (built) => {
         refresher = built;

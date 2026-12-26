@@ -178,6 +178,15 @@ export class SQLiteSalesRepository implements SalesRepository {
       });
   }
 
+  async imageUrls(): Promise<string[]> {
+    const rows = await getKysely()
+      .selectFrom('sales_items')
+      .select('image_url')
+      .where('image_url', 'is not', null)
+      .execute();
+    return rows.map((row) => row.image_url as string);
+  }
+
   async countActive(sourceKey: string): Promise<number> {
     const row = await getKysely()
       .selectFrom('sales_items')

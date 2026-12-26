@@ -619,6 +619,8 @@ Plant, substrate and component DTOs embed this shape as `cover` and `images`; th
 
 The `404` is the same for every refusal, so nothing reveals that a private file exists. Responses carry a weak `ETag` and `Last-Modified`; a matching `If-None-Match` answers `304`. The route has its own rate limit of 1500 requests per minute per IP.
 
+`GET /uploads/sales/<sha256 of the shop URL>.webp` serves the cached copy of a shop photo. These are public: no signature, `Cache-Control: public, max-age=86400`.
+
 **Signed URLs.** The API signs every upload URL in image objects for a signed-in caller, including guests. Anonymous callers get unsigned URLs, which only work for public entities. The signature is an HMAC-SHA256 over the path, `exp` and `v`. The key is derived from `JWT_SECRET`, so rotating `JWT_SECRET` invalidates all signatures of private image URLs until clients fetch their lists again. `v` is the id of the viewer the URL was issued to, and it must be the owner of the private entity. `exp` is the end of the next UTC day (unix seconds), so the same URL is returned for a whole UTC day and browser and service worker caches stay warm. A URL is valid for 24 to 48 hours after it is issued. Clients must not build or alter these URLs.
 
 ### GET `/:entityType?entityId=1`
@@ -756,7 +758,7 @@ Times are epoch milliseconds.
 }
 ```
 
-`sale_image_url`, `sale_old_price` and `sale_discount_pct` are `null` when unknown. `sale_first_seen_at` is when the item first appeared and drives the NEW flag on the client; `sale_scraped_at` is the last scrape that saw it.
+`sale_image_url`, `sale_old_price` and `sale_discount_pct` are `null` when unknown. `sale_image_url` is the URL of the server's own copy of the photo (WebP, at most 480 px wide, see [Serving files](#serving-files)) once it exists, else the shop URL. The server downloads each photo after the refresh that found it and deletes the copy when the item is pruned. With `LOW_MEMORY` it keeps no copies. `sale_first_seen_at` is when the item first appeared and drives the NEW flag on the client; `sale_scraped_at` is the last scrape that saw it.
 
 ### GET `/` (SSE replay)
 

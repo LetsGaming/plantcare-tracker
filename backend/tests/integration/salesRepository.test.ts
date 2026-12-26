@@ -616,3 +616,32 @@ describe('source state', () => {
     });
   });
 });
+
+describe('imageUrls', () => {
+  it('lists the photo urls of active and inactive items', async () => {
+    getSqlite().prepare('DELETE FROM sales_items').run();
+    await repo.applySourceSnapshot(
+      'pics',
+      'pics',
+      [1, 2, 3].map((n) =>
+        Sale.fromRaw(
+          {
+            name: `Plant ${n}`,
+            link: link('pics', n),
+            newPrice: 5,
+            img: n === 3 ? null : `https://pics.example/${n}.jpg`,
+          },
+          'pics',
+          1,
+        )!,
+      ),
+      1,
+    );
+    await repo.deactivateSource('pics');
+
+    expect((await repo.imageUrls()).sort()).toEqual([
+      'https://pics.example/1.jpg',
+      'https://pics.example/2.jpg',
+    ]);
+  });
+});

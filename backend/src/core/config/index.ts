@@ -13,4 +13,6 @@ export {
   VARIANT_SUFFIX,
   variantName,
   variantUrl,
+  SALES_PHOTO_DIR,
+  SALES_PHOTO_FILE,
 } from './uploads';
