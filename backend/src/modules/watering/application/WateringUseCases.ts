@@ -9,6 +9,7 @@ import {
 } from '../domain/WateringRecord';
 import { parseTimeZone, type WateringSummary } from '../domain/wateringSummary';
 import { NotFoundError, ValidationError } from '../../../core/errors';
+import { cachedLookup } from '../../../core/cache';
 import type { TimeZoneRef } from '../../../core/utils/timeZone';
 import { TzNameField, TzOffsetField, parseOrThrow } from '../../../core/validation';
 import { toEpochSeconds } from '../../../core/utils/time';
@@ -105,17 +106,15 @@ export interface WateringHistoryPage extends Page<WateringItem> {
 }
 
 export const wateringUseCases = (repo: WateringRepository) => {
-  let fertilizerTypeCache: FertilizerType[] | null = null;
+  const fertilizerTypes = cachedLookup(async (): Promise<FertilizerType[]> => {
+    const types = await repo.findFertilizerTypes();
+    // An empty catalogue means missing seed data; 404 keeps it apart from "no records yet".
+    if (!types.length) throw new NotFoundError('Fertilizer types');
+    return types;
+  });
 
   return {
-    fertilizerTypes: async (): Promise<FertilizerType[]> => {
-      if (fertilizerTypeCache) return fertilizerTypeCache;
-      const types = await repo.findFertilizerTypes();
-      // An empty catalogue means missing seed data; 404 keeps it apart from "no records yet".
-      if (!types.length) throw new NotFoundError('Fertilizer types');
-      fertilizerTypeCache = types;
-      return types;
-    },
+    fertilizerTypes,
 
     history: async (
       plantId: number,
