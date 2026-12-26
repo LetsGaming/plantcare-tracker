@@ -99,6 +99,7 @@ export interface FetchedDocument {
 const requestWithAxios = async <T>(
   url: string,
   accept: string,
+  onNotFound?: () => void,
   retries = 2,
 ): Promise<{ data: T; finalUrl: string } | null> => {
   try {
@@ -120,15 +121,19 @@ const requestWithAxios = async <T>(
       const delay = (3 - retries) * 2000;
       log.warn(`Retrying ${hostOf(url)} in ${delay}ms... (${retries} left)`);
       await new Promise((resolve) => setTimeout(resolve, delay));
-      return requestWithAxios<T>(url, accept, retries - 1);
+      return requestWithAxios<T>(url, accept, onNotFound, retries - 1);
     }
+    if (axiosErr.response?.status === 404) onNotFound?.();
     log.error(`Final failure for ${hostOf(url)}`, { err: axiosErr });
     return null;
   }
 };
 
-const fetchWithAxios = async (url: string): Promise<FetchedDocument | null> => {
-  const res = await requestWithAxios<string>(url, HTML_ACCEPT);
+const fetchWithAxios = async (
+  url: string,
+  onNotFound?: () => void,
+): Promise<FetchedDocument | null> => {
+  const res = await requestWithAxios<string>(url, HTML_ACCEPT, onNotFound);
   if (!res || typeof res.data !== 'string') return null;
   return { html: res.data, finalUrl: res.finalUrl };
 };
@@ -170,8 +175,9 @@ const fetchPage = async (browser: Browser, url: string): Promise<FetchedDocument
 export const fetchDocument = async (
   url: string,
   useChromium: boolean,
+  onNotFound?: () => void,
 ): Promise<FetchedDocument | null> => {
-  return useChromium ? fetchWithChromium(url) : fetchWithAxios(url);
+  return useChromium ? fetchWithChromium(url) : fetchWithAxios(url, onNotFound);
 };
 
 export const fetchHtml = async (url: string, useChromium: boolean): Promise<string | null> => {

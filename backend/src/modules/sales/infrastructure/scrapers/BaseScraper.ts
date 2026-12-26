@@ -96,11 +96,15 @@ export abstract class BaseScraper implements SalesSource {
       this.config.urlTemplate,
     );
     let document: Promise<FetchedDocument | null> | undefined;
+    let pageMissing = false;
+    const onNotFound = (): void => {
+      pageMissing = true;
+    };
     const ctx: StrategyContext = {
       config: this.config,
       page,
       pageUrl,
-      loadHtml: () => (document ??= fetchDocument(pageUrl, this.useChromium)),
+      loadHtml: () => (document ??= fetchDocument(pageUrl, this.useChromium, onNotFound)),
     };
 
     const failures: string[] = [];
@@ -123,6 +127,12 @@ export abstract class BaseScraper implements SalesSource {
         accepted = detected.strategy;
         items = detected.items;
       }
+    }
+
+    // Some shops answer 404 for the page after the last one.
+    if (!accepted && page > 1 && pageMissing) {
+      this.cache.set(cacheKey, []);
+      return [];
     }
 
     if (accepted && accepted !== this.strategies[0]) {
