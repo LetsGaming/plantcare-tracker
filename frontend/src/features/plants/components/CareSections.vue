@@ -105,10 +105,10 @@ export default defineComponent({
   font-size: var(--text-xs);
 }
 
+/* A list item keeps the disclosure triangle, which a flex box drops. */
 .sources summary {
-  display: flex;
-  align-items: center;
   min-height: var(--tap-min);
+  padding-block: var(--space-3);
   color: var(--ink-soft);
   cursor: pointer;
 }
