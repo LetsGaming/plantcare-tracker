@@ -75,6 +75,23 @@ afterEach(async () => {
 });
 
 describe('runVariantBackfill', () => {
+  it('leaves a row alone that was given another file while it was being processed', async () => {
+    const image = await addImage('replaced');
+    const access = fs.access.bind(fs);
+    vi.spyOn(fs, 'access').mockImplementation(async (target, mode) => {
+      getSqlite()
+        .prepare('UPDATE images SET image_url = ? WHERE id = ?')
+        .run('/uploads/plant/newer.webp', image.id);
+      return access(target, mode);
+    });
+
+    const result = await runVariantBackfill({ uploadsDir });
+
+    expect(result.processed).toBe(0);
+    expect(rows()[0]).toMatchObject({ variants: 0, width: null });
+    expect(await listFiles()).toEqual([path.basename(image.file)]);
+  });
+
   it('creates both variants and stores width, height and placeholder', async () => {
     const big = await addImage('big');
     const small = await addImage('small', { width: 100 });

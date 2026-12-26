@@ -64,12 +64,13 @@ export const runVariantBackfill = async (
   let examined = 0;
   let lastId = 0;
 
-  const markUnavailable = async (id: number): Promise<void> => {
+  const markUnavailable = async (id: number, imageUrl: string): Promise<void> => {
     if (!dryRun) {
       await db
         .updateTable('images')
         .set({ variants: VARIANTS_NONE })
         .where('id', '=', id)
+        .where('image_url', '=', imageUrl)
         .execute();
     }
   };
@@ -97,14 +98,14 @@ export const runVariantBackfill = async (
       } else if (!/\.webp$/i.test(filename)) {
         log.info('Skipping non-webp image', { id: row.id, filename });
         result.nonWebp += 1;
-        await markUnavailable(row.id);
+        await markUnavailable(row.id, row.image_url);
       } else {
         try {
           const mainPath = path.join(rootDir, row.entity_type, filename);
           if (!(await exists(mainPath))) {
             log.warn('Source file missing', { id: row.id, filename });
             result.missing += 1;
-            await markUnavailable(row.id);
+            await markUnavailable(row.id, row.image_url);
           } else if (dryRun) {
             result.processed += 1;
           } else {
@@ -113,6 +114,7 @@ export const runVariantBackfill = async (
               .updateTable('images')
               .set({ ...meta, variants: VARIANTS_PRESENT })
               .where('id', '=', row.id)
+              .where('image_url', '=', row.image_url)
               .executeTakeFirst();
             if (Number(update.numUpdatedRows) === 0) {
               await Promise.all(
