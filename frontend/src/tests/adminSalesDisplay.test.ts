@@ -97,4 +97,9 @@ describe("sale prices", () => {
     expect(sale("https://cdn.example.com/a.webp").imageUrl).toBe("https://cdn.example.com/a.webp");
     expect(sale(null).imageUrl).toBeUndefined();
   });
+
+  it("asks for a shop photo over https, the only remote scheme the security policy allows", () => {
+    const sale = SaleMapper.mapSale(apiSale({ sale_image_url: "http://cdn.example.com/a.webp" }));
+    expect(sale.imageUrl).toBe("https://cdn.example.com/a.webp");
+  });
 });

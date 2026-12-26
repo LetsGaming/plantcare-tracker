@@ -3,7 +3,9 @@ const DISPLAY_NAME_MAX = 45;
 const DISPLAY_NAME_CUT = 42;
 
 const realPhoto = (url: string | null | undefined): string | undefined =>
-  url && !url.startsWith(GENERATED_TILE_PREFIX) ? url : undefined;
+  url && !url.startsWith(GENERATED_TILE_PREFIX)
+    ? url.replace(/^http:\/\//i, "https://")
+    : undefined;
 
 export default class SaleMapper {
   /** A newline separates name and shop because a typed query cannot contain one, so no match spans both. */

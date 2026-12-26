@@ -18,8 +18,8 @@ const expectSecurityHeaders = (headers: http.IncomingHttpHeaders) => {
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-  expect(headers["content-security-policy-report-only"]).toBe(CSP);
-  expect(headers["content-security-policy"]).toBeUndefined();
+  expect(headers["content-security-policy"]).toBe(CSP);
+  expect(headers["content-security-policy-report-only"]).toBeUndefined();
 };
 
 interface Reply {

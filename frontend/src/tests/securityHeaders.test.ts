@@ -9,7 +9,7 @@ const HEADERS = [
   "X-Content-Type-Options",
   "X-Frame-Options",
   "Referrer-Policy",
-  "Content-Security-Policy-Report-Only",
+  "Content-Security-Policy",
 ];
 
 describe("index.html", () => {
@@ -33,9 +33,9 @@ describe("nginx security headers", () => {
     }
   });
 
-  it("only reports violations of the policy", () => {
-    expect(snippet).toContain("Content-Security-Policy-Report-Only");
-    expect(snippet).not.toMatch(/add_header Content-Security-Policy "/);
+  it("enforces the policy", () => {
+    expect(snippet).not.toContain("Content-Security-Policy-Report-Only");
+    expect(snippet).toMatch(/add_header Content-Security-Policy "default-src 'self'; /);
   });
 
   it("includes the snippet in the server block and in every location that sets a header", () => {

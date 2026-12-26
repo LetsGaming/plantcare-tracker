@@ -46,6 +46,13 @@ node scripts/dev-down.mjs --id my-session
 
 The printed url signs you in automatically (development builds accept `?devToken=`).
 
+## Deployment
+
+`nginx.conf` (Docker) and `serve.js` both send an enforced `Content-Security-Policy` that expects the API
+on the same origin as the app. For a separate API host set with `VITE_API_URL`, add that origin to
+`connect-src` and `img-src` in `security-headers.conf` and in `serve.js`, otherwise the browser blocks
+requests and uploaded photos.
+
 ## Checks
 
 ```bash
