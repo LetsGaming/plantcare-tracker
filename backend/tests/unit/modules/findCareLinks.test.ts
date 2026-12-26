@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FindCareLinks, LINK_TTL_MS } from '../../../src/modules/care/application/findCareLinks';
+import {
+  FindCareLinks,
+  LINK_DEADLINE_MS,
+  LINK_TTL_MS,
+} from '../../../src/modules/care/application/findCareLinks';
 import type { FoundLink, LinkSource, LinkStore } from '../../../src/modules/care/domain/links';
 import type { SaleRow } from '../../../src/modules/sales/domain/Sale';
 
@@ -125,6 +129,23 @@ describe('FindCareLinks', () => {
     const { run } = setup([shop], [offer({})]);
     await expect(run('Monstera deliciosa', false)).resolves.toHaveLength(1);
     expect(shop.find).not.toHaveBeenCalled();
+  });
+
+  it('does not wait for a source that is slow, and keeps its late answer', async () => {
+    vi.useFakeTimers();
+    let answer!: (link: FoundLink) => void;
+    const slow = source('slow', () => new Promise<FoundLink>((resolve) => (answer = resolve)));
+    const { run } = setup([slow, found('fast')]);
+
+    const first = run();
+    await vi.advanceTimersByTimeAsync(LINK_DEADLINE_MS);
+    await expect(first).resolves.toHaveLength(1);
+
+    answer({ url: 'https://slow.example', title: 'Monstera deliciosa' });
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(run()).resolves.toHaveLength(2);
+    expect(slow.find).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('answers nothing for a name without a genus', async () => {

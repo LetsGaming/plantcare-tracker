@@ -10,6 +10,16 @@ import type { FoundLink, LinkSource, LinkStore, PlantLink } from '../domain/link
 import { parsePlantName, toWords, type PlantName } from '../domain/plantName';
 
 export const LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Below the client's request timeout. A later answer is still stored. */
+export const LINK_DEADLINE_MS = 12_000;
+
+const withDeadline = <T>(work: Promise<T>): Promise<T> => {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('link search deadline')), LINK_DEADLINE_MS);
+  });
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+};
 
 const isOnSale = (row: SaleRow): boolean => row.old_price !== null && row.old_price > row.new_price;
 
@@ -55,7 +65,7 @@ export class FindCareLinks {
     const searched = await Promise.allSettled(
       this.sources
         .filter((source) => !offered.has(source.key))
-        .map((source) => this.search(source, plant, live)),
+        .map((source) => withDeadline(this.search(source, plant, live))),
     );
     const found = searched.flatMap((result) =>
       result.status === 'fulfilled' && result.value ? [result.value] : [],
