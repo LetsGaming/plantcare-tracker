@@ -105,3 +105,25 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     await sql.raw(statement).execute(db);
   }
 };
+
+/** Children come before the tables they reference. */
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'DROP TABLE IF EXISTS substrate_components',
+      'DROP TABLE IF EXISTS watering_records',
+      'DROP TABLE IF EXISTS images',
+      'DROP TABLE IF EXISTS plants',
+      'DROP TABLE IF EXISTS substrates',
+      'DROP TABLE IF EXISTS components',
+      'DROP TABLE IF EXISTS fineness_levels',
+      'DROP TABLE IF EXISTS fertilizer_types',
+      'DROP TABLE IF EXISTS species',
+      'DROP TABLE IF EXISTS users',
+      'DROP TABLE IF EXISTS roles',
+      'DROP TABLE IF EXISTS scrape_source_health',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};

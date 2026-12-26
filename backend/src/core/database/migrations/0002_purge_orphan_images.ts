@@ -32,3 +32,6 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
   await sql`DELETE FROM images WHERE id IN (${sql.join(rows.map((r) => r.id))})`.execute(db);
   logger.info(`Removed ${rows.length} orphaned image rows`);
 };
+
+/** No-op: the purged rows and files are gone, only a backup brings them back. */
+export const down = async (): Promise<void> => {};

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import BetterSqlite3 from 'better-sqlite3';
 import { Kysely, SqliteDialect } from 'kysely';
-import { Migrator } from 'kysely/migration';
+import { Migrator, NO_MIGRATIONS } from 'kysely/migration';
 import { migrationProvider } from '../../src/core/database/migrations';
 import { applyMigrations } from '../../src/core/database/db';
 import type { Database } from '../../src/core/database/schema';
@@ -406,6 +406,86 @@ describe('image url index migration', () => {
       )
       .all() as { detail: string }[];
     expect(plan.map((row) => row.detail).join(' ')).toContain('idx_images_url');
+    await db.destroy();
+  });
+});
+
+describe('down migrations', () => {
+  const describeSchema = (sqlite: BetterSqlite3.Database) =>
+    (
+      sqlite
+        .prepare(
+          "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'kysely%' AND name NOT LIKE 'sqlite%' ORDER BY type, name",
+        )
+        .all() as { type: string; name: string }[]
+    ).map((entry) => ({
+      ...entry,
+      columns: sqlite.pragma(`table_info('${entry.name}')`),
+      foreignKeys: sqlite.pragma(`foreign_key_list('${entry.name}')`),
+      keys: sqlite.pragma(`index_xinfo('${entry.name}')`),
+    }));
+
+  const migrate = async (db: Kysely<Database>, target?: string) => {
+    const migrator = new Migrator({ db, provider: migrationProvider });
+    const { error } = await (target ? migrator.migrateTo(target) : migrator.migrateToLatest());
+    expect(error).toBeUndefined();
+  };
+
+  const migrateDownOnce = async (db: Kysely<Database>) => {
+    const { error } = await new Migrator({ db, provider: migrationProvider }).migrateDown();
+    expect(error).toBeUndefined();
+  };
+
+  const seed = (sqlite: BetterSqlite3.Database) =>
+    sqlite.exec(`
+      INSERT INTO users (id, username, password) VALUES (9, 'u', 'h'), (10, 'v', 'h');
+      INSERT INTO species (id, name) VALUES (1, 'Kind');
+      INSERT INTO components (id, name, fineness_id) VALUES (1, 'Bark', 1);
+      INSERT INTO substrates (id, name, user_id, is_public) VALUES (10, 'Shared', 9, 1);
+      INSERT INTO substrates (id, name, user_id, source_substrate_id) VALUES (11, 'Shared', 10, 10);
+      INSERT INTO substrate_components (substrate_id, component_id, parts) VALUES (10, 1, 1);
+      INSERT INTO plants (id, name, user_id, species_id, substrate_id) VALUES (1, 'p', 10, 1, 11);
+      INSERT INTO images (id, image_url, entity_type, entity_id) VALUES (1, '/uploads/plant/a.webp', 'plant', 1);
+      INSERT INTO watering_records (plant_id, fertilizer_type_id) VALUES (1, 1);
+      INSERT INTO sessions (sid, user_id, expires_at, created_at) VALUES ('s', 9, 2, 1);
+      INSERT INTO sales_items (sale_id, source_key, seller, name, link, new_price, first_seen_at, last_seen_at, scraped_at)
+        VALUES ('i', 'k', 's', 'n', 'https://x.test', 5, 1, 1, 1);
+      INSERT INTO sales_price_points (sale_id, observed_at, price) VALUES ('i', 1, 5);
+    `);
+
+  it('returns each step to the schema of the migration before it', async () => {
+    const names = Object.keys(await migrationProvider.getMigrations()).sort();
+    const { sqlite, db } = open();
+    sqlite.pragma('foreign_keys = ON');
+    await migrate(db);
+    seed(sqlite);
+
+    for (let i = names.length - 1; i > 0; i--) {
+      await migrateDownOnce(db);
+      const fresh = open();
+      await migrate(fresh.db, names[i - 1]);
+      expect(describeSchema(sqlite), `down of ${names[i]}`).toEqual(describeSchema(fresh.sqlite));
+      await fresh.db.destroy();
+    }
+    expect(sqlite.pragma('foreign_key_check')).toEqual([]);
+    expect(sqlite.prepare('SELECT substrate_id FROM plants').all()).toEqual([{ substrate_id: 11 }]);
+    await db.destroy();
+  });
+
+  it('goes down to zero with data in every table and up again', async () => {
+    const { sqlite, db } = open();
+    sqlite.pragma('foreign_keys = ON');
+    await migrate(db);
+    const latest = describeSchema(sqlite);
+    seed(sqlite);
+
+    const migrator = new Migrator({ db, provider: migrationProvider });
+    const { error } = await migrator.migrateTo(NO_MIGRATIONS);
+    expect(error).toBeUndefined();
+    expect(describeSchema(sqlite)).toEqual([]);
+
+    await migrate(db);
+    expect(describeSchema(sqlite)).toEqual(latest);
     await db.destroy();
   });
 });

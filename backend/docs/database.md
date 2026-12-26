@@ -39,7 +39,10 @@ Every `NNNN_name.ts` file in `migrations/` is a migration. They are applied in n
 | `0013_name_search_index` | Creates the trigram search indexes `plants_fts`, `species_fts`, `substrates_fts` and `components_fts` with their triggers, fills them from the existing rows and creates `idx_plants_species` |
 
 Add a schema change as a new numbered file; never edit an applied migration. Keep `schema.ts` in step.
-Migrations have no `down` step, so a rollback restores the backup taken before the upgrade. Take a copy of the database and the uploads
+Every migration has a `down` step for Kysely's `Migrator`; the server only ever migrates up. Stepping down drops what the
+step added, including the rows in dropped tables and columns. Three steps cannot restore data: `0002` (purged rows and
+files) and `0003` (old image urls) do nothing, and `0011` removes the source link but keeps the private copies. A real
+rollback therefore still restores the backup taken before the upgrade. Take a copy of the database and the uploads
 folder before deploying a release that adds a data migration (0002 deletes rows and files, 0011 copies substrates). The server also writes a `.bak` snapshot of the database before it applies pending migrations, see [Operations](./operations.md#automatic-snapshot-before-migrations).
 
 ## Tables

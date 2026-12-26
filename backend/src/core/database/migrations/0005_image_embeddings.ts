@@ -9,3 +9,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     vector BLOB NOT NULL
   )`.execute(db);
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await sql`DROP TABLE image_embeddings`.execute(db);
+};

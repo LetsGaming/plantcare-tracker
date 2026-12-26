@@ -30,3 +30,15 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
       .execute(trx);
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const table of TABLES) {
+      for (const event of ['insert', 'delete', 'update']) {
+        await sql.raw(`DROP TRIGGER ${table}_fts_${event}`).execute(trx);
+      }
+      await sql.raw(`DROP TABLE ${table}_fts`).execute(trx);
+    }
+    await sql.raw('DROP INDEX idx_plants_species').execute(trx);
+  });
+};

@@ -58,7 +58,7 @@ Back up the volume first. What happens on the first start of the new version:
 
 | Change | Effect |
 |--------|--------|
-| Migrations `0006` to `0010` | `0006` replaces the list indexes (keyset paging, partial indexes for public rows); `0007` adds `width`, `height`, `placeholder` and `variants` to `images`; `0008` creates the sales tables (`sales_items`, price points, source state); `0009` creates `sessions`; `0010` rebuilds the watering history index. They run in seconds on a normal database and are forward-only |
+| Migrations `0006` to `0010` | `0006` replaces the list indexes (keyset paging, partial indexes for public rows); `0007` adds `width`, `height`, `placeholder` and `variants` to `images`; `0008` creates the sales tables (`sales_items`, price points, source state); `0009` creates `sessions`; `0010` rebuilds the watering history index. They run in seconds on a normal database. The server only migrates up; see [Database](./database.md#migrations) for stepping down |
 | Sessions are persisted | Login sessions now live in the `sessions` table instead of memory. Tokens issued by the previous version carry no session id and answer `401`, so **every user signs in once again** after the upgrade. After that, sessions survive restarts |
 | Sales start empty | Scraping moved to a background refresher that stores results in the database. Right after the first start the Sales tab is empty until the first refresh finishes (the warm-up begins `SALES_REFRESH_WARM_DELAY_MS` after listen and takes a few minutes). `GET /sales/summary` reports `refreshed_at: null` until then |
 | Existing images have no variants | Old images keep working as single files; the app falls back to the full size. Create the variants once, see below |

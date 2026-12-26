@@ -14,3 +14,16 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'ALTER TABLE images DROP COLUMN variants',
+      'ALTER TABLE images DROP COLUMN placeholder',
+      'ALTER TABLE images DROP COLUMN height',
+      'ALTER TABLE images DROP COLUMN width',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};

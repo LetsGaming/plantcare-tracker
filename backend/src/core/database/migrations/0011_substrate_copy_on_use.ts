@@ -53,3 +53,15 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+/** The private copies stay: their owners may have changed them since. Only the source link goes. */
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'DROP INDEX idx_substrates_user_source',
+      'ALTER TABLE substrates DROP COLUMN source_substrate_id',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};

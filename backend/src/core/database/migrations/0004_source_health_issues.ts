@@ -7,3 +7,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     db,
   );
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await sql`ALTER TABLE scrape_source_health DROP COLUMN issues`.execute(db);
+};

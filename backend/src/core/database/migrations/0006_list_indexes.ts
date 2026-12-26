@@ -24,3 +24,26 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'DROP INDEX idx_images_lookup',
+      'DROP INDEX idx_plants_user_created',
+      'DROP INDEX idx_plants_user_name',
+      'DROP INDEX idx_plants_public_created',
+      'DROP INDEX idx_plants_public_name',
+      'DROP INDEX idx_plants_substrate',
+      'DROP INDEX idx_substrates_user_created',
+      'DROP INDEX idx_substrates_user_name',
+      'DROP INDEX idx_substrates_public_created',
+      'DROP INDEX idx_substrates_public_name',
+      'DROP INDEX idx_substrate_components_component',
+      'DROP INDEX idx_components_name',
+      'CREATE INDEX idx_plants_list ON plants(is_public, user_id)',
+      'CREATE INDEX idx_images_lookup ON images(entity_type, entity_id)',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};

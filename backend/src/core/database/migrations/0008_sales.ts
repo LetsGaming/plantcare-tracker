@@ -41,3 +41,15 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'DROP TABLE sales_source_state',
+      'DROP TABLE sales_price_points',
+      'DROP TABLE sales_items',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};

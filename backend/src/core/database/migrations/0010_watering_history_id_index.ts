@@ -12,3 +12,14 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     }
   });
 };
+
+export const down = async (db: Kysely<unknown>): Promise<void> => {
+  await db.transaction().execute(async (trx) => {
+    for (const statement of [
+      'DROP INDEX idx_watering_history',
+      'CREATE INDEX idx_watering_history ON watering_records(plant_id, date DESC)',
+    ]) {
+      await sql.raw(statement).execute(trx);
+    }
+  });
+};
