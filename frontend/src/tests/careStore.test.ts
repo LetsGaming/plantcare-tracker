@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createInstalledPinia, memoryStore, resetStore } from "./helpers";
+import { createInstalledPinia, jsonResponse, memoryStore, resetStore } from "./helpers";
 
 vi.mock("@/shared/services/general/StorageService", async () =>
   (await import("./helpers")).storageModule(),
@@ -16,20 +16,17 @@ vi.mock("@/shared/services/general/LocalizationService", async () =>
   (await import("./helpers")).localizationModule(),
 );
 
-const api = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("@/shared/utils/apiUtils", () => ({
-  default: { isApiError: () => false, configureAuth: vi.fn(), get: api.get },
-}));
-
 import { useCareStore } from "@/features/plants/stores/care";
 import { careProfile, careLink } from "./careFixtures";
 
+// The real transport: it unwraps the `{ data }` envelope of every answer.
+const server = vi.fn<(url: string) => Promise<Response>>();
 const answer = (profile: unknown = careProfile(), links: unknown[] = [careLink()]) => {
-  api.get.mockImplementation(async (url: string) =>
-    url.startsWith("/care/links") ? { data: { links } } : { data: profile },
+  server.mockImplementation(async (url) =>
+    jsonResponse(200, { data: url.includes("/care/links") ? { links } : profile }),
   );
 };
-const urls = () => api.get.mock.calls.map(([url]) => url);
+const urls = () => server.mock.calls.map(([url]) => url.slice(url.indexOf("/care")));
 
 const newStore = async () => {
   await createInstalledPinia();
@@ -38,7 +35,8 @@ const newStore = async () => {
 
 beforeEach(() => {
   resetStore();
-  api.get.mockReset();
+  server.mockReset();
+  vi.stubGlobal("fetch", server);
   answer();
 });
 
@@ -61,7 +59,7 @@ describe("care store", () => {
     await store.loadProfile("Ficus lyrata");
     await store.loadProfile("Ficus lyrata");
     expect(store.entryFor("Ficus lyrata")?.profile).toBeNull();
-    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(server).toHaveBeenCalledTimes(1);
   });
 
   it("loads links beside the profile and serves both from the cache", async () => {
@@ -69,7 +67,7 @@ describe("care store", () => {
     await Promise.all([store.loadProfile("Aloe"), store.loadLinks("Aloe")]);
     await Promise.all([store.loadProfile("Aloe"), store.loadLinks("Aloe")]);
     expect(urls().filter((u) => u.startsWith("/care/links?species=Aloe"))).toHaveLength(1);
-    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(server).toHaveBeenCalledTimes(2);
     expect(store.entryFor("Aloe")?.links).toHaveLength(1);
   });
 
@@ -80,17 +78,17 @@ describe("care store", () => {
     await store.loadLinks("Aloe");
     await store.loadProfile("Aloe");
     await store.loadProfile("Aloe", { force: true });
-    expect(api.get).toHaveBeenCalledTimes(4);
+    expect(server).toHaveBeenCalledTimes(4);
   });
 
   it("shares a running request", async () => {
     const store = await newStore();
     await Promise.all([store.loadProfile("Aloe"), store.loadProfile("Aloe")]);
-    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(server).toHaveBeenCalledTimes(1);
   });
 
   it("caches nothing when a request fails", async () => {
-    api.get.mockRejectedValueOnce(new Error("offline"));
+    server.mockRejectedValueOnce(new Error("offline"));
     const store = await newStore();
     await expect(store.loadProfile("Aloe")).rejects.toThrow("offline");
     expect(store.entryFor("Aloe")).toBeUndefined();
@@ -105,7 +103,7 @@ describe("care store", () => {
     const next = await newStore();
     await expect(next.loadCached("Aloe")).resolves.toBe(true);
     expect(next.entryFor("Aloe")?.profile?.genus).toBe("Monstera");
-    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(server).toHaveBeenCalledTimes(1);
   });
 
   it("ignores data cached for the former AI guide", async () => {

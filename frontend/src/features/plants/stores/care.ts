@@ -83,8 +83,8 @@ export const useCareStore = defineStore("care", {
       if (!force && hasProfile(this.entries[key])) return Promise.resolve();
       const params = new URLSearchParams({ species, lang: localizationService.getLocale() });
       return coalesced(this, `profile ${key}`, async (isCurrent) => {
-        const { data } = await ApiUtils.get<{ data: CareProfile | null }>(`/care?${params}`);
-        if (isCurrent()) this.commit(key, { profile: data, profileAt: Date.now() });
+        const profile = await ApiUtils.get<CareProfile | null>(`/care?${params}`);
+        if (isCurrent()) this.commit(key, { profile, profileAt: Date.now() });
       });
     },
 
@@ -93,10 +93,8 @@ export const useCareStore = defineStore("care", {
       if (!force && hasLinks(this.entries[key])) return Promise.resolve();
       const params = new URLSearchParams({ species });
       return coalesced(this, `links ${key}`, async (isCurrent) => {
-        const { data } = await ApiUtils.get<{ data: { links: CareLink[] } }>(
-          `/care/links?${params}`,
-        );
-        if (isCurrent()) this.commit(key, { links: data.links, linksAt: Date.now() });
+        const { links } = await ApiUtils.get<{ links: CareLink[] }>(`/care/links?${params}`);
+        if (isCurrent()) this.commit(key, { links, linksAt: Date.now() });
       });
     },
   },
