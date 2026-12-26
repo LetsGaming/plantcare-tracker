@@ -14,7 +14,7 @@ import { HeuristicStrategy } from './strategies/HeuristicStrategy';
 import { JsonLdStrategy } from './strategies/JsonLdStrategy';
 import { SelectorStrategy } from './strategies/SelectorStrategy';
 import { ShopifyJsonStrategy } from './strategies/ShopifyJsonStrategy';
-import type { ExtractionStrategy, ScraperConfig, StrategyContext } from './types';
+import type { ExtractionStrategy, ScraperConfig, ShopDefinition, StrategyContext } from './types';
 
 export type { ScraperConfig, ScraperSelectors } from './types';
 
@@ -80,6 +80,20 @@ export abstract class BaseScraper implements SalesSource {
     this.strategies = names
       .map((name) => STRATEGY_REGISTRY[name])
       .filter((strategy) => strategy.isApplicable(config));
+  }
+
+  get shop(): ShopDefinition {
+    const { shopifyCollectionUrl, shopifyCountry, selectors } = this.config;
+    return {
+      key: this.key,
+      seller: this.seller,
+      origin: new URL(shopifyCollectionUrl ?? this.baseUrl).origin,
+      isShopify: shopifyCollectionUrl !== undefined,
+      shopifyCountry,
+      selectors,
+      searchUrlPattern: this.config.searchUrlPattern,
+      searchForbidden: this.config.searchForbidden ?? false,
+    };
   }
 
   async fetchPage(page: number, options: FetchOptions = {}): Promise<RawSaleItem[]> {

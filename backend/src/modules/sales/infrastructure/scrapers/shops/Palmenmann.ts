@@ -11,6 +11,7 @@ export class PalmenmannScraper extends BaseScraper {
         baseUrl: 'https://www.palmenmann.de/angebote/',
         pagePattern: '?p={{page}}',
         maxPages: 1,
+        searchUrlPattern: 'https://www.palmenmann.de/search?sSearch={{query}}',
         selectors: {
           container: '.product--box',
           oldPrice: '.price--discount',

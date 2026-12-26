@@ -40,6 +40,22 @@ export interface ScraperConfig {
   shopifyProductFilter?: (product: ShopifyProductInfo) => boolean;
   /** Keeps prices in EUR whatever the server location. */
   shopifyCountry?: string;
+  /** Search page with `{{query}}`, for a shop without Shopify's structured search. */
+  searchUrlPattern?: string;
+  /** robots.txt disallows the shop's search, so no plant link search asks it. */
+  searchForbidden?: boolean;
+}
+
+/** What a plant link search needs to know about a sale source. */
+export interface ShopDefinition {
+  key: string;
+  seller: string;
+  origin: string;
+  isShopify: boolean;
+  shopifyCountry?: string;
+  selectors?: ScraperSelectors;
+  searchUrlPattern?: string;
+  searchForbidden: boolean;
 }
 
 export interface StrategyContext {

@@ -119,6 +119,14 @@ export interface SalesSourceStateTable {
   next_due_at: number | null;
 }
 
+export interface PlantLinksTable {
+  species_key: string;
+  source: string;
+  url: string | null;
+  title: string | null;
+  fetched_at: number;
+}
+
 export interface SessionsTable {
   sid: string;
   user_id: number;
@@ -158,5 +166,6 @@ export interface Database {
   sales_items: SalesItemsTable;
   sales_price_points: SalesPricePointsTable;
   sales_source_state: SalesSourceStateTable;
+  plant_links: PlantLinksTable;
   sessions: SessionsTable;
 }

@@ -6,9 +6,30 @@
 import { toWords, type PlantName } from './plantName';
 
 const ACCESSORIES = new Set([
-  'pole', 'moss', 'moosstab', 'rankstab', 'substrate', 'substrat', 'soil', 'erde', 'dünger',
-  'dunger', 'fertilizer', 'fertiliser', 'seeds', 'samen', 'poster', 'print', 'karte', 'card',
-  'sticker', 'pot', 'topf', 'übertopf', 'ubertopf', 'planter',
+  'pole',
+  'moss',
+  'moosstab',
+  'rankstab',
+  'substrate',
+  'substrat',
+  'soil',
+  'erde',
+  'dünger',
+  'dunger',
+  'fertilizer',
+  'fertiliser',
+  'seeds',
+  'samen',
+  'poster',
+  'print',
+  'karte',
+  'card',
+  'sticker',
+  'pot',
+  'topf',
+  'übertopf',
+  'ubertopf',
+  'planter',
 ]);
 
 /** "12 cm pot" describes the plant's container, not a pot on sale. */
@@ -19,7 +40,9 @@ const HYBRID_MARKS = new Set(['x', '×']);
 const isHybridTitle = (words: string[]): boolean =>
   words.some(
     (word, i) =>
-      HYBRID_MARKS.has(word) && /^[a-z]/.test(words[i + 1] ?? '') && !/^\d/.test(words[i - 1] ?? ''),
+      HYBRID_MARKS.has(word) &&
+      /^[a-z]/.test(words[i + 1] ?? '') &&
+      !/^\d/.test(words[i - 1] ?? ''),
   );
 
 export const matchesPlant = (name: PlantName, title: string): boolean => {

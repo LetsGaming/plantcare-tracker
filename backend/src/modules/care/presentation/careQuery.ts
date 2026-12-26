@@ -27,3 +27,8 @@ export const parseProfileQuery = (query: unknown, acceptLanguage?: string) => {
     language: parsed.lang ?? languageFromHeader(acceptLanguage) ?? 'en',
   };
 };
+
+const linksQuery = z.object({ species });
+
+export const parseLinksQuery = (query: unknown) =>
+  parseOrThrow(linksQuery, query, 'Invalid care query.');
