@@ -22,7 +22,7 @@ Mobile-first installable web app (Ionic Vue), also used on desktop. German and E
 - Frontend stays on the Vue Options API and Pinia stores; Ionic components.
 - Roles: admin, user, guest (read-only).
 - Contract and stores are documented in `backend/docs` and `frontend/docs`.
-- Undecided: whether Sales is a top-level tab (the redesign makes it one).
+- Sales is a top-level tab.
 
 ## Brand Commitments
 Name: PlantCare Tracker. Primary color family stays green. The owner asked for a warm, botanical feel (confirmed in the critique round); this record is otherwise inferred from the repository and labeled as such.

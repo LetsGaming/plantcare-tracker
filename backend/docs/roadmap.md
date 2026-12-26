@@ -20,7 +20,7 @@ Account registration immediately grants access. There is no verification step, n
 
 ### Scraper Selector Fragility
 
-The sales scraper selectors in `src/modules/sales/infrastructure/scrapers/index.ts` are CSS selectors tied to each shop's current HTML structure. Shops update their frontends periodically, which breaks selector based extraction.
+The sales scraper selectors in `src/modules/sales/infrastructure/scrapers/shops/` are CSS selectors tied to each shop's current HTML structure. Shops update their frontends periodically, which breaks selector based extraction.
 
 **Mitigation:** Scrapers now try several extraction strategies (Shopify JSON feed, selectors, structured data, layout heuristics) and fall back automatically, and every source reports its health to `scrape_source_health`, which admins can inspect in the app (Profile, Admin tools, Scraper status). See the architecture document. A shop that is not on Shopify still depends on its selectors with only the structured data and heuristic fallbacks behind them, so Palmenmann and PLNTS are the most exposed.
 
