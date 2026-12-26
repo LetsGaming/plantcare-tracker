@@ -9,8 +9,8 @@
       },
       "notes": {
         "light": {
-          "en": "White variegated plants generally need more light, without strong direct sun. In Monstera deliciosa the variegated form also grows more slowly and stays smaller.",
-          "de": "Weiß panaschierte Pflanzen brauchen meist mehr Licht, aber keine starke direkte Sonne. Bei Monstera deliciosa wächst die panaschierte Form außerdem langsamer und bleibt kleiner.",
+          "en": "White variegated plants generally need more light, without strong direct sun. The sources refer to Monstera deliciosa, where the variegated form also grows more slowly and stays smaller.",
+          "de": "Weiß panaschierte Pflanzen brauchen meist mehr Licht, aber keine starke direkte Sonne. Die Quellen beziehen sich auf Monstera deliciosa, deren panaschierte Form auch langsamer wächst und kleiner bleibt.",
           "kind": "science",
           "sources": [
             "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/",
@@ -18,8 +18,8 @@
           ]
         },
         "problems": {
-          "en": "White or cream tissue is delicate and can brown in strong sun or dry air. All-green shoots can grow faster and take over, especially in low light.",
-          "de": "Weißes oder cremefarbenes Gewebe ist empfindlich und kann bei starker Sonne oder trockener Luft braun werden. Rein grüne Triebe wachsen oft schneller und überwuchern den Rest, besonders bei wenig Licht.",
+          "en": "White or cream tissue is delicate and can brown in strong sun or dry air. All-green shoots can grow faster and take over, especially in low light. The sources are about Monstera, Philodendron and Syngonium varieties.",
+          "de": "Weißes oder cremefarbenes Gewebe ist empfindlich und kann bei starker Sonne oder trockener Luft braun werden. Rein grüne Triebe wachsen oft schneller und überwuchern den Rest, besonders bei wenig Licht. Die Quellen behandeln Sorten von Monstera, Philodendron und Syngonium.",
           "kind": "grower",
           "sources": [
             "https://www.plantblueprint.com/the-lab/monstera-thai-constellation-care/",
@@ -36,20 +36,7 @@
         "en": "pink variegated",
         "de": "rosa panaschiert"
       },
-      "notes": {
-        "light": {
-          "en": "Too little light reduces the pink (documented for Philodendron Pink Princess).",
-          "de": "Zu wenig Licht verringert das Rosa (belegt für Philodendron Pink Princess).",
-          "kind": "science",
-          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
-        },
-        "problems": {
-          "en": "Stems that turn plain green can be cut out (documented for Philodendron Pink Princess).",
-          "de": "Rein grün gewordene Triebe kann man herausschneiden (belegt für Philodendron Pink Princess).",
-          "kind": "science",
-          "sources": ["https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=269192"]
-        }
-      }
+      "notes": {}
     },
     {
       "key": "yellow",
@@ -60,8 +47,8 @@
       },
       "notes": {
         "problems": {
-          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green.",
-          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden.",
+          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green. The source is about Alocasia Frydek.",
+          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden. Die Quelle behandelt Alocasia Frydek.",
           "kind": "grower",
           "sources": ["https://www.aroidpedia.com/archive/alocasia-micholitziana-frydek"]
         }
@@ -76,8 +63,8 @@
       },
       "notes": {
         "problems": {
-          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green.",
-          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden.",
+          "en": "This kind of variegation is unstable: it can fade in cool weather or revert to plain green. The source is about Alocasia Frydek.",
+          "de": "Diese Art der Panaschierung ist instabil: Sie kann bei kühlem Wetter verblassen oder sich zu reinem Grün zurückbilden. Die Quelle behandelt Alocasia Frydek.",
           "kind": "grower",
           "sources": ["https://www.aroidpedia.com/archive/alocasia-micholitziana-frydek"]
         }
