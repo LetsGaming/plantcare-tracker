@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { reloadOnExternalHashChange } from "@/shared/utils/externalNavigation";
+import { reloadOnExternalHashChange } from "@/router/reloadOnExternalLink";
 
 describe("reloadOnExternalHashChange", () => {
   it("reloads when a popstate carries no router state", () => {

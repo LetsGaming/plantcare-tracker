@@ -2,7 +2,7 @@ import { devToken } from "./devToken";
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
-import { reloadOnExternalHashChange } from "@/shared/utils/externalNavigation";
+import { reloadOnExternalHashChange } from "@/router/reloadOnExternalLink";
 import { IonicVue } from "@ionic/vue";
 import { pinia } from "@/shared/stores/pinia";
 import { connectSessionToTransport, setLoginRedirect } from "@/features/account/stores/session";
