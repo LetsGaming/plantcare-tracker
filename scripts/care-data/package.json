@@ -1,0 +1,15 @@
+{
+  "name": "care-data",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "taxa": "node 1-taxa.mjs",
+    "occurrences": "node 2-occurrences.mjs",
+    "climate": "node 3-climate.mjs",
+    "build": "node 4-build.mjs",
+    "all": "node 1-taxa.mjs && node 2-occurrences.mjs && node 3-climate.mjs && node 4-build.mjs"
+  },
+  "devDependencies": {
+    "geotiff": "^2.1.3"
+  }
+}
