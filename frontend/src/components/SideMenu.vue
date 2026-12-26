@@ -106,7 +106,6 @@ import {
 } from "@ionic/vue";
 import { icons } from "@/shared/theme/icons";
 
-import MenuCalendar from "@/features/watering/components/MenuCalendar.vue";
 import IconButton from "@/shared/components/ui/IconButton.vue";
 import MenuAccountSections from "@/components/MenuAccountSections.vue";
 import MenuPreferences from "@/components/MenuPreferences.vue";
@@ -148,7 +147,9 @@ export default defineComponent({
     IonFooter,
     IonModal,
     ModalHeader,
-    MenuCalendar,
+    MenuCalendar: defineAsyncComponent(
+      () => import("@/features/watering/components/MenuCalendar.vue"),
+    ),
     CalendarSettingsModal: defineAsyncComponent(
       () => import("@/features/watering/components/CalendarSettingsModal.vue"),
     ),
