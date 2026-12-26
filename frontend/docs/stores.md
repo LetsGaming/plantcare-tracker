@@ -174,8 +174,10 @@ aborts the stream. Entries written under an older shape are ignored.
 
 ## adminHealth
 
-Scrape source health, always live and never persisted. `load()`, `recheck(key)`, getter
-`needingAttention` (sources whose status is `failing`).
+Scrape source health, always live and never persisted. `load()`, `recheck(key)`, `recheckAll()`.
+A re-check only starts on the server: the source stays `checking` until a later `load()` reports the result,
+and the health screens poll while any source is checking (at most five minutes). Getter `needingAttention`
+counts sources that are `failing` or `degraded`.
 
 ## calendar
 
