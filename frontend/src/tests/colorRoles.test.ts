@@ -102,8 +102,13 @@ describe("status line", () => {
 });
 
 describe("error and offline states", () => {
+  it("toxic plants and unknown toxicity are washed, non-toxic is not shown as safe green", () => {
+    const sections = vue("features/plants/components/CareSections.vue");
+    expect(sections).toMatch(/\.tox-toxic,\s*\.tox-unknown \{\s*background: var\(--danger-wash\)/);
+    expect(sections).not.toContain("leaf-wash");
+  });
   it("care guide error uses the danger wash", () => {
-    expect(rule(vue("features/plants/components/MoreInfo.vue"), ".guide-error")).toContain(
+    expect(rule(vue("features/plants/components/CareGuide.vue"), ".guide-error")).toContain(
       "var(--danger-wash)",
     );
   });
@@ -128,7 +133,7 @@ describe("public chip and care guide headings", () => {
   });
 
   it("guide headings use ink and the display font", () => {
-    const body = rule(vue("features/plants/components/GuideText.vue"), ".guide-text .info-header");
+    const body = rule(vue("features/plants/components/CareSections.vue"), ".section-title");
     expect(body).toContain("var(--ion-text-color)");
     expect(body).toContain("var(--font-display)");
   });
