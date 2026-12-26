@@ -7,7 +7,7 @@ import { resolveLink } from '../../../sales/infrastructure/scrapeHelpers';
 import type { ShopDefinition } from '../../../sales/infrastructure/scrapers/types';
 import { findBestMatch } from '../../domain/linkMatching';
 import type { FoundLink, LinkSource } from '../../domain/links';
-import type { PlantName } from '../../domain/plantName';
+import type { PlantIdentity } from '../../domain/plantIdentity';
 import { fetchHtml, fetchJson } from './http';
 import { errorMessage, reportSearch } from './health';
 
@@ -73,7 +73,7 @@ const list = async (shop: ShopDefinition, term: string): Promise<Listing> => {
   return { candidates, strategy: 'selector', fallbackReason: `shopifyJson: ${UNEXPECTED}` };
 };
 
-const best = (plant: PlantName, candidates: Candidate[]): FoundLink | null => {
+const best = (plant: PlantIdentity, candidates: Candidate[]): FoundLink | null => {
   const titleOf = (candidate: Candidate) => candidate.title;
   const match =
     findBestMatch(
@@ -90,7 +90,7 @@ const toLinkSource = (shop: ShopDefinition, health?: SourceHealthReporter): Link
     ...identity,
     find: async (plant) => {
       try {
-        const listing = await list(shop, encodeURIComponent(plant.key));
+        const listing = await list(shop, encodeURIComponent(plant.searchTerm));
         // An empty HTML page is not reported: a broken selector and a missing plant look the same.
         if (listing.candidates.length > 0 || listing.strategy === 'shopifyJson') {
           reportSearch(health, identity, {

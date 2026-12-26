@@ -4,7 +4,7 @@ import type { SourceHealthReporter } from '../../../../core/scrapeHealth';
 import { createModuleLogger } from '../../../../core/logging';
 import { findBestMatch } from '../../domain/linkMatching';
 import type { FoundLink, LinkSource } from '../../domain/links';
-import type { PlantName } from '../../domain/plantName';
+import type { PlantIdentity } from '../../domain/plantIdentity';
 import { fetchJson } from './http';
 import { errorMessage, reportSearch } from './health';
 
@@ -13,10 +13,14 @@ const log = createModuleLogger('CareLinks');
 interface ApiSource {
   key: string;
   name: string;
-  list: (plant: PlantName) => Promise<FoundLink[]>;
+  list: (plant: PlantIdentity) => Promise<FoundLink[]>;
 }
 
-const searchTerm = (plant: PlantName): string => encodeURIComponent(plant.key);
+/** Reference works list species, not trade varieties. */
+const referenceTerm = (plant: PlantIdentity): string =>
+  plant.species ? `${plant.genus} ${plant.species}` : plant.searchTerm;
+
+const searchTerm = (plant: PlantIdentity): string => encodeURIComponent(referenceTerm(plant));
 
 const wikipedia: ApiSource = {
   key: 'wikipedia',
@@ -53,7 +57,12 @@ const rhs: ApiSource = {
       'https://lwapp-uks-prod-psearch-01.azurewebsites.net/api/v1/plants/search/advanced',
       {
         method: 'POST',
-        data: { startFrom: 0, pageSize: 20, keywords: plant.key, includeAggregation: true },
+        data: {
+          startFrom: 0,
+          pageSize: 20,
+          keywords: referenceTerm(plant),
+          includeAggregation: true,
+        },
       },
     )) as { hits?: { id: string; botanicalName: string }[] };
     return (data.hits ?? []).map(({ id, botanicalName }) => {

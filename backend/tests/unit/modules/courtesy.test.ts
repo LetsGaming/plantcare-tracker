@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { COOLDOWN_MS, oneAtATime } from '../../../src/modules/care/infrastructure/links/courtesy';
 import type { LinkSource } from '../../../src/modules/care/domain/links';
-import { parsePlantName } from '../../../src/modules/care/domain/plantName';
+import { plant } from '../../helpers/plants';
 
-const name = parsePlantName('Monstera deliciosa')!;
+const name = plant('Monstera deliciosa');
 const gated = () => {
   const open: (() => void)[] = [];
   const find = vi.fn(() => new Promise<null>((resolve) => open.push(() => resolve(null))));

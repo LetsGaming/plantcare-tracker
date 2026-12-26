@@ -7,6 +7,7 @@ import { SourceHealthTracker, SQLiteSourceHealthRepository } from '../../../core
 import { SQLiteSalesRepository } from '../../sales/infrastructure/SQLiteSalesRepository';
 import { FindCareLinks } from '../application/findCareLinks';
 import { getCareProfile } from '../application/getCareProfile';
+import { resolvePlant } from '../application/resolvePlantIdentity';
 import type { CareDataSource } from '../domain/careData';
 import type { LinkSource } from '../domain/links';
 import { CareDataFiles } from '../infrastructure/CareDataFiles';
@@ -39,21 +40,21 @@ export const careRoutes =
     });
 
     app.get('/', { onRequest: authenticateToken }, async (request) => {
-      const { species, language } = parseProfileQuery(
+      const { language, ...input } = parseProfileQuery(
         request.query,
         request.headers['accept-language'],
       );
-      return envelope(getCareProfile(careData, species, language));
+      return envelope(getCareProfile(careData, resolvePlant(careData, input), language));
     });
 
     app.get(
       '/links',
       { onRequest: authenticateToken, preHandler: [linkLimiter] },
       async (request) => {
-        const { species } = parseLinksQuery(request.query);
+        const plant = resolvePlant(careData, parseLinksQuery(request.query));
         // Anyone can be the guest, so a guest sees what is stored and starts no search.
         const live = !isGuestRole(request.user?.role);
-        return envelope({ links: await links.execute(species, { live }) });
+        return envelope({ links: await links.execute(plant, { live }) });
       },
     );
   };

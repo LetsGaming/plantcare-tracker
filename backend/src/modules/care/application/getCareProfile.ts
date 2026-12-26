@@ -1,4 +1,4 @@
-/** The genus profile decides whether there is advice; species data only adds facts to it. */
+/** The genus profile decides whether there is advice; species data and notes only add to it. */
 
 import {
   CARE_FIELD_KEYS,
@@ -10,8 +10,11 @@ import {
   type SpeciesFacts,
   type ToxicityLevel,
 } from '../domain/careData';
-import { parsePlantName, toWords, type PlantName } from '../domain/plantName';
+import type { CatalogueNotes, NoteKind } from '../domain/catalogue';
+import { comparableName } from '../domain/comparableName';
+import type { Language, PlantIdentity } from '../domain/plantIdentity';
 import { natureAttribution, type Attribution } from './attribution';
+import { profileOfGenus } from './resolvePlantIdentity';
 
 export interface CareField {
   text: string | null;
@@ -34,7 +37,24 @@ export interface CareNature {
   humidity: Range | null;
 }
 
+export interface CareNote {
+  section: CareFieldKey;
+  text: string;
+  kind: NoteKind;
+  /** The name of the narrower group, as shown to the user. */
+  appliesTo: string;
+  sources: string[];
+}
+
 export interface CareProfile {
+  identity: {
+    genus: string;
+    species: string | null;
+    variety: string | null;
+    variegation: string[];
+    label: string;
+  };
+  notes: CareNote[];
   genus: string;
   /** The accepted name the species facts belong to. */
   species: string | null;
@@ -45,32 +65,52 @@ export interface CareProfile {
 
 type SpeciesMatch = [name: string, facts: SpeciesFacts];
 
-const comparable = (name: string): string =>
-  toWords(name)
-    .filter((word) => word !== '×' && word !== 'x')
-    .join(' ');
-
-const findSpecies = (data: GenusSpecies | null, name: PlantName): SpeciesMatch | null => {
-  if (!data || !name.epithet) return null;
-  const wanted = `${name.genus} ${name.epithet}`;
+const findSpecies = (data: GenusSpecies | null, plant: PlantIdentity): SpeciesMatch | null => {
+  if (!data || !plant.species) return null;
+  const wanted = `${plant.genus} ${plant.species}`;
   const entries = Object.entries(data.species);
   return (
-    entries.find(([accepted]) => comparable(accepted) === wanted) ??
-    entries.find(([, facts]) => facts.synonyms.some((synonym) => comparable(synonym) === wanted)) ??
+    entries.find(([accepted]) => comparableName(accepted) === wanted) ??
+    entries.find(([, facts]) =>
+      facts.synonyms.some((synonym) => comparableName(synonym) === wanted),
+    ) ??
     null
   );
 };
 
-const findGenus = (source: CareDataSource, name: PlantName): GenusProfile | null => {
-  const profiles = source.profiles();
-  const isNamed = (genus: string) => genus.toLowerCase() === name.genus;
-  return (
-    profiles.find((profile) => isNamed(profile.genus)) ??
-    profiles.find((profile) => profile.synonyms.some(isNamed)) ??
-    // A species that moved to another genus, such as Calathea orbifolia.
-    profiles.find((profile) => findSpecies(source.speciesOf(profile.genus), name)) ??
-    null
-  );
+const findGenus = (source: CareDataSource, plant: PlantIdentity): GenusProfile | null =>
+  profileOfGenus(source, plant.genus) ??
+  // A species that moved to another genus, such as Calathea orbifolia.
+  source.profiles().find((profile) => findSpecies(source.speciesOf(profile.genus), plant)) ??
+  null;
+
+const toNotes = (
+  source: CareDataSource,
+  genus: string,
+  plant: PlantIdentity,
+  match: SpeciesMatch | null,
+  language: Language,
+): CareNote[] => {
+  const catalogue = source.catalogueOf(genus);
+  // The catalogue may use the typed epithet or the accepted one.
+  const epithets = [plant.species, match && comparableName(match[0]).split(' ')[1]];
+  const species = epithets.map((name) => name && catalogue?.species[name]).find(Boolean);
+  const variety = catalogue?.varieties.find((entry) => entry.variety === plant.variety);
+  const from = (appliesTo: string, notes: CatalogueNotes | undefined): CareNote[] =>
+    CARE_FIELD_KEYS.flatMap((section) => {
+      const note = notes?.[section];
+      return note
+        ? [{ section, text: note[language], kind: note.kind, appliesTo, sources: note.sources }]
+        : [];
+    });
+  return [
+    ...from(match?.[0] ?? `${genus} ${plant.species}`, species ? species.notes : undefined),
+    ...from(plant.variety ?? '', variety?.notes),
+    ...source
+      .variegationTypes()
+      .filter((type) => plant.variegation.includes(type.key))
+      .flatMap((type) => from(type.label[language], type.notes)),
+  ];
 };
 
 const toFields = (profile: GenusProfile, language: 'en' | 'de'): CareProfile['fields'] => {
@@ -104,20 +144,28 @@ const toNature = (
 
 export const getCareProfile = (
   source: CareDataSource,
-  species: string,
-  language: string,
+  plant: PlantIdentity | null,
+  requested: string,
 ): CareProfile | null => {
-  const name = parsePlantName(species);
-  if (!name) return null;
-  const profile = findGenus(source, name);
+  if (!plant) return null;
+  const profile = findGenus(source, plant);
   if (!profile) return null;
 
+  const language: Language = requested.toLowerCase().startsWith('de') ? 'de' : 'en';
   const data = source.speciesOf(profile.genus);
-  const match = findSpecies(data, name);
+  const match = findSpecies(data, plant);
   return {
+    identity: {
+      genus: plant.genus.charAt(0).toUpperCase() + plant.genus.slice(1),
+      species: plant.species,
+      variety: plant.variety,
+      variegation: plant.variegationLabels(language),
+      label: plant.label(language),
+    },
+    notes: toNotes(source, profile.genus, plant, match, language),
     genus: profile.genus,
     species: match?.[0] ?? null,
-    fields: toFields(profile, language.toLowerCase().startsWith('de') ? 'de' : 'en'),
+    fields: toFields(profile, language),
     nature: data ? toNature(source, data, match) : null,
     attribution: data ? natureAttribution(data.sources.gbif.retrieved) : [],
   };

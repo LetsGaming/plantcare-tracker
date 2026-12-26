@@ -6,6 +6,8 @@ import {
 } from '../../../src/modules/care/application/findCareLinks';
 import type { FoundLink, LinkSource, LinkStore } from '../../../src/modules/care/domain/links';
 import type { SaleRow } from '../../../src/modules/sales/domain/Sale';
+import { resolvePlant } from '../../../src/modules/care/application/resolvePlantIdentity';
+import { careSource } from '../../helpers/careSource';
 
 const memoryStore = (): LinkStore => {
   const rows = new Map<string, { link: FoundLink | null; at: number }>();
@@ -44,11 +46,14 @@ const offer = (over: Partial<SaleRow>): SaleRow => ({
   ...over,
 });
 
+const data = careSource();
+
 const setup = (sources: LinkSource[], offers: SaleRow[] = [], clock = { now: 1_000 }) => {
   const sales = { findActiveByName: vi.fn(async () => offers) };
   const links = new FindCareLinks(sources, memoryStore(), sales, () => clock.now);
   return {
-    run: (species = 'Monstera deliciosa', live = true) => links.execute(species, { live }),
+    run: (species = 'Monstera deliciosa', live = true, name = '') =>
+      links.execute(resolvePlant(data, { species, name }), { live }),
     sales,
     clock,
   };
@@ -69,12 +74,14 @@ describe('FindCareLinks', () => {
         sourceName: 'Shop',
         url: 'https://shop.example/p',
         title: 'Monstera deliciosa',
+        match: 'exact',
         price: 9,
         onSale: true,
       },
       {
         source: 'other',
         sourceName: 'OTHER',
+        match: 'exact',
         url: 'https://other.example',
         title: 'Monstera deliciosa',
       },
@@ -153,5 +160,43 @@ describe('FindCareLinks', () => {
     const { run } = setup([shop]);
     await expect(run('???')).resolves.toEqual([]);
     expect(shop.find).not.toHaveBeenCalled();
+  });
+
+  const titled = (key: string, title: string) =>
+    source(key, async () => ({ url: `https://${key}.example`, title }));
+  const blackVelvet = ['Alocasia', true, 'Alocasia Black Velvet Pink Variegata'] as const;
+
+  it('lists exact links before related ones', async () => {
+    const { run } = setup([
+      titled('plain', 'Alocasia Black Velvet'),
+      titled('pink', 'Alocasia Black Velvet Pink'),
+      titled('other', 'Alocasia Pink Dragon'),
+    ]);
+    await expect(run(...blackVelvet)).resolves.toMatchObject([
+      { source: 'pink', match: 'exact' },
+      { source: 'plain', match: 'related' },
+    ]);
+  });
+
+  it('searches a shop whose stored offer is only related, and keeps the exact hit', async () => {
+    const shop = titled('shop', 'Alocasia Black Velvet Pink');
+    const { run } = setup([shop], [offer({ name: 'Alocasia Black Velvet' })]);
+    await expect(run(...blackVelvet)).resolves.toMatchObject([
+      { title: 'Alocasia Black Velvet Pink', match: 'exact' },
+    ]);
+  });
+
+  it('keeps the related offer when the search finds no exact one', async () => {
+    const shop = titled('shop', 'Alocasia Black Velvet');
+    const { run } = setup([shop], [offer({ name: 'Alocasia Black Velvet' })]);
+    await expect(run(...blackVelvet)).resolves.toMatchObject([{ price: 10, match: 'related' }]);
+  });
+
+  it('does not reuse what was stored for the genus alone', async () => {
+    const shop = found('shop');
+    const { run } = setup([shop]);
+    await run('Alocasia');
+    await run(...blackVelvet);
+    expect(shop.find).toHaveBeenCalledTimes(2);
   });
 });

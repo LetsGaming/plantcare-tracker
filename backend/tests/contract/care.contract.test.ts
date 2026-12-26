@@ -98,6 +98,7 @@ describe('GET /care/links', () => {
         {
           source: 'mockShop',
           sourceName: 'Mock Shop',
+          match: 'exact',
           url: 'https://shop.example/p',
           title: 'Monstera deliciosa',
         },
@@ -136,5 +137,37 @@ describe('GET /care/links', () => {
     const user = (await app.signIn('user')).auth;
     for (let i = 0; i < USER_RATE_LIMIT.MAX_CARE_LINKS; i++) await links('???', user);
     expect((await links('???', user)).status).toBe(429);
+  });
+});
+
+describe('GET /care and /care/links with the plant name', () => {
+  const query = (path: string, params: Record<string, string>) =>
+    app.client.request({
+      method: 'get',
+      url: `${API}/care${path}?${new URLSearchParams(params).toString()}`,
+      headers: auth,
+    });
+
+  it('reads the species from the name when the species field holds the genus', async () => {
+    const res = await query('', { species: 'Calathea', name: 'Calathea Orbifolia' });
+    expect(res.body.data).toMatchObject({
+      identity: { genus: 'Calathea', species: 'orbifolia', variety: null, variegation: [] },
+      notes: [],
+      species: 'Goeppertia orbifolia',
+    });
+  });
+
+  it('accepts a name without a species field', async () => {
+    const res = await query('', { name: 'Calathea Orbifolia' });
+    expect(res.body.data.identity.label).toBe('Calathea orbifolia');
+    expect((await query('/links', { name: 'Calathea Orbifolia' })).status).toBe(200);
+  });
+
+  it.each([
+    { species: '', name: '' },
+    { species: 'Monstera', name: 'x'.repeat(101) },
+  ])('rejects %j', async (params) => {
+    expect((await query('', params)).status).toBe(400);
+    expect((await query('/links', params)).status).toBe(400);
   });
 });
