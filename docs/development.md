@@ -17,8 +17,7 @@ Accounts all use the password `DevPass123!`; the guest is the "continue as guest
 
 The backend runs `backend/src/tools/devServer.ts`: the real app with mocked shop scrapers
 (`Leafy Rarities` healthy, `Jungle Corner` degraded, `Broken Botanics` failing, `Patchy Plants`
-degraded by missing images), a mocked AI care
-guide (a plant name containing "fail" ends its stream with an error) and mocked link searchers.
+degraded by missing images) and mocked link searches.
 Nothing leaves the machine.
 
 ## What the seed covers
@@ -34,7 +33,7 @@ Nothing leaves the machine.
 | Substrates | Four components, seven components (component search), none (`Moss pole filler`), public and private |
 | Substrate copy on use | `collector` plant Borrowed Aroid and `admin` plant Office Peat Fern sit on public substrates of `grower`, so each of those users owns a private copy (same name and mix, no photos, source set). The public original is hidden in their picker. Deleting the original keeps the copy. |
 | Components | Admin only; some with photos, three fineness levels |
-| Care guide | Success (any plant), error mid stream (`Failing Fern`), no external link (`Unknown Orchid`) |
+| Care guide | A profile with sources for known genera (grower plants), "no profile yet" for an unknown species; links come from mocked searches |
 | Sales | The refresher warms on start (1 s) and stores four mock shops (healthy, degraded, failing, partial with half of its items lacking an image); the Sales tab only shows what it stored, so it is empty for the first seconds. A quarter of the items are NEW (pills, tab badge), every third item has a falling price-history chart, pull to refresh replays from the database, the admin recheck in scraper health still scrapes. `DEV_MOCK_SALES_DELAY_MS` delays every mock shop page |
 | Scraper health (admin) | Sales sources ok, degraded, failing, partial (degraded with an `images_missing` issue), plus three link search sources (kind search) ok, degraded, failing |
 | Watering round | /tabs/plants/water (button "Watering round" in the private Plants segment): due, overdue and never-watered plants pre-ticked (Failing Fern, Spike, Sunny Pothos, the long named plant, Unknown Orchid, Blue Echeveria, Windowsill Cutting) |

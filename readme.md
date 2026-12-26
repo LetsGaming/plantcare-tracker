@@ -2,7 +2,7 @@
 
 A full-stack plant-care app: keep a logbook of your plants with photos, see at a glance which plant is
 thirstiest and log watering in one tap, mix substrates from components, follow plant sales from several
-shops, and stream AI-written care guides. A read-only guest mode lets visitors browse public plants.
+shops, and show care advice with cited sources. A read-only guest mode lets visitors browse public plants.
 
 The repository is a two-package monorepo:
 
@@ -26,7 +26,7 @@ plantcare/
 | Data | SQLite via better-sqlite3, Kysely queries, versioned migrations | Pinia stores with an L2 persistence plugin (`@ionic/storage`) |
 | Auth | JWT access token with session id, refresh-token cookie, guest accounts | Single-flight token refresh bridged into the transport layer |
 | Images | `@fastify/multipart` (10 MB cap, JPEG, PNG or WebP) + Sharp, relative paths plus `PUBLIC_BASE_URL` | Gallery, upload and placeholder components |
-| AI and streaming | OpenAI care guides and shop scrapers over SSE, one-time tickets | Draft-and-commit stream handling in the stores |
+| Care data and streaming | Genus profiles with sources, Kew plant data, shop scrapers over SSE with one-time tickets | Draft-and-commit stream handling in the stores |
 | Look and feel | n/a | Botanical design system with tokens, dark mode class, self-hosted fonts, labeled 44px controls, German and English |
 | PWA | n/a | Service worker (precache, uploads cache, never API responses), offline banner |
 | Tests | Vitest, including a contract suite over real SQLite | Vitest + @vue/test-utils (jsdom) |
@@ -46,7 +46,7 @@ node scripts/dev-down.mjs --id my-session    # stops exactly that stack and dele
 ```
 
 Each `--id` gets its own database, uploads, logs and free ports, so several sessions can run side by side.
-The backend runs with mocked shops, a mocked AI guide and seeded accounts (`admin`, `grower`, `collector`,
+The backend runs with mocked shops, mocked link searches and seeded accounts (`admin`, `grower`, `collector`,
 `newbie`, password `DevPass123!`; guest via the login screen). `docs/development.md` lists what each seeded item is
 for and how to add mock data for a new feature.
 
@@ -56,7 +56,6 @@ for and how to add mock data for a new feature.
 cd backend
 pnpm install
 pnpm run dev                # http://localhost:5000/api/v2; creates .env with generated JWT secrets, runs migrations
-# optional: add OPENAI_API_KEY to backend/.env for the AI care guides
 ```
 
 To import an installation from a MySQL dump: `pnpm run db:import -- path/to/dump.sql`.
@@ -110,7 +109,7 @@ the baseline only shrinks (`pnpm exec eslint . --prune-suppressions`).
 Everything lives under `/api/v2`. Successful responses wrap their payload in `{ "data": ... }`; errors come as
 `{ "error": { "type", "message", "statusCode", "fields?" } }`. Mutations return the full resource a later GET
 would deliver (POST also sets `Location`), successful DELETEs answer `204`, and guest tokens are rejected with
-`403` on every mutating route. Server-sent-event endpoints (sales stream, AI care guides) authenticate with
+`403` on every mutating route. Server-sent-event endpoints (the sales stream) authenticate with
 single-use tickets from `POST /api/v2/auth/ticket`, valid for 60 seconds. Cross-origin frontends may send
 `GET`, `HEAD`, `POST`, `PUT`, `PATCH` and `DELETE`. The full contract is in
 [`backend/docs/api-reference.md`](backend/docs/api-reference.md).
